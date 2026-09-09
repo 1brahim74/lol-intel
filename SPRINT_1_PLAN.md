@@ -348,15 +348,47 @@ prints it every cycle; look at it on day one.
 
 Start the crawler and **leave it running for the remainder of the project.** This is not a step you complete — it is a state you enter and never leave.
 
-**Status: 🟢 RUNNING since 2026-09-09.** `docker compose up -d` on host ports 5433/6380
-(5432/6379 were taken by an unrelated `sprint1` stack). Verified live: schema check all 7 green,
-4 laners per ingested match, ~2% skip rate, `perk_ids`/`final_items` 100% populated,
-`is_corpus` all TRUE, patch self-labelled `16.17`, six `platform × band` slices even,
-restart → zero duplicate rows. Sustained ~40 matches/min (the 80/120s ceiling).
+**Status: 🟢 RUNNING on a DigitalOcean droplet** (`167.71.199.67`, `/opt/lol-intel`), not the
+desktop it started on. Sequence: ran first on the desktop (`docker compose up -d`, host ports
+5433/6380 — 5432/6379 were taken by an unrelated `sprint1` stack); moved to the droplet the same
+day because an 8-hour-then-a-week unattended run cannot depend on a personal machine staying on.
+Code shipped to the droplet via `scp`/`tar` (no git remote existed yet at that point) —
+`.env` is not tracked, so it was recreated on the box by hand and is **not** the same file as
+local; DB/Redis ports are **not published** on the droplet (deliberately, unlike the desktop —
+see the S2 section below for why this mattered).
 
-**Still open on the exit gate:** the 8-hour unattended run, ≥3,000 matches, and a logged 429.
-⚠️ **The dev key expires 24h after 2026-09-09** — rotate it in `.env` and
-`docker compose up -d crawler`, or the crawl stops.
+Verified live on the droplet: schema check all 7 green, 4 laners per ingested match, skip rate
+0–8% per batch, `perk_ids`/`final_items` 100% populated, `is_corpus` all TRUE, patch
+self-labelled `16.17`, six `platform × band` slices balanced 30–35% each, restart → zero
+duplicate rows, sustained ~30–40 matches/min (the 80/120s ceiling). Match count passed 3,000
+within the first two hours and kept climbing (13,900+ by the time Sprint 2's code was ready).
+
+Also created since: a **private** GitHub repo, `1brahim74/lol-intel` (briefly public for a few
+minutes on first push — history was scanned for secrets before and after, none found, but this
+is why it's private now).
+
+**Exit-gate status, precisely:**
+- ✅ ≥3,000 matches across all six slices, none starved
+- ✅ restart resumes with zero duplicate rows (tested explicitly, twice)
+- 🔄 8-hour unattended run — **in progress**; the crawler was redeployed several times during
+  Sprint 1 (each redeploy resets this clock: the `SKIPPED_QUEUE` addition, then the port/firewall
+  fix, then the crash-loop fix after that). The clock currently running started **2026-09-09
+  07:08:48 UTC** with 0 restarts since.
+- ⬜ a 429 causing a sleep, observed in real logs — not yet attempted; needs a deliberate
+  induction (running a second client at higher utilisation against the same bucket), same as the
+  reasoning below for why this can't just be waited for.
+
+> **Lesson, stated plainly for whoever reads this next:** the 429 gate item can't be satisfied by
+> waiting, because a correctly-behaving rate limiter (running at 80% of the true ceiling,
+> reconciling against Riot's own count every response) *shouldn't* produce 429s. Zero 429s across
+> thousands of matches is the limiter working, not evidence against the gate. If you're reading
+> this and the induction still hasn't happened, that's the one deliberate action needed to close
+> Sprint 1 for good — everything else is either done or is "keep waiting."
+
+⚠️ **The dev key expires 24h after creation** — rotate it by regenerating at
+developer.riotgames.com, updating `.env` **on the droplet** (`ssh root@167.71.199.67`), and
+`docker compose up -d crawler` there. S1-B (the Personal key application) is what makes this
+stop being a recurring chore, and it is still not filed.
 
 ---
 

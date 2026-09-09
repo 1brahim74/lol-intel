@@ -280,10 +280,10 @@ Deciding these in advance is what stops a thin sample turning into an argument w
 
 | Phase | Gate passed? | Date | Notes / what was still broken |
 |---|---|---|---|
-| 0 — Decisions | ☐ | | |
-| 1 — The pipe | ☐ | | Sprint 1 |
-| 2 — Self-sufficient | ☐ | | |
-| 3 — Deep History | ☐ | | |
+| 0 — Decisions | ✅ | 2026-09-09 | Six values frozen in `README.md`; see `SPRINT_1_PLAN.md` §S1-A |
+| 1 — The pipe | 🔄 | — | Sprint 1. Code complete, deployed to a droplet, ≥3,000 matches, balanced across all six slices, restart-safety proven. **Still open:** the 8-hour unattended run (in progress since 2026-09-09 07:08:48 UTC) and a 429 observed in real logs (needs deliberate induction — see `SPRINT_1_PLAN.md` §S1-I). S1-B (Personal key application) also still not filed. |
+| 2 — Self-sufficient | 🔄 | — | Sprint 2. All four tasks (S2-A requeue, S2-B ingest-rate script, S2-C/D Corpus B, S2-E ADRs) code-complete and merged to `master` (`90f0fd6`), after two review passes caught and fixed nine real bugs — see `SPRINT_2_PLAN.md` §9 for the full causal history. **Nothing has been deployed or run yet** — every operational item on the exit gate (Corpus B actually accumulating, disk measured, ingest rate reviewed, a real requeue observed) is still open. |
+| 3 — Deep History | ☐ | | Planned in `SPRINT_3_PLAN.md`. Do not start until Phase 2's gate is fully met, not just code-complete. |
 | 4 — **Deploy** | ☐ | | The reordering that matters most |
 | 5 — Counters | ☐ | | L1 + monotonicity; L2 only if n allows |
 | 6 — Laning Report | ☐ | | 10 hand-checked games |
