@@ -193,6 +193,9 @@ def upgrade() -> None:
     #                     and one MIDDLE per team. A normal operating condition,
     #                     not a bug; watch the rate rather than the count.
     #   SKIPPED_SHORT  -- remake or early surrender; would poison every p50.
+    #   SKIPPED_QUEUE  -- not the corpus queue. Discovery filters server-side,
+    #                     so this is defence in depth against a misconfigured
+    #                     QUEUE_ID or a future write path (Phase 3 viewers).
     op.execute(
         """
         CREATE TABLE crawl_queue (

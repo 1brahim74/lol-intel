@@ -277,9 +277,15 @@ Save **3 real timelines** into `tests/fixtures/` — **one per band**, which is 
 
 **Acceptance:** three JSON files committed. Note that P2-3 forbids persisting timeline blobs in the database — these fixtures are the only raw timelines you will ever keep, and that is intentional.
 
-**Status: ⬜ outstanding — blocked on a live key.** `tests/fixtures/` holds only its README;
-no timeline JSON has been captured. This is off the critical path but **must land before Phase 2
-writes any parser**, or the parser defines the test instead of the test defining the parser.
+**Status: ✅ complete** — three real timelines captured 2026-09-09, in
+[`tests/fixtures/`](tests/fixtures/) (`index.json` records what each contains):
+  - LOW  `EUW1_7963243107` — outer turret at 10:52, 6 ITEM_UNDOs
+  - MID  `EUW1_7969134794` — outer turret at 10:08, 2 ITEM_UNDOs
+  - HIGH `EUW1_7969390917` — no early turret in the candidates checked, 2 ITEM_UNDOs
+
+The "at least one early outer turret" requirement is satisfied (LOW + MID); HIGH's fixture is
+otherwise valid but does not exercise that path. If P2-3's `laning_end_s` parser needs a second
+HIGH-band early-turret case, capture one more before writing it.
 
 ---
 

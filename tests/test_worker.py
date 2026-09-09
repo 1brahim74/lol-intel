@@ -24,6 +24,7 @@ from lol_intel.crawler.worker import (
     DONE,
     FAILED,
     MIN_DURATION_S,
+    SKIPPED_QUEUE,
     SKIPPED_ROLES,
     SKIPPED_SHORT,
     InMemoryMatchStore,
@@ -529,3 +530,65 @@ class TestRunOnce:
 
         assert report.counts == {DONE: 1, SKIPPED_ROLES: 1}
         assert report.skip_rate() == 0.5
+
+
+class TestQueueValidation:
+    """Defence in depth on the value that defines what the corpus is.
+
+    Discovery filters `?queue=420` server-side, so this never fires in normal
+    operation. It exists because the guarantee otherwise rests entirely on
+    discovery being the only writer -- and a mistyped QUEUE_ID, or Phase 3's
+    on-demand viewer lookups writing into these same tables, would let normals
+    or ARAM into the baselines while looking like ordinary data.
+    """
+
+    def test_a_foreign_queue_is_skipped(self):
+        with pytest.raises(MatchParseError) as exc:
+            build_rows(summary(queueId=450), QUEUED, expected_queue_id=420)
+        assert exc.value.status == SKIPPED_QUEUE
+
+    def test_the_corpus_queue_passes(self):
+        match, rows = build_rows(summary(queueId=420), QUEUED, expected_queue_id=420)
+
+        assert match.queue_id == 420
+        assert len(rows) == 4
+
+    def test_unchecked_by_default_so_the_parser_stays_usable_alone(self):
+        """build_rows is also the Phase 2 entry point; it must not assume a
+        corpus queue unless the caller says so."""
+        match, _ = build_rows(summary(queueId=440), QUEUED)
+
+        assert match.queue_id == 440
+
+    def test_a_skipped_queue_writes_nothing(self):
+        store = InMemoryMatchStore()
+        client = make_client(ok(summary(queueId=430)))
+
+        status = ingest_match(client, EUW, QUEUED, store, expected_queue_id=420)
+
+        assert status == SKIPPED_QUEUE
+        assert store.matches == {}
+
+    def test_run_once_marks_the_row_rather_than_leaving_it_pending(self):
+        queue = InMemoryQueueStore([QueuedMatch("EUW1_1", "euw1", "HIGH")])
+        client = make_client(ok(summary(queueId=450)))
+
+        report = run_once(
+            client, REGIONS, queue, InMemoryMatchStore(),
+            limit=10, expected_queue_id=420,
+        )
+
+        assert report.counts == {SKIPPED_QUEUE: 1}
+        assert "PENDING" not in queue.counts()
+
+    def test_skip_rate_counts_queue_skips(self):
+        report = run_once(
+            make_client(ok(summary(queueId=450))),
+            REGIONS,
+            InMemoryQueueStore([QueuedMatch("EUW1_1", "euw1", "HIGH")]),
+            InMemoryMatchStore(),
+            limit=10,
+            expected_queue_id=420,
+        )
+
+        assert report.skip_rate() == 1.0

@@ -68,6 +68,7 @@ DONE = "DONE"
 FAILED = "FAILED"
 SKIPPED_ROLES = "SKIPPED_ROLES"
 SKIPPED_SHORT = "SKIPPED_SHORT"
+SKIPPED_QUEUE = "SKIPPED_QUEUE"
 
 
 class MatchParseError(ValueError):
@@ -222,7 +223,10 @@ class IngestReport:
     def skip_rate(self) -> float:
         if not self.total:
             return 0.0
-        skipped = self.counts.get(SKIPPED_ROLES, 0) + self.counts.get(SKIPPED_SHORT, 0)
+        skipped = sum(
+            self.counts.get(s, 0)
+            for s in (SKIPPED_ROLES, SKIPPED_SHORT, SKIPPED_QUEUE)
+        )
         return skipped / self.total
 
 
@@ -349,15 +353,37 @@ def select_laners(participants: Sequence[dict[str, Any]]) -> dict[tuple[int, str
 
 
 def build_rows(
-    body: dict[str, Any], queued: QueuedMatch
+    body: dict[str, Any],
+    queued: QueuedMatch,
+    *,
+    expected_queue_id: int | None = None,
 ) -> tuple[MatchRow, list[LaneMatchupRow]]:
     """Turn one match summary into the rows it becomes.
 
     Pure: no client, no store, no clock. Every rule the plan states about what
     is ingestable is enforced here and testable from a JSON blob alone.
+
+    `expected_queue_id` is checked against the match's own `info.queueId` when
+    given. Discovery already filters server-side (`?queue=420`), so in normal
+    operation this never fires -- it is defence in depth on the single value
+    that defines what the corpus *is*.
+
+    It is worth the four lines because the guarantee currently rests entirely on
+    discovery being the only writer, and two things erode that: a mistyped
+    QUEUE_ID would silently redirect the whole crawl, and Phase 3 adds a second
+    write path (on-demand viewer lookups) into these same tables. A normal game
+    has completely different laning behaviour, so a leak would skew every
+    baseline while looking like ordinary data.
     """
     info = body.get("info") or {}
     participants = info.get("participants") or []
+
+    queue_id = int(info.get("queueId", 0) or 0)
+    if expected_queue_id is not None and queue_id != expected_queue_id:
+        raise MatchParseError(
+            SKIPPED_QUEUE,
+            f"queueId {queue_id} is not the corpus queue {expected_queue_id}",
+        )
 
     duration = duration_seconds(info)
     if duration < MIN_DURATION_S:
@@ -375,7 +401,7 @@ def build_rows(
     match = MatchRow(
         match_id=queued.match_id,
         platform=queued.platform,
-        queue_id=int(info.get("queueId", 0) or 0),
+        queue_id=queue_id,
         patch=patch,
         band=queued.band,
         game_start=datetime.fromtimestamp(started_ms / 1000, tz=timezone.utc),
@@ -426,6 +452,8 @@ def ingest_match(
     region: CorpusRegion,
     queued: QueuedMatch,
     store: MatchStore,
+    *,
+    expected_queue_id: int | None = None,
 ) -> str:
     """Fetch, parse and persist one match. Returns the crawl_queue status.
 
@@ -450,7 +478,9 @@ def ingest_match(
         return FAILED
 
     try:
-        match, matchups = build_rows(body, queued)
+        match, matchups = build_rows(
+            body, queued, expected_queue_id=expected_queue_id
+        )
     except MatchParseError as exc:
         return exc.status
 
@@ -465,6 +495,7 @@ def run_once(
     store: MatchStore,
     *,
     limit: int = 100,
+    expected_queue_id: int | None = None,
 ) -> IngestReport:
     """Drain up to `limit` PENDING rows. Returns what happened to each.
 
@@ -481,7 +512,10 @@ def run_once(
             queue.mark(queued.match_id, FAILED)
             report.record(FAILED)
             continue
-        status = ingest_match(client, region, queued, store)
+        status = ingest_match(
+            client, region, queued, store,
+            expected_queue_id=expected_queue_id,
+        )
         queue.mark(queued.match_id, status)
         report.record(status)
     return report

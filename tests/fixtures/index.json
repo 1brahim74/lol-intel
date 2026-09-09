@@ -1,0 +1,37 @@
+{
+  "HIGH": {
+    "match_id": "EUW1_7969390917",
+    "file": "timeline_HIGH_EUW1_7969390917.json",
+    "frames": 8,
+    "events": 236,
+    "item_undos": 2,
+    "outer_turrets_s": [],
+    "first_outer_turret_s": null,
+    "duration_s": 412
+  },
+  "LOW": {
+    "match_id": "EUW1_7963243107",
+    "file": "timeline_LOW_EUW1_7963243107.json",
+    "frames": 14,
+    "events": 424,
+    "item_undos": 6,
+    "outer_turrets_s": [
+      652,
+      681
+    ],
+    "first_outer_turret_s": 652,
+    "duration_s": 729
+  },
+  "MID": {
+    "match_id": "EUW1_7969134794",
+    "file": "timeline_MID_EUW1_7969134794.json",
+    "frames": 12,
+    "events": 371,
+    "item_undos": 2,
+    "outer_turrets_s": [
+      608
+    ],
+    "first_outer_turret_s": 608,
+    "duration_s": 642
+  }
+}

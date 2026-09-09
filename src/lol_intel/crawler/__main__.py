@@ -192,7 +192,15 @@ def run_forever(settings: Settings) -> int:
         while ingested < WORK_BATCH and not _stopping:
             started = time.monotonic()
             report = run_once(
-                client, region_map, queue_store, match_store, limit=CLAIM_SIZE
+                client,
+                region_map,
+                queue_store,
+                match_store,
+                limit=CLAIM_SIZE,
+                # Discovery already filters ?queue=420 server-side, so this
+                # never fires in normal operation. It is the backstop on the one
+                # value that defines what the corpus is.
+                expected_queue_id=settings.queue_id,
             )
             if report.total == 0:
                 break
