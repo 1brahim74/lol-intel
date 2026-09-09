@@ -98,8 +98,11 @@ SKIPPED_ROLES = "SKIPPED_ROLES"
 SKIPPED_SHORT = "SKIPPED_SHORT"
 SKIPPED_QUEUE = "SKIPPED_QUEUE"
 
-# Statuses requeue_failed() will ever assign FAILED rows -- used only to keep
-# the sweep and its tests honest about the vocabulary.
+# Every status FAILED can transition to (DEAD, via requeue_failed()) plus
+# every status a FAILED row must never be confused with. Consumed directly by
+# tests/test_db_stores.py's SQL-shape check, so a status added here without
+# updating REQUEUE_TRANSIENT/GIVE_UP_ON_TRANSIENT's WHERE clauses fails that
+# test instead of shipping a query that silently retries a permanent failure.
 TERMINAL_FAILURE_STATUSES = (NOT_FOUND, BAD_REQUEST, MALFORMED, NO_REGION, DEAD)
 
 

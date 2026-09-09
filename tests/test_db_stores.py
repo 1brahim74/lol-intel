@@ -23,20 +23,24 @@ import pytest
 
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.seeders import SeededPlayer
-from lol_intel.crawler.worker import LaneMatchupRow, MatchRow
+from lol_intel.crawler.worker import DEAD, TERMINAL_FAILURE_STATUSES, LaneMatchupRow, MatchRow
+from lol_intel.crawler.timeline import TimelineRows
 from lol_intel.db.stores import (
     CLAIM_PENDING,
     GIVE_UP_ON_TRANSIENT,
+    INSERT_LANE_EVENT,
     INSERT_MATCH,
     INSERT_MATCHUP,
     INSERT_QUEUED,
     MARK_STATUS,
     REQUEUE_TRANSIENT,
+    UPDATE_LANING_END,
     UPSERT_PLAYER,
     PgMatchQueue,
     PgMatchStore,
     PgPlayerStore,
     PgQueueStore,
+    PgTimelineStore,
     normalise_dsn,
 )
 
@@ -62,6 +66,8 @@ class FakeCursor:
     def executemany(self, sql, seq):
         for params in seq:
             self._conn.statements.append((sql, params))
+        if self._conn.raise_on_execute:
+            raise RuntimeError("boom")
         self.rowcount = len(seq)
 
     def fetchall(self):
@@ -217,6 +223,15 @@ class TestResumabilityClauses:
         """Postgres forbids FOR UPDATE alongside window functions. Safe only
         because re-ingest writes nothing new and replicas are pinned to 1."""
         assert "FOR UPDATE" not in CLAIM_PENDING
+
+    def test_claim_never_steals_a_promoted_corpus_b_row(self):
+        """Regression (S2-C/D): ENQUEUE_CORPUS_B flips a finished match to
+        corpus='B', status='PENDING' for claim_pending_corpus() to pick up.
+        Without this filter, the Corpus A drain's own claim_pending() --
+        status='PENDING' with no corpus filter -- would claim that same row
+        right back, re-fetch it through the summary endpoint instead of the
+        timeline, mark it DONE again, and silently steal it from Corpus B."""
+        assert "corpus = 'A'" in CLAIM_PENDING
 
 
 # -------------------------------------------------------- column/param drift --
@@ -407,9 +422,15 @@ class TestRequeueFailed:
     match would spin through PENDING forever."""
 
     def test_both_statements_filter_on_failed_only(self):
+        """Sourced from worker.TERMINAL_FAILURE_STATUSES rather than a
+        hardcoded list, so a status added there without updating this SQL's
+        WHERE clause fails this test instead of shipping silently -- that is
+        the actual safety net the constant's docstring claims to provide."""
         for sql in (REQUEUE_TRANSIENT, GIVE_UP_ON_TRANSIENT):
             assert "status = 'FAILED'" in sql
-            for terminal in ("NOT_FOUND", "BAD_REQUEST", "MALFORMED", "NO_REGION"):
+            for terminal in TERMINAL_FAILURE_STATUSES:
+                if terminal == DEAD:
+                    continue  # DEAD is this sweep's own output, not an input
                 assert terminal not in sql
 
     def test_requeue_moves_attempts_under_the_cap_to_pending(self):
@@ -447,3 +468,71 @@ class TestRequeueFailed:
         conn = FakeConn(row_sequence=[[], []])
 
         assert PgQueueStore(conn).requeue_failed(3) == {"requeued": 0, "dead": 0}
+
+
+class TestTimelineStore:
+    """PgTimelineStore -- the Corpus B persistence adapter."""
+
+    def test_save_timeline_uses_rows_match_id_even_with_no_frames_or_items(self):
+        """Regression: match_id used to be derived from frames[0] or
+        item_events[0] at the point of use, which IndexErrors the moment both
+        are empty -- a real case, since laning_end_s is computed
+        unconditionally from the laner map regardless of whether any frame or
+        item actually matched it."""
+        conn = FakeConn()
+        rows = TimelineRows(
+            match_id="EUW1_1",
+            frames=(),
+            item_events=(),
+            lane_events=(),
+            laning_end_s={1: 652, 3: 840},
+        )
+
+        PgTimelineStore(conn).save_timeline(rows)  # must not raise
+
+        params = conn.params_for(UPDATE_LANING_END)
+        assert set(params) == {(652, "EUW1_1", 1), (840, "EUW1_1", 3)}
+        assert conn.commits == 1
+
+    def test_a_failed_save_rolls_back_and_reraises(self):
+        conn = FakeConn()
+        conn.raise_on_execute = True
+        rows = TimelineRows(
+            match_id="EUW1_1", frames=(), item_events=(), lane_events=(),
+            laning_end_s={1: 100},
+        )
+
+        with pytest.raises(RuntimeError):
+            PgTimelineStore(conn).save_timeline(rows)
+
+        assert conn.rollbacks == 1
+        assert conn.commits == 0
+
+    def test_lane_event_payload_is_wrapped_for_jsonb(self):
+        """psycopg3 has no default adapter for a plain dict against a JSONB
+        column -- passed bare, the first non-empty lane_events batch would
+        raise 'cannot adapt type dict' at the real database boundary, a
+        failure no in-memory double can otherwise catch. Skipped, not failed,
+        where psycopg isn't installed (this project's own local venv is
+        deliberately partial -- see lol-intel-local-dev-setup)."""
+        psycopg = pytest.importorskip("psycopg")
+        from psycopg.types.json import Jsonb
+
+        from lol_intel.crawler.timeline import LaneEventRow
+
+        conn = FakeConn()
+        row = LaneEventRow(
+            match_id="EUW1_1", ts_ms=1000, event_type="WARD_PLACED",
+            actor_id=1, victim_id=None, pos_x=100, pos_y=200,
+            payload={"wardType": "YELLOW_TRINKET"},
+        )
+        rows = TimelineRows(
+            match_id="EUW1_1", frames=(), item_events=(), lane_events=(row,),
+            laning_end_s={},
+        )
+
+        PgTimelineStore(conn).save_timeline(rows)
+
+        [params] = conn.params_for(INSERT_LANE_EVENT)
+        payload_param = params[-1]
+        assert isinstance(payload_param, Jsonb)

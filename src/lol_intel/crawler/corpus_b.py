@@ -1,17 +1,30 @@
-"""Corpus B timeline worker."""
+"""Corpus B timeline worker.
+
+Deliberately mirrors worker.py's ingest_match()/run_once() shape -- same
+per-status vocabulary (imported, not re-declared), same "claim a batch, try
+each row, mark it exactly once" structure -- because this is the second
+worker doing the same kind of job (fetch, parse, persist, mark) against the
+same queue, and a second, slightly-different vocabulary for the same
+underlying conditions is exactly what makes a status column untrustworthy.
+"""
 
 from __future__ import annotations
 
 from typing import Any, Mapping, Protocol, Sequence
 
+from lol_intel.config import CorpusRegion
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.timeline import TimelineRows, parse_timeline
-from lol_intel.riot.client import RiotClient, RiotNotFound, RiotUnavailable
+from lol_intel.crawler.worker import (
+    BAD_REQUEST,
+    DONE,
+    FAILED,
+    NOT_FOUND,
+    SKIPPED_ROLES,
+)
+from lol_intel.riot.client import RiotBadRequest, RiotClient, RiotNotFound, RiotUnavailable
 
 CORPUS_B = "B"
-DONE = "DONE"
-FAILED = "FAILED"
-SKIPPED_QUEUE = "SKIPPED_QUEUE"
 
 
 class CorpusBQueue(Protocol):
@@ -28,15 +41,17 @@ class TimelineFetcher(Protocol):
     def get(self, *, region: str, method: str, url: str) -> Any: ...
 
 
-def timeline_url(match_id: str) -> str:
-    return f"https://{{route}}.api.riotgames.com/lol/match/v5/matches/{match_id}/timeline"
-
-
-def fetch_timeline(client: TimelineFetcher, route: str, match_id: str) -> Mapping[str, Any]:
+def fetch_timeline(
+    client: TimelineFetcher, region: CorpusRegion, match_id: str
+) -> Mapping[str, Any]:
+    """match-v5 lives on the regional route, same distinction ingest_match()
+    makes for the summary fetch -- reusing CorpusRegion rather than a bare
+    platform->route string map is what keeps that distinction load-bearing
+    here instead of re-derivable-wrong."""
     return client.get(
-        region=route,
-        method="match-v5.timeline",
-        url=timeline_url(match_id).format(route=route),
+        region=region.route,
+        method="match-v5.getTimeline",
+        url=f"{region.route_host()}/lol/match/v5/matches/{match_id}/timeline",
     )
 
 
@@ -44,23 +59,52 @@ def process_batch(
     client: TimelineFetcher,
     queue: CorpusBQueue,
     store: TimelineStore,
-    routes: Mapping[str, str],
+    regions: Mapping[str, CorpusRegion],
     limit: int = 20,
 ) -> int:
-    """Fetch, parse, persist, and mark one round-robin Corpus B batch."""
+    """Fetch, parse, persist, and mark one round-robin Corpus B batch.
+
+    Status handling mirrors ingest_match() exactly: NOT_FOUND and BAD_REQUEST
+    are permanent and must never be retried, FAILED is the transient bucket
+    requeue_failed() (S2-A) already sweeps, and a body that isn't a dict is
+    treated the same way -- retryable, not a crash.
+    """
     completed = 0
     for queued in queue.claim_pending_corpus(CORPUS_B, limit):
+        region = regions.get(queued.platform)
+        if region is None:
+            # Same condition ingest_match()'s run_once() guards against: a
+            # platform no longer in corpus config. Permanent, not FAILED.
+            queue.mark(queued.match_id, BAD_REQUEST)
+            continue
         try:
-            timeline = fetch_timeline(client, routes[queued.platform], queued.match_id)
-            laners = store.laners(queued.match_id)
-            if len(laners) != 4:
-                queue.mark(queued.match_id, SKIPPED_QUEUE)
-                continue
-            store.save_timeline(parse_timeline(timeline, laners))
-            queue.mark(queued.match_id, DONE)
-            completed += 1
+            timeline = fetch_timeline(client, region, queued.match_id)
         except RiotNotFound:
-            queue.mark(queued.match_id, SKIPPED_QUEUE)
+            queue.mark(queued.match_id, NOT_FOUND)
+            continue
         except RiotUnavailable:
             queue.mark(queued.match_id, FAILED)
+            continue
+        except RiotBadRequest:
+            queue.mark(queued.match_id, BAD_REQUEST)
+            continue
+
+        if not isinstance(timeline, Mapping):
+            queue.mark(queued.match_id, FAILED)
+            continue
+
+        laners = store.laners(queued.match_id)
+        if len(laners) != 4:
+            # Corpus A's ingest_match() already enforced exactly four laners
+            # before this match could reach DONE; landing here means the
+            # data disagrees with itself, not that the match is unusable in
+            # the ordinary SKIPPED_ROLES sense -- but it is the same failure
+            # this project already has a name for, so it gets that name
+            # rather than a new one.
+            queue.mark(queued.match_id, SKIPPED_ROLES)
+            continue
+
+        store.save_timeline(parse_timeline(timeline, laners))
+        queue.mark(queued.match_id, DONE)
+        completed += 1
     return completed

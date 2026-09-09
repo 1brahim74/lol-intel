@@ -30,6 +30,12 @@ in a bounded batch:
     itself round-robins across slices (see `CLAIM_PENDING`). Both halves are
     needed: balanced supply through a FIFO drain comes out unbalanced, and a
     balanced drain over starved slices has nothing to be fair about.
+  * **Corpus B runs last each cycle (S2-C/D).** Matches Corpus A finished are
+    promoted (`corpus = 'B'`, `status = 'PENDING'`) and drained in their own
+    smaller batch -- a timeline is a second request per match on top of the
+    summary Corpus A already paid for, so it halves throughput at the same
+    rate ceiling. It never blocks Corpus A's own drain from getting its share
+    of the cycle first.
 
 Exit codes carry meaning, because a crawler that dies quietly is the failure
 mode section 1.1 says is unrecoverable:
@@ -49,6 +55,7 @@ from itertools import islice
 from types import FrameType
 
 from lol_intel.config import Settings, get_settings
+from lol_intel.crawler.corpus_b import process_batch as process_corpus_b_batch
 from lol_intel.crawler.discovery import discover
 from lol_intel.crawler.seeders import seed_band, seed_high, slice_sources
 from lol_intel.crawler.worker import MAX_ATTEMPTS, run_once
@@ -57,6 +64,7 @@ from lol_intel.db import (
     PgMatchStore,
     PgPlayerStore,
     PgQueueStore,
+    PgTimelineStore,
     connect,
 )
 from lol_intel.riot.client import HttpxTransport, RiotClient, RiotKeyError
@@ -88,6 +96,16 @@ MIN_SLICE_DEPTH = 150
 # a deep queue starving the seeders.
 WORK_BATCH = 300
 CLAIM_SIZE = 50
+
+# Corpus B costs two requests per match (summary already paid for by Corpus A,
+# plus a second fetch for the timeline itself), so it halves throughput at the
+# same rate ceiling -- deliberately drained in a smaller batch than Corpus A so
+# one cycle's Corpus B work cannot starve Corpus A's own drain of its share of
+# the cycle. Tune these down further once disk growth is actually measured
+# (SPRINT_2_PLAN.md S3.1) -- naive full-timeline storage was projected to fill
+# the droplet's free disk in days, not the week the exit gate needs.
+CORPUS_B_WORK_BATCH = 100
+CORPUS_B_CLAIM_SIZE = 20
 
 # Breather when there is genuinely nothing to do -- the ladder is exhausted and
 # the queue is empty. Rare; if it happens constantly, seeding is broken.
@@ -140,6 +158,7 @@ def run_forever(settings: Settings) -> int:
     match_queue = PgMatchQueue(conn)
     queue_store = PgQueueStore(conn)
     match_store = PgMatchStore(conn)
+    timeline_store = PgTimelineStore(conn)
 
     client = build_client(settings)
     # One independent iterator per slice, so a starved slice can be topped up
@@ -249,7 +268,30 @@ def run_forever(settings: Settings) -> int:
             flush=True,
         )
 
-        if not starved and ingested == 0:
+        # -- corpus B: promote finished Corpus A matches, then drain a batch --
+        # (S2-C/D). Promotion is one UPDATE matching only newly-DONE Corpus A
+        # rows (ENQUEUE_CORPUS_B flips corpus to 'B' as part of the same
+        # statement, so a row is only ever picked up here once). The drain
+        # mirrors Corpus A's shape exactly, at a smaller batch size -- each
+        # match costs a second request here, so it halves throughput at the
+        # same rate ceiling.
+        promoted = queue_store.enqueue_corpus_b()
+        b_done = 0
+        while b_done < CORPUS_B_WORK_BATCH and not _stopping:
+            done = process_corpus_b_batch(
+                client, queue_store, timeline_store, region_map,
+                limit=CORPUS_B_CLAIM_SIZE,
+            )
+            if done == 0:
+                break
+            b_done += done
+        if promoted or b_done:
+            print(
+                f"[crawler] corpus B: promoted={promoted} done={b_done}",
+                flush=True,
+            )
+
+        if not starved and ingested == 0 and not promoted and b_done == 0:
             time.sleep(IDLE_SECONDS)
 
     conn.close()

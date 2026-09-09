@@ -1,9 +1,19 @@
 import json
 from pathlib import Path
 
-from lol_intel.crawler.corpus_b import DONE, FAILED, SKIPPED_QUEUE, process_batch
+from lol_intel.config import CorpusRegion
+from lol_intel.crawler.corpus_b import (
+    BAD_REQUEST,
+    DONE,
+    FAILED,
+    NOT_FOUND,
+    SKIPPED_ROLES,
+    process_batch,
+)
 from lol_intel.crawler.discovery import QueuedMatch
-from lol_intel.riot.client import RiotNotFound, RiotUnavailable
+from lol_intel.riot.client import RiotBadRequest, RiotNotFound, RiotUnavailable
+
+EUW = {"euw1": CorpusRegion(platform="euw1", route="europe")}
 
 
 class Queue:
@@ -51,18 +61,62 @@ def queued():
 
 def test_process_batch_fetches_parses_and_marks_done():
     queue, store = Queue([queued()]), Store()
-    assert process_batch(Client(fixture()), queue, store, {"euw1": "europe"}) == 1
+    assert process_batch(Client(fixture()), queue, store, EUW) == 1
     assert queue.marked == [(queued().match_id, DONE)]
     assert store.saved
 
 
-def test_not_found_is_not_retried():
+def test_not_found_is_permanent_not_a_generic_skip():
+    """Must be NOT_FOUND, not SKIPPED_QUEUE -- that name already means
+    something else in worker.py (a non-ranked match), and requeue_failed()
+    (S2-A) only ever sweeps FAILED, so whatever name a 404 gets here has to
+    read unambiguously as "past retention, permanent" to anyone looking at
+    the queue, the same way ingest_match()'s NOT_FOUND does."""
     queue, store = Queue([queued()]), Store()
-    assert process_batch(Client(error=RiotNotFound()), queue, store, {"euw1": "europe"}) == 0
-    assert queue.marked == [(queued().match_id, SKIPPED_QUEUE)]
+    assert process_batch(Client(error=RiotNotFound()), queue, store, EUW) == 0
+    assert queue.marked == [(queued().match_id, NOT_FOUND)]
 
 
 def test_unavailable_is_failed():
     queue, store = Queue([queued()]), Store()
-    process_batch(Client(error=RiotUnavailable()), queue, store, {"euw1": "europe"})
+    process_batch(Client(error=RiotUnavailable()), queue, store, EUW)
     assert queue.marked == [(queued().match_id, FAILED)]
+
+
+def test_bad_request_is_not_retried():
+    """4xx that is our fault. Landing this on FAILED would have
+    requeue_failed() retry a bug rather than a transient outage."""
+    queue, store = Queue([queued()]), Store()
+    process_batch(Client(error=RiotBadRequest()), queue, store, EUW)
+    assert queue.marked == [(queued().match_id, BAD_REQUEST)]
+
+
+def test_a_platform_with_no_configured_region_is_permanent_not_failed():
+    """Mirrors run_once()'s NO_REGION handling in worker.py -- this is a
+    config-level condition, not a network blip, so retrying it via
+    requeue_failed() would spend the whole sweep on rows that can never
+    succeed without a redeploy."""
+    queue, store = Queue([queued()]), Store()
+    process_batch(Client(fixture()), queue, store, {})  # no "euw1" entry
+    assert queue.marked == [(queued().match_id, BAD_REQUEST)]
+
+
+def test_a_non_dict_body_is_retried_not_crashed():
+    queue, store = Queue([queued()]), Store()
+    process_batch(Client(body=None), queue, store, EUW)
+    assert queue.marked == [(queued().match_id, FAILED)]
+
+
+def test_a_mismatched_laner_count_is_skipped_not_saved():
+    """Corpus A's ingest_match() already enforced exactly four laners before
+    this match could reach DONE; a different count here means the data
+    disagrees with itself, and it must not be silently saved anyway."""
+
+    class BadStore(Store):
+        def laners(self, match_id):
+            return {1: "TOP", 2: "MIDDLE"}  # only two, not four
+
+    queue, store = Queue([queued()]), BadStore()
+    process_batch(Client(fixture()), queue, store, EUW)
+    assert queue.marked == [(queued().match_id, SKIPPED_ROLES)]
+    assert store.saved == []

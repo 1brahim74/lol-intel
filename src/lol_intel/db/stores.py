@@ -135,13 +135,21 @@ ON CONFLICT (match_id) DO NOTHING
 # makes concurrent claims safe is that re-ingesting a match writes nothing new
 # (see the ON CONFLICT clauses below) plus compose pinning replicas to 1.
 # Raising the replica count needs a real status transition, which this never was.
+#
+# corpus = 'A' is load bearing, not incidental (S2-C/D): ENQUEUE_CORPUS_B
+# flips a finished Corpus A row to corpus='B', status='PENDING' so Corpus B's
+# own claim_pending_corpus() can pick it up. Without this filter, this query
+# -- which is exactly what the Corpus A drain in run_once() calls -- would
+# claim that same PENDING row right back, re-fetch it through the match-v5
+# *summary* endpoint (not the timeline), mark it DONE, and silently steal it
+# from Corpus B before claim_pending_corpus('B', ...) ever saw it.
 CLAIM_PENDING = """
 WITH ranked AS (
     SELECT match_id, platform, band, corpus,
            row_number() OVER (PARTITION BY platform, band
                               ORDER BY updated_at) AS rn
     FROM crawl_queue
-    WHERE status = 'PENDING'
+    WHERE status = 'PENDING' AND corpus = 'A'
 )
 SELECT match_id, platform, band::text, corpus
 FROM ranked
@@ -276,14 +284,24 @@ class PgQueueStore:
         get to override that; it only ever reads FAILED rows.
 
         Two statements in one transaction rather than one CASE expression, so
-        each half stays independently readable and testable.
+        each half stays independently readable and testable. Wrapped in
+        try/except+rollback like PgMatchStore.save() -- `conn` here is held
+        for the crawler's entire lifetime (opened once in run_forever()), so
+        an uncaught exception between these two statements would otherwise
+        leave it in Postgres's aborted-transaction state, silently failing
+        every later call (mark(), claim_pending(), the next sweep) until the
+        process is restarted.
         """
-        with self._conn.cursor() as cur:
-            cur.execute(REQUEUE_TRANSIENT, (max_attempts,))
-            requeued = len(cur.fetchall())
-            cur.execute(GIVE_UP_ON_TRANSIENT, (max_attempts,))
-            dead = len(cur.fetchall())
-        self._conn.commit()
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(REQUEUE_TRANSIENT, (max_attempts,))
+                requeued = len(cur.fetchall())
+                cur.execute(GIVE_UP_ON_TRANSIENT, (max_attempts,))
+                dead = len(cur.fetchall())
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
         return {"requeued": requeued, "dead": dead}
 
 
@@ -399,6 +417,29 @@ class PgTimelineStore:
             return {int(row[0]): row[1] for row in cur.fetchall()}
 
     def save_timeline(self, rows: Any) -> None:
+        # payload is JSONB, and psycopg3 -- unlike psycopg2 -- has no default
+        # adapter for a plain dict: passed bare, this raises "cannot adapt
+        # type 'dict'" on the very first non-empty lane_events batch. The same
+        # class of gotcha already documented below for perk_ids/final_items
+        # (list vs tuple), just for JSON instead of arrays.
+        #
+        # The import is gated on there being a row to wrap, not merely lazy --
+        # matching connect()'s own discipline of not requiring psycopg to be
+        # installed just to import this module, extended here to not even
+        # require it at call time when a match's timeline has no lane events
+        # for the four laners (a real, if uncommon, case).
+        lane_event_params: list[tuple]
+        if rows.lane_events:
+            from psycopg.types.json import Jsonb
+
+            lane_event_params = [
+                (r.match_id, r.ts_ms, r.event_type, r.actor_id, r.victim_id,
+                 r.pos_x, r.pos_y, Jsonb(r.payload))
+                for r in rows.lane_events
+            ]
+        else:
+            lane_event_params = []
+
         try:
             with self._conn.cursor() as cur:
                 cur.executemany(INSERT_TIMELINE_FRAME, [
@@ -408,13 +449,15 @@ class PgTimelineStore:
                 cur.executemany(INSERT_ITEM_EVENT, [
                     (r.match_id, r.participant_id, r.ts_ms, r.item_id) for r in rows.item_events
                 ])
-                cur.executemany(INSERT_LANE_EVENT, [
-                    (r.match_id, r.ts_ms, r.event_type, r.actor_id, r.victim_id,
-                     r.pos_x, r.pos_y, r.payload) for r in rows.lane_events
-                ])
-                match_id = rows.frames[0].match_id if rows.frames else rows.item_events[0].match_id
+                cur.executemany(INSERT_LANE_EVENT, lane_event_params)
+                # rows.match_id is carried on TimelineRows itself, not derived
+                # from frames[0]/item_events[0] -- a match with empty frames
+                # and empty item rows (laner ids that matched nothing in this
+                # particular timeline) still has laning_end_s to write, and
+                # deriving match_id from either collection would IndexError
+                # on exactly that case.
                 cur.executemany(UPDATE_LANING_END, [
-                    (end_s, match_id, participant_id)
+                    (end_s, rows.match_id, participant_id)
                     for participant_id, end_s in rows.laning_end_s.items()
                 ])
             self._conn.commit()
