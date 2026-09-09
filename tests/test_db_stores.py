@@ -536,3 +536,36 @@ class TestTimelineStore:
         [params] = conn.params_for(INSERT_LANE_EVENT)
         payload_param = params[-1]
         assert isinstance(payload_param, Jsonb)
+
+
+class TestCorpusScopingOfQueueQueries:
+    """Whether a crawl_queue query filters by corpus depends on the question it
+    answers -- not on a blanket rule. Both directions are asserted here,
+    because getting either one backwards is silent.
+
+    Regression: PENDING_BY_SLICE originally had no corpus filter. With Corpus A
+    drained to 0 PENDING and 25,513 Corpus B rows waiting, it reported 4,000+
+    per slice, so every slice looked far above MIN_SLICE_DEPTH and the crawler
+    seeded and discovered nothing while it backfilled. That trades away
+    unrecoverable work (new current-patch matches, section 1.1) to do
+    recoverable work (timelines for matches already stored).
+    """
+
+    def test_pending_by_slice_counts_only_corpus_a(self):
+        """It exists to answer 'does Corpus A need more discovery?'."""
+        from lol_intel.db.stores import PENDING_BY_SLICE
+
+        assert "corpus = 'A'" in PENDING_BY_SLICE
+        assert "status = 'PENDING'" in PENDING_BY_SLICE
+
+    def test_requeue_queries_are_deliberately_corpus_agnostic(self):
+        """A transiently failed Corpus B row deserves its retry exactly as much
+        as an A row. Adding a corpus filter here would silently strand every
+        failed Corpus B match."""
+        for sql in (REQUEUE_TRANSIENT, GIVE_UP_ON_TRANSIENT):
+            assert "corpus" not in sql.lower()
+
+    def test_mark_status_is_keyed_on_the_primary_key(self):
+        """match_id is unique across both corpora, so corpus is irrelevant."""
+        assert "WHERE match_id = %s" in MARK_STATUS
+        assert "corpus" not in MARK_STATUS.lower()

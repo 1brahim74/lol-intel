@@ -166,10 +166,29 @@ WHERE match_id = %s
 # How much undrained work each slice has left. Seeding uses this to decide where
 # to spend its next requests: a slice at zero cannot be round-robined into, so
 # without this the drain quietly reverts to whichever band is most productive.
+#
+# corpus = 'A' is load bearing here for a different reason than in
+# CLAIM_PENDING. This query answers exactly one question -- "does Corpus A need
+# more matches discovered?" -- and Corpus B rows are not an answer to it.
+#
+# Without the filter, the Corpus B backlog masks an empty Corpus A queue:
+# observed live with Corpus A at 0 PENDING and Corpus B at 25,513, this
+# reported 4,000+ per slice, every slice looked far above MIN_SLICE_DEPTH, and
+# the crawler seeded and discovered *nothing* for as long as the backfill took
+# (~17 hours at 100 matches/cycle). That inverts the project's own priority:
+# section 1.1 says un-crawled current-patch games are gone permanently, while a
+# Corpus B backfill is of matches already safely stored, whose timelines stay
+# fetchable. Stalling new collection to do recoverable work is the one trade
+# this crawler must never make.
+#
+# Note the requeue queries below deliberately do NOT filter by corpus: a
+# transiently failed Corpus B row deserves its retry exactly as much as an A
+# row does. "Filter by corpus" is not a blanket rule -- it depends on the
+# question the query is answering.
 PENDING_BY_SLICE = """
 SELECT platform, band::text, count(*)
 FROM crawl_queue
-WHERE status = 'PENDING'
+WHERE status = 'PENDING' AND corpus = 'A'
 GROUP BY platform, band
 """
 
