@@ -21,9 +21,15 @@ import pytest
 from lol_intel.config import CorpusRegion
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.worker import (
+    BAD_REQUEST,
+    DEAD,
     DONE,
     FAILED,
+    MALFORMED,
+    MAX_ATTEMPTS,
     MIN_DURATION_S,
+    NO_REGION,
+    NOT_FOUND,
     SKIPPED_QUEUE,
     SKIPPED_ROLES,
     SKIPPED_SHORT,
@@ -167,7 +173,15 @@ class TestPatch:
         would not be noticed until Phase 5."""
         with pytest.raises(MatchParseError) as exc:
             patch_of("26")
-        assert exc.value.status == FAILED
+        assert exc.value.status == MALFORMED
+
+    def test_unparseable_version_is_not_retryable(self):
+        """A re-fetch returns the exact same gameVersion string. Landing on
+        FAILED would have requeue_failed() (S2-A) retry it forever for no
+        benefit -- MALFORMED is the permanent bucket instead."""
+        with pytest.raises(MatchParseError) as exc:
+            patch_of("bad")
+        assert exc.value.status != FAILED
 
     def test_patch_comes_from_the_match_not_the_config(self):
         """The crawler is given no reference patch at all. Rows self-label,
@@ -416,21 +430,37 @@ class TestIngest:
         assert status == DONE
         assert len(store.rows_for("EUW1_1")) == 4
 
-    def test_404_is_failed_and_never_retried(self):
-        """Past Riot's retention window. It will never exist."""
+    def test_404_is_not_found_and_never_retried(self):
+        """Past Riot's retention window. It will never exist, so this must be
+        distinct from FAILED -- otherwise requeue_failed() (S2-A) spends its
+        whole sweep retrying a permanent absence."""
         transport = OneShotTransport([RiotResponse(status=404)])
         client = make_client(transport)
 
         status = ingest_match(client, EUW, QUEUED, InMemoryMatchStore())
 
-        assert status == FAILED
+        assert status == NOT_FOUND
         assert transport.calls == 1
 
     def test_persistent_5xx_ends_as_failed_rather_than_stalling(self):
+        """FAILED, specifically -- this is the status requeue_failed() (S2-A)
+        looks for. Riot itself may have recovered by the next sweep."""
         transport = OneShotTransport([RiotResponse(status=503)])
         client = make_client(transport)
 
         assert ingest_match(client, EUW, QUEUED, InMemoryMatchStore()) == FAILED
+
+    def test_a_400_is_bad_request_not_failed(self):
+        """4xx that is our fault (bad url, bad auth shape...). The client's own
+        docstring says retrying cannot fix it -- landing this on FAILED would
+        have requeue_failed() retry a bug three more times instead of zero."""
+        transport = OneShotTransport([RiotResponse(status=400)])
+        client = make_client(transport)
+
+        status = ingest_match(client, EUW, QUEUED, InMemoryMatchStore())
+
+        assert status == BAD_REQUEST
+        assert status != FAILED
 
     def test_re_ingesting_the_same_match_duplicates_nothing(self):
         """The sprint exit gate: a restart resumes with zero duplicate rows.
@@ -495,13 +525,16 @@ class TestRunOnce:
         assert queue.counts()["PENDING"] == 3
 
     def test_a_row_from_an_uncrawled_platform_does_not_stay_pending(self):
+        """Permanent until a config change -- NO_REGION, not FAILED, or
+        requeue_failed() (S2-A) would spend its whole sweep on rows that can
+        never succeed without a redeploy."""
         queue = InMemoryQueueStore([QueuedMatch("NA1_1", "na1", "LOW")])
         transport = ok(summary())
         client = make_client(transport)
 
         report = run_once(client, REGIONS, queue, InMemoryMatchStore(), limit=10)
 
-        assert report.counts == {FAILED: 1}
+        assert report.counts == {NO_REGION: 1}
         assert transport.calls == 0
 
     def test_report_exposes_the_skip_rate(self):
@@ -592,3 +625,104 @@ class TestQueueValidation:
         )
 
         assert report.skip_rate() == 1.0
+
+
+# ----------------------------------------------------------- requeue_failed --
+class FlakyTransport:
+    """Fails with `fail_status` for the first `failures` calls, then serves
+    `body` forever. Used to simulate a transient outage that exhausts the
+    client's own 5xx retry budget on one attempt, then clears by the next."""
+
+    def __init__(self, failures: int, fail_status: int, body):
+        self._remaining = failures
+        self._fail_status = fail_status
+        self._body = body
+        self.calls = 0
+
+    def send(self, url: str, headers: dict[str, str]) -> RiotResponse:
+        self.calls += 1
+        if self._remaining > 0:
+            self._remaining -= 1
+            return RiotResponse(status=self._fail_status)
+        return RiotResponse(status=200, body=self._body)
+
+
+class TestRequeueFailed:
+    """S2-A: FAILED is retried up to MAX_ATTEMPTS, then given up on as DEAD.
+    Every other status -- DONE, the SKIPPED_* validation skips, and the four
+    permanent failure statuses -- is untouched by this sweep; ingest_match()
+    and run_once() already decided permanence at the moment they assigned it,
+    and the sweep does not get to second-guess that.
+    """
+
+    def test_a_failed_row_under_the_cap_goes_back_to_pending(self):
+        queue = InMemoryQueueStore([QueuedMatch("EUW1_1", "euw1", "HIGH")])
+        queue.mark("EUW1_1", FAILED)  # attempts -> 1
+
+        result = queue.requeue_failed(MAX_ATTEMPTS)
+
+        assert queue.status["EUW1_1"] == "PENDING"
+        assert result == {"requeued": 1, "dead": 0}
+
+    def test_a_failed_row_at_the_cap_goes_dead_instead(self):
+        queue = InMemoryQueueStore([QueuedMatch("EUW1_1", "euw1", "HIGH")])
+        for _ in range(MAX_ATTEMPTS):
+            queue.mark("EUW1_1", FAILED)  # attempts -> MAX_ATTEMPTS
+
+        result = queue.requeue_failed(MAX_ATTEMPTS)
+
+        assert queue.status["EUW1_1"] == DEAD
+        assert result == {"requeued": 0, "dead": 1}
+
+    def test_repeated_sweeps_eventually_reach_dead(self):
+        """The real sequence across separate cycles: fail, sweep, fail again,
+        sweep again -- not a single mark() call racking up attempts at once."""
+        queue = InMemoryQueueStore([QueuedMatch("EUW1_1", "euw1", "HIGH")])
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            queue.mark("EUW1_1", FAILED)
+            queue.requeue_failed(MAX_ATTEMPTS)
+            if attempt < MAX_ATTEMPTS:
+                assert queue.status["EUW1_1"] == "PENDING", f"attempt {attempt}"
+
+        assert queue.status["EUW1_1"] == DEAD
+
+    @pytest.mark.parametrize(
+        "status",
+        [DONE, SKIPPED_ROLES, SKIPPED_SHORT, SKIPPED_QUEUE,
+         NOT_FOUND, BAD_REQUEST, MALFORMED, NO_REGION],
+    )
+    def test_the_sweep_never_touches_a_non_failed_status(self, status):
+        queue = InMemoryQueueStore([QueuedMatch("EUW1_1", "euw1", "HIGH")])
+        queue.mark("EUW1_1", status)
+
+        result = queue.requeue_failed(MAX_ATTEMPTS)
+
+        assert queue.status["EUW1_1"] == status
+        assert result == {"requeued": 0, "dead": 0}
+
+    def test_a_transient_failure_requeues_and_then_succeeds(self):
+        """The point of the whole mechanism, run to its actual conclusion: a
+        5xx outage exhausts the client's retries on the first attempt, the
+        sweep gives the row back, and the next drain pass completes it --
+        with Riot itself having recovered in between, which is exactly the
+        case FAILED exists to distinguish from NOT_FOUND/BAD_REQUEST."""
+        queue = InMemoryQueueStore([QueuedMatch("EUW1_1", "euw1", "HIGH")])
+        store = InMemoryMatchStore()
+        # 6 calls (1 + DEFAULT_MAX_RETRIES=5) exhausts the client's own retry
+        # budget and raises RiotUnavailable on the first ingest attempt; every
+        # call after that succeeds.
+        transport = FlakyTransport(failures=6, fail_status=503, body=summary())
+        client = make_client(transport)
+
+        first = run_once(client, REGIONS, queue, store, limit=10)
+        assert first.counts == {FAILED: 1}
+        assert store.matches == {}
+
+        sweep = queue.requeue_failed(MAX_ATTEMPTS)
+        assert sweep == {"requeued": 1, "dead": 0}
+        assert queue.counts()["PENDING"] == 1
+
+        second = run_once(client, REGIONS, queue, store, limit=10)
+
+        assert second.counts == {DONE: 1}
+        assert len(store.rows_for("EUW1_1")) == 4

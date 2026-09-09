@@ -29,6 +29,16 @@ poison every p50 computed from it.
 Skips are a normal operating condition, not a bug. What matters is that the rate
 stays low and that someone has actually looked at it -- hence distinct statuses
 rather than one FAILED bucket.
+
+**Failures are split the same way, for a different reason (S2-A).** `FAILED` now
+means specifically "transient -- worth trying again": Riot's own 5xx and a
+malformed response body. Everything permanent gets its own status --
+`NOT_FOUND` (past retention, will never exist), `BAD_REQUEST` (our request was
+wrong; the client's own docstring says retrying cannot fix it), `MALFORMED`
+(the match's own data is unusable, e.g. an unparseable patch string), and
+`NO_REGION` (queued under a platform no longer in the corpus config). Lumping
+any of these into `FAILED` would mean `requeue_failed()` spends real budget
+retrying a row that will fail identically forever.
 """
 
 from __future__ import annotations
@@ -60,15 +70,37 @@ MIN_DURATION_S = 300
 # quiet lie in any Phase 7 build analysis.
 ITEM_SLOTS = 7
 
+# Total tries (the original attempt plus requeues) a FAILED row gets before
+# requeue_failed() gives up on it as DEAD. 3 survives a short Riot incident
+# without letting one poisoned id spin forever.
+MAX_ATTEMPTS = 3
+
 
 # ---------------------------------------------------------------- statuses --
 # These are written to crawl_queue.status verbatim, so they match the values
 # documented in migration 0001.
 DONE = "DONE"
+
+# Transient -- requeue_failed() (S2-A) moves these back to PENDING while
+# attempts < MAX_ATTEMPTS, then to DEAD. Nothing else may return this status;
+# a permanent condition returned as FAILED would get retried forever for no
+# benefit.
 FAILED = "FAILED"
+DEAD = "DEAD"
+
+# Permanent, one per distinct cause -- never touched by requeue_failed().
+NOT_FOUND = "NOT_FOUND"        # 404: past Riot's retention window
+BAD_REQUEST = "BAD_REQUEST"    # 4xx that is our fault; retrying cannot fix it
+MALFORMED = "MALFORMED"        # response parsed, but this match's data is unusable
+NO_REGION = "NO_REGION"        # queued under a platform no longer crawled
+
 SKIPPED_ROLES = "SKIPPED_ROLES"
 SKIPPED_SHORT = "SKIPPED_SHORT"
 SKIPPED_QUEUE = "SKIPPED_QUEUE"
+
+# Statuses requeue_failed() will ever assign FAILED rows -- used only to keep
+# the sweep and its tests honest about the vocabulary.
+TERMINAL_FAILURE_STATUSES = (NOT_FOUND, BAD_REQUEST, MALFORMED, NO_REGION, DEAD)
 
 
 class MatchParseError(ValueError):
@@ -144,6 +176,18 @@ class QueueStore(Protocol):
 
     def mark(self, match_id: str, status: str) -> None: ...
 
+    def requeue_failed(self, max_attempts: int) -> dict[str, int]:
+        """Sweep every FAILED row: back to PENDING while attempts <
+        max_attempts, else to the terminal DEAD. Returns
+        {"requeued": n, "dead": n}.
+
+        Must touch FAILED rows only. NOT_FOUND, BAD_REQUEST, MALFORMED and
+        NO_REGION are permanent by construction (see the module docstring) and
+        this sweep is not what decides that -- ingest_match()/run_once() already
+        did, at the moment each status was assigned.
+        """
+        ...
+
 
 class InMemoryMatchStore:
     """Test double, and a faithful one: it is idempotent on the same primary
@@ -176,11 +220,17 @@ class InMemoryMatchStore:
 
 
 class InMemoryQueueStore:
-    """Test double for crawl_queue, including the PENDING claim."""
+    """Test double for crawl_queue, including the PENDING claim.
+
+    Tracks `attempts` the same way the real MARK_STATUS does -- incremented on
+    every mark(), regardless of status -- because requeue_failed()'s decision
+    (retry vs. DEAD) depends on it being accurate, not merely present.
+    """
 
     def __init__(self, rows: Iterable[QueuedMatch] = ()) -> None:
         self.rows: dict[str, QueuedMatch] = {r.match_id: r for r in rows}
         self.status: dict[str, str] = {mid: "PENDING" for mid in self.rows}
+        self.attempts: dict[str, int] = {mid: 0 for mid in self.rows}
 
     def claim_pending(self, limit: int) -> list[QueuedMatch]:
         pending = [
@@ -190,6 +240,20 @@ class InMemoryQueueStore:
 
     def mark(self, match_id: str, status: str) -> None:
         self.status[match_id] = status
+        self.attempts[match_id] = self.attempts.get(match_id, 0) + 1
+
+    def requeue_failed(self, max_attempts: int) -> dict[str, int]:
+        requeued = dead = 0
+        for mid in list(self.status):
+            if self.status[mid] != FAILED:
+                continue
+            if self.attempts.get(mid, 0) >= max_attempts:
+                self.status[mid] = DEAD
+                dead += 1
+            else:
+                self.status[mid] = "PENDING"
+                requeued += 1
+        return {"requeued": requeued, "dead": dead}
 
     def pending_by_slice(self) -> dict[tuple[str, str], int]:
         out: dict[tuple[str, str], int] = {}
@@ -240,7 +304,10 @@ def patch_of(game_version: str) -> str:
     """
     parts = str(game_version).split(".")
     if len(parts) < 2 or not parts[0] or not parts[1]:
-        raise MatchParseError(FAILED, f"unparseable gameVersion: {game_version!r}")
+        # Permanent, not transient: a re-fetch returns the exact same string.
+        # Returning FAILED here would have requeue_failed() retry this match
+        # forever for no benefit (S2-A).
+        raise MatchParseError(MALFORMED, f"unparseable gameVersion: {game_version!r}")
     return f"{parts[0]}.{parts[1]}"
 
 
@@ -466,13 +533,21 @@ def ingest_match(
             region=region.route, method="match-v5.getMatch", url=url
         )
     except RiotNotFound:
-        # Past Riot's retention window. It will never exist; retrying it forever
-        # would spend real budget on a permanent absence.
+        # Past Riot's retention window. It will never exist; requeue_failed()
+        # must never see this one, or it burns budget retrying a permanent
+        # absence forever (S2-A).
+        return NOT_FOUND
+    except RiotUnavailable:
+        # The client already exhausted its own retries, but Riot itself may
+        # have recovered by the next sweep -- FAILED is exactly the status
+        # requeue_failed() looks for.
         return FAILED
-    except (RiotUnavailable, RiotBadRequest):
-        # The client already exhausted its retries. Leave it FAILED rather than
-        # looping here, so one poisoned id cannot stall the queue.
-        return FAILED
+    except RiotBadRequest:
+        # 4xx that is our fault (bad url, bad auth shape...). The client's own
+        # docstring is explicit that retrying cannot fix it, so this must not
+        # share FAILED's fate with RiotUnavailable -- a bug does not become
+        # fixable by trying it three more times.
+        return BAD_REQUEST
 
     if not isinstance(body, dict):
         return FAILED
@@ -507,10 +582,12 @@ def run_once(
     for queued in queue.claim_pending(limit):
         region = regions.get(queued.platform)
         if region is None:
-            # Enqueued under a platform we no longer crawl. Not an error, but it
-            # must not stay PENDING forever.
-            queue.mark(queued.match_id, FAILED)
-            report.record(FAILED)
+            # Enqueued under a platform we no longer crawl. Permanent until a
+            # config change, so NO_REGION rather than FAILED: requeue_failed()
+            # would otherwise spend its whole sweep retrying rows that can
+            # never succeed without a redeploy.
+            queue.mark(queued.match_id, NO_REGION)
+            report.record(NO_REGION)
             continue
         status = ingest_match(
             client, region, queued, store,

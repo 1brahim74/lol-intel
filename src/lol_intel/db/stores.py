@@ -164,6 +164,32 @@ WHERE status = 'PENDING'
 GROUP BY platform, band
 """
 
+# S2-A: FAILED is the *transient* bucket (worker.py's module docstring spells
+# out why NOT_FOUND/BAD_REQUEST/MALFORMED/NO_REGION are separate and must
+# never reach here) -- this sweep is what gives a transient failure a second
+# try, and what stops it trying forever.
+#
+# attempts is already incremented by MARK_STATUS on every mark(), including the
+# one that set FAILED in the first place, so the comparison here is against
+# the count as it stands *after* that failing attempt -- no arithmetic needed.
+#
+# Two UPDATEs rather than one CASE expression so each half is independently
+# readable, and so RETURNING can report the two counts run_once()-style logs
+# already report by status.
+REQUEUE_TRANSIENT = """
+UPDATE crawl_queue
+SET status = 'PENDING', updated_at = now()
+WHERE status = 'FAILED' AND attempts < %s
+RETURNING match_id
+"""
+
+GIVE_UP_ON_TRANSIENT = """
+UPDATE crawl_queue
+SET status = 'DEAD', updated_at = now()
+WHERE status = 'FAILED' AND attempts >= %s
+RETURNING match_id
+"""
+
 
 class PgMatchQueue:
     """discovery.MatchQueue -- turns discovered ids into `crawl_queue` rows."""
@@ -213,6 +239,24 @@ class PgQueueStore:
             rows = cur.fetchall()
         self._conn.commit()
         return {(r[0], r[1]): int(r[2]) for r in rows}
+
+    def requeue_failed(self, max_attempts: int) -> dict[str, int]:
+        """S2-A: give a transient failure another try, up to `max_attempts`.
+
+        FAILED only -- NOT_FOUND/BAD_REQUEST/MALFORMED/NO_REGION are permanent
+        by construction (worker.py's module docstring) and this sweep does not
+        get to override that; it only ever reads FAILED rows.
+
+        Two statements in one transaction rather than one CASE expression, so
+        each half stays independently readable and testable.
+        """
+        with self._conn.cursor() as cur:
+            cur.execute(REQUEUE_TRANSIENT, (max_attempts,))
+            requeued = len(cur.fetchall())
+            cur.execute(GIVE_UP_ON_TRANSIENT, (max_attempts,))
+            dead = len(cur.fetchall())
+        self._conn.commit()
+        return {"requeued": requeued, "dead": dead}
 
 
 # ------------------------------------------------- match + lane_matchup --

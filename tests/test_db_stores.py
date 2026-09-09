@@ -26,10 +26,12 @@ from lol_intel.crawler.seeders import SeededPlayer
 from lol_intel.crawler.worker import LaneMatchupRow, MatchRow
 from lol_intel.db.stores import (
     CLAIM_PENDING,
+    GIVE_UP_ON_TRANSIENT,
     INSERT_MATCH,
     INSERT_MATCHUP,
     INSERT_QUEUED,
     MARK_STATUS,
+    REQUEUE_TRANSIENT,
     UPSERT_PLAYER,
     PgMatchQueue,
     PgMatchStore,
@@ -63,15 +65,27 @@ class FakeCursor:
         self.rowcount = len(seq)
 
     def fetchall(self):
+        if self._conn.row_sequence is not None:
+            return self._conn.row_sequence.pop(0) if self._conn.row_sequence else []
         return self._rows
 
 
 class FakeConn:
-    """Records SQL and parameters, and whether the transaction was closed."""
+    """Records SQL and parameters, and whether the transaction was closed.
 
-    def __init__(self, rows=()):
+    `row_sequence`, when given, is a list of row-sets consumed one per
+    execute()+fetchall() pair, in order -- for a method like requeue_failed()
+    that runs two distinct queries on one cursor and must tell their two
+    result sets apart. Existing single-query tests are unaffected: `rows`
+    keeps meaning exactly what it always did when row_sequence is omitted.
+    """
+
+    def __init__(self, rows=(), row_sequence=None):
         self.statements: list[tuple[str, object]] = []
         self.rows = list(rows)
+        self.row_sequence = (
+            list(row_sequence) if row_sequence is not None else None
+        )
         self.commits = 0
         self.rollbacks = 0
         self.raise_on_execute = False
@@ -383,3 +397,53 @@ class TestSliceDepth:
         depth = PgQueueStore(conn).pending_by_slice()
 
         assert depth.get(("kr", "LOW"), 0) == 0
+
+
+class TestRequeueFailed:
+    """S2-A: FAILED is the only status this sweep may touch. worker.py's
+    module docstring is explicit that NOT_FOUND/BAD_REQUEST/MALFORMED/
+    NO_REGION are permanent by construction -- if either statement here
+    widened its WHERE clause to match one of those, a permanently unfetchable
+    match would spin through PENDING forever."""
+
+    def test_both_statements_filter_on_failed_only(self):
+        for sql in (REQUEUE_TRANSIENT, GIVE_UP_ON_TRANSIENT):
+            assert "status = 'FAILED'" in sql
+            for terminal in ("NOT_FOUND", "BAD_REQUEST", "MALFORMED", "NO_REGION"):
+                assert terminal not in sql
+
+    def test_requeue_moves_attempts_under_the_cap_to_pending(self):
+        assert "SET status = 'PENDING'" in REQUEUE_TRANSIENT
+        assert "attempts < %s" in REQUEUE_TRANSIENT
+
+    def test_give_up_moves_attempts_at_the_cap_to_dead(self):
+        """The two comparisons must partition the space exactly -- attempts
+        equal to the cap must be DEAD, not silently left in neither bucket."""
+        assert "SET status = 'DEAD'" in GIVE_UP_ON_TRANSIENT
+        assert "attempts >= %s" in GIVE_UP_ON_TRANSIENT
+
+    def test_requeue_failed_runs_both_statements_and_sums_their_counts(self):
+        conn = FakeConn(row_sequence=[[("A",), ("B",)], [("C",)]])
+
+        result = PgQueueStore(conn).requeue_failed(3)
+
+        assert result == {"requeued": 2, "dead": 1}
+        assert conn.params_for(REQUEUE_TRANSIENT) == [(3,)]
+        assert conn.params_for(GIVE_UP_ON_TRANSIENT) == [(3,)]
+        assert conn.commits == 1
+
+    def test_both_statements_share_the_same_cap(self):
+        """A row cannot be under the cap for one statement and at it for the
+        other -- both must be handed the identical max_attempts value."""
+        conn = FakeConn(row_sequence=[[], []])
+
+        PgQueueStore(conn).requeue_failed(5)
+
+        requeue_params = conn.params_for(REQUEUE_TRANSIENT)[0]
+        give_up_params = conn.params_for(GIVE_UP_ON_TRANSIENT)[0]
+        assert requeue_params == give_up_params == (5,)
+
+    def test_nothing_to_requeue_returns_zero_counts(self):
+        conn = FakeConn(row_sequence=[[], []])
+
+        assert PgQueueStore(conn).requeue_failed(3) == {"requeued": 0, "dead": 0}

@@ -4,9 +4,14 @@ This is not a step you complete, it is a state you enter and never leave. From
 here the process seeds the ladder, discovers matches, ingests them, and repeats
 until something stops it.
 
-The cycle is deliberately seed -> discover -> drain, in that order, in a bounded
-batch:
+The cycle is deliberately recover -> seed -> discover -> drain, in that order,
+in a bounded batch:
 
+  * **Recovery runs first (S2-A).** A row that FAILED transiently -- a 5xx, a
+    malformed body -- gets swept back to PENDING here, up to `MAX_ATTEMPTS`
+    tries, before anything else happens this cycle. Doing it first rather than
+    last means a row recovered this cycle can still be claimed by this same
+    cycle's drain, instead of waiting a full cycle to be picked up.
   * **Seeding is demand-driven per `platform x band` slice.** Each slice keeps
     its own long-lived iterator, so an interrupted run resumes mid-ladder rather
     than restarting at Gold I page 1, and a slice is topped up only when its
@@ -46,7 +51,7 @@ from types import FrameType
 from lol_intel.config import Settings, get_settings
 from lol_intel.crawler.discovery import discover
 from lol_intel.crawler.seeders import seed_band, seed_high, slice_sources
-from lol_intel.crawler.worker import run_once
+from lol_intel.crawler.worker import MAX_ATTEMPTS, run_once
 from lol_intel.db import (
     PgMatchQueue,
     PgMatchStore,
@@ -144,6 +149,21 @@ def run_forever(settings: Settings) -> int:
     cycle = 0
     while not _stopping:
         cycle += 1
+
+        # -- recover, before doing anything else (S2-A) -----------------------
+        # A row that FAILED transiently (a 5xx, a malformed body) gets another
+        # attempt here, up to MAX_ATTEMPTS -- Riot itself may have recovered
+        # since. NOT_FOUND/BAD_REQUEST/MALFORMED/NO_REGION are permanent by
+        # construction and this sweep never touches them; only FAILED rows are
+        # eligible. Logged only when it did something, so a healthy crawler's
+        # output stays as quiet as it was before this existed.
+        recovered = queue_store.requeue_failed(MAX_ATTEMPTS)
+        if recovered["requeued"] or recovered["dead"]:
+            print(
+                f"[crawler] requeue: {recovered['requeued']} back to PENDING, "
+                f"{recovered['dead']} given up on as DEAD",
+                flush=True,
+            )
 
         # -- seed, where it is actually needed --------------------------------
         depth = queue_store.pending_by_slice()
