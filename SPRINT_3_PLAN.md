@@ -50,9 +50,11 @@ someone else can react to.
   that matters most" per the master plan; Sprint 3 can run against `localhost`/a dev deploy
 - ❌ Rank/region dropdowns, a match-ID input field, or any free-text box — §10's rule is absolute:
   **the user types exactly two things ever**, a Riot ID and a champion name
-- ❌ Touching the crawler's ingest logic — this sprint is a second, independent write path
-  (`is_corpus = FALSE`) that must not interact with the crawler's own tables except by reading
-  `match`/`lane_matchup` rows the crawler already wrote
+- ❌ Touching the crawler's ingest logic, or writing to `match`/`lane_matchup` at all — this
+  sprint's data is a genuinely separate table (`viewer_match`, §3.4), not `is_corpus = FALSE`
+  rows in the corpus schema. `lane_matchup` can't represent it correctly anyway: it's TOP/MID
+  only by construction, and a viewer plays any role. Reading corpus tables (to check whether a
+  match a viewer played happens to already be corpus data) is fine; writing to them is not.
 
 > **The tempting mistake this sprint is polishing the frontend before the region-resolution
 > algorithm is right.** A pretty page that 404s for half of Riot's regions is worse than an ugly
@@ -63,6 +65,40 @@ someone else can react to.
 
 ## 3. Decisions to make before any code
 
+### 3.0 ⚠️ Tech stack for the on-demand service — decided here, not left to guess
+
+The master plan names **Next.js** for the frontend shell (P3-4) and says nothing else about what
+powers P3-1/P3-1b/P3-2/P3-3. Left unstated, the natural-looking read — "it's all one Next.js
+app" — is the wrong one: it would mean re-implementing the Riot client, the dual-window rate
+limiter, and the whole 429/403/404/5xx status policy from scratch in TypeScript, none of it
+sharing the Redis counters the crawler already reconciles against, none of it benefiting from the
+two rounds of review that got the Python version right (`SPRINT_2_PLAN.md` §9 — read it before
+assuming a second implementation of the same policy is a quick job).
+
+**Decision: the on-demand service is Python, in this same `lol_intel` package, reusing
+`RiotClient`/`CorpusRegion`/`Settings`/the Redis-backed `DualWindowLimiter` exactly as the crawler
+does.** Expose it over HTTP with **FastAPI** (async-friendly, pairs naturally with the
+background-job pattern in S3-C, and needs no new dependency-injection idiom beyond what this
+codebase already uses — a `RiotClient` and a store are passed in, same as `ingest_match()` takes
+them). **Next.js talks to this API over HTTP and does no Riot API calls of its own.** If this
+decision is ever revisited, revisit it explicitly and update this section — don't let an
+implementer silently pick differently per task.
+
+**Follow the codebase's existing conventions, not new ones.** Every module in `src/lol_intel/`
+follows the same shape: a `Protocol` for storage/client boundaries, a pure function separated from
+I/O wherever parsing is involved (`build_rows()`, `parse_timeline()`), an in-memory test double
+faithful to the real store's constraints (`InMemoryMatchStore`, `InMemoryQueueStore`), and an
+offline pytest suite that touches no network, database, or clock (`FakeClock`, scripted
+transports). `psycopg`/`redis` imports stay lazy, inside functions, never at module scope — this
+is what keeps the whole suite runnable on a machine without either installed (see
+`lol-intel-local-dev-setup` in project memory). New Phase 3 code should look like it was written
+by the same person who wrote `worker.py`, not like a different project that happens to share a
+repo.
+
+**New schema goes in a new migration file.** `migrations/versions/0001_initial_schema.py` is
+already applied on the live droplet — **never edit it**. Any new table (§3.4 below) is
+`migrations/versions/0002_....py`, generated the same way 0001 was, additive only.
+
 ### 3.1 ⚠️ This sprint adds a second, competing consumer of the same rate-limit budget
 
 The crawler already runs at 80% of Riot's true ceiling specifically so a *future* on-demand
@@ -72,43 +108,29 @@ sprint existed). That future is now. Concretely:
 - The crawler's `DualWindowLimiter` counters live in Redis, keyed `rl:{region}:{method}`. **The
   on-demand service must share the same Redis counters**, not run its own — two independent
   limiters each thinking they have the full ceiling would together blow past Riot's real limit.
+- **The concrete v1 mechanism, not an open question:** construct the on-demand service's own
+  `DualWindowLimiter` against the *same* `RedisWindowStore` (same `REDIS_URL`), but built from
+  `settings.rate_short_requests`/`settings.rate_long_requests` **directly — not** the
+  crawler's `crawler_short_limit`/`crawler_long_limit` (which are already the 80%-derived
+  ceiling). The crawler self-limits to 80%, on-demand traffic self-limits to 100%, and because
+  both reconcile against the *same* shared counters, the crawler backs off automatically the
+  moment combined usage climbs — no separate priority queue needs to exist for a first version.
+  If measurement later shows the crawler starving anyway, that is the moment to build a real
+  priority mechanism, not before.
 - At 100% combined utilization the crawler starves silently (a slow site, not an error) — this is
   exactly the failure mode S1-D's headroom exists to prevent. If a viewer request is visibly slow
   under crawler load, that is the signal to revisit the 80% split, not to raise it blindly.
-- **Recommendation:** give on-demand requests *priority* over the crawler's own queue claims where
-  the two contend for the same regional bucket — a viewer is waiting in real time; the crawler is
-  not. This needs its own small design (a priority queue in front of the shared limiter, or simply
-  metering on-demand traffic at cost and letting the crawler back off when its own reconciled
-  count is high) before P3-1 ships, not after a user notices a hang.
 
 ### 3.2 Where does this service run, relative to the crawler?
 
 The crawler is a single long-running Python process, deliberately (`ADR-001`). Phase 3 needs an
-HTTP-facing service (the on-demand lookup + job worker) and a frontend. **Recommendation:** a
-second process, same droplet, same Postgres/Redis — not a rewrite of the crawler into a
+HTTP-facing service (the on-demand lookup + job worker, per §3.0) and a frontend. **Recommendation:**
+a second process, same droplet, same Postgres/Redis — not a rewrite of the crawler into a
 web framework, and not a separate host (that's Phase 4's job, and doing it now is exactly the
 "reordering" the master plan warns against doing early). Confirm the droplet has the memory
 headroom for a second process before assuming this; check `free -h` on the box, not on paper.
 
-### 3.3 Caching keys, exactly, because getting this wrong means paying for the same Riot call twice
-
-Per §10's steady-state count (5 calls warm, up to 8 cold):
-
-| What | Cache key | TTL | Why |
-|---|---|---|---|
-| Riot ID → puuid | Riot ID | 30 days | Names change rarely; this is `account-v1`'s own guidance |
-| puuid → regional route | puuid | 30 days | Resolved once per §3.4 below, alongside the puuid |
-| puuid → recent match ids | puuid | 5 minutes | A viewer might have a game finish mid-session |
-| match summary (any match, any viewer) | `match_id` **globally**, not per-viewer | forever | A completed match never changes, and two visitors may have played the same game — caching per-user duplicates a call that was already paid for |
-
-**The global match-summary cache is the one correctness trap here.** It must **not** write
-`is_corpus = TRUE` and must **not** land in `lane_matchup` — that table and that flag belong to
-the crawler's corpus exclusively (worker.py's module docstring: *"The crawler is the only write
-path allowed to set this TRUE"*). Design a **separate table** for on-demand match caching from
-the start, not a conditional write path into the corpus tables — retrofitting that separation
-after rows exist in the wrong table is a migration, not a config change.
-
-### 3.4 Region resolution, precisely (P3-1b)
+### 3.3 Region resolution, precisely (P3-1b)
 
 ```
 1. Tagline hint: #EUW/#NA1/#KR/etc. -> try that route first (cheap, right most of the time)
@@ -125,6 +147,47 @@ without also verifying the account actually has data on that route.
 **"No ranked games found" is not an error.** A player with zero ranked games on any route is a
 valid, expected outcome — say so plainly rather than surfacing a 404 or a generic failure (§10).
 
+### 3.4 Caching keys and the on-demand table's actual schema
+
+Per §10's steady-state count (5 calls warm, up to 8 cold):
+
+| What | Cache key | TTL | Why |
+|---|---|---|---|
+| Riot ID → puuid | Riot ID | 30 days | Names change rarely; this is `account-v1`'s own guidance |
+| puuid → regional route | puuid | 30 days | Resolved once per §3.3, alongside the puuid |
+| puuid → recent match ids | puuid | 5 minutes | A viewer might have a game finish mid-session |
+| match summary (any match, any viewer) | `match_id` **globally**, not per-viewer | forever | A completed match never changes, and two visitors may have played the same game — caching per-user duplicates a call that was already paid for |
+
+**The global match-summary cache is the one correctness trap here.** It must **not** write
+`is_corpus = TRUE` and must **not** land in `lane_matchup` — that table and that flag belong to
+the crawler's corpus exclusively (worker.py's module docstring: *"The crawler is the only write
+path allowed to set this TRUE"*). A **separate table**, in a new migration (§3.0), not a
+conditional write path into the corpus tables — retrofitting that separation after rows exist in
+the wrong table is a migration, not a config change.
+
+**Concrete schema, so this isn't left to invent per-task** — one row per (match, viewer),
+deliberately *not* restricted to TOP/MID (a viewer plays any role, unlike the corpus):
+
+```sql
+CREATE TABLE viewer_match (
+    match_id        TEXT        NOT NULL,
+    puuid           TEXT        NOT NULL,
+    platform        TEXT        NOT NULL,
+    champion_id     INT         NOT NULL,
+    role            TEXT,                    -- Riot's teamPosition, unvalidated -- any role
+    win             BOOLEAN     NOT NULL,
+    game_start      TIMESTAMPTZ NOT NULL,     -- session-boundary input for S3-D's tilt curve
+    game_duration_s INT         NOT NULL,
+    fetched_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (match_id, puuid)
+);
+CREATE INDEX idx_viewer_match_puuid ON viewer_match (puuid, game_start);
+```
+
+`ON CONFLICT (match_id, puuid) DO NOTHING` on insert, same restart-safety pattern every other
+insert in this codebase uses — a second lookup of an already-cached match must add zero rows,
+not error.
+
 ---
 
 ## 4. Task board, in dependency order
@@ -135,7 +198,7 @@ valid, expected outcome — say so plainly rather than surfacing a 404 or a gene
 
 Pure resolution logic first, testable offline against scripted responses — same shape as every
 other Riot-facing module in this codebase (`RiotClient` injected, no real network in tests).
-Implement exactly the 3-step algorithm in §3.4. Cache the result per §3.3.
+Implement exactly the 3-step algorithm in §3.3. Cache the result per §3.4.
 
 **Acceptance:** a fixture-driven test proves a wrong tagline hint still resolves correctly via
 the probe (construct a case where the hint route returns empty and a different route doesn't).
@@ -147,10 +210,9 @@ the probe (construct a case where the hint route returns empty and a different r
 **Depends on:** S3-A.
 
 `account-v1/by-riot-id` → puuid → (S3-A for region) → `by-puuid/ids` → match summaries. Reuses
-the *parsing* logic already proven in Corpus A (`build_rows()`'s shape) but writes to a
-**separate on-demand table**, never `match`/`lane_matchup`, per §3.3. Every row this path writes
-sets `is_corpus = FALSE` if it touches the corpus schema at all — but the recommended design
-avoids touching it entirely.
+the *parsing* logic already proven in Corpus A (`build_rows()`'s shape) but writes only to
+`viewer_match` (§3.4) — never `match`/`lane_matchup`, and never sets `is_corpus` on anything,
+because nothing this task writes touches a row that column exists on.
 
 **Acceptance:** a lookup for a puuid with zero ranked games returns a clean "no ranked games
 found" result, not an exception and not a 404. A second lookup for a puuid already cached costs
@@ -164,10 +226,13 @@ zero Riot API calls (assert this against a transport call-counter, the same patt
 **Depends on:** S3-B.
 
 The `job` table already exists (migration 0001: `job_id`, `puuid`, `status`, `total`,
-`completed`, `created_at`) — this task is the worker and the polling endpoint, not a schema
-change. Cap the on-demand pull at 100–200 games by default; a full-history pull is an explicit
-opt-in, not the default path, because 1,000 matches ≈ 1,010 calls ≈ 20 minutes and no request
-should block on that.
+`completed`, `created_at`, `status DEFAULT 'QUEUED'`) — this task is the worker and the polling
+endpoint, not a schema change. **Status vocabulary, explicit rather than invented per-task**,
+matching this project's existing pattern of naming every state rather than leaving one implicit:
+`QUEUED` → `RUNNING` → `DONE`, or `RUNNING` → `FAILED` on an unrecoverable error partway through
+(a viewer sees "something went wrong, try again" — not a stuck progress bar). Cap the on-demand
+pull at 100–200 games by default; a full-history pull is an explicit opt-in, not the default
+path, because 1,000 matches ≈ 1,010 calls ≈ 20 minutes and no request should block on that.
 
 **Acceptance:** a job started, polled, and completed end-to-end against a fixture-driven fake
 client; progress reported (`completed`/`total`) actually advances rather than jumping straight
@@ -246,9 +311,9 @@ S3-E (Next.js shell)     ── independent, parallel ────────�
 
 | Risk | Why it bites here | Mitigation |
 |---|---|---|
-| **On-demand traffic starves the crawler** | Same shared rate-limit bucket, now two consumers | §3.1 — priority for viewer requests, measured against `ingest_rate.py` before/after |
-| **A viewer's summary lookup pollutes the corpus** | The crawler's `is_corpus` guarantee only holds if nothing else ever sets it TRUE | Separate table from the start (§3.3), not a conditional write path |
-| **Region resolution wrong on a stale tagline** | Users don't update `#EUW` after transferring servers | The probe is the real mechanism (§3.4); the tagline only orders which route to try first |
+| **On-demand traffic starves the crawler** | Same shared rate-limit bucket, now two consumers | §3.1 — on-demand self-limits to 100%, crawler stays at 80% against the same reconciled counters; measure with `ingest_rate.py` before/after regardless |
+| **A viewer's summary lookup pollutes the corpus** | The crawler's `is_corpus` guarantee only holds if nothing else ever sets it TRUE | Separate `viewer_match` table from the start (§3.4), not a conditional write path |
+| **Region resolution wrong on a stale tagline** | Users don't update `#EUW` after transferring servers | The probe is the real mechanism (§3.3); the tagline only orders which route to try first |
 | **A 20-minute full-history pull blocks a request** | 1,000 matches ≈ 1,010 Riot calls | S3-C's job scaffold exists specifically so this is never synchronous |
 | **Frontend work starts before region resolution is solid** | A pretty page that 404s for half of Riot's regions is worse than an ugly one that works | Build S3-A/B first; §2's explicit warning |
 
