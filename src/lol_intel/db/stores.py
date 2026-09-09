@@ -33,6 +33,7 @@ from typing import Any, Iterable, Sequence
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.seeders import SeededPlayer
 from lol_intel.crawler.worker import LaneMatchupRow, MatchRow
+from lol_intel.crawler.timeline import ItemEventRow, LaneEventRow, TimelineFrameRow
 
 
 def normalise_dsn(database_url: str) -> str:
@@ -164,18 +165,7 @@ WHERE status = 'PENDING'
 GROUP BY platform, band
 """
 
-# S2-A: FAILED is the *transient* bucket (worker.py's module docstring spells
-# out why NOT_FOUND/BAD_REQUEST/MALFORMED/NO_REGION are separate and must
-# never reach here) -- this sweep is what gives a transient failure a second
-# try, and what stops it trying forever.
-#
-# attempts is already incremented by MARK_STATUS on every mark(), including the
-# one that set FAILED in the first place, so the comparison here is against
-# the count as it stands *after* that failing attempt -- no arithmetic needed.
-#
-# Two UPDATEs rather than one CASE expression so each half is independently
-# readable, and so RETURNING can report the two counts run_once()-style logs
-# already report by status.
+# S2-A: FAILED is the transient bucket; only transient failures are requeued.
 REQUEUE_TRANSIENT = """
 UPDATE crawl_queue
 SET status = 'PENDING', updated_at = now()
@@ -188,6 +178,19 @@ UPDATE crawl_queue
 SET status = 'DEAD', updated_at = now()
 WHERE status = 'FAILED' AND attempts >= %s
 RETURNING match_id
+"""
+
+CLAIM_PENDING_CORPUS = """
+WITH ranked AS (
+    SELECT match_id, platform, band, corpus,
+           row_number() OVER (PARTITION BY platform, band ORDER BY updated_at) AS rn
+    FROM crawl_queue
+    WHERE status = 'PENDING' AND corpus = %s
+)
+SELECT match_id, platform, band::text, corpus
+FROM ranked
+ORDER BY rn, platform, band
+LIMIT %s
 """
 
 
@@ -211,6 +214,13 @@ class PgMatchQueue:
         return max(0, added)
 
 
+ENQUEUE_CORPUS_B = """
+UPDATE crawl_queue
+SET corpus = 'B', status = 'PENDING', attempts = 0, updated_at = now()
+WHERE corpus = 'A' AND status = 'DONE'
+"""
+
+
 class PgQueueStore:
     """worker.QueueStore -- claims work and records what happened to it."""
 
@@ -231,6 +241,24 @@ class PgQueueStore:
         with self._conn.cursor() as cur:
             cur.execute(MARK_STATUS, (status, match_id))
         self._conn.commit()
+
+    def enqueue_corpus_b(self) -> int:
+        """Move completed Corpus A rows into the resumable B stage."""
+        with self._conn.cursor() as cur:
+            cur.execute(ENQUEUE_CORPUS_B)
+            updated = cur.rowcount
+        self._conn.commit()
+        return max(0, updated)
+
+    def claim_pending_corpus(self, corpus: str, limit: int) -> list[QueuedMatch]:
+        with self._conn.cursor() as cur:
+            cur.execute(CLAIM_PENDING_CORPUS, (corpus, limit))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            QueuedMatch(match_id=r[0], platform=r[1], band=r[2], corpus=r[3])
+            for r in rows
+        ]
 
     def pending_by_slice(self) -> dict[tuple[str, str], int]:
         """Undrained work per `platform x band`. Slices with none are absent."""
@@ -318,6 +346,77 @@ class PgMatchStore:
             # Both statements or neither. A partial write leaves a match with
             # fewer than four laners, which is exactly what the S1-H acceptance
             # query hunts for.
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+
+
+SELECT_LANERS = """
+SELECT participant_id, role
+FROM lane_matchup
+WHERE match_id = %s
+ORDER BY participant_id
+"""
+
+INSERT_TIMELINE_FRAME = """
+INSERT INTO timeline_frame (
+    match_id, participant_id, minute, total_gold, current_gold, xp,
+    minions_killed, level, pos_x, pos_y
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT DO NOTHING
+"""
+
+INSERT_ITEM_EVENT = """
+INSERT INTO item_event (match_id, participant_id, ts_ms, item_id)
+VALUES (%s, %s, %s, %s)
+ON CONFLICT DO NOTHING
+"""
+
+INSERT_LANE_EVENT = """
+INSERT INTO lane_event (
+    match_id, ts_ms, event_type, actor_id, victim_id, pos_x, pos_y, payload
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT DO NOTHING
+"""
+
+UPDATE_LANING_END = """
+UPDATE lane_matchup
+SET laning_end_s = %s
+WHERE match_id = %s AND participant_id = %s
+"""
+
+
+class PgTimelineStore:
+    """Persistence adapter for parsed Corpus B rows."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def laners(self, match_id: str) -> dict[int, str]:
+        with self._conn.cursor() as cur:
+            cur.execute(SELECT_LANERS, (match_id,))
+            return {int(row[0]): row[1] for row in cur.fetchall()}
+
+    def save_timeline(self, rows: Any) -> None:
+        try:
+            with self._conn.cursor() as cur:
+                cur.executemany(INSERT_TIMELINE_FRAME, [
+                    (r.match_id, r.participant_id, r.minute, r.total_gold, r.current_gold,
+                     r.xp, r.minions_killed, r.level, r.pos_x, r.pos_y) for r in rows.frames
+                ])
+                cur.executemany(INSERT_ITEM_EVENT, [
+                    (r.match_id, r.participant_id, r.ts_ms, r.item_id) for r in rows.item_events
+                ])
+                cur.executemany(INSERT_LANE_EVENT, [
+                    (r.match_id, r.ts_ms, r.event_type, r.actor_id, r.victim_id,
+                     r.pos_x, r.pos_y, r.payload) for r in rows.lane_events
+                ])
+                match_id = rows.frames[0].match_id if rows.frames else rows.item_events[0].match_id
+                cur.executemany(UPDATE_LANING_END, [
+                    (end_s, match_id, participant_id)
+                    for participant_id, end_s in rows.laning_end_s.items()
+                ])
             self._conn.commit()
         except Exception:
             self._conn.rollback()
