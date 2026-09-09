@@ -1,0 +1,312 @@
+"""Postgres implementations of the storage protocols the crawler is written
+against.
+
+Everything above this module talks to Protocols and is tested against in-memory
+doubles. This is where those doubles become tables, and the whole file exists to
+get four SQL clauses right:
+
+  crawl_queue insert   ON CONFLICT DO NOTHING   -- discovery is re-runnable
+  match insert         ON CONFLICT DO NOTHING   -- restart re-ingests nothing
+  lane_matchup insert  ON CONFLICT DO NOTHING   -- ...nor duplicates its laners
+  is_corpus            written TRUE, here only  -- viewer rows never enter it
+
+The first three are the sprint's entire resumability guarantee, and the exit
+gate tests them directly ("restart resumes with zero duplicate rows"). They are
+one clause each, which is exactly why they are easy to leave out.
+
+Two adapter details are load bearing and both fail loudly rather than subtly, so
+they are handled at the boundary here rather than in the row dataclasses:
+
+  * `band` is the `tier_band` enum, not text. psycopg sends a Python string as
+    text and Postgres will not implicitly coerce text to an enum in an INSERT
+    parameter, so every placeholder for it carries an explicit ::tier_band.
+  * psycopg adapts a Python *list* to an array and a *tuple* to a composite
+    type. The row dataclasses hold perk_ids and final_items as tuples because
+    they are frozen, so they are converted to lists on the way in -- otherwise
+    the two re-crawl-trap columns are the ones that fail to write.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Iterable, Sequence
+
+from lol_intel.crawler.discovery import QueuedMatch
+from lol_intel.crawler.seeders import SeededPlayer
+from lol_intel.crawler.worker import LaneMatchupRow, MatchRow
+
+
+def normalise_dsn(database_url: str) -> str:
+    """Strip SQLAlchemy's dialect suffix from a `DATABASE_URL`.
+
+    Alembic and psycopg disagree about this URL: SQLAlchemy wants
+    `postgresql+psycopg://...` and psycopg rejects that form outright. Rather
+    than asking whoever writes the .env to keep two nearly-identical values in
+    step, one value is configured and each consumer gets the shape it needs.
+
+    Worth its own function because the failure is first-start-only: the crawler
+    would come up, connect, and die before writing a row.
+    """
+    for dialect in ("postgresql+psycopg://", "postgresql+psycopg2://"):
+        if database_url.startswith(dialect):
+            return "postgresql://" + database_url[len(dialect) :]
+    return database_url
+
+
+def connect(database_url: str) -> Any:
+    """Open an autocommit-off connection.
+
+    psycopg is imported here rather than at module scope so the package remains
+    importable -- and the whole unit suite remains runnable -- without a
+    database driver installed. The crawler's tests are all in-memory by design.
+    """
+    import psycopg
+
+    return psycopg.connect(normalise_dsn(database_url))
+
+
+# ------------------------------------------------------------------ player --
+# LP and rank move constantly; the puuid does not. Re-seeding a known player
+# refreshes their rank rather than failing, which is what lets the seeders run
+# repeatedly without special-casing the first pass.
+UPSERT_PLAYER = """
+INSERT INTO player (puuid, platform, band, tier, division, league_points)
+VALUES (%s, %s, %s::tier_band, %s, %s, %s)
+ON CONFLICT (puuid) DO UPDATE SET
+    platform      = EXCLUDED.platform,
+    band          = EXCLUDED.band,
+    tier          = EXCLUDED.tier,
+    division      = EXCLUDED.division,
+    league_points = EXCLUDED.league_points,
+    seen_at       = now()
+"""
+
+
+class PgPlayerStore:
+    """Writes seeded players to `player`."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def upsert_many(self, players: Iterable[SeededPlayer]) -> int:
+        rows = [
+            (p.puuid, p.platform, p.band, p.tier, p.division, p.league_points)
+            for p in players
+        ]
+        if not rows:
+            return 0
+        with self._conn.cursor() as cur:
+            cur.executemany(UPSERT_PLAYER, rows)
+        self._conn.commit()
+        return len(rows)
+
+
+# ------------------------------------------------------------- crawl_queue --
+# The one clause that carries Sprint 1's resumability: discovery re-run over the
+# same puuids must add zero rows the second time.
+INSERT_QUEUED = """
+INSERT INTO crawl_queue (match_id, platform, band, corpus)
+VALUES (%s, %s, %s::tier_band, %s)
+ON CONFLICT (match_id) DO NOTHING
+"""
+
+# Round-robin across `platform x band`, NOT oldest-first.
+#
+# This is the same rule the seeder follows, one layer down, and it is not
+# stylistic. Seeding balanced -- ten players per slice -- is not enough, because
+# the slices are not equally productive: a Challenger plays roughly five times
+# as many ranked games per patch as a Gold player, so HIGH contributes far more
+# queue rows per seeded player. A plain `ORDER BY updated_at` therefore drains
+# HIGH continuously while LOW and MID wait behind it, and the observed result
+# was a kr/LOW slice sitting at 75 PENDING and 0 DONE while HIGH passed 450.
+#
+# `row_number()` per slice, ordered by rn first, takes the 1st row of every
+# slice, then the 2nd of every slice, and so on -- an even share regardless of
+# how lopsided the queue is. Within a slice it is still oldest-first, so an
+# interrupted run resumes rather than re-walking the head.
+#
+# That balance is what the exit gate measures (no band under ~15% within its
+# platform), and an unbalanced crawl does not merely produce a weak pooling
+# verdict at Phase 5 -- it produces none.
+#
+# FOR UPDATE SKIP LOCKED is gone because Postgres forbids row locking alongside
+# window functions. It was only ever insurance: the lock lived just as long as
+# the claiming transaction, so it never was a claim protocol. What actually
+# makes concurrent claims safe is that re-ingesting a match writes nothing new
+# (see the ON CONFLICT clauses below) plus compose pinning replicas to 1.
+# Raising the replica count needs a real status transition, which this never was.
+CLAIM_PENDING = """
+WITH ranked AS (
+    SELECT match_id, platform, band, corpus,
+           row_number() OVER (PARTITION BY platform, band
+                              ORDER BY updated_at) AS rn
+    FROM crawl_queue
+    WHERE status = 'PENDING'
+)
+SELECT match_id, platform, band::text, corpus
+FROM ranked
+ORDER BY rn, platform, band
+LIMIT %s
+"""
+
+MARK_STATUS = """
+UPDATE crawl_queue
+SET status = %s, attempts = attempts + 1, updated_at = now()
+WHERE match_id = %s
+"""
+
+# How much undrained work each slice has left. Seeding uses this to decide where
+# to spend its next requests: a slice at zero cannot be round-robined into, so
+# without this the drain quietly reverts to whichever band is most productive.
+PENDING_BY_SLICE = """
+SELECT platform, band::text, count(*)
+FROM crawl_queue
+WHERE status = 'PENDING'
+GROUP BY platform, band
+"""
+
+
+class PgMatchQueue:
+    """discovery.MatchQueue -- turns discovered ids into `crawl_queue` rows."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def add_many(self, matches: Iterable[QueuedMatch]) -> int:
+        rows = [(m.match_id, m.platform, m.band, m.corpus) for m in matches]
+        if not rows:
+            return 0
+        with self._conn.cursor() as cur:
+            cur.executemany(INSERT_QUEUED, rows)
+            # rowcount after executemany is the total affected, and ON CONFLICT
+            # DO NOTHING contributes 0 for a duplicate -- so this is the count
+            # of rows genuinely added, which is what the caller reports.
+            added = cur.rowcount
+        self._conn.commit()
+        return max(0, added)
+
+
+class PgQueueStore:
+    """worker.QueueStore -- claims work and records what happened to it."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def claim_pending(self, limit: int) -> list[QueuedMatch]:
+        with self._conn.cursor() as cur:
+            cur.execute(CLAIM_PENDING, (limit,))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            QueuedMatch(match_id=r[0], platform=r[1], band=r[2], corpus=r[3])
+            for r in rows
+        ]
+
+    def mark(self, match_id: str, status: str) -> None:
+        with self._conn.cursor() as cur:
+            cur.execute(MARK_STATUS, (status, match_id))
+        self._conn.commit()
+
+    def pending_by_slice(self) -> dict[tuple[str, str], int]:
+        """Undrained work per `platform x band`. Slices with none are absent."""
+        with self._conn.cursor() as cur:
+            cur.execute(PENDING_BY_SLICE)
+            rows = cur.fetchall()
+        self._conn.commit()
+        return {(r[0], r[1]): int(r[2]) for r in rows}
+
+
+# ------------------------------------------------- match + lane_matchup --
+INSERT_MATCH = """
+INSERT INTO match (
+    match_id, platform, queue_id, patch, band,
+    game_start, game_duration_s, has_timeline, is_corpus
+)
+VALUES (%s, %s, %s, %s, %s::tier_band, %s, %s, %s, %s)
+ON CONFLICT (match_id) DO NOTHING
+"""
+
+INSERT_MATCHUP = """
+INSERT INTO lane_matchup (
+    match_id, participant_id, puuid, role, band, patch, platform,
+    champion_id, opponent_id, win, gold_earned, cs,
+    kills, deaths, assists, dmg_to_champs, vision_score,
+    primary_style, sub_style, keystone_id, perk_ids,
+    summoner1_id, summoner2_id, final_items, laning_end_s
+)
+VALUES (
+    %s, %s, %s, %s, %s::tier_band, %s, %s,
+    %s, %s, %s, %s, %s,
+    %s, %s, %s, %s, %s,
+    %s, %s, %s, %s,
+    %s, %s, %s, %s
+)
+ON CONFLICT (match_id, participant_id) DO NOTHING
+"""
+
+
+class PgMatchStore:
+    """worker.MatchStore -- one match and its four laners, one transaction."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def save(self, match: MatchRow, matchups: Sequence[LaneMatchupRow]) -> None:
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(
+                    INSERT_MATCH,
+                    (
+                        match.match_id,
+                        match.platform,
+                        match.queue_id,
+                        match.patch,
+                        match.band,
+                        match.game_start,
+                        match.game_duration_s,
+                        match.has_timeline,
+                        # TRUE here and in no other write path (R13).
+                        match.is_corpus,
+                    ),
+                )
+                cur.executemany(
+                    INSERT_MATCHUP, [_matchup_params(row) for row in matchups]
+                )
+            # Both statements or neither. A partial write leaves a match with
+            # fewer than four laners, which is exactly what the S1-H acceptance
+            # query hunts for.
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+
+
+def _matchup_params(row: LaneMatchupRow) -> tuple:
+    return (
+        row.match_id,
+        row.participant_id,
+        row.puuid,
+        row.role,
+        row.band,
+        row.patch,
+        row.platform,
+        row.champion_id,
+        row.opponent_id,
+        row.win,
+        row.gold_earned,
+        row.cs,
+        row.kills,
+        row.deaths,
+        row.assists,
+        row.dmg_to_champs,
+        row.vision_score,
+        row.primary_style,
+        row.sub_style,
+        row.keystone_id,
+        # list, not tuple: psycopg adapts a list to INT[] and a tuple to a
+        # composite type. These are two of the three re-crawl traps.
+        list(row.perk_ids),
+        row.summoner1_id,
+        row.summoner2_id,
+        list(row.final_items),
+        row.laning_end_s,
+    )

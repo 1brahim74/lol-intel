@@ -1,0 +1,19 @@
+# Secrets -- the Riot key lives here. Never commit.
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Timeline fixtures are committed on purpose (P1-7) -- they are the only raw
+# timelines kept anywhere, and the parser is written against them.
+# Nothing under tests/fixtures/ is ignored.
+
+# Local scratch
+*.log
+.DS_Store

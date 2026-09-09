@@ -1,0 +1,120 @@
+"""Runtime configuration.
+
+The one thing this module exists to prevent: collapsing a *platform ID* and a
+*regional route* into a single "region" string. They are different values
+addressing different Riot services, and conflating them is the most common 404
+in this API. Here they are separate fields on a frozen dataclass, so the type
+system carries the distinction instead of a naming convention.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache
+
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+@dataclass(frozen=True, slots=True)
+class CorpusRegion:
+    """One crawled region.
+
+    platform: league-v4, league-exp-v4, summoner-v4    e.g. 'euw1', 'kr'
+    route:    match-v5                                 e.g. 'europe', 'asia'
+    """
+
+    platform: str
+    route: str
+
+    def platform_host(self) -> str:
+        return f"https://{self.platform}.api.riotgames.com"
+
+    def route_host(self) -> str:
+        return f"https://{self.route}.api.riotgames.com"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env", env_file_encoding="utf-8", extra="ignore"
+    )
+
+    # ------------------------------------------------------------- Riot API --
+    riot_api_key: str = Field(..., alias="RIOT_API_KEY")
+
+    # Corpus regions as "platform:route" pairs. Baselines come from these and
+    # only these. Viewers may be from anywhere (Phase 3); their matches are
+    # fetched from their own region and never enter an aggregate.
+    corpus_platforms_raw: str = Field("euw1:europe,kr:asia", alias="CORPUS_PLATFORMS")
+
+    reference_patch: str = Field("26.17", alias="REFERENCE_PATCH")
+
+    # Unix seconds. Discovery's `startTime` floor -- the release moment of the
+    # pinned patch. This is a *discovery* bound only: rows still self-label from
+    # info.gameVersion, so a slightly loose epoch costs a few wasted requests
+    # rather than mislabelled data. Zero means "unset"; the crawler refuses to
+    # start on it rather than quietly pulling the entire retention window and
+    # filling the queue with pre-patch matches no aggregate may ever use.
+    reference_patch_epoch: int = Field(0, alias="REFERENCE_PATCH_EPOCH")
+
+    queue_id: int = Field(420, alias="QUEUE_ID")
+
+    # ----------------------------------------------------------- rate limit --
+    rate_short_requests: int = Field(20, alias="RIOT_RATE_SHORT_REQUESTS")
+    rate_short_seconds: int = Field(1, alias="RIOT_RATE_SHORT_SECONDS")
+    rate_long_requests: int = Field(100, alias="RIOT_RATE_LONG_REQUESTS")
+    rate_long_seconds: int = Field(120, alias="RIOT_RATE_LONG_SECONDS")
+
+    # Crawler runs below the true ceiling so on-demand viewer lookups sharing
+    # the same per-region bucket are not starved (R14). At 1.0 the site appears
+    # to hang under crawl load rather than erroring, which is hard to diagnose.
+    crawler_utilisation: float = Field(0.8, alias="CRAWLER_UTILISATION")
+
+    # ------------------------------------------------------------ services --
+    database_url: str = Field(..., alias="DATABASE_URL")
+    redis_url: str = Field("redis://redis:6379/0", alias="REDIS_URL")
+
+    log_level: str = Field("INFO", alias="LOG_LEVEL")
+
+    @field_validator("crawler_utilisation")
+    @classmethod
+    def _sane_utilisation(cls, v: float) -> float:
+        if not 0.0 < v <= 1.0:
+            raise ValueError("CRAWLER_UTILISATION must be in (0, 1]")
+        return v
+
+    @property
+    def corpus_regions(self) -> tuple[CorpusRegion, ...]:
+        regions: list[CorpusRegion] = []
+        for pair in self.corpus_platforms_raw.split(","):
+            pair = pair.strip()
+            if not pair:
+                continue
+            if ":" not in pair:
+                raise ValueError(
+                    f"CORPUS_PLATFORMS entry {pair!r} must be 'platform:route', "
+                    "e.g. 'euw1:europe'. Platform ID and regional route are "
+                    "different values and both are required."
+                )
+            platform, route = (p.strip() for p in pair.split(":", 1))
+            if not platform or not route:
+                raise ValueError(f"CORPUS_PLATFORMS entry {pair!r} is incomplete")
+            regions.append(CorpusRegion(platform=platform, route=route))
+        if not regions:
+            raise ValueError("CORPUS_PLATFORMS is empty; at least one region required")
+        return tuple(regions)
+
+    # Crawler ceilings, derived. Never use the raw limits for crawling -- that
+    # is what leaves no headroom for viewers.
+    @property
+    def crawler_short_limit(self) -> int:
+        return max(1, int(self.rate_short_requests * self.crawler_utilisation))
+
+    @property
+    def crawler_long_limit(self) -> int:
+        return max(1, int(self.rate_long_requests * self.crawler_utilisation))
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]

@@ -1,0 +1,14 @@
+# Not a packaging manifest. This project is deployed by copying `src/` into the
+# image (see Dockerfile) rather than by `pip install`, so there is no
+# [build-system] and no [project] table here on purpose.
+#
+# What this file does is give pytest on the host the same import root the
+# container gets from PYTHONPATH=/app/src. Without it the src layout does
+# exactly what a src layout is meant to do -- refuse to import from the repo
+# root -- and every test errors at collection.
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error"]

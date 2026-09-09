@@ -1,0 +1,74 @@
+name: lol-intel
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lolintel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lolintel}
+      POSTGRES_DB: ${POSTGRES_DB:-lolintel}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lolintel} -d ${POSTGRES_DB:-lolintel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # noeviction is deliberate, not a default: the rate limiter keeps its
+    # per-region counters here, and an eviction under memory pressure would make
+    # the limiter lose track and burst straight into 429s. Fail loudly instead.
+    # appendonly keeps counters across a restart so the limiter resumes coherent.
+    command: >
+      redis-server
+      --maxmemory-policy noeviction
+      --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot: brings the schema up to head, then exits 0.
+  migrate:
+    build: .
+    restart: "no"
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["alembic", "upgrade", "head"]
+
+  crawler:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    # Sprint 1 wires this up task by task; until S1-I it stays idle rather than
+    # pretending to work.
+    command: ["python", "-m", "lol_intel.crawler"]
+    # replicas MUST stay 1 unless the rate limiter's Redis counters are proven
+    # atomic across processes -- two crawlers share one Riot budget and would
+    # silently double the request rate.
+    deploy:
+      replicas: 1
+
+volumes:
+  pgdata:
+  redisdata:
