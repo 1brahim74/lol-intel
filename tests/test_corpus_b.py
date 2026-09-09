@@ -120,3 +120,17 @@ def test_a_mismatched_laner_count_is_skipped_not_saved():
     process_batch(Client(fixture()), queue, store, EUW)
     assert queue.marked == [(queued().match_id, SKIPPED_ROLES)]
     assert store.saved == []
+
+
+def test_process_batch_uses_the_queued_match_id_not_the_payloads():
+    """The queued id is what crawl_queue/match/lane_matchup key on. If the
+    parser names the rows anything else, every Corpus B row is orphaned and
+    laning_end_s never fills -- silently, since the writes all succeed."""
+    queue, store = Queue([queued()]), Store()
+
+    assert process_batch(Client(fixture()), queue, store, EUW) == 1
+
+    [saved] = store.saved
+    assert saved.match_id == queued().match_id  # "EUW1_7963243107"
+    assert all(r.match_id == queued().match_id for r in saved.frames)
+    assert all(r.match_id == queued().match_id for r in saved.lane_events)

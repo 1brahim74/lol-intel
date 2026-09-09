@@ -104,7 +104,12 @@ def process_batch(
             queue.mark(queued.match_id, SKIPPED_ROLES)
             continue
 
-        store.save_timeline(parse_timeline(timeline, laners))
+        # Pass the id we actually fetched by, rather than trusting the payload
+        # to name itself: crawl_queue/match/lane_matchup all key on this exact
+        # string, and a mismatch orphans every row silently (see parse_timeline).
+        store.save_timeline(
+            parse_timeline(timeline, laners, match_id=queued.match_id)
+        )
         queue.mark(queued.match_id, DONE)
         completed += 1
     return completed

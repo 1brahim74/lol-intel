@@ -129,7 +129,10 @@ def _laning_end(timeline: Mapping[str, Any], laners: Mapping[int, str]) -> dict[
 
 
 def parse_timeline(
-    timeline: Mapping[str, Any], laners: Mapping[int, str] | Sequence[tuple[int, str]],
+    timeline: Mapping[str, Any],
+    laners: Mapping[int, str] | Sequence[tuple[int, str]],
+    *,
+    match_id: str | None = None,
 ) -> TimelineRows:
     """Convert a decoded timeline into rows for the four Corpus B tables.
 
@@ -151,7 +154,26 @@ def parse_timeline(
         laners = dict(laners)
     laner_ids = {int(pid) for pid in laners if int(pid) > 0}
     info = timeline.get("info", {})
-    match_id = str(info.get("gameId") or timeline.get("metadata", {}).get("matchId", ""))
+    # `metadata.matchId` is the canonical, platform-prefixed id ("EUW1_7963243107")
+    # -- the same string crawl_queue, match and lane_matchup all key on.
+    # `info.gameId` is a BARE NUMBER (7963243107) with no platform prefix.
+    #
+    # The original order here was `info.gameId or metadata.matchId`, and since
+    # gameId is always present and truthy it always won. Every Corpus B row
+    # therefore got a match_id that joins to NOTHING: 4,784 timeline_frame
+    # rows, 9,210 lane_event rows and 3,387 item_event rows, all orphaned, and
+    # UPDATE_LANING_END silently matched zero rows so laning_end_s stayed NULL
+    # across the board. Nothing errored -- the writes all succeeded, against a
+    # key no other table uses.
+    #
+    # `match_id` passed by the caller wins over both: process_batch() knows the
+    # exact id it fetched this timeline by, which is authoritative in a way
+    # nothing parsed out of the payload can be.
+    match_id = str(
+        match_id
+        or timeline.get("metadata", {}).get("matchId")
+        or info.get("gameId", "")
+    )
     frames: list[TimelineFrameRow] = []
     seen_minutes: set[tuple[int, int]] = set()
     item_events: list[ItemEventRow] = []
