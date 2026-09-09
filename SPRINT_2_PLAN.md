@@ -95,6 +95,26 @@ fills in **roughly four days** — before the one-week exit gate can even comple
 
 > Do (1) and (2) unconditionally. Measure. Then decide about (3) and (4) with real numbers.
 
+**UPDATE 2026-09-09 — measured, and the estimate above was optimistic.** First real
+Corpus B rows give **~112 KB/match**, about 2.5× the 45 KB estimated here. Treat as
+preliminary: it is measured over only 64 matches, where fixed table/index overhead is not yet
+amortised, so expect the true figure to fall somewhat as volume grows. Re-measure with the
+query in S2-D once a day's data exists.
+
+The reason it no longer threatens the sprint is that the droplet was resized (512 MB / 8.7 GB →
+**4 GB / 80 GB**) after a separate incident, so free disk went 5.4 GB → **74 GB**:
+
+| | Old droplet | Now |
+|---|---|---|
+| Free disk | 5.4 GB | 74 GB |
+| Capacity at 112 KB/match | ~48,000 matches | **~660,000 matches** |
+| Runway at ~20 matches/min | **~1.7 days** | **~23 days** |
+
+So option (3) was effectively taken, for unrelated reasons, and it resolved this. Note what the
+measured number would have meant otherwise: **1.7 days, not the 4 estimated here** — the disk
+would have filled less than halfway into the week-long gate. Options (1) and (2) remain worth
+keeping regardless; they are why the figure is 112 KB and not several times that.
+
 ### 3.2 Corpus B halves match throughput — accept it explicitly
 
 Corpus A is one request per match. A timeline is a second request. There is no batching and no
