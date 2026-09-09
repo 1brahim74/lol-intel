@@ -210,7 +210,23 @@ class DualWindowLimiter:
             waited += delay
 
     def _wait_needed(self, region: str) -> float:
-        """Seconds until a slot frees up. <= 0 means go now."""
+        """Seconds until a slot frees up. <= 0 means go now.
+
+        Never returns more than the longest window, no matter what the store
+        says. That clamp is load bearing, not defensive dressing: a wait longer
+        than the window is *never* correct, because after one full window with
+        nothing recorded the window is empty by definition. Anything asking for
+        longer is a symptom of timestamps that do not belong to this timebase --
+        a different boot, a clock jump, a foreign writer.
+
+        Without it, one corrupt read commits the process to a single
+        `sleep()` it cannot be woken from: the value is computed once, then
+        slept on, so no later recovery (keys expiring, fresh data arriving,
+        the condition clearing) is ever observed. A live crawler sat silent for
+        ~2 hours this way on 2026-09-09 -- container up, zero restarts, no
+        error, 1 second of CPU burned. `acquire()` loops, so clamping costs
+        nothing: a short wait simply re-checks and sleeps again if it must.
+        """
         now = self._clock.now()
         key = self.app_key(region)
         delay = 0.0
@@ -221,8 +237,10 @@ class DualWindowLimiter:
             oldest = self._store.oldest_since(key, cutoff)
             if oldest is None:  # pragma: no cover - count>0 implies an entry
                 continue
-            # The window frees up the instant the oldest entry ages out of it.
-            delay = max(delay, oldest + window.seconds - now)
+            # The window frees up the instant the oldest entry ages out of it,
+            # bounded by the window itself.
+            wait = min(oldest + window.seconds - now, window.seconds)
+            delay = max(delay, wait)
         return delay
 
     def _consume(self, region: str, method: str) -> None:

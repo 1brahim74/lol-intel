@@ -14,7 +14,7 @@ from typing import Protocol
 
 class Clock(Protocol):
     def now(self) -> float:
-        """Monotonic seconds. Only differences are meaningful."""
+        """Seconds, on a timebase comparable across processes and reboots."""
 
     def sleep(self, seconds: float) -> None:
         """Block for `seconds`. Must be a no-op for seconds <= 0."""
@@ -23,15 +23,35 @@ class Clock(Protocol):
 class RealClock:
     """Production clock.
 
-    Monotonic on purpose: wall-clock time can jump backwards (NTP correction,
-    DST on a misconfigured host) and a backwards jump would make the limiter
-    believe its window had reset.
+    **Wall-clock, not monotonic -- and this was originally the other way
+    round.** The first version used `time.monotonic()`, reasoning that
+    wall-clock can jump backwards (NTP, DST on a misconfigured host) and a
+    backwards jump would make the limiter believe its window had reset. That
+    reasoning is correct for a window living entirely inside one process. It is
+    wrong here, and it cost a live crawler ~2 hours of silent downtime on
+    2026-09-09.
+
+    The limiter's timestamps are written to Redis (`RedisWindowStore`), which
+    survives process restarts *and host reboots* by design -- that persistence
+    is the whole reason the Redis store exists. `time.monotonic()` counts from
+    boot, so after a reboot the persisted scores describe a timebase that no
+    longer exists: entries written at monotonic 34,000 are compared against a
+    fresh clock reading 995, every one of them looks like it happened "in the
+    future", and the limiter concludes its window is permanently saturated.
+    Observed exactly that: 13,525 entries counted against a limit of 80, zero
+    requests issued, no error, no crash, no log line.
+
+    Wall-clock is the only timebase that stays meaningful across the boundaries
+    this data actually crosses. The backwards-jump risk that motivated
+    monotonic is now handled where it belongs -- `DualWindowLimiter._wait_needed`
+    clamps any single wait to the window length, so no clock anomaly in either
+    direction can produce a sleep longer than the window it is enforcing.
     """
 
     __slots__ = ()
 
     def now(self) -> float:
-        return time.monotonic()
+        return time.time()
 
     def sleep(self, seconds: float) -> None:
         if seconds > 0:

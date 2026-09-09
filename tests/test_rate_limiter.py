@@ -255,3 +255,79 @@ class TestPruning:
 
         entries = len(store._log[DualWindowLimiter.app_key(REGION)])
         assert entries <= LONG.seconds / 5 + 2
+
+
+class TestSurvivesACorruptTimebase:
+    """Regression for the 2026-09-09 outage: a live crawler went silent for
+    ~2 hours -- container up, 0 restarts, no error, 1 second of CPU.
+
+    Cause: `RealClock` used `time.monotonic()`, which restarts at 0 on reboot,
+    while `RedisWindowStore` deliberately persists across reboots. After a
+    resize/reboot the persisted scores (up to 34,268, from the previous boot's
+    uptime) were all *above* the fresh clock's 995, so every entry counted as
+    "within the last 120 seconds" -- 13,525 of them against a limit of 80.
+
+    Two independent defects made that unrecoverable, and both are fixed:
+      1. the wrong timebase for a store that outlives its process (clock.py)
+      2. an unbounded wait, computed once and slept on, so the process never
+         re-checked and could not be woken by the condition clearing
+    """
+
+    def test_a_wait_never_exceeds_the_window_it_enforces(self):
+        """After one full window with nothing recorded, the window is empty by
+        definition -- so a longer wait is never correct, whatever the store
+        says."""
+        limiter, clock = make_limiter()
+        # Timestamps from "another boot": far beyond anything this clock will
+        # read, exactly as the persisted Redis scores were.
+        for _ in range(LONG.limit + 5):
+            limiter._store.record(limiter.app_key(REGION), clock.now() + 34_000)
+
+        delay = limiter._wait_needed(REGION)
+
+        assert delay <= LONG.seconds, (
+            f"wait of {delay}s exceeds the {LONG.seconds}s window -- this is the "
+            "unbounded sleep that made the outage unrecoverable"
+        )
+
+    def test_future_timestamps_cannot_stall_the_crawler_for_hours(self):
+        """The end-to-end shape of the outage: acquire() must still return in
+        bounded time rather than committing to a single multi-hour sleep."""
+        limiter, clock = make_limiter()
+        for _ in range(LONG.limit + 5):
+            limiter._store.record(limiter.app_key(REGION), clock.now() + 34_000)
+
+        limiter.acquire(REGION, METHOD)
+
+        # It may sleep repeatedly while the bogus entries age out, but no single
+        # sleep may exceed the window -- that is what keeps it responsive to the
+        # condition clearing.
+        assert clock.sleeps, "expected the limiter to throttle at all"
+        assert max(clock.sleeps) <= LONG.seconds
+
+    def test_a_backwards_clock_jump_is_bounded_too(self):
+        """The original reason monotonic was chosen: wall-clock can jump
+        backwards. That risk is now handled by the clamp rather than by the
+        timebase, so it must actually hold."""
+        limiter, clock = make_limiter()
+        for _ in range(LONG.limit + 5):
+            limiter._store.record(limiter.app_key(REGION), clock.now())
+        clock.advance(-500)  # NTP correction drags the clock backwards
+
+        assert limiter._wait_needed(REGION) <= LONG.seconds
+
+
+class TestRealClockTimebase:
+    def test_real_clock_is_wall_clock_not_monotonic(self):
+        """Timestamps land in Redis and must stay comparable across restarts
+        and reboots. `time.monotonic()` restarts at 0 on reboot and silently
+        invalidates every persisted score."""
+        import time
+
+        from lol_intel.riot.clock import RealClock
+
+        now = RealClock().now()
+
+        # Wall-clock epoch seconds, not seconds-since-boot.
+        assert abs(now - time.time()) < 5
+        assert now > 1_600_000_000  # comfortably after 2020
