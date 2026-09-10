@@ -95,11 +95,26 @@ fills in **roughly four days** — before the one-week exit gate can even comple
 
 > Do (1) and (2) unconditionally. Measure. Then decide about (3) and (4) with real numbers.
 
-**UPDATE 2026-09-09 — measured, and the estimate above was optimistic.** First real
-Corpus B rows give **~112 KB/match**, about 2.5× the 45 KB estimated here. Treat as
-preliminary: it is measured over only 64 matches, where fixed table/index overhead is not yet
-amortised, so expect the true figure to fall somewhat as volume grows. Re-measure with the
-query in S2-D once a day's data exists.
+**UPDATE 2026-09-10 — re-measured at volume: ~92 KB/match.** (The first reading of 112 KB came
+from only 64 matches, where fixed table and index overhead had not amortised. 92 KB is the
+figure to use; it is measured over **5,460** Corpus B matches.) Still roughly **2× the 45 KB
+estimated here**, so the estimate was optimistic, just not as badly as the first reading
+suggested.
+
+**`lane_event` is where it all goes, exactly as §3.1's mitigation (2) predicted:**
+
+| Table | Size | Share of Corpus B |
+|---|---|---|
+| `lane_event` | 356 MB | **73%** |
+| `timeline_frame` | 82 MB | 17% |
+| `item_event` | 51 MB | 10% |
+
+If Corpus B ever needs to get cheaper, `lane_event` is the only table worth touching, and
+trimming its `payload` JSONB is the lever. Not needed at current disk headroom — noted so the
+next person does not have to re-derive it.
+
+Whole-database cost is **~16 KB/match all-in** (598 MB across 37,167 matches), Corpus B included;
+the per-Corpus-B figure is higher because only a fraction of matches have been backfilled so far.
 
 The reason it no longer threatens the sprint is that the droplet was resized (512 MB / 8.7 GB →
 **4 GB / 80 GB**) after a separate incident, so free disk went 5.4 GB → **74 GB**:
@@ -215,13 +230,48 @@ wrong, and one band lagging the others means the seeder is.
 **Acceptance:** the query runs against the live droplet and its numbers are written down
 somewhere. A rate nobody looked at is a rate nobody fixed.
 
-**Status: ✅ code complete, merged to `master`** — [`scripts/ingest_rate.py`](scripts/ingest_rate.py).
-Standalone script (imports `psycopg` at module scope, unlike everything under `src/lol_intel/` —
-that's fine here, it's an operator tool run directly, not part of the crawler's own import graph).
-**Not yet run against the droplet** — the acceptance criterion ("numbers written down somewhere")
-is unmet until someone actually runs it and looks. Do this once Corpus B is deployed and has a
-day or two of data; running it against zero/one-day-old data won't tell you anything the raw
-match count didn't already.
+**Status: ✅ complete — run against the live droplet 2026-09-10, numbers below.**
+[`scripts/ingest_rate.py`](scripts/ingest_rate.py).
+
+**Running it for the first time found two defects, both of the "never actually executed" kind:**
+1. It passed `DATABASE_URL` straight to `psycopg.connect()`, which rejects the
+   `postgresql+psycopg://` dialect form Alembic requires — it died with
+   `missing "=" after "postgresql+psycopg://..."` on the very first invocation. Now imports
+   `normalise_dsn` from `db/stores.py`, where that exact trap was already solved and documented.
+   Second place it has bitten.
+2. It could not be executed **anywhere** on the droplet: the Dockerfile never copied `scripts/`
+   into the image, and the host has no psycopg. A deliverable whose acceptance criterion is
+   literally "run it and write the numbers down" was not runnable. `Dockerfile` now copies
+   `scripts/`.
+
+**Measured, 1-day window, 2026-09-10 01:15 UTC:**
+
+```
+lookback_days=1
+platform band matches matches_per_day ratio_to_fastest ratio_to_low
+euw1     LOW  6762   6762.00         0.882            1.000
+euw1     MID  5065   5065.00         0.661            0.749
+euw1     HIGH 7666   7666.00         1.000            1.134
+kr       LOW  5895   5895.00         0.821            1.000
+kr       MID  4678   4678.00         0.652            0.794
+kr       HIGH 7180   7180.00         1.000            1.218
+```
+
+**Reading it against the plan's own thresholds:**
+- *"Dramatically below ~5k/day/band means the rate limiter is wrong."* All six slices sit at or
+  above ~4.7k, total **37,246/day**. The limiter is not the problem.
+- *"One band lagging the others badly means the seeder is."* `MID` is the slowest on both
+  platforms, and consistently so (0.661 euw1, 0.652 kr) — a systematic pattern, not noise.
+  Plausibly just population and games-per-player: Master+ players play far more games each,
+  Gold/Platinum is a much larger population, and Emerald/Diamond is squeezed between the two.
+  **Not starved, so not acting on it** — but re-check after a quiet day, and if MID stays near
+  0.65 with volume still above 5k/day, it needs no fix.
+
+> ⚠️ **These numbers are contaminated and should be re-measured on a quiet day.** The 24 hours
+> they cover included a 2-hour rate-limiter stall, an OOM outage, a droplet resize and reboot,
+> roughly six redeploys, and a stretch where the seeder discovered nothing at all
+> (`PENDING_BY_SLICE`, §9.10). Steady-state numbers will be higher and the band ratios cleaner.
+> The criterion "numbers written down" is met; "numbers you'd base a decision on" is not yet.
 
 ---
 

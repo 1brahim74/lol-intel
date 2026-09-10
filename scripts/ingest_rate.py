@@ -1,10 +1,20 @@
-"""Report Corpus ingest rate by platform and tier band.
+"""Report Corpus ingest rate by platform and tier band (S2-B / P2-2).
 
-Usage:
-    python scripts/ingest_rate.py --database-url "$DATABASE_URL" --days 7
+Usage, from the repo root with `src` importable:
+
+    PYTHONPATH=src python scripts/ingest_rate.py --days 7
+
+or, against the live droplet (the crawler image carries both psycopg and
+`PYTHONPATH=/app/src`, and its env already holds `DATABASE_URL`):
+
+    docker compose exec -T crawler python /app/scripts/ingest_rate.py --days 7
 
 The report counts only corpus matches (``is_corpus = TRUE``), and emits one
 row for every platform/band combination observed in the selected window.
+
+The plan's thresholds for reading the output: dramatically below ~5k/day/band
+means the rate limiter is wrong, and one band lagging the others badly means
+the seeder is.
 """
 
 from __future__ import annotations
@@ -17,6 +27,8 @@ from typing import Any
 
 import psycopg
 from psycopg.rows import dict_row
+
+from lol_intel.db.stores import normalise_dsn
 
 BANDS = ("LOW", "MID", "HIGH")
 
@@ -83,8 +95,19 @@ ORDER BY platform, band
 
 
 def fetch_rates(database_url: str, days: int) -> list[IngestRate]:
-    """Fetch ingest rates from PostgreSQL for the last ``days`` days."""
-    with psycopg.connect(database_url, row_factory=dict_row) as connection:
+    """Fetch ingest rates from PostgreSQL for the last ``days`` days.
+
+    The URL is normalised through the same helper the crawler uses.
+    `DATABASE_URL` in this project is a SQLAlchemy URL
+    (`postgresql+psycopg://...`) because Alembic needs that form, and
+    psycopg rejects it outright -- passing it straight through here failed
+    with `missing "=" after "postgresql+psycopg://..."` the first time this
+    script was ever run. Importing rather than re-deriving the fix is the
+    point: this is the second place that trap has bitten.
+    """
+    with psycopg.connect(
+        normalise_dsn(database_url), row_factory=dict_row
+    ) as connection:
         with connection.cursor() as cursor:
             cursor.execute(QUERY, (days, days, days))
             return [

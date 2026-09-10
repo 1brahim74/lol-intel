@@ -16,6 +16,11 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY src ./src
 COPY tests ./tests
+# Operator scripts (S2-B's ingest-rate report) need to be runnable *somewhere*.
+# Without this they existed only in the repo: the host has no psycopg and the
+# image had no scripts/, so the one deliverable whose acceptance criterion is
+# "run it and write the numbers down" could not be run at all.
+COPY scripts ./scripts
 
 # Non-root: the crawler needs no write access to anything but its own stdout.
 RUN useradd --create-home --uid 1000 appuser && chown -R appuser:appuser /app
