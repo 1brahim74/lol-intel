@@ -129,8 +129,9 @@ Rules both sides rely on:
 
 - **Every bucket carries `games`** — the sample size is part of the value, not decoration
   (master plan §7: every statistic displays its sample size).
-- `win_rate` is `wins / games`, rounded to 3 decimals, and a bucket with `games = 0` is omitted
-  rather than sent with a division by zero.
+- `win_rate` is `wins / games`, rounded to 3 decimals half-up (`1/16` → `0.063`, not Python's
+  banker's-rounded `0.062`), and a bucket with `games = 0` is omitted rather than sent with a
+  division by zero.
 - `tilt_curve`: a *session* is consecutive games whose start times are **less than 45 minutes**
   apart (S3-D). `game_index` is the 1-based position within its session. A 45:00 gap starts a new
   session.
@@ -141,6 +142,10 @@ Rules both sides rely on:
 - `by_champion` returns `champion_id` only. Mapping ids to names/icons is the frontend's job, from
   Data Dragon (Riot's public static data), never from a Riot API call.
 - When `no_ranked_games` is `true`: `game_count` is `0` and every list is `[]`.
+- Ordering is part of the contract, because the frontend renders lists in the order received:
+  `tilt_curve` by `game_index` ascending; `by_champion` by `games` descending, ties by
+  `champion_id` ascending; `by_role` by `games` descending, ties by `role` ascending; `by_hour` by
+  `hour` ascending.
 
 ## What is deliberately not here
 
