@@ -1,0 +1,150 @@
+# API contract — Sprint 3 (Deep History)
+
+The one agreement between the Python backend (FastAPI, `src/lol_intel/`) and the Next.js frontend.
+Both sides build to this document. **Neither side changes a shape here without changing this file
+first.** See `SPRINT_3_PLAN.md` §3.0 for why the backend is Python and the frontend makes no Riot
+API calls of its own.
+
+- Base path: `/api/v1`
+- Content type: `application/json` everywhere
+- Backend dev URL: `http://localhost:8000`. Frontend reads it from `NEXT_PUBLIC_API_BASE_URL`,
+  defaulting to that value.
+- CORS: backend allows origin `http://localhost:3000` (Next.js dev) in development.
+- All timestamps are ISO-8601 UTC strings (`"2026-09-14T02:56:34Z"`).
+
+## Error body — identical for every non-2xx response
+
+```json
+{ "error": "account_not_found", "message": "No Riot account matches that Riot ID." }
+```
+
+`error` is a stable machine code from the table below; `message` is human text the frontend may
+display as-is. The frontend branches on `error`, never on `message`.
+
+| HTTP | `error` | When |
+|---|---|---|
+| 400 | `invalid_riot_id` | Riot ID is not `gameName#tagLine` (see validation below) |
+| 404 | `account_not_found` | account-v1 has no such Riot ID |
+| 404 | `job_not_found` | Unknown `job_id` |
+| 404 | `player_not_found` | No completed lookup exists yet for that `puuid` |
+| 503 | `riot_unavailable` | Riot kept failing after retries — frontend shows "try again shortly" |
+| 500 | `internal_error` | Anything else. Never leaks a stack trace. |
+
+**"No ranked games" is NOT an error.** A real account with zero ranked solo/duo games returns 200
+with `no_ranked_games: true` (see history below). `SPRINT_3_PLAN.md` §3.3 and the master plan §10
+are explicit about this.
+
+## Riot ID validation (backend authoritative, frontend mirrors it for UX only)
+
+Loose on purpose — account-v1 is the real authority, so the backend only rejects inputs that can
+never be valid:
+
+- exactly one `#`
+- non-empty text on both sides after trimming whitespace
+- `tagLine` at most 5 characters
+
+Anything that passes goes to account-v1; its 404 becomes `account_not_found`. Do not invent
+stricter rules about allowed characters.
+
+## 1. Start a lookup
+
+`POST /api/v1/lookups`
+
+```json
+{ "riot_id": "Faker#KR1" }
+```
+
+**202 Accepted**
+
+```json
+{ "job_id": "0b4f6c1e-3f0a-4d8e-9b1a-2f6d5c7e8a90", "puuid": "…", "status": "QUEUED" }
+```
+
+The backend resolves Riot ID → puuid synchronously (one account-v1 call, cached 30 days), so an
+unknown account fails fast with 404 instead of creating a job. Everything slower — region
+resolution, match ids, summaries — happens in the job.
+
+If a completed lookup for that puuid is fresh (its match-id list is under 5 minutes old), the job
+may complete immediately; the frontend must not assume a job ever passes through `RUNNING`.
+
+Default pull is capped at **150 games**. Optional `"full_history": true` in the body opts in to
+the full history; default is `false`.
+
+## 2. Poll a job
+
+`GET /api/v1/jobs/{job_id}`
+
+**200 OK**
+
+```json
+{
+  "job_id": "0b4f6c1e-3f0a-4d8e-9b1a-2f6d5c7e8a90",
+  "puuid": "…",
+  "status": "RUNNING",
+  "total": 150,
+  "completed": 42,
+  "error": null
+}
+```
+
+- `status` is exactly one of `QUEUED`, `RUNNING`, `DONE`, `FAILED` (`SPRINT_3_PLAN.md` S3-C).
+- `total` may be `0` while `QUEUED`; `completed` never exceeds `total`.
+- On `FAILED`, `error` holds one of the stable codes above (usually `riot_unavailable`); otherwise
+  it is `null`.
+- Frontend polls every **1.5 s** while `QUEUED`/`RUNNING` and stops on `DONE`/`FAILED`.
+
+## 3. Read a player's history
+
+`GET /api/v1/players/{puuid}/history?tz_offset_minutes=180`
+
+`tz_offset_minutes` is the viewer's UTC offset (integer, `-720`…`840`, default `0`), used only to
+bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
+
+**200 OK**
+
+```json
+{
+  "puuid": "…",
+  "route": "asia",
+  "generated_at": "2026-09-14T03:10:00Z",
+  "game_count": 150,
+  "no_ranked_games": false,
+  "tilt_curve": [
+    { "game_index": 1, "games": 60, "wins": 33, "win_rate": 0.55 },
+    { "game_index": 2, "games": 41, "wins": 20, "win_rate": 0.488 }
+  ],
+  "by_champion": [
+    { "champion_id": 157, "games": 22, "wins": 13, "win_rate": 0.591 }
+  ],
+  "by_role": [
+    { "role": "MIDDLE", "games": 90, "wins": 50, "win_rate": 0.556 }
+  ],
+  "by_hour": [
+    { "hour": 21, "games": 17, "wins": 7, "win_rate": 0.412 }
+  ]
+}
+```
+
+Rules both sides rely on:
+
+- **Every bucket carries `games`** — the sample size is part of the value, not decoration
+  (master plan §7: every statistic displays its sample size).
+- `win_rate` is `wins / games`, rounded to 3 decimals, and a bucket with `games = 0` is omitted
+  rather than sent with a division by zero.
+- `tilt_curve`: a *session* is consecutive games whose start times are **less than 45 minutes**
+  apart (S3-D). `game_index` is the 1-based position within its session. A 45:00 gap starts a new
+  session.
+- `role` values are Riot's `teamPosition` strings: `TOP`, `JUNGLE`, `MIDDLE`, `BOTTOM`, `UTILITY`,
+  or `UNKNOWN` when Riot left it empty. All roles are included here — the TOP/MID restriction
+  applies to the laning report (Phase 6), not to Deep History.
+- `by_hour.hour` is `0`–`23` in the viewer's local time after applying `tz_offset_minutes`.
+- `by_champion` returns `champion_id` only. Mapping ids to names/icons is the frontend's job, from
+  Data Dragon (Riot's public static data), never from a Riot API call.
+- When `no_ranked_games` is `true`: `game_count` is `0` and every list is `[]`.
+
+## What is deliberately not here
+
+- No rank, region, role, or match-ID inputs anywhere (master plan §10: the user types exactly a
+  Riot ID and, later, a champion name).
+- No endpoint returns another player's data beyond what that player's own Riot ID lookup produced.
+- No laning-report or baseline endpoints — those are Phase 6.
