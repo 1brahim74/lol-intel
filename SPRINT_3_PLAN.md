@@ -10,11 +10,17 @@
 
 ## 0. Why this is Sprint 3, and why nothing else is
 
-**Do not start this until Sprint 2's exit gate is met.** `SPRINT_2_PLAN.md` §8 is explicit: the
-crawler runs a full week unattended, Corpus B is accumulating, disk is measured and safe, ingest
-rates are written down, and a real requeue-and-succeed has been observed in logs — not just that
-the code compiles. As of this writing every item on that gate is still open except the code
-existing. Check `SPRINT_2_PLAN.md` §6 before doing anything below.
+**Build now; do not DEPLOY until Sprint 2's exit gate is met.** Development of everything below is
+offline work — written and tested locally against fakes, on a branch, touching nothing on the
+droplet — so it runs in parallel with Sprint 2's 7-day unattended run (second run started
+2026-09-14 02:56 UTC, ends ~2026-09-21 03:00 UTC).
+
+What must wait is putting any of it **on the droplet**. Sprint 3 adds a second process sharing the
+crawler's rate-limit budget and database; running it there mid-test would contaminate the result,
+and a failure could not be attributed to either side. `SPRINT_2_PLAN.md` §8's gate — a full week
+unattended, Corpus B accumulating, disk measured, ingest rates written down, a real
+requeue-and-succeed observed in logs — must pass before any Sprint 3 deploy. If the week surfaces
+another crawler bug, the crawler gets fixed and the clock restarts; Sprint 3 development carries on.
 
 **The crawler keeps running the entire time this sprint happens.** Nothing here pauses it, slows
 it deliberately, or touches its containers except to leave headroom for the new traffic this
