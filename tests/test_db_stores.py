@@ -569,3 +569,23 @@ class TestCorpusScopingOfQueueQueries:
         """match_id is unique across both corpora, so corpus is irrelevant."""
         assert "WHERE match_id = %s" in MARK_STATUS
         assert "corpus" not in MARK_STATUS.lower()
+
+
+class TestCorpusBClaimOrder:
+    """Corpus B drains newest game first. Oldest-first spent the timeline
+    budget on patches the rollover policy retires first while the INCOMING
+    patch sat uncovered (measured 2026-09-14: 168k backlog, 32% coverage)."""
+
+    def test_claim_is_newest_game_first_within_each_slice(self):
+        from lol_intel.db.stores import CLAIM_PENDING_CORPUS
+
+        assert "m.game_start DESC" in CLAIM_PENDING_CORPUS
+        assert "PARTITION BY q.platform, q.band" in CLAIM_PENDING_CORPUS
+        assert "ORDER BY rn, platform, band" in CLAIM_PENDING_CORPUS
+
+    def test_claim_does_not_sort_patch_strings(self):
+        """'16.9' sorts after '16.18' as text -- a real mistake made earlier in
+        this project. Ordering must use game_start, never the patch label."""
+        from lol_intel.db.stores import CLAIM_PENDING_CORPUS
+
+        assert "patch" not in CLAIM_PENDING_CORPUS.lower()

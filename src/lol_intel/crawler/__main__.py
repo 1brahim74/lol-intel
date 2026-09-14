@@ -94,18 +94,26 @@ MIN_SLICE_DEPTH = 150
 
 # Matches ingested per cycle, and the per-call claim size. The cap is what stops
 # a deep queue starving the seeders.
-WORK_BATCH = 300
+#
+# Corpus A and Corpus B share one budget 1:1 per cycle. Every match costs exactly
+# one Corpus A request (summary) and one Corpus B request (timeline), so this is
+# the only split under which full timeline coverage -- SPRINT_2_PLAN.md S3.2's
+# recorded decision -- is even reachable.
+#
+# It was 300:100 until 2026-09-14. Measured on the live droplet that gave Corpus A
+# ~3x the requests: ~50k matches/day discovered against ~18k timelines/day, 32%
+# coverage and falling, backlog 168k and growing. A laning report cannot be built
+# from a match with no timeline, so that split was quietly shrinking the usable
+# corpus while the match count looked healthy.
+WORK_BATCH = 150
 CLAIM_SIZE = 50
 
-# Corpus B costs two requests per match (summary already paid for by Corpus A,
-# plus a second fetch for the timeline itself), so it halves throughput at the
-# same rate ceiling -- deliberately drained in a smaller batch than Corpus A so
-# one cycle's Corpus B work cannot starve Corpus A's own drain of its share of
-# the cycle. Tune these down further once disk growth is actually measured
-# (SPRINT_2_PLAN.md S3.1) -- naive full-timeline storage was projected to fill
-# the droplet's free disk in days, not the week the exit gate needs.
-CORPUS_B_WORK_BATCH = 100
-CORPUS_B_CLAIM_SIZE = 20
+# Disk is no longer the constraint these were once sized around: measured at
+# ~92 KB/match with 66 GB free after the droplet resize (SPRINT_2_PLAN.md S3.1).
+# The claim itself is newest-game-first (CLAIM_PENDING_CORPUS), so even while a
+# backlog exists, the INCOMING patch gets covered before retiring ones.
+CORPUS_B_WORK_BATCH = 150
+CORPUS_B_CLAIM_SIZE = 25
 
 # Breather when there is genuinely nothing to do -- the ladder is exhausted and
 # the queue is empty. Rare; if it happens constantly, seeding is broken.

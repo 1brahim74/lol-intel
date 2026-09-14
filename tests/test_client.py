@@ -317,3 +317,88 @@ class TestThrottleLogging:
             client.get(region="europe", method="match-v5.getMatch", url=URL)
 
         assert logs == []
+
+
+class TestTransportErrors:
+    """Regression for two live crashes on 2026-09-12: httpx.ReadTimeout and
+    httpx.RemoteProtocolError escaped RiotClient and killed the process. A
+    dropped connection is a textbook transient failure: retry it like a 5xx,
+    then surface RiotUnavailable so the row lands on FAILED and gets requeued.
+    """
+
+    class FlakyTransport:
+        """Raises RiotTransportError for the first `failures` sends."""
+
+        def __init__(self, failures, then=None):
+            self.failures = failures
+            self.then = then or RiotResponse(status=200, body={"ok": True})
+            self.calls = 0
+
+        def send(self, url, headers):
+            from lol_intel.riot.client import RiotTransportError
+
+            self.calls += 1
+            if self.calls <= self.failures:
+                raise RiotTransportError("ReadTimeout: The read operation timed out")
+            return self.then
+
+    def _client(self, transport, logs=None):
+        clock = FakeClock()
+        limiter = DualWindowLimiter(
+            clock=clock,
+            store=InMemoryWindowStore(),
+            short=RateLimitWindow(16, 1),
+            long=RateLimitWindow(80, 120),
+        )
+        client = RiotClient(
+            api_key="RGAPI-test",
+            limiter=limiter,
+            transport=transport,
+            clock=clock,
+            jitter=lambda: 0.0,
+            log=(logs.append if logs is not None else lambda _m: None),
+        )
+        return client, clock
+
+    def test_a_transport_error_is_retried_not_raised(self):
+        logs: list[str] = []
+        transport = self.FlakyTransport(failures=2)
+        client, clock = self._client(transport, logs)
+
+        body = client.get(region="europe", method="match-v5.getMatch", url=URL)
+
+        assert body == {"ok": True}
+        assert transport.calls == 3
+        assert len(clock.sleeps) == 2  # backed off, didn't spin
+        assert all("transport error" in line for line in logs)
+
+    def test_persistent_transport_errors_end_as_riot_unavailable(self):
+        """Unavailable -> FAILED -> requeue_failed(). Not a process crash."""
+        transport = self.FlakyTransport(failures=99)
+        client, _clock = self._client(transport)
+
+        with pytest.raises(RiotUnavailable):
+            client.get(region="europe", method="match-v5.getMatch", url=URL)
+
+        assert transport.calls == 6  # 1 + DEFAULT_MAX_RETRIES
+
+    def test_httpx_transport_translates_network_exceptions(self):
+        """The real transport must convert httpx's exception family, or the
+        retry policy above never sees them."""
+        import httpx
+
+        from lol_intel.riot.client import HttpxTransport, RiotTransportError
+
+        transport = HttpxTransport()
+
+        def boom(*_a, **_k):
+            raise httpx.RemoteProtocolError(
+                "peer closed connection without sending complete message body"
+            )
+
+        transport._client.get = boom
+        try:
+            with pytest.raises(RiotTransportError):
+                transport.send(URL, {})
+        finally:
+            transport.close()

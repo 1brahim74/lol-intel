@@ -631,6 +631,78 @@ excludes that driver (see `lol-intel-local-dev-setup` in project memory).
   no configured region raised a bare `KeyError` instead of the `NO_REGION`-equivalent handling
   `run_once()` already has for the identical condition. Both brought in line.
 
+### 9.10 The rate limiter wedged permanently after a host reboot (`2feedd5`)
+
+The droplet was resized and rebooted; the crawler then sat silent for ~2 hours with every health
+signal green — container up, 0 restarts, no error, 1 second of CPU burned. Two defects:
+
+1. **Wrong timebase.** `RealClock` used `time.monotonic()`, which restarts at 0 on reboot, while
+   `RedisWindowStore` deliberately persists across reboots. Persisted scores up to 34,268 (the
+   previous boot's uptime) were compared against a clock reading 995, so all 13,525 entries looked
+   "recent" against a limit of 80. Now wall-clock.
+2. **Unbounded wait.** `_wait_needed()` returned `oldest + window - now` with no ceiling, and
+   `acquire()` slept on that one value without re-reading the store — so even after the stale
+   keys expired on schedule, nothing woke it. Now clamped to the window length; `acquire()`
+   already loops, so a short wait just re-checks.
+
+### 9.11 Every Corpus B row was written under a `match_id` that joined to nothing (`3ebd837`)
+
+`parse_timeline` resolved the id as `info.gameId or metadata.matchId`. `gameId` is a bare number
+(`7963243107`); `matchId` is the platform-prefixed id (`EUW1_7963243107`) every other table keys
+on. `gameId` is always truthy, so it always won: 11,868 timeline frames, 20,784 lane events and
+8,426 item events orphaned, and `laning_end_s` NULL everywhere because the update matched zero
+rows. Found only by running S2-D's acceptance join against live data. My own test had asserted
+`match_id` was *truthy* — which the bug satisfied perfectly. Fixed by preferring `matchId` and by
+passing the queued id explicitly from `process_batch`. Orphaned rows deleted, queue reset.
+
+### 9.12 The Corpus B backlog silently halted all new match discovery (`9c27dab`)
+
+`PENDING_BY_SLICE` had no corpus filter. With Corpus A at 0 pending and Corpus B at 25,513, it
+reported 4,000+ per slice, so no slice looked starved and the seeder discovered nothing. That
+inverts §1.1: it paused unrecoverable work (new current-patch games) to do recoverable work
+(timelines for matches already stored). Same root cause as §9.5 — a query written when only one
+corpus existed. All eight `crawl_queue` queries were then audited; the requeue queries and
+`MARK_STATUS` are *correctly* corpus-agnostic, and tests now assert both directions.
+
+### 9.13 `ingest_rate.py` could not run in any environment that existed (`f03f853`)
+
+First execution crashed: it passed the `postgresql+psycopg://` URL straight to
+`psycopg.connect()`, the trap `normalise_dsn()` already solved. And `scripts/` was never copied
+into the image while the host has no psycopg, so the one deliverable whose acceptance criterion
+is "run it and write the numbers down" was unrunnable. Script now reuses `normalise_dsn`;
+`Dockerfile` copies `scripts/`.
+
+### 9.14 A dropped connection killed the whole process
+
+`RiotClient.get()` retried only on HTTP status codes. A connection that failed before producing
+one — `httpx.ReadTimeout` (2026-09-12 17:08, in discovery) and `httpx.RemoteProtocolError`
+(21:20, in Corpus B) — escaped `run_forever()` and killed the crawler. The restart policy revived
+it within a second both times, so no data was lost, but it had two further consequences: the
+week-long run was not genuinely unattended, and **the queue-level requeue path never ran once**,
+because every real transient failure was either recovered by client retries (503/504) or crashed
+the process. `HttpxTransport` now translates `httpx.TransportError` into `RiotTransportError`,
+which the client retries exactly like a 5xx and then surfaces as `RiotUnavailable` → `FAILED` →
+`requeue_failed()`.
+
+### 9.15 The budget split quietly shrank the usable corpus
+
+Measured 2026-09-14: ~50k matches/day discovered against ~18k timelines/day, **32% Corpus B
+coverage and falling**, a 168k backlog spanning 16.16–16.18. Two causes:
+
+- `WORK_BATCH=300` vs `CORPUS_B_WORK_BATCH=100` gave Corpus A 3× the requests. Every match costs
+  one A request and one B request, so full coverage — §3.2's recorded decision — needs 1:1. Now
+  150:150.
+- `CLAIM_PENDING_CORPUS` drained oldest-first, spending timeline budget on patches the rollover
+  policy retires first. Now newest `game_start` first within each slice, still round-robin.
+  Ordered by `game_start`, not the patch string, because `"16.9"` sorts after `"16.18"` as text.
+
+Patch **16.18** also landed during the run (35,304 matches by then). Per the README's rollover
+policy the crawler has no rollover logic; discovery's `startTime` moved to the INCOMING patch:
+`REFERENCE_PATCH=16.18`, `REFERENCE_PATCH_EPOCH=1788991200` (2026-09-09 22:00 UTC, just before
+the first 16.18 game observed).
+
+**The week-long clock restarts from this redeploy.**
+
 ### 9.9 What this suggests as a general pattern, going forward
 
 Every real bug above was in code that had passing unit tests. Not one of the tests were wrong —

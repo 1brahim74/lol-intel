@@ -207,12 +207,30 @@ WHERE status = 'FAILED' AND attempts >= %s
 RETURNING match_id
 """
 
+# Newest game first within each slice, still round-robin across slices.
+#
+# Oldest-first made sense for Corpus A (resume where you stopped). For Corpus B
+# it spent the timeline budget in the wrong order: measured 2026-09-14, the
+# backlog was 168,067 matches spanning 16.16, 16.17 and 16.18, covered at 32%,
+# and Corpus A was discovering faster than Corpus B drained, so an oldest-first
+# drain would spend days on the patches the README's rollover policy retires
+# first -- and drops the timeline tables of first -- while the INCOMING patch,
+# the one that will actually be served, sat uncovered.
+#
+# Ordered by match.game_start rather than by patch string on purpose: "16.9"
+# sorts after "16.18" as text, which is exactly the mistake a patch probe made
+# earlier in this project. game_start is monotonic with patch and has no such
+# trap.
 CLAIM_PENDING_CORPUS = """
 WITH ranked AS (
-    SELECT match_id, platform, band, corpus,
-           row_number() OVER (PARTITION BY platform, band ORDER BY updated_at) AS rn
-    FROM crawl_queue
-    WHERE status = 'PENDING' AND corpus = %s
+    SELECT q.match_id, q.platform, q.band, q.corpus,
+           row_number() OVER (
+               PARTITION BY q.platform, q.band
+               ORDER BY m.game_start DESC NULLS LAST, q.updated_at
+           ) AS rn
+    FROM crawl_queue q
+    LEFT JOIN match m ON m.match_id = q.match_id
+    WHERE q.status = 'PENDING' AND q.corpus = %s
 )
 SELECT match_id, platform, band::text, corpus
 FROM ranked

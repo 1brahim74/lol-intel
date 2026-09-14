@@ -67,6 +67,22 @@ class RiotBadRequest(RiotError):
     """4xx that is our fault (400, 401, 405...). Retrying cannot fix it."""
 
 
+class RiotTransportError(RiotError):
+    """The request never produced an HTTP status: timeout, reset, dropped body.
+
+    Raised by the transport and handled inside `RiotClient.get` exactly like a
+    5xx -- retried with backoff, then `RiotUnavailable` once retries run out,
+    which lands the row on FAILED for `requeue_failed()` to pick up.
+
+    Before this existed, `httpx.ReadTimeout` and `httpx.RemoteProtocolError`
+    escaped straight out of `run_forever()` and killed the process. Observed
+    twice on the live droplet (2026-09-12 17:08 and 21:20); the restart
+    policy revived it within a second each time, so nothing was lost -- but a
+    crawler that dies on the most ordinary network hiccup is not unattended,
+    and it meant the queue-level requeue path never once ran for real.
+    """
+
+
 @dataclass(frozen=True, slots=True)
 class RiotResponse:
     status: int
@@ -126,7 +142,25 @@ class RiotClient:
 
         while True:
             self._limiter.acquire(region, method)
-            response = self._transport.send(url, headers)
+            try:
+                response = self._transport.send(url, headers)
+            except RiotTransportError as exc:
+                # No status, no headers, nothing to reconcile -- treat it as a
+                # 5xx. Shares the 5xx retry budget: a connection that keeps
+                # dropping is the same "Riot is unwell" signal either way.
+                retries += 1
+                if retries > self._max_retries:
+                    raise RiotUnavailable(
+                        f"transport error after {self._max_retries} retries: "
+                        f"{url} ({exc})"
+                    ) from exc
+                wait = self._backoff_seconds(retries - 1)
+                self._log(
+                    f"transport error on {method} ({region}): {exc}; retry "
+                    f"{retries}/{self._max_retries} in {wait:.1f}s"
+                )
+                self._clock.sleep(wait)
+                continue
 
             # Reconcile on EVERY response, including errors -- a 429 in
             # particular carries the count that tells us how far we drifted.
@@ -218,7 +252,15 @@ class HttpxTransport:
         self._client = httpx.Client(timeout=timeout)
 
     def send(self, url: str, headers: dict[str, str]) -> RiotResponse:
-        response = self._client.get(url, headers=headers)
+        import httpx
+
+        try:
+            response = self._client.get(url, headers=headers)
+        except httpx.TransportError as exc:
+            # Base class for ReadTimeout, ConnectError, RemoteProtocolError and
+            # friends. Translated here so RiotClient never has to import httpx,
+            # which keeps its whole retry policy testable against fakes.
+            raise RiotTransportError(f"{type(exc).__name__}: {exc}") from exc
         body: Any = None
         if response.status_code < 300:
             try:
