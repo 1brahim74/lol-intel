@@ -34,6 +34,13 @@ from lol_intel.db.stores import (
     INSERT_MATCHUP,
     INSERT_QUEUED,
     INSERT_VIEWER_MATCH,
+    INSERT_JOB,
+    START_JOB,
+    PROGRESS_JOB,
+    FINISH_JOB,
+    FAIL_JOB,
+    LATEST_DONE_JOB,
+    FAIL_UNFINISHED_JOBS,
     MARK_STATUS,
     REQUEUE_TRANSIENT,
     SELECT_VIEWER_MATCH_IDS,
@@ -45,6 +52,7 @@ from lol_intel.db.stores import (
     PgQueueStore,
     PgTimelineStore,
     PgViewerMatchStore,
+    PgJobStore,
     normalise_dsn,
 )
 
@@ -647,3 +655,94 @@ class TestViewerMatchStore:
             PgViewerMatchStore(conn).save_many([row])
         assert conn.rollbacks == 1
         assert conn.commits == 0
+
+
+class TestJobStore:
+    def test_job_statement_placeholder_counts_match_parameters(self):
+        assert placeholders(INSERT_JOB) == 2
+        assert placeholders(START_JOB) == 1
+        assert placeholders(PROGRESS_JOB) == 3
+        assert placeholders(FINISH_JOB) == 2
+        assert placeholders(FAIL_JOB) == 2
+        assert placeholders(LATEST_DONE_JOB) == 1
+        assert placeholders(FAIL_UNFINISHED_JOBS) == 1
+
+    def test_every_transition_statement_has_a_status_guard(self):
+        assert "status = 'QUEUED'" in START_JOB
+        assert "status = 'RUNNING'" in PROGRESS_JOB
+        assert "status = 'RUNNING'" in FINISH_JOB
+        assert "status IN ('QUEUED', 'RUNNING')" in FAIL_JOB
+        assert "status IN ('QUEUED', 'RUNNING')" in FAIL_UNFINISHED_JOBS
+
+    def test_returning_no_row_is_an_invalid_transition_and_rolls_back(self):
+        from lol_intel.viewer.jobs import InvalidJobTransition
+
+        conn = FakeConn(rows=[])
+        with pytest.raises(InvalidJobTransition):
+            PgJobStore(conn).start("missing")
+        assert conn.rollbacks == 1
+        assert conn.commits == 0
+
+    def test_failed_job_write_rolls_back_and_reraises(self):
+        conn = FakeConn()
+        conn.raise_on_execute = True
+        with pytest.raises(RuntimeError):
+            PgJobStore(conn).fail("job-1", "internal_error")
+        assert conn.rollbacks == 1
+        assert conn.commits == 0
+
+    def test_job_write_uses_only_bound_values(self):
+        conn = FakeConn(rows=[("job-1",)])
+        PgJobStore(conn).start("job-1")
+        assert conn.params_for(START_JOB) == [("job-1",)]
+        assert "job-1" not in START_JOB
+
+    @pytest.mark.parametrize("job_id", ["not-a-uuid", "", "123", "../jobs"])
+    def test_get_with_malformed_id_is_not_found_without_querying(self, job_id):
+        # job.job_id is a UUID column: sending a malformed id to Postgres would
+        # raise (a 500, not the contract's 404) and abort the transaction.
+        conn = FakeConn(rows=[("should", "not", "be", "read")])
+        assert PgJobStore(conn).get(job_id) is None
+        assert conn.statements == []
+
+    def test_job_rows_map_to_jobs_with_string_ids(self):
+        import uuid
+
+        from lol_intel.viewer.jobs import DONE, Job
+
+        job_uuid = uuid.uuid4()
+        created = datetime(2026, 9, 14, 3, 0, tzinfo=timezone.utc)
+        updated = datetime(2026, 9, 14, 3, 5, tzinfo=timezone.utc)
+        row = (job_uuid, "p-1", DONE, 150, 150, None, "europe", created, updated)
+        expected = Job(
+            job_id=str(job_uuid), puuid="p-1", status=DONE, total=150,
+            completed=150, error=None, route="europe",
+            created_at=created, updated_at=updated,
+        )
+
+        assert PgJobStore(FakeConn(rows=[row])).get(str(job_uuid)) == expected
+        assert PgJobStore(FakeConn(rows=[row])).latest_done("p-1") == expected
+        assert PgJobStore(FakeConn(rows=[])).latest_done("p-1") is None
+
+    def test_create_returns_the_inserted_row(self):
+        import uuid
+
+        from lol_intel.viewer.jobs import QUEUED
+
+        now = datetime(2026, 9, 14, 3, 0, tzinfo=timezone.utc)
+        job_uuid = uuid.uuid4()
+        conn = FakeConn(rows=[(job_uuid, "p-1", QUEUED, 0, 0, None, None, now, now)])
+
+        job = PgJobStore(conn).create("p-1")
+
+        assert job.job_id == str(job_uuid)
+        assert job.status == QUEUED
+        (params,) = conn.params_for(INSERT_JOB)
+        assert isinstance(params[0], uuid.UUID) and params[1] == "p-1"
+        assert conn.commits == 1
+
+    def test_create_with_no_returned_row_raises_instead_of_inventing_a_job(self):
+        # A fabricated QUEUED job would give the viewer an id that polls 404.
+        conn = FakeConn(rows=[])
+        with pytest.raises(RuntimeError, match="returned no row"):
+            PgJobStore(conn).create("p-1")

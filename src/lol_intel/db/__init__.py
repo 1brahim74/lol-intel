@@ -7,6 +7,7 @@ from lol_intel.db.stores import (
     PgQueueStore,
     PgTimelineStore,
     PgViewerMatchStore,
+    PgJobStore,
     connect,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "PgQueueStore",
     "PgTimelineStore",
     "PgViewerMatchStore",
+    "PgJobStore",
     "connect",
 ]

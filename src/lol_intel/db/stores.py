@@ -28,6 +28,7 @@ they are handled at the boundary here rather than in the row dataclasses:
 
 from __future__ import annotations
 
+import uuid
 from typing import Any, Iterable, Sequence
 
 from lol_intel.crawler.discovery import QueuedMatch
@@ -610,3 +611,188 @@ class PgViewerMatchStore:
             rows = cur.fetchall()
         self._conn.commit()
         return [ViewerMatchRow(*row) for row in rows]
+
+
+# --------------------------------------------------------------- job --
+# A psycopg connection must not be shared across threads. Production wiring
+# gives each background lookup job its own connection; this adapter deliberately
+# owns only the connection passed to it and never creates a shared one.
+
+INSERT_JOB = """
+INSERT INTO job (job_id, puuid, status, total, completed, error, route)
+VALUES (%s, %s, 'QUEUED', 0, 0, NULL, NULL)
+RETURNING job_id, puuid, status, total, completed, error, route,
+          created_at, updated_at
+"""
+
+SELECT_JOB = """
+SELECT job_id, puuid, status, total, completed, error, route,
+       created_at, updated_at
+FROM job
+WHERE job_id = %s
+"""
+
+START_JOB = """
+UPDATE job
+SET status = 'RUNNING', updated_at = now()
+WHERE job_id = %s AND status = 'QUEUED'
+RETURNING job_id
+"""
+
+PROGRESS_JOB = """
+UPDATE job
+SET completed = %s, total = %s, updated_at = now()
+WHERE job_id = %s AND status = 'RUNNING'
+RETURNING job_id
+"""
+
+FINISH_JOB = """
+UPDATE job
+SET status = 'DONE', completed = total, route = %s, updated_at = now()
+WHERE job_id = %s AND status = 'RUNNING'
+RETURNING job_id
+"""
+
+FAIL_JOB = """
+UPDATE job
+SET status = 'FAILED', error = %s, updated_at = now()
+WHERE job_id = %s AND status IN ('QUEUED', 'RUNNING')
+RETURNING job_id
+"""
+
+LATEST_DONE_JOB = """
+SELECT job_id, puuid, status, total, completed, error, route,
+       created_at, updated_at
+FROM job
+WHERE puuid = %s AND status = 'DONE'
+ORDER BY created_at DESC
+LIMIT 1
+"""
+
+FAIL_UNFINISHED_JOBS = """
+UPDATE job
+SET status = 'FAILED', error = %s, updated_at = now()
+WHERE status IN ('QUEUED', 'RUNNING')
+RETURNING job_id
+"""
+
+
+def _job_from_row(row: Sequence[Any]) -> Any:
+    from lol_intel.viewer.jobs import Job
+
+    return Job(
+        job_id=str(row[0]),
+        puuid=row[1],
+        status=row[2],
+        total=int(row[3]),
+        completed=int(row[4]),
+        error=row[5],
+        route=row[6],
+        created_at=row[7],
+        updated_at=row[8],
+    )
+
+
+def _first_returning_row(cur: Any) -> Any | None:
+    rows = cur.fetchall()
+    return rows[0] if rows else None
+
+
+class PgJobStore:
+    """Postgres implementation of viewer.jobs.JobStore.
+
+    A psycopg connection must not be shared across threads; service wiring
+    gives each background job its own connection. Transition predicates stay
+    in SQL so a concurrent worker cannot perform a stale read-then-write.
+    """
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def create(self, puuid: str) -> Any:
+        job_id = uuid.uuid4()
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(INSERT_JOB, (job_id, puuid))
+                row = _first_returning_row(cur)
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+
+        # INSERT ... RETURNING always yields the row on a real database, so an
+        # empty result is a genuine fault. Inventing a QUEUED job here would hand
+        # the viewer a job_id that does not exist and polls 404 forever.
+        if row is None:
+            raise RuntimeError(f"INSERT INTO job returned no row for {job_id}")
+        return _job_from_row(row)
+
+    def get(self, job_id: str) -> Any | None:
+        # job_id arrives from a URL path. job.job_id is a UUID column, so a
+        # malformed id would make Postgres raise instead of matching nothing --
+        # a 500 where the contract says 404 job_not_found -- and leave this
+        # connection's transaction aborted, failing every later call on it.
+        try:
+            uuid.UUID(job_id)
+        except (ValueError, TypeError, AttributeError):
+            return None
+        with self._conn.cursor() as cur:
+            cur.execute(SELECT_JOB, (job_id,))
+            row = _first_returning_row(cur)
+        self._conn.commit()
+        return _job_from_row(row) if row is not None else None
+
+    def start(self, job_id: str) -> None:
+        self._transition(START_JOB, (job_id,))
+
+    def progress(self, job_id: str, completed: int, total: int) -> None:
+        if completed < 0 or total < 0 or completed > total:
+            raise ValueError("completed and total must be non-negative and completed <= total")
+        self._transition(PROGRESS_JOB, (completed, total, job_id))
+
+    def finish(self, job_id: str, route: str | None) -> None:
+        self._transition(FINISH_JOB, (route, job_id))
+
+    def fail(self, job_id: str, error: str) -> None:
+        self._validate_error(error)
+        self._transition(FAIL_JOB, (error, job_id))
+
+    def latest_done(self, puuid: str) -> Any | None:
+        with self._conn.cursor() as cur:
+            cur.execute(LATEST_DONE_JOB, (puuid,))
+            row = _first_returning_row(cur)
+        self._conn.commit()
+        return _job_from_row(row) if row is not None else None
+
+    def fail_unfinished(self, error: str) -> int:
+        self._validate_error(error)
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(FAIL_UNFINISHED_JOBS, (error,))
+                rows = cur.fetchall()
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+        return len(rows)
+
+    def _transition(self, sql: str, params: tuple[Any, ...]) -> None:
+        from lol_intel.viewer.jobs import InvalidJobTransition
+
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(sql, params)
+                row = _first_returning_row(cur)
+                if row is None:
+                    raise InvalidJobTransition("job transition was not applicable")
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+
+    @staticmethod
+    def _validate_error(error: str) -> None:
+        from lol_intel.viewer.jobs import ERROR_INTERNAL, ERROR_RIOT_UNAVAILABLE
+
+        if error not in (ERROR_RIOT_UNAVAILABLE, ERROR_INTERNAL):
+            raise ValueError(f"unknown job error code: {error}")
