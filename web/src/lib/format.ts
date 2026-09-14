@@ -1,0 +1,45 @@
+import type { Role } from "@/lib/api";
+
+/** `win_rate` arrives as a 0..1 fraction rounded to 3 decimals. */
+export function formatPercent(winRate: number): string {
+  return `${(winRate * 100).toFixed(1)}%`;
+}
+
+/** Pluralised sample size, always shown beside a win rate. */
+export function formatGames(games: number): string {
+  return games === 1 ? "1 game" : `${games} games`;
+}
+
+/** Format an ISO-8601 UTC timestamp in the viewer's local time. */
+export function formatDateTime(isoString: string): string {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+  return date.toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+/** Local hour bucket label, e.g. `21:00`. */
+export function formatHour(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
+
+const ROLE_LABELS: Record<Role, string> = {
+  TOP: "Top",
+  JUNGLE: "Jungle",
+  MIDDLE: "Middle",
+  BOTTOM: "Bottom",
+  UTILITY: "Utility",
+  UNKNOWN: "Unknown",
+};
+
+export function roleLabel(role: Role): string {
+  return ROLE_LABELS[role] ?? role;
+}
+
+/** Human label for a regional route code, e.g. `europe` -> `Europe`. */
+export function routeLabel(route: string): string {
+  if (!route) return "Unknown";
+  return route.charAt(0).toUpperCase() + route.slice(1);
+}

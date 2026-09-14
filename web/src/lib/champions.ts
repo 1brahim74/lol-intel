@@ -1,0 +1,61 @@
+/**
+ * Champion id -> name mapping from Data Dragon (Riot's public static data).
+ *
+ * The contract says `by_champion` returns `champion_id` only and that mapping
+ * ids to names is the frontend's job, from Data Dragon — never from a Riot API
+ * call. On any failure we fall back to `Champion {id}`.
+ */
+
+const VERSIONS_URL = "https://ddragon.leagueoflegends.com/api/versions.json";
+
+function championDataUrl(version: string): string {
+  return `https://ddragon.leagueoflegends.com/cdn/${version}/data/en_US/champion.json`;
+}
+
+interface DataDragonChampion {
+  key: string;
+  name: string;
+}
+
+interface DataDragonChampionResponse {
+  data: Record<string, DataDragonChampion>;
+}
+
+export type ChampionNameMap = Readonly<Record<number, string>>;
+
+/**
+ * Fetch the latest Data Dragon champion list and index it by numeric key.
+ * Returns an empty map on any failure, so callers always fall back safely.
+ */
+export async function fetchChampionNames(): Promise<ChampionNameMap> {
+  try {
+    const versionsResponse = await fetch(VERSIONS_URL);
+    if (!versionsResponse.ok) return {};
+
+    const versions: unknown = await versionsResponse.json();
+    if (!Array.isArray(versions) || typeof versions[0] !== "string") return {};
+    const version = versions[0];
+
+    const championsResponse = await fetch(championDataUrl(version));
+    if (!championsResponse.ok) return {};
+
+    const payload = (await championsResponse.json()) as DataDragonChampionResponse;
+    if (!payload || typeof payload !== "object" || !payload.data) return {};
+
+    const map: Record<number, string> = {};
+    for (const champion of Object.values(payload.data)) {
+      const numericKey = Number(champion.key);
+      if (Number.isFinite(numericKey)) {
+        map[numericKey] = champion.name;
+      }
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+/** Resolve a champion id to a display name, falling back to `Champion {id}`. */
+export function championName(map: ChampionNameMap, championId: number): string {
+  return map[championId] ?? `Champion ${championId}`;
+}
