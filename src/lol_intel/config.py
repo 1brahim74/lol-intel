@@ -76,6 +76,10 @@ class Settings(BaseSettings):
 
     log_level: str = Field("INFO", alias="LOG_LEVEL")
 
+    api_cors_origins_raw: str = Field(
+        "http://localhost:3000", alias="API_CORS_ORIGINS"
+    )
+
     @field_validator("crawler_utilisation")
     @classmethod
     def _sane_utilisation(cls, v: float) -> float:
@@ -113,6 +117,14 @@ class Settings(BaseSettings):
     @property
     def crawler_long_limit(self) -> int:
         return max(1, int(self.rate_long_requests * self.crawler_utilisation))
+
+    @property
+    def api_cors_origins(self) -> tuple[str, ...]:
+        return tuple(
+            origin.strip()
+            for origin in self.api_cors_origins_raw.split(",")
+            if origin.strip()
+        )
 
 
 @lru_cache(maxsize=1)

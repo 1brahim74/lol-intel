@@ -1,0 +1,433 @@
+from __future__ import annotations
+
+import sys
+import types
+from contextlib import contextmanager
+from typing import Any, Iterator
+
+import pytest
+
+pytest.importorskip("fastapi")
+# The installed Starlette/AnyIO pair emits this deprecation while importing
+# TestClient, and this repository treats all warnings as errors.
+import warnings
+
+warnings.filterwarnings(
+    "ignore",
+    message=r"The anyio\.abc\.BlockingPortal alias is deprecated.*",
+    category=DeprecationWarning,
+)
+warnings.filterwarnings(
+    "ignore",
+    message=r"'asyncio\.iscoroutinefunction' is deprecated.*",
+    category=DeprecationWarning,
+)
+from fastapi.testclient import TestClient
+
+from lol_intel.api.__main__ import build_viewer_client
+from lol_intel.api.app import create_app
+from lol_intel.api.deps import ApiDeps, in_memory_store_provider
+from lol_intel.config import Settings
+from lol_intel.riot.client import RiotNotFound, RiotUnavailable
+from lol_intel.riot.clock import FakeClock
+from lol_intel.viewer.account import InMemoryPuuidCache
+from lol_intel.viewer.jobs import InlineJobRunner
+from lol_intel.viewer.region import InMemoryRouteCache
+
+
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:'asyncio.iscoroutinefunction' is deprecated.*:DeprecationWarning"
+)
+
+
+class ScriptedRiotClient:
+    """A call-counting, offline stand-in for the four viewer Riot calls."""
+
+    def __init__(
+        self,
+        *,
+        puuid: str = "p-viewer",
+        ranked_ids: list[str] | None = None,
+        probe_routes: dict[str, list[str]] | None = None,
+        summaries: dict[str, Any] | None = None,
+        account_result: Any = None,
+    ) -> None:
+        self.puuid = puuid
+        self.ranked_ids = ranked_ids if ranked_ids is not None else []
+        self.probe_routes = (
+            probe_routes if probe_routes is not None else {"europe": ["probe"]}
+        )
+        self.summaries = summaries or {}
+        self.account_result = account_result
+        self.calls: list[tuple[str, str, str]] = []
+        self.account_calls = 0
+
+    def get(self, *, region: str, method: str, url: str) -> Any:
+        self.calls.append((region, method, url))
+        if method == "account-v1.getByRiotId":
+            self.account_calls += 1
+            if isinstance(self.account_result, BaseException):
+                raise self.account_result
+            return self.account_result or {"puuid": self.puuid}
+
+        if method == "match-v5.getMatchIdsByPUUID":
+            if "?count=1" in url:
+                return self.probe_routes.get(region, [])
+            if "queue=420" in url:
+                return self.ranked_ids
+            raise AssertionError(f"unexpected match-id URL: {url}")
+
+        if method == "match-v5.getMatch":
+            match_id = url.rsplit("/", 1)[-1]
+            result = self.summaries[match_id]
+            if isinstance(result, BaseException):
+                raise result
+            return result
+
+        raise AssertionError(f"unexpected Riot method: {method}")
+
+
+def summary(
+    match_id: str,
+    puuid: str = "p-viewer",
+    *,
+    start_ms: int = 1_700_000_000_000,
+    champion_id: int = 1,
+    win: bool = True,
+    role: str = "MIDDLE",
+) -> dict[str, Any]:
+    participants = [
+        {
+            "puuid": puuid if index == 0 else f"other-{index}",
+            "championId": champion_id if index == 0 else index + 10,
+            "teamPosition": role if index == 0 else "",
+            "win": win if index == 0 else index % 2 == 0,
+        }
+        for index in range(10)
+    ]
+    return {
+        "metadata": {"matchId": match_id},
+        "info": {
+            "platformId": "EUW1",
+            "queueId": 420,
+            "gameStartTimestamp": start_ms,
+            "gameDuration": 1800,
+            "gameEndTimestamp": start_ms + 1_800_000,
+            "participants": participants,
+        },
+    }
+
+
+def make_app(
+    client: ScriptedRiotClient,
+    *,
+    clock: FakeClock | None = None,
+    stores=None,
+):
+    clock = clock or FakeClock(1_700_000_000)
+    return create_app(
+        ApiDeps(
+            client=client,
+            puuid_cache=InMemoryPuuidCache(clock),
+            route_cache=InMemoryRouteCache(clock),
+            stores=stores or in_memory_store_provider(clock),
+            runner=InlineJobRunner(),
+            clock=clock,
+            cors_origins=("http://localhost:3000",),
+        )
+    )
+
+
+@contextmanager
+def running_client(
+    client: ScriptedRiotClient,
+    *,
+    clock: FakeClock | None = None,
+    stores=None,
+) -> Iterator[TestClient]:
+    app = make_app(client, clock=clock, stores=stores)
+    with TestClient(app, raise_server_exceptions=False) as http:
+        yield http
+
+
+def assert_error(response, status: int, code: str) -> None:
+    assert response.status_code == status
+    assert set(response.json()) == {"error", "message"}
+    assert response.json()["error"] == code
+    assert isinstance(response.json()["message"], str)
+
+
+def test_lookup_job_and_history_end_to_end_have_contract_shapes():
+    client = ScriptedRiotClient(
+        ranked_ids=["m-1", "m-2"],
+        summaries={
+            "m-1": summary("m-1", champion_id=157, win=True),
+            "m-2": summary(
+                "m-2", start_ms=1_700_003_600_000, champion_id=1, win=False
+            ),
+        },
+    )
+
+    with running_client(client) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "Faker#EUW"})
+        assert started.status_code == 202
+        assert set(started.json()) == {"job_id", "puuid", "status"}
+        assert started.json()["status"] == "QUEUED"
+
+        job = http.get(f"/api/v1/jobs/{started.json()['job_id']}")
+        assert job.status_code == 200
+        assert set(job.json()) == {
+            "job_id",
+            "puuid",
+            "status",
+            "total",
+            "completed",
+            "error",
+        }
+        assert job.json()["status"] == "DONE"
+        assert job.json()["total"] == job.json()["completed"] == 2
+        assert job.json()["error"] is None
+
+        history = http.get("/api/v1/players/p-viewer/history")
+        assert history.status_code == 200
+        assert set(history.json()) == {
+            "puuid",
+            "route",
+            "generated_at",
+            "game_count",
+            "no_ranked_games",
+            "tilt_curve",
+            "by_champion",
+            "by_role",
+            "by_hour",
+        }
+        body = history.json()
+        assert body["game_count"] == 2
+        assert body["route"] == "europe"
+        for bucket_list in (
+            body["tilt_curve"],
+            body["by_champion"],
+            body["by_role"],
+            body["by_hour"],
+        ):
+            assert bucket_list
+            assert all("games" in bucket for bucket in bucket_list)
+
+
+def test_all_malformed_requests_and_routing_errors_use_the_contract_error_body():
+    client = ScriptedRiotClient()
+    with running_client(client) as http:
+        responses = [
+            http.post("/api/v1/lookups", json={"riot_id": "no-tag"}),
+            http.post("/api/v1/lookups"),
+            http.post("/api/v1/lookups", json={}),
+            http.post("/api/v1/lookups", json={"riot_id": 5}),
+            http.post(
+                "/api/v1/lookups",
+                json={"riot_id": "a#b", "full_history": "yes"},
+            ),
+            http.get("/api/v1/players/p-viewer/history?tz_offset_minutes=841"),
+            http.get("/api/v1/players/p-viewer/history?tz_offset_minutes=abc"),
+            http.get("/api/v1/nope"),
+            http.delete("/api/v1/lookups"),
+        ]
+        # The invalid Riot ID case is deliberately distinct from other bad input.
+        assert_error(responses[0], 400, "invalid_riot_id")
+        for response in responses[1:7]:
+            assert_error(response, 400, "invalid_request")
+        assert_error(responses[7], 404, "invalid_request")
+        assert_error(responses[8], 405, "invalid_request")
+
+
+def test_account_job_player_and_riot_failure_errors_are_stable():
+    with running_client(
+        ScriptedRiotClient(account_result=RiotNotFound("missing"))
+    ) as http:
+        assert_error(
+            http.post("/api/v1/lookups", json={"riot_id": "a#b"}),
+            404,
+            "account_not_found",
+        )
+
+    client = ScriptedRiotClient(account_result=RiotUnavailable("down"))
+    with running_client(client) as http:
+        assert_error(
+            http.post("/api/v1/lookups", json={"riot_id": "a#b"}),
+            503,
+            "riot_unavailable",
+        )
+        for job_id in (
+            "00000000-0000-0000-0000-000000000000",
+            "not-a-uuid",
+        ):
+            assert_error(http.get(f"/api/v1/jobs/{job_id}"), 404, "job_not_found")
+        assert_error(
+            http.get("/api/v1/players/not-yet-looked-up/history"),
+            404,
+            "player_not_found",
+        )
+
+
+def test_unexpected_account_exception_becomes_a_non_leaking_internal_error():
+    client = ScriptedRiotClient(account_result=RuntimeError("secret-internal-detail"))
+    with running_client(client) as http:
+        response = http.post("/api/v1/lookups", json={"riot_id": "a#b"})
+
+    assert_error(response, 500, "internal_error")
+    assert "secret-internal-detail" not in response.text
+    assert "Traceback" not in response.text
+
+
+def test_partway_riot_failure_leaves_a_failed_job_with_a_stable_error():
+    client = ScriptedRiotClient(
+        ranked_ids=["m-1", "m-2"],
+        summaries={
+            "m-1": summary("m-1"),
+            "m-2": RiotUnavailable("temporarily down"),
+        },
+    )
+    with running_client(client) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        job = http.get(f"/api/v1/jobs/{started.json()['job_id']}")
+
+    assert job.status_code == 200
+    assert job.json()["status"] == "FAILED"
+    assert job.json()["error"] == "riot_unavailable"
+
+
+def test_no_ranked_games_is_a_success_with_empty_history_and_no_route():
+    client = ScriptedRiotClient(probe_routes={})
+    with running_client(client) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        job = http.get(f"/api/v1/jobs/{started.json()['job_id']}")
+        history = http.get("/api/v1/players/p-viewer/history")
+
+    assert job.json()["status"] == "DONE"
+    body = history.json()
+    assert history.status_code == 200
+    assert body["no_ranked_games"] is True
+    assert body["game_count"] == 0
+    assert body["route"] is None
+    for key in ("tilt_curve", "by_champion", "by_role", "by_hour"):
+        assert body[key] == []
+
+
+def test_timezone_offset_changes_by_hour_without_changing_the_games():
+    client = ScriptedRiotClient(
+        ranked_ids=["m-1"],
+        summaries={
+            "m-1": summary("m-1", start_ms=1_700_000_000_000),
+        },
+    )
+    with running_client(client) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        job_id = started.json()["job_id"]
+        assert http.get(f"/api/v1/jobs/{job_id}").json()["status"] == "DONE"
+        at_utc = http.get(
+            "/api/v1/players/p-viewer/history?tz_offset_minutes=0"
+        ).json()
+        at_plus_330 = http.get(
+            "/api/v1/players/p-viewer/history?tz_offset_minutes=330"
+        ).json()
+
+    assert at_utc["game_count"] == at_plus_330["game_count"] == 1
+    assert at_utc["by_hour"][0]["hour"] == 22
+    assert at_plus_330["by_hour"][0]["hour"] == 3
+
+
+def test_second_case_insensitive_lookup_uses_the_account_cache():
+    client = ScriptedRiotClient(
+        ranked_ids=[],
+        probe_routes={},
+    )
+    with running_client(client) as http:
+        first = http.post("/api/v1/lookups", json={"riot_id": "Faker#EUW"})
+        second = http.post("/api/v1/lookups", json={"riot_id": "fAkEr#eUw"})
+
+    assert first.status_code == second.status_code == 202
+    assert client.account_calls == 1
+
+
+def test_startup_sweep_fails_preexisting_queued_and_running_jobs():
+    clock = FakeClock(1_700_000_000)
+    stores = in_memory_store_provider(clock)
+    with stores() as session:
+        queued = session.job_store.create("p-queued")
+        running = session.job_store.create("p-running")
+        session.job_store.start(running.job_id)
+
+    with running_client(ScriptedRiotClient(), clock=clock, stores=stores) as http:
+        queued_response = http.get(f"/api/v1/jobs/{queued.job_id}")
+        running_response = http.get(f"/api/v1/jobs/{running.job_id}")
+
+    for response in (queued_response, running_response):
+        assert response.status_code == 200
+        assert response.json()["status"] == "FAILED"
+        assert response.json()["error"] == "internal_error"
+
+
+def test_cors_allows_configured_origin_and_rejects_another_origin():
+    with running_client(ScriptedRiotClient()) as http:
+        allowed = http.get(
+            "/api/v1/jobs/not-a-job", headers={"Origin": "http://localhost:3000"}
+        )
+        denied = http.get(
+            "/api/v1/jobs/not-a-job", headers={"Origin": "http://evil.example"}
+        )
+
+    assert allowed.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert "access-control-allow-origin" not in denied.headers
+
+
+def test_build_viewer_client_uses_raw_rate_limits_and_configured_redis(
+    monkeypatch,
+):
+    urls: list[str] = []
+
+    class RedisStub:
+        def zcount(self, key: str, minimum: str, maximum: str) -> int:
+            return 0
+
+    class RedisFactory:
+        @classmethod
+        def from_url(cls, url: str):
+            urls.append(url)
+            return RedisStub()
+
+    fake_redis = types.SimpleNamespace(Redis=RedisFactory)
+    monkeypatch.setitem(sys.modules, "redis", fake_redis)
+    settings = Settings(
+        RIOT_API_KEY="k",
+        DATABASE_URL="postgresql://x",
+        RIOT_RATE_SHORT_REQUESTS=20,
+        RIOT_RATE_LONG_REQUESTS=100,
+        CRAWLER_UTILISATION=0.5,
+        REDIS_URL="redis://example:6379/0",
+        _env_file=None,
+    )
+
+    client = build_viewer_client(settings)
+    limiter = client._limiter
+
+    assert urls == ["redis://example:6379/0"]
+    assert limiter.usage("europe")["short_limit"] == 20
+    assert limiter.usage("europe")["long_limit"] == 100
+    assert settings.crawler_short_limit == 10
+    assert settings.crawler_long_limit == 50
+
+
+def test_settings_parse_cors_origins_and_use_the_documented_default():
+    configured = Settings(
+        RIOT_API_KEY="k",
+        DATABASE_URL="postgresql://x",
+        API_CORS_ORIGINS=" http://a.test , ,http://b.test ",
+        _env_file=None,
+    )
+    default = Settings(
+        RIOT_API_KEY="k",
+        DATABASE_URL="postgresql://x",
+        _env_file=None,
+    )
+
+    assert configured.api_cors_origins == ("http://a.test", "http://b.test")
+    assert default.api_cors_origins == ("http://localhost:3000",)

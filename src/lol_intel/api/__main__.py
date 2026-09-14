@@ -1,0 +1,77 @@
+"""Production entrypoint for the viewer HTTP service."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI
+
+from lol_intel.config import Settings, get_settings
+from lol_intel.riot.client import HttpxTransport, RiotClient
+from lol_intel.riot.clock import RealClock
+from lol_intel.riot.rate_limiter import (
+    DualWindowLimiter,
+    RateLimitWindow,
+    RedisWindowStore,
+)
+from lol_intel.viewer.caches import RedisPuuidCache, RedisRouteCache
+from lol_intel.viewer.jobs import ThreadJobRunner
+
+from lol_intel.api.app import create_app
+from lol_intel.api.deps import ApiDeps, pg_store_provider
+
+
+def build_viewer_client(settings: Settings) -> RiotClient:
+    """Build the viewer client against the crawler's shared Redis counters."""
+    import redis
+
+    # Both processes use this RedisWindowStore namespace, so their counters are
+    # reconciled together instead of each consumer believing it owns Riot's budget.
+    limiter = DualWindowLimiter(
+        clock=RealClock(),
+        store=RedisWindowStore(redis.Redis.from_url(settings.redis_url)),
+        short=RateLimitWindow(
+            settings.rate_short_requests, settings.rate_short_seconds
+        ),
+        long=RateLimitWindow(settings.rate_long_requests, settings.rate_long_seconds),
+    )
+    return RiotClient(
+        api_key=settings.riot_api_key,
+        limiter=limiter,
+        transport=HttpxTransport(),
+        clock=RealClock(),
+    )
+
+
+def create_production_app(settings: Settings) -> FastAPI:
+    """Wire the production client, Redis caches, Postgres stores, and runner."""
+    import redis
+
+    redis_client = redis.Redis.from_url(settings.redis_url)
+    clock = RealClock()
+    return create_app(
+        ApiDeps(
+            client=build_viewer_client(settings),
+            puuid_cache=RedisPuuidCache(redis_client),
+            route_cache=RedisRouteCache(redis_client),
+            stores=pg_store_provider(settings.database_url),
+            runner=ThreadJobRunner(max_workers=2),
+            clock=clock,
+            cors_origins=settings.api_cors_origins,
+        )
+    )
+
+
+def main() -> None:
+    import uvicorn
+
+    # One worker only: jobs run in-process and startup marks every unfinished
+    # job FAILED, so a second worker could fail a job genuinely running in the first.
+    uvicorn.run(
+        create_production_app(get_settings()),
+        host="0.0.0.0",
+        port=8000,
+        workers=1,
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,194 @@
+"""FastAPI HTTP layer for viewer deep-history lookups."""
+
+from __future__ import annotations
+
+import logging
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from typing import Any
+
+from fastapi import FastAPI, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, StrictBool, StrictStr
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from lol_intel.riot.client import RiotKeyError, RiotUnavailable
+from lol_intel.viewer.account import (
+    AccountNotFound,
+    InvalidRiotId,
+    lookup_account,
+    parse_riot_id,
+)
+from lol_intel.viewer.history import ViewerMatchStore
+from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
+from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
+
+from lol_intel.api.deps import ApiDeps, StoreSession
+
+_LOG = logging.getLogger(__name__)
+
+_INVALID_REQUEST = "Invalid request."
+_ACCOUNT_NOT_FOUND = "No Riot account matches that Riot ID."
+_JOB_NOT_FOUND = "Job not found."
+_PLAYER_NOT_FOUND = "No completed lookup exists for that player."
+_RIOT_UNAVAILABLE = "Riot is temporarily unavailable. Please try again shortly."
+_INTERNAL_ERROR = "Internal server error."
+
+
+class ApiError(Exception):
+    """An error whose public representation is fixed by the API contract."""
+
+    def __init__(self, status_code: int, code: str, message: str) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+
+
+class LookupRequest(BaseModel):
+    riot_id: StrictStr
+    full_history: StrictBool = False
+
+
+def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code,
+        content={"error": code, "message": message},
+    )
+
+
+def _job_body(job: Any) -> dict[str, Any]:
+    return {
+        "job_id": job.job_id,
+        "puuid": job.puuid,
+        "status": job.status,
+        "total": job.total,
+        "completed": job.completed,
+        "error": job.error if job.status == "FAILED" else None,
+    }
+
+
+def create_app(deps: ApiDeps) -> FastAPI:
+    """Build an API from injected clients, caches, stores, and clock."""
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        with deps.stores() as session:
+            unfinished = session.job_store.fail_unfinished(ERROR_INTERNAL)
+            if unfinished:
+                _LOG.info("marked %d unfinished lookup job(s) as failed", unfinished)
+        yield
+        shutdown = getattr(deps.runner, "shutdown", None)
+        if callable(shutdown):
+            shutdown(wait=False)
+
+    app = FastAPI(lifespan=lifespan)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(deps.cors_origins),
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
+
+    @app.exception_handler(ApiError)
+    async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
+        return _error_response(exc.status_code, exc.code, exc.message)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(
+        _: Request, __: RequestValidationError
+    ) -> JSONResponse:
+        return _error_response(400, "invalid_request", _INVALID_REQUEST)
+
+    @app.exception_handler(StarletteHTTPException)
+    async def http_error_handler(
+        _: Request, exc: StarletteHTTPException
+    ) -> JSONResponse:
+        return _error_response(exc.status_code, "invalid_request", _INVALID_REQUEST)
+
+    @app.exception_handler(Exception)
+    async def internal_error_handler(_: Request, exc: Exception) -> JSONResponse:
+        _LOG.exception("uncaught API exception")
+        return _error_response(500, "internal_error", _INTERNAL_ERROR)
+
+    @app.post("/api/v1/lookups", status_code=202)
+    def start_lookup(payload: LookupRequest) -> JSONResponse:
+        try:
+            parse_riot_id(payload.riot_id)
+        except InvalidRiotId as exc:
+            raise ApiError(400, "invalid_riot_id", str(exc)) from exc
+
+        try:
+            account = lookup_account(deps.client, deps.puuid_cache, payload.riot_id)
+        except AccountNotFound as exc:
+            raise ApiError(404, "account_not_found", _ACCOUNT_NOT_FOUND) from exc
+        except RiotUnavailable as exc:
+            raise ApiError(503, "riot_unavailable", _RIOT_UNAVAILABLE) from exc
+        except RiotKeyError as exc:
+            raise ApiError(500, "internal_error", _INTERNAL_ERROR) from exc
+
+        def work(job_id: str) -> None:
+            try:
+                with deps.stores() as worker_session:
+                    run_lookup_job(
+                        job_id,
+                        job_store=worker_session.job_store,
+                        client=deps.client,
+                        route_cache=deps.route_cache,
+                        match_store=worker_session.match_store,
+                        puuid=account.puuid,
+                        tag_line=account.tag_line,
+                        full_history=payload.full_history,
+                    )
+            except Exception:
+                # A store context can fail before run_lookup_job gets a chance
+                # to apply its normal failure policy. Never leave that thread
+                # failure invisible to operators.
+                _LOG.exception("lookup job %s could not open its store session", job_id)
+
+        with deps.stores() as session:
+            job = submit_lookup(
+                session.job_store, deps.runner, account.puuid, work
+            )
+        return JSONResponse(
+            status_code=202,
+            content={
+                "job_id": job.job_id,
+                "puuid": job.puuid,
+                "status": job.status,
+            },
+        )
+
+    @app.get("/api/v1/jobs/{job_id}")
+    def get_job(job_id: str) -> dict[str, Any]:
+        with deps.stores() as session:
+            job = session.job_store.get(job_id)
+        if job is None:
+            raise ApiError(404, "job_not_found", _JOB_NOT_FOUND)
+        return _job_body(job)
+
+    @app.get("/api/v1/players/{puuid}/history")
+    def get_history(
+        puuid: str,
+        tz_offset_minutes: int = Query(
+            0, ge=TZ_OFFSET_MIN, le=TZ_OFFSET_MAX
+        ),
+    ) -> dict[str, Any]:
+        with deps.stores() as session:
+            job = session.job_store.latest_done(puuid)
+            if job is None:
+                raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
+            rows = session.match_store.rows_for(puuid)
+        return build_history(
+            puuid,
+            job.route,
+            rows,
+            tz_offset_minutes=tz_offset_minutes,
+            generated_at=datetime.fromtimestamp(
+                deps.clock.now(), tz=timezone.utc
+            ),
+        )
+
+    return app

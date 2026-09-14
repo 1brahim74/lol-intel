@@ -1,0 +1,72 @@
+"""Dependency and storage wiring for the HTTP API."""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass
+from typing import Any, Callable, ContextManager, Iterator
+
+from lol_intel.db.stores import PgJobStore, PgViewerMatchStore, connect
+from lol_intel.riot.clock import Clock
+from lol_intel.viewer.account import PuuidCache
+from lol_intel.viewer.history import (
+    InMemoryViewerMatchStore,
+    ViewerMatchStore,
+)
+from lol_intel.viewer.jobs import (
+    InMemoryJobStore,
+    JobRunner,
+    JobStore,
+)
+from lol_intel.viewer.region import RouteCache
+
+
+@dataclass
+class StoreSession:
+    """The two stores which must share one request or job connection."""
+
+    job_store: JobStore
+    match_store: ViewerMatchStore
+
+
+StoreProvider = Callable[[], ContextManager[StoreSession]]
+
+
+def in_memory_store_provider(clock: Clock) -> StoreProvider:
+    """Return a provider backed by one shared pair of in-memory stores."""
+    job_store = InMemoryJobStore(clock)
+    match_store = InMemoryViewerMatchStore()
+
+    @contextmanager
+    def provider() -> Iterator[StoreSession]:
+        yield StoreSession(job_store=job_store, match_store=match_store)
+
+    return provider
+
+
+def pg_store_provider(database_url: str) -> StoreProvider:
+    """Open a fresh psycopg connection for every request or background job."""
+
+    @contextmanager
+    def provider() -> Iterator[StoreSession]:
+        conn = connect(database_url)
+        try:
+            yield StoreSession(
+                job_store=PgJobStore(conn),
+                match_store=PgViewerMatchStore(conn),
+            )
+        finally:
+            conn.close()
+
+    return provider
+
+
+@dataclass(frozen=True)
+class ApiDeps:
+    client: Any
+    puuid_cache: PuuidCache
+    route_cache: RouteCache
+    stores: StoreProvider
+    runner: JobRunner
+    clock: Clock
+    cors_origins: tuple[str, ...]

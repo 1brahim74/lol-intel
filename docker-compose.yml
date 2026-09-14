@@ -69,6 +69,25 @@ services:
     deploy:
       replicas: 1
 
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "-m", "lol_intel.api"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    # One worker only: jobs run in-process and startup marks every unfinished
+    # job FAILED, so another worker could fail jobs genuinely running in this one.
+    deploy:
+      replicas: 1
+
 volumes:
   pgdata:
   redisdata:
