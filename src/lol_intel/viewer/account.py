@@ -1,0 +1,110 @@
+"""Riot ID to puuid lookup for viewer history."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Protocol
+from urllib.parse import quote
+
+from lol_intel.riot.client import (
+    RiotClient,
+    RiotKeyError,
+    RiotNotFound,
+    RiotUnavailable,
+)
+from lol_intel.riot.clock import Clock
+
+ACCOUNT_CACHE_TTL_SECONDS = 2_592_000
+
+
+class InvalidRiotId(ValueError):
+    """The input is not a Riot ID accepted by the API contract."""
+
+
+class AccountNotFound(Exception):
+    """Riot has no account matching the supplied Riot ID."""
+
+
+@dataclass(frozen=True, slots=True)
+class AccountRef:
+    puuid: str
+    game_name: str
+    tag_line: str
+
+
+class PuuidCache(Protocol):
+    def get(self, key: str) -> str | None: ...
+
+    def set(self, key: str, puuid: str, ttl_seconds: int) -> None: ...
+
+
+class InMemoryPuuidCache:
+    """Small expiry-aware cache used by the service and offline tests."""
+
+    def __init__(self, clock: Clock) -> None:
+        self._clock = clock
+        self._entries: dict[str, tuple[str, float]] = {}
+
+    def get(self, key: str) -> str | None:
+        entry = self._entries.get(key)
+        if entry is None:
+            return None
+        puuid, expires_at = entry
+        if self._clock.now() >= expires_at:
+            del self._entries[key]
+            return None
+        return puuid
+
+    def set(self, key: str, puuid: str, ttl_seconds: int) -> None:
+        self._entries[key] = (puuid, self._clock.now() + ttl_seconds)
+
+
+def parse_riot_id(raw: str) -> tuple[str, str]:
+    """Trim and validate a Riot ID using the intentionally loose contract."""
+    if not isinstance(raw, str) or raw.count("#") != 1:
+        raise InvalidRiotId("Riot ID must contain exactly one '#' character")
+    game_name, tag_line = (part.strip() for part in raw.split("#"))
+    if not game_name or not tag_line:
+        raise InvalidRiotId("Riot ID game name and tag line must be non-empty")
+    if len(tag_line) > 5:
+        raise InvalidRiotId("Riot ID tag line must be at most 5 characters")
+    return game_name, tag_line
+
+
+def lookup_account(
+    client: RiotClient,
+    cache: PuuidCache,
+    riot_id: str,
+) -> AccountRef:
+    """Resolve a Riot ID, using a case-insensitive 30-day puuid cache."""
+    game_name, tag_line = parse_riot_id(riot_id)
+    key = f"{game_name}#{tag_line}".lower()
+    cached = cache.get(key)
+    if cached is not None:
+        return AccountRef(cached, game_name, tag_line)
+
+    url = (
+        "https://europe.api.riotgames.com/riot/account/v1/accounts/by-riot-id/"
+        f"{quote(game_name, safe='')}/{quote(tag_line, safe='')}"
+    )
+    try:
+        body: Any = client.get(
+            region="europe",
+            method="account-v1.getByRiotId",
+            url=url,
+        )
+    except RiotNotFound as exc:
+        raise AccountNotFound(f"No Riot account matches {game_name}#{tag_line}") from exc
+    # RiotKeyError and RiotUnavailable are deliberately not caught: their
+    # retry/status meaning belongs to RiotClient and must reach the caller.
+    if not isinstance(body, dict):
+        raise RiotUnavailable(
+            "unexpected account response body: "
+            f"expected dict, got {type(body).__name__}"
+        )
+    puuid = body.get("puuid")
+    if not isinstance(puuid, str) or not puuid:
+        raise RiotUnavailable("unexpected account response: missing non-empty puuid")
+
+    cache.set(key, puuid, ACCOUNT_CACHE_TTL_SECONDS)
+    return AccountRef(puuid, game_name, tag_line)

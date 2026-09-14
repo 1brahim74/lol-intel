@@ -1,0 +1,239 @@
+"""Collection and persistence-independent parsing of viewer match history."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Any, Callable, Iterable, Protocol
+
+from lol_intel.crawler import worker
+from lol_intel.riot.client import RiotClient, RiotNotFound, RiotUnavailable
+from lol_intel.viewer.region import RouteCache, resolve_route
+
+PAGE_SIZE = 100
+DEFAULT_MAX_IDS = 150
+FULL_HISTORY_MAX_IDS = 1000
+
+
+@dataclass(frozen=True, slots=True)
+class ViewerMatchRow:
+    match_id: str
+    puuid: str
+    platform: str
+    champion_id: int
+    role: str
+    win: bool
+    game_start: datetime
+    game_duration_s: int
+
+
+class ViewerMatchStore(Protocol):
+    def known_match_ids(self, puuid: str, match_ids: Iterable[str]) -> set[str]: ...
+
+    def save_many(self, rows: Iterable[ViewerMatchRow]) -> None: ...
+
+    def rows_for(self, puuid: str) -> list[ViewerMatchRow]: ...
+
+
+class InMemoryViewerMatchStore:
+    """In-memory store with the same key semantics as viewer_match."""
+
+    def __init__(self) -> None:
+        self.rows: dict[tuple[str, str], ViewerMatchRow] = {}
+
+    def known_match_ids(self, puuid: str, match_ids: Iterable[str]) -> set[str]:
+        wanted = set(match_ids)
+        return {
+            match_id
+            for match_id, row_puuid in self.rows
+            if row_puuid == puuid and match_id in wanted
+        }
+
+    def save_many(self, rows: Iterable[ViewerMatchRow]) -> None:
+        for row in rows:
+            self.rows.setdefault((row.match_id, row.puuid), row)
+
+    def rows_for(self, puuid: str) -> list[ViewerMatchRow]:
+        return [
+            row for (match_id, row_puuid), row in self.rows.items()
+            if row_puuid == puuid
+        ]
+
+
+def _required(mapping: dict[str, Any], field: str) -> Any:
+    if field not in mapping:
+        raise RiotUnavailable(f"unexpected match response: missing {field}")
+    return mapping[field]
+
+
+def _required_dict(value: Any, field: str) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise RiotUnavailable(
+            f"unexpected match response: {field} must be a dict, "
+            f"got {type(value).__name__}"
+        )
+    return value
+
+
+def rows_from_summary(body: Any) -> list[ViewerMatchRow]:
+    """Turn a ranked solo/duo summary into one row for every participant."""
+    if not isinstance(body, dict):
+        raise RiotUnavailable(
+            "unexpected match response: expected dict, "
+            f"got {type(body).__name__}"
+        )
+
+    metadata = _required_dict(_required(body, "metadata"), "metadata")
+    info = _required_dict(_required(body, "info"), "info")
+    match_id = _required(metadata, "matchId")
+    platform = _required(info, "platformId")
+    queue_id = _required(info, "queueId")
+    participants = _required(info, "participants")
+    started_ms = _required(info, "gameStartTimestamp")
+    _required(info, "gameDuration")
+
+    if not isinstance(match_id, str) or not match_id:
+        raise RiotUnavailable("unexpected match response: invalid matchId")
+    if not isinstance(platform, str) or not platform:
+        raise RiotUnavailable("unexpected match response: invalid platformId")
+    if not isinstance(participants, list):
+        raise RiotUnavailable(
+            "unexpected match response: participants must be a list"
+        )
+    try:
+        queue_id = int(queue_id)
+        duration = worker.duration_seconds(info)
+        started = datetime.fromtimestamp(int(started_ms) / 1000, tz=timezone.utc)
+    except (TypeError, ValueError, OverflowError, OSError) as exc:
+        raise RiotUnavailable(
+            "unexpected match response: invalid game timing or queueId"
+        ) from exc
+
+    # These checks intentionally happen before participant field extraction: a
+    # normal summary for another queue/remake is a valid response, but has no
+    # viewer-history rows to create.
+    if queue_id != 420 or duration < worker.MIN_DURATION_S:
+        return []
+
+    for index, participant in enumerate(participants):
+        participant = _required_dict(participant, f"participants[{index}]")
+        if participant.get("gameEndedInEarlySurrender") is True:
+            return []
+
+    rows: list[ViewerMatchRow] = []
+    for index, participant_value in enumerate(participants):
+        participant = _required_dict(participant_value, f"participants[{index}]")
+        participant_puuid = _required(participant, "puuid")
+        champion_id = _required(participant, "championId")
+        win = _required(participant, "win")
+        if not isinstance(participant_puuid, str) or not participant_puuid:
+            raise RiotUnavailable(
+                f"unexpected match response: invalid participants[{index}].puuid"
+            )
+        try:
+            champion_id = int(champion_id)
+        except (TypeError, ValueError) as exc:
+            raise RiotUnavailable(
+                f"unexpected match response: invalid participants[{index}].championId"
+            ) from exc
+        rows.append(
+            ViewerMatchRow(
+                match_id=match_id,
+                puuid=participant_puuid,
+                platform=platform.lower(),
+                champion_id=champion_id,
+                role=participant.get("teamPosition") or "UNKNOWN",
+                win=bool(win),
+                game_start=started,
+                game_duration_s=duration,
+            )
+        )
+    return rows
+
+
+@dataclass(frozen=True, slots=True)
+class CollectResult:
+    route: str | None
+    total: int
+    fetched: int
+    reused: int
+
+
+def _match_ids_url(route: str, puuid: str, start: int, count: int) -> str:
+    return (
+        f"https://{route}.api.riotgames.com/lol/match/v5/matches/"
+        f"by-puuid/{puuid}/ids?queue=420&start={start}&count={count}"
+    )
+
+
+def collect_history(
+    client: RiotClient,
+    route_cache: RouteCache,
+    store: ViewerMatchStore,
+    puuid: str,
+    tag_line: str,
+    *,
+    full_history: bool = False,
+    progress: Callable[[int, int], None] | None = None,
+) -> CollectResult:
+    """Discover and persist a viewer's summaries on the resolved route."""
+    route = resolve_route(client, route_cache, puuid, tag_line)
+    if route is None:
+        return CollectResult(route=None, total=0, fetched=0, reused=0)
+
+    cap = FULL_HISTORY_MAX_IDS if full_history else DEFAULT_MAX_IDS
+    match_ids: list[str] = []
+    for start in range(0, cap, PAGE_SIZE):
+        count = min(PAGE_SIZE, cap - start)
+        body = client.get(
+            region=route,
+            method="match-v5.getMatchIdsByPUUID",
+            url=_match_ids_url(route, puuid, start, count),
+        )
+        if not isinstance(body, list):
+            raise RiotUnavailable(
+                "unexpected match-id response body: expected list, "
+                f"got {type(body).__name__}"
+            )
+        match_ids.extend(body[:count])
+        if len(body) < count:
+            break
+
+    total = len(match_ids)
+    # Per-viewer is enough to reuse another viewer's fetch: save_many() writes
+    # a row for all ten participants, so any game already fetched for someone
+    # else in it is already known under this puuid too.
+    known = store.known_match_ids(puuid, match_ids) if match_ids else set()
+    reused = 0
+    fetched = 0
+    completed = 0
+
+    for match_id in match_ids:
+        try:
+            if match_id in known:
+                reused += 1
+                continue
+            try:
+                body = client.get(
+                    region=route,
+                    method="match-v5.getMatch",
+                    url=(
+                        f"https://{route}.api.riotgames.com/lol/match/v5/"
+                        f"matches/{match_id}"
+                    ),
+                )
+            except RiotNotFound:
+                continue
+            if not isinstance(body, dict):
+                raise RiotUnavailable(
+                    "unexpected match summary body: expected dict, "
+                    f"got {type(body).__name__}"
+                )
+            store.save_many(rows_from_summary(body))
+            fetched += 1
+        finally:
+            completed += 1
+            if progress is not None:
+                progress(completed, total)
+
+    return CollectResult(route=route, total=total, fetched=fetched, reused=reused)

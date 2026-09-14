@@ -25,6 +25,7 @@ from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.seeders import SeededPlayer
 from lol_intel.crawler.worker import DEAD, TERMINAL_FAILURE_STATUSES, LaneMatchupRow, MatchRow
 from lol_intel.crawler.timeline import TimelineRows
+from lol_intel.viewer.history import ViewerMatchRow
 from lol_intel.db.stores import (
     CLAIM_PENDING,
     GIVE_UP_ON_TRANSIENT,
@@ -32,8 +33,10 @@ from lol_intel.db.stores import (
     INSERT_MATCH,
     INSERT_MATCHUP,
     INSERT_QUEUED,
+    INSERT_VIEWER_MATCH,
     MARK_STATUS,
     REQUEUE_TRANSIENT,
+    SELECT_VIEWER_MATCH_IDS,
     UPDATE_LANING_END,
     UPSERT_PLAYER,
     PgMatchQueue,
@@ -41,6 +44,7 @@ from lol_intel.db.stores import (
     PgPlayerStore,
     PgQueueStore,
     PgTimelineStore,
+    PgViewerMatchStore,
     normalise_dsn,
 )
 
@@ -589,3 +593,57 @@ class TestCorpusBClaimOrder:
         from lol_intel.db.stores import CLAIM_PENDING_CORPUS
 
         assert "patch" not in CLAIM_PENDING_CORPUS.lower()
+
+
+class TestViewerMatchStore:
+    def test_statement_shape_and_conflict_clause(self):
+        assert INSERT_VIEWER_MATCH.count("%s") == 8
+        assert "ON CONFLICT (match_id, puuid) DO NOTHING" in INSERT_VIEWER_MATCH
+        assert SELECT_VIEWER_MATCH_IDS.count("%s") == 2
+
+    def test_known_empty_ids_run_no_query(self):
+        conn = FakeConn()
+
+        assert PgViewerMatchStore(conn).known_match_ids("p-1", []) == set()
+        assert conn.statements == []
+
+    def test_save_many_records_one_value_for_each_insert_placeholder(self):
+        conn = FakeConn()
+        row = ViewerMatchRow(
+            match_id="m-1", puuid="p-1", platform="euw1", champion_id=1,
+            role="TOP", win=True,
+            game_start=datetime(2025, 1, 1, tzinfo=timezone.utc),
+            game_duration_s=1800,
+        )
+
+        PgViewerMatchStore(conn).save_many([row])
+
+        recorded = conn.params_for(INSERT_VIEWER_MATCH)
+        assert len(recorded) == 1
+        assert len(recorded[0]) == placeholders(INSERT_VIEWER_MATCH)
+
+    def test_rows_for_maps_database_tuples_to_viewer_match_rows(self):
+        game_start = datetime(2025, 1, 1, tzinfo=timezone.utc)
+        expected = ViewerMatchRow(
+            match_id="m-1", puuid="p-1", platform="euw1", champion_id=1,
+            role="TOP", win=True, game_start=game_start, game_duration_s=1800,
+        )
+        conn = FakeConn(rows=[(
+            "m-1", "p-1", "euw1", 1, "TOP", True, game_start, 1800,
+        )])
+
+        assert PgViewerMatchStore(conn).rows_for("p-1") == [expected]
+
+    def test_save_many_rolls_back_on_failure(self):
+        conn = FakeConn()
+        conn.raise_on_execute = True
+        row = ViewerMatchRow(
+            match_id="m-1", puuid="p-1", platform="euw1", champion_id=1,
+            role="TOP", win=True,
+            game_start=datetime(2025, 1, 1, tzinfo=timezone.utc),
+            game_duration_s=1800,
+        )
+        with pytest.raises(RuntimeError):
+            PgViewerMatchStore(conn).save_many([row])
+        assert conn.rollbacks == 1
+        assert conn.commits == 0

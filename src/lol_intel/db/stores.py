@@ -533,3 +533,80 @@ def _matchup_params(row: LaneMatchupRow) -> tuple:
         list(row.final_items),
         row.laning_end_s,
     )
+
+
+# ----------------------------------------------------------- viewer_match --
+SELECT_VIEWER_MATCH_IDS = """
+SELECT match_id
+FROM viewer_match
+WHERE puuid = %s AND match_id = ANY(%s)
+"""
+
+INSERT_VIEWER_MATCH = """
+INSERT INTO viewer_match (
+    match_id, puuid, platform, champion_id, role, win, game_start,
+    game_duration_s
+)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (match_id, puuid) DO NOTHING
+"""
+
+SELECT_VIEWER_MATCH_ROWS = """
+SELECT match_id, puuid, platform, champion_id, role, win, game_start,
+       game_duration_s
+FROM viewer_match
+WHERE puuid = %s
+ORDER BY game_start DESC
+"""
+
+
+class PgViewerMatchStore:
+    """viewer.history.ViewerMatchStore backed by Postgres."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def known_match_ids(
+        self, puuid: str, match_ids: Iterable[str]
+    ) -> set[str]:
+        ids = list(match_ids)
+        if not ids:
+            return set()
+        with self._conn.cursor() as cur:
+            cur.execute(SELECT_VIEWER_MATCH_IDS, (puuid, ids))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return {str(row[0]) for row in rows}
+
+    def save_many(self, rows: Iterable[Any]) -> None:
+        values = [
+            (
+                row.match_id,
+                row.puuid,
+                row.platform,
+                row.champion_id,
+                row.role,
+                row.win,
+                row.game_start,
+                row.game_duration_s,
+            )
+            for row in rows
+        ]
+        if not values:
+            return
+        try:
+            with self._conn.cursor() as cur:
+                cur.executemany(INSERT_VIEWER_MATCH, values)
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+
+    def rows_for(self, puuid: str) -> list[Any]:
+        from lol_intel.viewer.history import ViewerMatchRow
+
+        with self._conn.cursor() as cur:
+            cur.execute(SELECT_VIEWER_MATCH_ROWS, (puuid,))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [ViewerMatchRow(*row) for row in rows]
