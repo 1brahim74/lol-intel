@@ -701,6 +701,28 @@ policy the crawler has no rollover logic; discovery's `startTime` moved to the I
 `REFERENCE_PATCH=16.18`, `REFERENCE_PATCH_EPOCH=1788991200` (2026-09-09 22:00 UTC, just before
 the first 16.18 game observed).
 
+**Measured after the redeploy (2026-09-14, first two cycles):**
+
+| Phase | Duration |
+|---|---|
+| Corpus A drain, 150 matches | ~209 s |
+| Corpus B drain, 150 timelines | ~163–172 s |
+| Full cycle | **~372 s** |
+
+The split is exactly 1:1 (`ingested=150`, `corpus B: done=150`), ~48 requests/minute.
+
+The newest-first claim is not free: `EXPLAIN ANALYZE` on live data puts it at **~1.2 s per call**
+(sequential scan of ~168k pending rows, hash join to ~248k matches, window sort over 168k). An
+index would not help — two-thirds of `crawl_queue` matches the filter and the cost is the sort.
+Corpus B claims 25 at a time for a 150 batch, so ~6 calls, ~7 s — **~1.9% of cycle time**.
+Accepted rather than redeployed for; revisit only if the backlog grows enough to change that.
+
+**What 1:1 does and does not buy.** Corpus A now discovers about as fast as Corpus B drains, so
+the backlog **holds steady rather than shrinking**. Full coverage of the INCOMING patch comes from
+the newest-first ordering, not from the backlog clearing. Older-patch matches stay uncovered
+until discovery slows — which the rollover policy tolerates, since retired patches drop their
+timeline tables first.
+
 **The week-long clock restarts from this redeploy.**
 
 ### 9.9 What this suggests as a general pattern, going forward
