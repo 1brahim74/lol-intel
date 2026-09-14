@@ -23,6 +23,7 @@ export type JobStatus = "QUEUED" | "RUNNING" | "DONE" | "FAILED";
 /** Stable machine codes from the contract's error table. */
 export type ApiErrorCode =
   | "invalid_riot_id"
+  | "invalid_request"
   | "account_not_found"
   | "job_not_found"
   | "player_not_found"

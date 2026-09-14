@@ -24,6 +24,7 @@ display as-is. The frontend branches on `error`, never on `message`.
 | HTTP | `error` | When |
 |---|---|---|
 | 400 | `invalid_riot_id` | Riot ID is not `gameName#tagLine` (see validation below) |
+| 400 | `invalid_request` | Any other malformed input: a missing/non-JSON body, a missing `riot_id`, a non-boolean `full_history`, or a `tz_offset_minutes` that is not an integer in range. Never FastAPI's default 422 body. |
 | 404 | `account_not_found` | account-v1 has no such Riot ID |
 | 404 | `job_not_found` | Unknown `job_id` |
 | 404 | `player_not_found` | No completed lookup exists yet for that `puuid` |
@@ -141,7 +142,9 @@ Rules both sides rely on:
 - `by_hour.hour` is `0`–`23` in the viewer's local time after applying `tz_offset_minutes`.
 - `by_champion` returns `champion_id` only. Mapping ids to names/icons is the frontend's job, from
   Data Dragon (Riot's public static data), never from a Riot API call.
-- When `no_ranked_games` is `true`: `game_count` is `0` and every list is `[]`.
+- When `no_ranked_games` is `true`: `game_count` is `0` and every list is `[]`. `route` is `null`
+  when no route had any ranked games at all (nothing was ever found to resolve); otherwise it is the
+  route string.
 - Ordering is part of the contract, because the frontend renders lists in the order received:
   `tilt_curve` by `game_index` ascending; `by_champion` by `games` descending, ties by
   `champion_id` ascending; `by_role` by `games` descending, ties by `role` ascending; `by_hour` by

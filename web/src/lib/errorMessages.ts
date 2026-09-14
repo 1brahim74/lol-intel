@@ -19,6 +19,10 @@ const ERROR_MESSAGES: Record<ApiErrorCode, FriendlyError> = {
     title: "That Riot ID doesn't look right",
     description: "Enter it as gameName#tagLine, for example Faker#KR1.",
   },
+  invalid_request: {
+    title: "That request couldn't be processed",
+    description: "Reload the page and try the lookup again.",
+  },
   account_not_found: {
     title: "No Riot account matches that Riot ID",
     description:
