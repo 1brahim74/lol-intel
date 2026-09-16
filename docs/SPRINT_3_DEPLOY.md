@@ -165,6 +165,43 @@ ssh root@167.71.199.67 'cd /opt/lol-intel && docker compose exec -T postgres psq
     WHERE NOT EXISTS (SELECT 1 FROM match m WHERE m.match_id = l.match_id AND m.is_corpus);"'
 ```
 
+## 7.5 Phase 5 counters (migrations 0005 and 0006)
+
+The Counter Finder ships with the same images; nothing extra runs. What the migrations add:
+
+- `agg_champion_band` and `agg_matchup_band` — materialised views over `lane_matchup`, created
+  **WITH DATA**, so they are populated by the migration itself and `REFRESH ... CONCURRENTLY`
+  (which Postgres refuses on a never-populated view) is legal from the first deploy.
+- `agg_region_agreement`, `agg_*_pooled`, `agg_*_served`, `agg_serving_patch` — plain views that
+  read the two above, so they are always current and never need refreshing.
+
+Building them takes only a read lock on `lane_matchup`, so the crawler keeps inserting throughout.
+
+**Refreshing after new games arrive** (the aggregates are a snapshot, not live):
+
+```sh
+ssh root@167.71.199.67 'cd /opt/lol-intel && docker compose exec -T api     python /app/scripts/refresh_counters.py'
+```
+
+Safe to run any time: a session advisory lock makes a second concurrent refresh a no-op rather
+than a queue, so a manual run cannot collide with a nightly cron.
+
+**An empty Counter Finder is usually correct, not broken.** Three thresholds gate it, and early in
+a patch none of them are met:
+
+| Gate | Requirement |
+|---|---|
+| A champion appears | all three bands at `n >= 150` |
+| A pair (matchup) appears | all three matchup bands at `n >= 150`, else it counts in `suppressed_matchups` |
+| The trap badge | every pair band at `n >= 1000` AND the gap's lower 95% bound still above 3 pp |
+| A patch is served at all | 25,000 corpus matches in every band, EUW + KR pooled |
+
+Check where the corpus actually stands before concluding anything is wrong:
+
+```sh
+ssh root@167.71.199.67 'cd /opt/lol-intel && docker compose exec -T postgres psql -U lolintel     -d lolintel -c "SELECT * FROM agg_serving_patch;"     -c "SELECT count(*) FROM agg_champion_band;" -c "SELECT count(*) FROM agg_matchup_band;"'
+```
+
 ## 8. Rollback
 
 ```sh
