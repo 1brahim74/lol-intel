@@ -1,0 +1,250 @@
+"""The frozen seam between the Phase 5 SQL layer and the Phase 5 policy layer.
+
+Phase 5 (the Counter Finder) is two jobs wearing one feature name, and this
+module is the boundary between them:
+
+  counters/store.py  -- reads Postgres. Knows SQL, knows nothing about policy.
+  counters/serve.py  -- decides policy: how rows are ranked, when a trap badge
+                        is warranted, how the agreement pass rate is rounded.
+                        Touches no database.
+
+Splitting them is not tidiness. The two halves fail in different ways and are
+caught by different tests. The store can only be wrong in ways a database
+reveals -- a missing `is_corpus` filter (R13), a materialised view with no
+unique index and therefore no legal REFRESH ... CONCURRENTLY, a serving query
+that sorts patch strings lexically and so prefers 16.9 to 16.18. The policy half
+can only be wrong in ways a table of hand-written numbers reveals, and those are
+the failures a viewer actually sees: a `LOW` bucket dropped for a `MID` viewer,
+which silently zeroes the Executability Gap for every champion (P5-2b, R11); a
+pair-level trap claim made on n=40; a pooled MAJOR baseline served for a
+champion that failed the EUW/KR agreement test.
+
+Neither half can be tested without something standing in for the other, so the
+boundary is written down once, here, before either side exists. Both sides
+import these types. Neither side redefines them.
+
+One rule the two halves share, and the reason `poolable` is carried on every
+row rather than recomputed: the SQL views and this module must never disagree
+about which basis a champion is served from. The views apply the verdict by
+selecting rows, and `serve.py` reports the verdict as `region_sensitive`. Both
+read the same column, so they cannot drift.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Protocol, Sequence
+
+# Band order is load bearing: it matches the `tier_band` enum's declaration
+# order (migration 0001), so LOW < MID < HIGH. Section 5.1.1's monotonicity
+# check is an ordering over these three, not a membership test.
+BANDS: tuple[str, ...] = ("LOW", "MID", "HIGH")
+
+# Riot's `teamPosition` strings. The counters endpoint is TOP/MIDDLE only --
+# `lane_matchup` carries no other role by construction, so a JUNGLE request has
+# nothing to answer with and must be rejected as invalid rather than served
+# empty.
+ROLES: tuple[str, ...] = ("TOP", "MIDDLE")
+
+# Served baseline names. These two strings reach the API response verbatim, and
+# the contract requires every baseline to name its source on screen, so they are
+# defined once here rather than spelled out in three places.
+SOURCE_MAJOR = "MAJOR"
+SOURCE_EUW = "EUW"
+
+# Section 5.2: below this, a band's winrate is not shown at all, and a champion
+# does not appear until *all three* bands clear it. Section 9.1 reuses the same
+# number as a patch's promotion threshold, expressed per band rather than as a
+# total -- which is why it lives here as a per-band floor and not a sum.
+MIN_BAND_SAMPLE = 150
+
+# Section 5.2: the L2 pair-level threshold. A pair claim at n=150 is not
+# defensible, and section 5.1's own arithmetic says why (a standard error near
+# 3.5% at n=200 makes a "4% advantage" indistinguishable from noise). So
+# "the pair has data" and "the pair has enough data to act on" are two different
+# facts, and the response carries both: `matchup != null` and `matchup.reliable`.
+RELIABLE_MATCHUP_SAMPLE = 1000
+
+# Section 9.1: a patch is promoted INCOMING -> ACTIVE at 25k matches in every
+# band. The bootstrap fallback in the store uses the same bar, so the patch the
+# endpoint serves is the patch the rollover policy would have promoted.
+ACTIVE_PATCH_MIN_MATCHES = 25_000
+
+# Section 5.1: the trap badge's gap threshold. 3%, not 5% -- the badge reports a
+# *pair-level* difference between the extreme bands, and demanding the stronger
+# number would suppress nearly every badge until L2 fills, which section 5.2
+# says may never happen at all.
+TRAP_GAP_THRESHOLD = 0.03
+
+# The 1.96 in every confidence interval and in the section 5.3 agreement test.
+CI_Z = 1.96
+
+
+@dataclass(frozen=True, slots=True)
+class BandRow:
+    """One champion-or-pair cell in one band, already pooled across whichever
+    platforms its source names.
+
+    `win_rate` is the pooled proportion (total wins over total games), not the
+    mean of the per-region winrates -- the two differ whenever the regions
+    contributed different sample sizes, which they always do. `ci95` is the
+    normal approximation the schema in section 8 specifies,
+    1.96 * sqrt(p(1-p)/n), recomputed from the pooled n.
+    """
+
+    band: str
+    n: int
+    win_rate: float
+    ci95: float
+
+
+@dataclass(frozen=True, slots=True)
+class SourceBands:
+    """Every band a champion (or pair) is served on, on one basis.
+
+    The bands present are exactly the ones that cleared MIN_BAND_SAMPLE on the
+    selected basis; a band the database has nothing for is simply absent rather
+    than present-and-zero, so "missing" can never be read as "no wins".
+    """
+
+    source: str
+    bands: tuple[BandRow, ...]
+
+    @property
+    def by_band(self) -> dict[str, BandRow]:
+        return {row.band: row for row in self.bands}
+
+    @property
+    def complete(self) -> bool:
+        """True when all three bands cleared the floor.
+
+        This is the gate that decides whether the champion appears at all
+        (section 5.2: "n=150 now has to clear in three buckets rather than
+        two"). A champion with two bands is not a smaller claim, it is no
+        claim, so it is dropped rather than shown with a hole in it.
+        """
+        return set(self.by_band) == set(BANDS)
+
+    @property
+    def n_min_band(self) -> int:
+        """The thinnest band behind this row -- the honest sample size.
+
+        Only meaningful on a complete row; callers check `complete` first.
+        """
+        return min(row.n for row in self.bands)
+
+    @property
+    def reliable(self) -> bool:
+        """True when every band reaches the L2 pair-level threshold.
+
+        Separate from `complete` on purpose. `complete` means "we are willing
+        to show this"; `reliable` means "we are willing to let a screen make a
+        claim about the pair". Collapsing the two is how a n=180 pair ends up
+        carrying a trap badge.
+        """
+        return bool(self.bands) and all(
+            row.n >= RELIABLE_MATCHUP_SAMPLE for row in self.bands
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ChampionRow:
+    """One candidate champion's champion-level record, on its served basis.
+
+    `poolable` is the section 5.3 verdict for this (patch, role, champion):
+    True when EUW and KR agree in all three bands, False when they measurably
+    disagree, and None when there was no verdict at all -- neither region
+    cleared the floor, or one of the three bands had only one region in it.
+
+    False and None are deliberately distinct values that lead to different
+    presentation. False is a finding ("this champion performs measurably
+    differently in KR than in EUW") and is flagged region-sensitive. None is an
+    absence of evidence, falls back to EUW like the failures do, and carries no
+    flag -- claiming "region-sensitive" from a missing verdict, or treating an
+    untested champion as poolable, are both wrong in the same direction: they
+    assert something the data never said.
+    """
+
+    champion_id: int
+    poolable: bool | None
+    served: SourceBands
+
+
+@dataclass(frozen=True, slots=True)
+class MatchupRow:
+    """One candidate champion's record *against the selected enemy*, same shape
+    and same serving rule as ChampionRow.
+
+    Kept a distinct type rather than reusing ChampionRow with a comment: the two
+    are the L1 and L2 layers of section 5.2, they have different sample
+    requirements (150 versus 1000), and they are the two numbers this feature
+    must never conflate. A type that says which one it is costs nothing.
+    """
+
+    champion_id: int
+    poolable: bool | None
+    served: SourceBands
+
+
+@dataclass(frozen=True, slots=True)
+class AgreementCounts:
+    """The section 5.3 pass rate's numerator and denominator, for one patch and
+    role.
+
+    `compared` counts only champions that got a verdict -- all three bands, both
+    regions. Champions without the sample to judge are not failures of the
+    test, they never sat it, and folding them into the denominator would report
+    the crawl's progress as if it were the regions' disagreement.
+    """
+
+    compared: int
+    poolable: int
+
+
+class CounterStore(Protocol):
+    """What the serving layer needs from the database, and nothing more.
+
+    Four calls, each answering one question the response needs. Anything the
+    policy layer could compute from these it computes itself, which is what
+    keeps the policy layer testable with hand-written lists.
+    """
+
+    def serving_patch(self) -> str | None:
+        """The patch the counters endpoint serves, or None when none qualifies.
+
+        Section 9.1 says to prefer the patch whose `patch_state.status` is
+        ACTIVE. Production's `patch_state` is empty -- it has never been
+        written -- so the store falls back to the patch the rollover policy
+        would have promoted: the newest patch by real elapsed time that has
+        ACTIVE_PATCH_MIN_MATCHES corpus matches in every band, EUW and KR
+        pooled. None means the crawl has not yet reached one full patch's worth
+        of data and there is honestly nothing to serve.
+
+        "Newest by real elapsed time" is not decoration. Patch strings are not
+        sortable as text -- '16.9' > '16.18' lexically -- so the ordering has to
+        come from `match.game_start`, with the parsed numeric components used
+        only to break a tie deterministically.
+        """
+
+    def agreement_counts(self, patch: str, role: str) -> AgreementCounts:
+        """Champions compared and champions poolable, for the pass rate."""
+
+    def champion_rows(self, patch: str, role: str) -> Sequence[ChampionRow]:
+        """Every candidate champion's champion-level record for this patch and
+        role, already served on the correct basis.
+
+        Unordered: ranking is policy (see serve.py), not a property of the
+        database's favourite index.
+        """
+
+    def matchup_rows(
+        self, patch: str, role: str, enemy_champion_id: int
+    ) -> Sequence[MatchupRow]:
+        """The same, restricted to laning against one enemy champion.
+
+        Returned separately from champion_rows rather than joined into it,
+        because the two have different sample gates: a champion that is fine at
+        the champion level can still have too little pair data to say anything,
+        and that champion still belongs on the page (matchup = null) rather
+        than being dropped.
+        """
