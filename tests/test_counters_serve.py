@@ -271,17 +271,20 @@ def test_pair_reliability_is_reported_per_pair_not_per_champion():
     assert reliable_pair["trap_badge"] is True
 
 
-def test_ordering_is_total_and_does_not_depend_on_input_order():
+def test_ordering_uses_the_selected_band_and_does_not_depend_on_input_order():
     rows = [
         champion(3, 0.40, 0.50, 0.60),
         champion(1, 0.40, 0.50, 0.60),
         champion(4, 0.40, 0.50, 0.60),
         champion(2, 0.40, 0.50, 0.60),
     ]
-    response = build(rows, [matchup(4, 0.40, 0.50, 0.70), matchup(2, 0.50, 0.55, 0.70)])
-    # Pairs first, by LOW matchup win rate descending; then the rest by champion
-    # gap descending and, all else equal, champion id ascending.
-    assert [row["champion_id"] for row in response["counters"]] == [2, 4, 1, 3]
+    pairs = [matchup(4, 0.40, 0.65, 0.70), matchup(2, 0.50, 0.55, 0.70)]
+    # Pairs first, sorted by the selected matchup band in descending win rate;
+    # then the rest by champion gap descending and, all else equal, id ascending.
+    low = build(rows, pairs, viewer_band="LOW")
+    mid = build(rows, pairs, viewer_band="MID")
+    assert [row["champion_id"] for row in low["counters"]] == [2, 4, 1, 3]
+    assert [row["champion_id"] for row in mid["counters"]] == [4, 2, 1, 3]
 
 
 def test_pair_rows_rank_ahead_of_champions_with_no_pair_data():

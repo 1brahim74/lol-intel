@@ -249,10 +249,10 @@ icons remain a frontend Data Dragon concern. The response rules are:
   return the same body without another database read; cycling arbitrary IDs cannot create
   unbounded cold reads. After a patch rollover the previous body can be served for at most one TTL. There is no client caching
   contract, and no `Cache-Control` header is promised.
-- Candidates with matchup data come first, ordered by matchup LOW-band win rate descending, then
-  champion-level gap descending, then champion id ascending. Candidates without matchup data follow,
-  ordered by champion-level gap descending, then champion id ascending. LOW is used for ordering
-  even when the viewer requests MID or HIGH.
+- Candidates with matchup data come first, ordered by the selected viewer band's matchup win rate
+  descending, then champion-level gap descending, then champion id ascending. Candidates without
+  matchup data follow, ordered by champion-level gap descending, then champion id ascending. LOW
+  remains in the response as the gap baseline.
 - The patch label belongs beside the sample sizes. All numbers are from one selected patch; no
   aggregate crosses patches.
 

@@ -89,10 +89,9 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
 
       <p>
         <span className="font-medium text-foreground">Order.</span> Candidates
-        with pair data come first, ordered by win rate in Low-ranked games, then
-        by champion-level gap. Low is used for the ordering even when the
-        emphasis is Mid or High, because Low is the baseline the Executability
-        Gap is measured from.
+        with pair data come first, ordered by their matchup win rate in the
+        selected rank band, highest first. Candidates without pair data follow,
+        ordered by champion-level gap.
       </p>
 
       <p>

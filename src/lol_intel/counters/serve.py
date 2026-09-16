@@ -199,11 +199,12 @@ def build_counters_response(
         for row in store.matchup_rows(selected_patch, role, enemy_champion_id)
     }
 
-    # (has_pair, -pair_low, -gap, champion_id, entry). Rows with pair data rank
-    # first -- the page leads with what is actionable -- and every other
-    # candidate still ships as a general executability profile with
-    # matchup = null. LOW is the ordering key even for a MID or HIGH viewer,
-    # because it is the band the gap is measured from.
+    # (has_pair, -selected_pair_winrate, -gap, champion_id, entry). Rows with
+    # pair data rank first -- the page leads with the requested head-to-head
+    # answer -- and the selected viewer band decides their order. Thus LOW
+    # Aatrox TOP returns the highest LOW matchup win rates first. LOW stays in
+    # every profile because it is the gap baseline; it does not override a MID
+    # or HIGH sorting choice.
     ranked: list[tuple[int, float, float, int, dict[str, Any]]] = []
     suppressed = 0
 
@@ -234,14 +235,14 @@ def build_counters_response(
 
         pair = matchup_by_champion.get(row.champion_id)
         has_pair = pair is not None and _clears_floor(pair.served)
-        pair_low = 0.0
+        selected_pair_winrate = 0.0
         if has_pair:
             assert pair is not None  # for type checkers; implied by has_pair
             matchup_profile, matchup_gap, matchup_monotonic = _profile(pair.served)
             reliable = pair.served.reliable
             matchup_profile["reliable"] = reliable
             entry["matchup"] = matchup_profile
-            pair_low = pair.served.by_band["LOW"].win_rate
+            selected_pair_winrate = pair.served.by_band[band].win_rate
             # Every condition, and two of them are what keep a pair-level claim
             # honest: the reliability gate keeps it off a thin sample (a badge at
             # n=180 is exactly what section 5.2's arithmetic warns against), and
@@ -261,7 +262,7 @@ def build_counters_response(
         ranked.append(
             (
                 0 if has_pair else 1,
-                -pair_low,
+                -selected_pair_winrate,
                 -champion_gap,
                 int(row.champion_id),
                 entry,
