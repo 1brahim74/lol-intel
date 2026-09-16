@@ -97,10 +97,12 @@ function GapFigure({
         <span className="text-xs text-muted-foreground tabular-nums">
           95% CI ±{(ci95 * 100).toFixed(1)} pp
         </span>
-        <InfoTooltip label="How the gap and its interval are built">
-          High minus Low. The interval combines the High and Low intervals in
-          quadrature, which assumes the games behind each band are separate
-          samples. Points (pp) are points of win rate, not percent.
+        <InfoTooltip label="What Executability Gap means">
+          This compares how often this champion wins in High elo with how often
+          it wins in Low elo. A positive number means it wins more often at
+          High elo; a negative number means it wins less often. It does not say
+          how strong the champion is overall. The ± figure is the likely range
+          around this comparison.
         </InfoTooltip>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
