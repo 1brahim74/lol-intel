@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 from lol_intel.counters.models import (
     AgreementCounts,
     BandRow,
@@ -7,7 +9,7 @@ from lol_intel.counters.models import (
     MatchupRow,
     SourceBands,
 )
-from lol_intel.counters.serve import build_counters_response
+from lol_intel.counters.serve import _gap_lower_bound, build_counters_response
 
 
 class FakeStore:
@@ -153,15 +155,67 @@ def test_trap_badge_ignores_a_large_champion_gap_with_no_pair_data():
     assert entry["trap_badge"] is False
 
 
-def test_trap_badge_uses_the_unrounded_gap():
-    # Both of these gaps print as 0.03, and only one of them is over 3%. Deciding
-    # the badge on the rounded value would make the two indistinguishable.
-    just_over = build([champion(1, 0.40, 0.50, 0.60)], [matchup(1, 0.40, 0.41, 0.4300001)])
-    just_under = build([champion(1, 0.40, 0.50, 0.60)], [matchup(1, 0.40, 0.41, 0.4299999)])
-    assert just_over["counters"][0]["matchup"]["gap"] == 0.03
-    assert just_under["counters"][0]["matchup"]["gap"] == 0.03
+def test_trap_badge_requires_the_gap_interval_to_clear_the_threshold():
+    # A 5-point gap measured to +/-3 points is a gap of somewhere between -1 and
+    # 11 points: monotonic, reliable, and still not a pair-level finding. The
+    # point estimate clears 3%; the lower edge of the interval does not.
+    wide = build(
+        [champion(1, 0.40, 0.50, 0.60)],
+        [matchup(1, 0.50, 0.525, 0.55, n=1_000, ci95=0.031)],
+    )["counters"][0]
+    assert wide["matchup"]["gap"] == 0.05
+    assert wide["matchup"]["monotonic"] is True
+    assert wide["matchup"]["reliable"] is True
+    assert wide["trap_badge"] is False
+
+    # The same gap with a tight interval clears the lower bound and earns the
+    # badge, so the test above is failing on the interval and not on the gap.
+    tight = build(
+        [champion(1, 0.40, 0.50, 0.60)],
+        [matchup(1, 0.50, 0.525, 0.55, n=20_000, ci95=0.005)],
+    )["counters"][0]
+    assert tight["trap_badge"] is True
+
+
+def test_trap_badge_uses_the_unrounded_lower_bound_not_the_printed_gap():
+    # Both pairs print a 0.031 gap and a +/-0.001 interval. The lower edge of
+    # High minus Low is 0.03142 - sqrt(0.001^2 + 0.001^2) = 0.030006 for the
+    # first and 0.029986 for the second, so only the first is over 3%. Deciding
+    # the badge on the printed numbers would make them indistinguishable.
+    just_over = build(
+        [champion(1, 0.40, 0.50, 0.60)],
+        [matchup(1, 0.40, 0.415, 0.43142, ci95=0.001)],
+    )
+    just_under = build(
+        [champion(1, 0.40, 0.50, 0.60)],
+        [matchup(1, 0.40, 0.415, 0.43140, ci95=0.001)],
+    )
+    assert just_over["counters"][0]["matchup"]["gap"] == 0.031
+    assert just_under["counters"][0]["matchup"]["gap"] == 0.031
     assert just_over["counters"][0]["trap_badge"] is True
     assert just_under["counters"][0]["trap_badge"] is False
+
+
+def test_trap_badge_does_not_weaken_the_existing_conditions():
+    # The added lower-bound rule is strictly stronger, so each of the three
+    # original disqualifiers must still withhold the badge on its own.
+    champions = [champion(1, 0.40, 0.50, 0.60)]
+    thin = build(champions, [matchup(1, 0.40, 0.50, 0.65, n=999)])
+    non_monotonic = build(champions, [matchup(1, 0.40, 0.30, 0.65, n=1_000)])
+    small_gap = build(champions, [matchup(1, 0.40, 0.42, 0.42, n=20_000, ci95=0.002)])
+    assert thin["counters"][0]["trap_badge"] is False
+    assert non_monotonic["counters"][0]["trap_badge"] is False
+    assert small_gap["counters"][0]["trap_badge"] is False
+
+
+def test_gap_lower_bound_subtracts_the_combined_band_intervals():
+    # The bands are disjoint sets of games, so the difference's half-width is
+    # sqrt(0.03^2 + 0.03^2): a 10-point gap reaches down to 5.76 points, and
+    # 5.76 -- not 10 -- is what the badge compares against 3%.
+    profile = bands(0.50, 0.52, 0.60, ci95=0.03)
+    assert math.isclose(
+        _gap_lower_bound(profile.by_band), 0.10 - math.hypot(0.03, 0.03)
+    )
 
 
 def test_monotonicity_allows_half_of_the_upper_bands_interval_as_slack():

@@ -96,7 +96,7 @@ Slices are crawled **round-robin across `platform × band`** (six of them), so t
 | n ≥ 150 per group | Anything appears at all | — | early | early |
 | ~25,000 | **L1 — Champion Executability Gap.** Always ships. | 25k | ~5 days | **~2.5 days** |
 | ~25,000 in *all three* | **Monotonicity flag** (§5.1.1) — the noise filter | 25k | same rows, free | same rows, free |
-| both regions at n≥150, all 3 bands | **§5.3 pooling verdict** — poolable vs region-sensitive | — | n/a | early, needs balance |
+| both regions at n≥150, all 3 bands | **§5.3 pooling verdict** — poolable vs region-sensitive (whole 95% difference interval inside the 5 pp practical margin; EUW vs KR only) | — | n/a | early, needs balance |
 | n ≥ 1,000 per matchup | A winrate delta that beats its own error bars | — | — | — |
 | ~200,000 | **L2 — Pair-level Trap Counter** | 200k | ~40 days ❌ | **~20 days ❌** |
 
@@ -183,11 +183,12 @@ This does not break the plan. §5.2 already designs for it with the two-layer me
 - [ ] Every number on a popular champion's counter list is explainable, including why some are suppressed
 - [ ] `n` and 95% CI displayed on every claim
 - [ ] **`LOW` still present in the gap computation for every viewer** — the floor rule does not reach this endpoint (§6.1.2). Verify by requesting the counters API as a `MID` user and confirming `gap` is non-zero and `wr_low` is populated.
-- [ ] **§5.3 agreement test run, and its pass rate published** — the empirical verdict on "major servers are comparable," which is the premise pooling rests on
+- [ ] **§5.3 agreement test run, and its pass rate published** — the empirical verdict on "major servers are comparable," which is the premise pooling rests on. The test is a practical equivalence test (the whole 95% difference interval inside a 5 pp margin), scoped to exactly EUW and KR, so a third corpus platform cannot change it.
 - [ ] Poolable champions serve the pooled `MAJOR` baseline; non-poolable ones serve `euw1` and carry a visible **region-sensitive** flag
 - [ ] Every baseline names its source on screen — "EUW + KR combined" or "EUW" — never an unlabelled number
 - [ ] All three per-band winrates returned and shown as a progression, not just the delta
-- [ ] **Trap badge requires `gap > 3%` AND `monotonic`** — a big non-monotonic gap gets no badge
+- [ ] **Trap badge requires the lower 95% bound of `HIGH − LOW` above 3% AND `monotonic`** — a big non-monotonic gap gets no badge, and neither does a big gap whose interval reaches below the threshold
+- [ ] **An `ACTIVE` patch below the corpus threshold is not served** — `patch_state.status` alone does not qualify a slice; it falls back to the newest qualifying patch
 - [ ] The gate is satisfied by **L1 + monotonicity alone** (see §4)
 
 ### Gate 6 → 7

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from lol_intel.api.app import create_app
 from lol_intel.api.deps import ApiDeps, StoreSession, in_memory_store_provider
+from lol_intel.counters.cache import BoundedResponseCache
 from lol_intel.counters.models import AgreementCounts, BandRow, ChampionRow, MatchupRow, SourceBands
 from lol_intel.riot.clock import FakeClock
 from lol_intel.viewer.account import InMemoryPuuidCache
@@ -46,7 +47,19 @@ class FakeCounterStore:
         return self.matchups
 
 
-def make_client(counter_store):
+class CountingCounterStore(FakeCounterStore):
+    """Counts champion-row reads, so a cache hit is observable from outside."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.champion_reads = 0
+
+    def champion_rows(self, patch, role):
+        self.champion_reads += 1
+        return super().champion_rows(patch, role)
+
+
+def make_client(counter_store, *, counters_cache=None):
     clock = FakeClock(1_700_000_000)
     stores = in_memory_store_provider(clock, counter_store=counter_store)
     app = create_app(ApiDeps(
@@ -57,7 +70,7 @@ def make_client(counter_store):
         runner=InlineJobRunner(),
         clock=clock,
         cors_origins=("http://localhost:3000",),
-    ))
+    ), counters_cache=counters_cache)
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -126,4 +139,35 @@ def test_qualified_patch_with_no_rows_for_role_keeps_patch_and_returns_empty_lis
     assert body["counters"] == []
     assert body["suppressed_matchups"] == 0
     assert body["agreement"]["pass_rate"] is None
+
+
+def test_repeat_requests_are_served_from_the_bounded_cache_not_the_database():
+    store = CountingCounterStore(
+        champions=[ChampionRow(1, True, bands(0.40, 0.50, 0.60))], matchups=[]
+    )
+    with make_client(store) as http:
+        first = http.get("/api/v1/counters/58?role=TOP&band=MID")
+        second = http.get("/api/v1/counters/58?role=TOP&band=MID")
+        # A different band is a different key and must read the store again.
+        third = http.get("/api/v1/counters/58?role=TOP&band=HIGH")
+
+    assert first.status_code == second.status_code == third.status_code == 200
+    assert first.json() == second.json()
+    assert store.champion_reads == 2
+
+
+def test_an_expired_entry_is_read_from_the_store_again():
+    clock = FakeClock(1_700_000_000)
+    cache = BoundedResponseCache(clock=clock, max_entries=4, ttl_seconds=30.0)
+    store = CountingCounterStore(
+        champions=[ChampionRow(1, True, bands(0.40, 0.50, 0.60))], matchups=[]
+    )
+    with make_client(store, counters_cache=cache) as http:
+        http.get("/api/v1/counters/58?role=TOP&band=MID")
+        http.get("/api/v1/counters/58?role=TOP&band=MID")
+        assert store.champion_reads == 1
+
+        clock.advance(30.0)
+        http.get("/api/v1/counters/58?role=TOP&band=MID")
+    assert store.champion_reads == 2
 

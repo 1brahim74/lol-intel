@@ -592,7 +592,11 @@ export const MOCK_SCENARIO_CHAMPION_IDS: readonly {
 const MOCK_COUNTER_PATCH = "16.17";
 const MOCK_MINIMUM_SAMPLE = 150;
 const MOCK_RELIABLE_MATCHUP_SAMPLE = 1000;
-/** The contract's 1.96, and its 3% pair-gap badge threshold. */
+/**
+ * The contract's 1.96, and its 3% pair-gap badge threshold. The badge also
+ * requires the lower 95% bound of High minus Low to clear the threshold, which
+ * is why the mock combines the two half-widths rather than using the raw gap.
+ */
 const CI95_Z = 1.96;
 const MOCK_TRAP_GAP_THRESHOLD = 0.03;
 
@@ -652,8 +656,21 @@ function mockCandidate(spec: MockCandidateSpec): CounterCandidate {
       spec.matchup[4] >= MOCK_RELIABLE_MATCHUP_SAMPLE &&
       spec.matchup[5] >= MOCK_RELIABLE_MATCHUP_SAMPLE;
     matchup = { ...pair, reliable };
+    // The serving rule: the lower 95% bound of High minus Low has to clear the
+    // threshold, not just the point estimate. The bands are disjoint sets of
+    // games, so the half-widths add in quadrature.
+    const pairLow = spec.matchup[0];
+    const pairHigh = spec.matchup[2];
+    const gapLowerBound =
+      pairHigh -
+      pairLow -
+      Math.hypot(
+        mockHalfWidth(pairHigh, spec.matchup[5]),
+        mockHalfWidth(pairLow, spec.matchup[3])
+      );
     trapBadge =
-      spec.matchup[2] - spec.matchup[0] > MOCK_TRAP_GAP_THRESHOLD &&
+      pairHigh - pairLow > MOCK_TRAP_GAP_THRESHOLD &&
+      gapLowerBound > MOCK_TRAP_GAP_THRESHOLD &&
       pair.monotonic &&
       reliable;
   }
@@ -790,7 +807,7 @@ const MOCK_SCENARIO_CANDIDATES: Record<
       championId: 41,
       poolable: true,
       champion: [0.478, 0.505, 0.541, 14000, 12000, 10000],
-      matchup: [0.501, 0.517, 0.542, 1600, 1400, 1200],
+      matchup: [0.48, 0.51, 0.545, 2600, 2300, 2000],
     },
     {
       championId: 24,

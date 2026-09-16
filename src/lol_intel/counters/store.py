@@ -35,10 +35,12 @@ from lol_intel.counters.models import (
     SourceBands,
 )
 
-# The two corpus regions section 5.3 pools. Duplicated from migration 0005's own
-# constant on purpose: the views decide the basis, and this tuple exists to
+# The two corpus regions section 5.3 compares. Duplicated from the migration's
+# own constant on purpose: the views decide the basis, and this tuple exists to
 # document which rows that basis is built from. It is never used to decide a
-# second time.
+# second time. Migration 0006 scopes `agg_region_agreement` to exactly these two
+# before it counts platforms, so a third corpus platform cannot change (or
+# erase) a verdict.
 CORPUS_REGIONS: tuple[str, ...] = ("euw1", "kr")
 
 
@@ -77,6 +79,10 @@ ORDER BY champion_id, band
 # The pair rows, restricted to one enemy. Kept a separate query rather than a
 # join onto the champion rows: the two have different sample gates, and a
 # champion with no pair data still belongs in the response with matchup = null.
+# The predicate is (patch, role, opponent_id); migration 0006 adds
+# `idx_agg_matchup_band_patch_role_opponent` leading with exactly those columns,
+# because the materialised view's unique index leads with platform and could not
+# serve this lookup.
 SQL_MATCHUP_ROWS = """
 SELECT champion_id, source, poolable, band::text, n, winrate, ci95
 FROM agg_matchup_served

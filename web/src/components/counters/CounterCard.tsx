@@ -35,9 +35,9 @@ function BaselineBadge({
       <>
         <Badge variant="destructive">Region-sensitive</Badge>
         <InfoTooltip label="What region-sensitive means">
-          EUW and KR disagree by more than their intervals allow in at least one
-          band, so this champion is served from EUW only. Pooling them would
-          hide a measured regional difference.
+          EUW and KR differ by more than the 5 percentage-point practical margin
+          in at least one band, so this champion is served from EUW only.
+          Pooling them would hide a regional difference players would notice.
         </InfoTooltip>
       </>
     );
@@ -48,8 +48,10 @@ function BaselineBadge({
       <>
         <Badge variant="outline">Pooled EUW + KR</Badge>
         <InfoTooltip label="What pooled means">
-          EUW and KR agree within their intervals, so their games are pooled.
-          Pooling is what makes these intervals as tight as they are.
+          EUW and KR agree in every band — the whole 95% interval on their
+          difference sits inside a 5 percentage-point margin — so their games
+          are pooled. Pooling is what makes these intervals as tight as they
+          are.
         </InfoTooltip>
       </>
     );
@@ -156,10 +158,10 @@ export function CounterCard({
             <>
               <Badge variant="secondary">Trap</Badge>
               <InfoTooltip label="What the trap badge means">
-                This pair wins more than 3 points more in High than in Low, the
-                curve does not dip, and every pair band has at least 1,000
-                games. It is a finding about the pair, not about the champion
-                overall.
+                This pair wins more than 3 points more in High than in Low even
+                at the lower end of the gap&apos;s 95% interval, the curve does
+                not dip, and every pair band has at least 1,000 games. It is a
+                finding about the pair, not about the champion overall.
               </InfoTooltip>
             </>
           ) : null}

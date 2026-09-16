@@ -74,6 +74,18 @@ class Settings(BaseSettings):
     database_url: str = Field(..., alias="DATABASE_URL")
     redis_url: str = Field("redis://redis:6379/0", alias="REDIS_URL")
 
+    # Bounds on the counters endpoint's in-process response cache. Both are
+    # explicit so the endpoint's protection is a stated number rather than an
+    # accident of whatever the process happened to allocate. A zero TTL or a
+    # zero-entry cache is not "no cache to worry about": it turns every request
+    # into the full nested-query read, which is the thing this exists to stop.
+    counters_cache_ttl_seconds: float = Field(
+        30.0, alias="COUNTERS_CACHE_TTL_SECONDS"
+    )
+    counters_cache_max_entries: int = Field(
+        256, alias="COUNTERS_CACHE_MAX_ENTRIES"
+    )
+
     log_level: str = Field("INFO", alias="LOG_LEVEL")
 
     api_cors_origins_raw: str = Field(
@@ -85,6 +97,20 @@ class Settings(BaseSettings):
     def _sane_utilisation(cls, v: float) -> float:
         if not 0.0 < v <= 1.0:
             raise ValueError("CRAWLER_UTILISATION must be in (0, 1]")
+        return v
+
+    @field_validator("counters_cache_ttl_seconds")
+    @classmethod
+    def _positive_cache_ttl(cls, v: float) -> float:
+        if v <= 0:
+            raise ValueError("COUNTERS_CACHE_TTL_SECONDS must be greater than zero")
+        return v
+
+    @field_validator("counters_cache_max_entries")
+    @classmethod
+    def _positive_cache_entries(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("COUNTERS_CACHE_MAX_ENTRIES must be at least 1")
         return v
 
     @property

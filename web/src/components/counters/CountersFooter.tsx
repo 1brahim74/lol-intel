@@ -57,11 +57,12 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
         </span>{" "}
         {agreement.pass_rate === null
           ? "No champion had a full verdict on this patch yet, so there is no pass rate to report."
-          : `${formatPassRate(agreement.pass_rate)} of champions with a verdict: ${agreement.poolable_champions} of ${agreement.compared_champions} show no significant difference between EUW and KR. Champions without enough ranked sample in both regions never sat this test, so they are not counted in the denominator.`}
+          : `${formatPassRate(agreement.pass_rate)} of champions with a verdict: ${agreement.poolable_champions} of ${agreement.compared_champions} agree with each other in EUW and KR within the 5 pp practical margin, so their games can be pooled. Champions without enough ranked sample in both regions never sat this test, so they are not counted in the denominator.`}
         <InfoTooltip label="What the agreement test is">
-          {EUW_KR_NOTE} Where the two regions agree within their intervals the
-          games are pooled; where they measurably disagree the champion is
-          served from EUW only and flagged.
+          {EUW_KR_NOTE} The two regions are compared band by band, and their
+          games are pooled only when the whole 95% interval on the difference
+          sits inside a 5 percentage-point margin. Where the difference is
+          larger than that the champion is served from EUW only and flagged.
         </InfoTooltip>
       </p>
 

@@ -26,6 +26,7 @@ from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
 from lol_intel.api.deps import ApiDeps, StoreSession
+from lol_intel.counters.cache import BoundedResponseCache
 from lol_intel.counters.models import (
     BANDS,
     ROLES,
@@ -75,8 +76,21 @@ def _job_body(job: Any) -> dict[str, Any]:
     }
 
 
-def create_app(deps: ApiDeps) -> FastAPI:
-    """Build an API from injected clients, caches, stores, and clock."""
+def create_app(
+    deps: ApiDeps, *, counters_cache: BoundedResponseCache | None = None
+) -> FastAPI:
+    """Build an API from injected clients, caches, stores, and clock.
+
+    `counters_cache` is injectable so tests can pin its bounds; production
+    builds one from the settings in the entrypoint. A default is constructed
+    here rather than required so a caller that only needs the viewer endpoints
+    does not have to think about the counters cache at all.
+    """
+    response_cache = (
+        counters_cache
+        if counters_cache is not None
+        else BoundedResponseCache(clock=deps.clock)
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -206,16 +220,28 @@ def create_app(deps: ApiDeps) -> FastAPI:
         if role not in ROLES or band not in BANDS:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
 
+        # Bounded by entry count and TTL (counters/cache.py). The key is the
+        # whole request: two viewers asking about the same champion, role and
+        # band get the same body, and the cached body already carries the
+        # patch it was built from, so a stale entry is labelled as stale
+        # rather than silently relabelled.
+        cache_key = (role, band, enemy_champion_id)
+        cached = response_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         with deps.stores() as session:
             if session.counter_store is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
             # The store reads through this session's connection, so the response
             # has to be assembled before the context closes.
-            return build_counters_response(
+            body = build_counters_response(
                 session.counter_store,
                 role=role,
                 band=band,
                 enemy_champion_id=enemy_champion_id,
             )
+        response_cache.set(cache_key, body)
+        return body
 
     return app

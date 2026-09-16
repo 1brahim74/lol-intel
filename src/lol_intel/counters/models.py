@@ -70,6 +70,21 @@ RELIABLE_MATCHUP_SAMPLE = 1000
 # endpoint serves is the patch the rollover policy would have promoted.
 ACTIVE_PATCH_MIN_MATCHES = 25_000
 
+# Section 5.3: the practical margin the EUW/KR pooling test uses. The plan's
+# original test asked only whether the difference in win rates was *statistically
+# distinguishable from zero* (`|p_euw - p_kr| < 1.96 * SE_diff`). That is an
+# absence of evidence, not evidence of equivalence: with enough games two regions
+# can differ by a fraction of a point and still be called "disagreeing", while a
+# small sample can hide a real gap. Pooling is only honest when the regions are
+# practically interchangeable, so the whole 95% interval on the difference must
+# sit inside this margin:
+#
+#     |p_euw - p_kr| + 1.96 * sqrt(SE_euw^2 + SE_kr^2) <= POOLING_EQUIVALENCE_MARGIN
+#
+# 5 percentage points is the conservative default. No contract in the repo names
+# a different margin, so this is the number the views use.
+POOLING_EQUIVALENCE_MARGIN = 0.05
+
 # Section 5.1: the trap badge's gap threshold. 3%, not 5% -- the badge reports a
 # *pair-level* difference between the extreme bands, and demanding the stronger
 # number would suppress nearly every badge until L2 fills, which section 5.2

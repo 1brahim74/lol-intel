@@ -13,6 +13,10 @@ ones a viewer actually sees when they go wrong:
   * A trap badge is a *pair-level* claim, so it requires the pair's own
     reliability; a champion-level gap is a different statement and never
     produces one.
+  * A trap badge is also a *confident* claim, so the gap has to survive its own
+    error bars: the lower edge of the 95% interval on HIGH minus LOW must clear
+    the 3% threshold, not merely the point estimate. A 5-point gap whose
+    interval reaches down to 1 point is not evidence of a trap.
 
 Thresholds are evaluated on unrounded values and rounded only for display, so a
 pair whose gap is 0.0300001 and one whose gap is 0.03 cannot differ by an
@@ -26,6 +30,7 @@ already checked against `models.ROLES` and `models.BANDS`.
 
 from __future__ import annotations
 
+import math
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Mapping
 
@@ -89,6 +94,20 @@ def _monotonic(bands: Mapping[str, BandRow]) -> bool:
         mid.win_rate >= low.win_rate - mid.ci95 / 2
         and high.win_rate >= mid.win_rate - high.ci95 / 2
     )
+
+
+def _gap_lower_bound(bands: Mapping[str, BandRow]) -> float:
+    """The lower edge of the 95% interval on HIGH minus LOW.
+
+    The two bands are disjoint sets of games, so the variances add and the
+    difference's half-width is `sqrt(ci95_high**2 + ci95_low**2)`: each `ci95`
+    in the response is already `1.96 * SE`, so squaring the intervals and adding
+    is the same arithmetic as summing the variances under the square root. The
+    trap badge is decided on this number rather than the point estimate, because
+    a gap that only clears 3% at its centre has not been shown to clear it.
+    """
+    high, low = bands["HIGH"], bands["LOW"]
+    return (high.win_rate - low.win_rate) - math.hypot(high.ci95, low.ci95)
 
 
 def _clears_floor(served: SourceBands) -> bool:
@@ -223,11 +242,16 @@ def build_counters_response(
             matchup_profile["reliable"] = reliable
             entry["matchup"] = matchup_profile
             pair_low = pair.served.by_band["LOW"].win_rate
-            # All four conditions, and the reliability one is what keeps a
-            # pair-level claim off a thin sample: a badge at n=180 is exactly
-            # what section 5.2's arithmetic warns against.
+            # Every condition, and two of them are what keep a pair-level claim
+            # honest: the reliability gate keeps it off a thin sample (a badge at
+            # n=180 is exactly what section 5.2's arithmetic warns against), and
+            # the lower-bound gate keeps it off a wide interval. A 5-point gap
+            # measured to +/-3 points is a gap of somewhere between -1 and 11
+            # points, so it never earns a badge no matter how large it prints.
+            gap_lower_bound = _gap_lower_bound(pair.served.by_band)
             entry["trap_badge"] = bool(
                 matchup_gap > TRAP_GAP_THRESHOLD
+                and gap_lower_bound > TRAP_GAP_THRESHOLD
                 and matchup_monotonic
                 and reliable
             )

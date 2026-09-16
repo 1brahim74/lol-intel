@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from lol_intel.config import Settings, get_settings
+from lol_intel.counters.cache import BoundedResponseCache
 from lol_intel.riot.client import HttpxTransport, RiotClient
 from lol_intel.riot.clock import RealClock
 from lol_intel.riot.rate_limiter import (
@@ -56,7 +57,12 @@ def create_production_app(settings: Settings) -> FastAPI:
             runner=ThreadJobRunner(max_workers=2),
             clock=clock,
             cors_origins=settings.api_cors_origins,
-        )
+        ),
+        counters_cache=BoundedResponseCache(
+            clock=clock,
+            max_entries=settings.counters_cache_max_entries,
+            ttl_seconds=settings.counters_cache_ttl_seconds,
+        ),
     )
 
 

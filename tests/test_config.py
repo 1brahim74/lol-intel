@@ -94,3 +94,27 @@ class TestCrawlerCeiling:
     def test_out_of_range_rejected(self, bad):
         with pytest.raises(ValueError):
             make(CRAWLER_UTILISATION=bad)
+
+
+class TestCountersCacheBounds:
+    """The counters endpoint's protection is a stated number, not a default."""
+
+    def test_defaults_are_bounded(self):
+        s = make()
+        assert s.counters_cache_ttl_seconds == 30.0
+        assert s.counters_cache_max_entries == 256
+
+    def test_values_are_read_from_the_environment_aliases(self):
+        s = make(COUNTERS_CACHE_TTL_SECONDS="5", COUNTERS_CACHE_MAX_ENTRIES="10")
+        assert s.counters_cache_ttl_seconds == 5.0
+        assert s.counters_cache_max_entries == 10
+
+    @pytest.mark.parametrize("bad", ["0", "-1"])
+    def test_a_ttl_that_never_hits_is_rejected(self, bad):
+        with pytest.raises(ValueError):
+            make(COUNTERS_CACHE_TTL_SECONDS=bad)
+
+    @pytest.mark.parametrize("bad", ["0", "-3"])
+    def test_a_zero_entry_cache_is_rejected(self, bad):
+        with pytest.raises(ValueError):
+            make(COUNTERS_CACHE_MAX_ENTRIES=bad)

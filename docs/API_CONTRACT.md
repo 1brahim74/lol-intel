@@ -225,12 +225,28 @@ icons remain a frontend Data Dragon concern. The response rules are:
   champion is weak.
 - Every statistic contains `win_rate`, `n`, and `ci95`. Display proportions use three-decimal
   half-up rounding. Monotonicity and the trap badge use the unrounded proportions. The badge is
-  true only when matchup data exists, its gap is greater than `0.03`, its curve is monotonic, and
-  every pair band has `n >= 1000`.
+  true only when matchup data exists, its curve is monotonic, every pair band has `n >= 1000`, and
+  the **lower 95% bound of High minus Low is still above `0.03`**: `gap - sqrt(ci95_high² +
+  ci95_low²) > 0.03`. A 5-point gap measured to ±3 points does not clear that bar — its interval
+  reaches below the threshold — so the point estimate alone is never enough.
 - `baseline_source` names the basis on screen: `MAJOR` means the pooled EUW + KR baseline, while
   `EUW` is the fallback for an explicit non-poolable verdict or a missing verdict.
   `region_sensitive` is true only for the explicit non-poolable verdict. An untested champion is
   not presented as a regional finding.
+- Pooling is a **practical equivalence test**, not a significance test. For each champion and band
+  the whole 95% interval on the difference must sit inside a **5 percentage-point margin**:
+  `|p_euw - p_kr| + 1.96 * sqrt(p_euw(1-p_euw)/n_euw + p_kr(1-p_kr)/n_kr) <= 0.05`. A champion is
+  pooled (`MAJOR`) only when that holds in all three bands; otherwise it is served from EUW. The
+  comparison is deliberately and only EUW vs KR: adding a third corpus platform never changes the
+  verdict.
+- Patch selection prefers `patch_state.status = 'ACTIVE'`, but **only when that patch also clears
+  the corpus threshold** (25,000 corpus matches in every band, EUW + KR pooled). A patch cannot be
+  served on its status alone.
+- The endpoint is protected by a **bounded, TTL-limited server-side response cache**, keyed by
+  role, band and enemy champion id (256 entries and a 30-second TTL by default). Two identical
+  requests inside the TTL return the same body without another database read; after a patch
+  rollover the previous body can be served for at most one TTL. There is no client caching
+  contract, and no `Cache-Control` header is promised.
 - Candidates with matchup data come first, ordered by matchup LOW-band win rate descending, then
   champion-level gap descending, then champion id ascending. Candidates without matchup data follow,
   ordered by champion-level gap descending, then champion id ascending. LOW is used for ordering

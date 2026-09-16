@@ -67,11 +67,23 @@ the standard error of a difference in proportions:
 
 ```
 SE_diff = sqrt( p_euw(1-p_euw)/n_euw  +  p_kr(1-p_kr)/n_kr )
-agree   = |p_euw - p_kr|  <  1.96 * SE_diff
+agree   = |p_euw - p_kr|  +  1.96 * SE_diff  <=  0.05
 ```
+
+This is a **practical equivalence test, not a significance test.** The older `|p_euw - p_kr| <
+1.96 * SE_diff` asks only whether the two regions are *statistically distinguishable*, which is
+an absence of evidence: with enough games a fraction of a point is "a difference", and a thin
+sample can hide a real one. Requiring the whole 95% interval on the difference to fit inside a
+**5 percentage-point margin** asks the question pooling actually needs — are the two regions
+interchangeable in practice? 5 pp is the conservative default; no other contract names a margin.
 
 A champion is **poolable** only if it agrees in **all three bands** — the same all-or-nothing
 rule used for the monotonicity check. Otherwise it is served per-region and flagged.
+
+The comparison is deliberately and **only EUW vs KR**. A third corpus platform is additive to
+collection, but excluded from this test before the regions are counted, so widening the corpus can
+never change (or erase) a champion's verdict. It cannot contribute to the `MAJOR` baseline until a
+separate agreement policy explicitly includes it.
 
 | Outcome | Served as | Shown as |
 |---|---|---|
@@ -84,7 +96,8 @@ site surfaces — so the failure case ships as a feature, not as an apology.
 
 **Report the headline number.** The share of champions passing the agreement test is the
 empirical verdict on the premise above, and it belongs on the site and in the README once
-measured: *"X% of champions show no significant EUW/KR difference."*
+measured: *"X% of champions agree with each other in EUW and KR within the 5 pp practical
+margin."*
 
 **If agreement fails broadly**, that is a designed outcome, not a crisis: fall back to
 per-region baselines, keep L1 and the Executability Gap exactly as they are, and drop pooling.
@@ -159,6 +172,11 @@ Three states, one `ACTIVE` at a time:
 (**≥25k matches in all three bands** — the L1 requirement) . The previous `ACTIVE` becomes
 `RETIRED`. Promotion is **global and atomic**: one patch for the whole site, never a page
 mixing champion A on 16.18 with champion B on 16.17.
+
+**Serving an `ACTIVE` patch also requires the threshold.** The counters endpoint prefers the
+`ACTIVE` patch but serves it only when it also clears the ≥25k-per-band bar, so a patch promoted
+by hand before its data arrived falls back to the newest qualifying slice rather than serving an
+empty page. Status alone is not enough to be served.
 
 **This is a failover between slices, not a merge.** No aggregate ever contains rows from two
 patches, so §1.2's hard rule holds unchanged.

@@ -267,12 +267,23 @@ proportions:
 
 ```
 SE_diff = sqrt( p_euw(1-p_euw)/n_euw + p_kr(1-p_kr)/n_kr )
-agree   = |p_euw - p_kr| < 1.96 * SE_diff
+agree   = |p_euw - p_kr| + 1.96 * SE_diff <= 0.05
 ```
+
+This is a **practical equivalence test, not a significance test.** `|p_euw - p_kr| < 1.96 *
+SE_diff` only asks whether the two regions are statistically distinguishable, which is an
+absence of evidence: with enough games a fraction of a point counts as "a difference", and a
+small sample can hide a real one. Pooling needs the stronger statement — the whole 95% interval
+on the difference fits inside a **5 percentage-point margin**, so the regions are interchangeable
+in practice. 5 pp is the conservative default; no other contract names a margin.
 
 A champion is **poolable only if it agrees in all three bands** — the same all-or-nothing rule
 as the monotonicity check, and for the same reason: a claim that holds in two of three rungs
 is not a claim.
+
+The comparison is deliberately and **only EUW vs KR**, scoped before the regions are counted. A
+third or fourth corpus platform is additive to collection, but it
+can never change the verdict or strip it from a champion.
 
 | Outcome | Baseline served | Presentation |
 |---|---|---|
@@ -284,8 +295,9 @@ differently in KR than in EUW"* is a real finding no aggregate site surfaces. Sh
 feature.
 
 **Publish the pass rate.** The share of champions clearing the test is the empirical verdict
-on the premise, and it belongs on the site: *"X% of champions show no significant EUW/KR
-difference."* Reporting it is the difference between an assumption and a result.
+on the premise, and it belongs on the site: *"X% of champions agree with each other in EUW and KR
+within the 5 pp practical margin."* Reporting it is the difference between an assumption and a
+result.
 
 **Designed fallback.** If agreement fails broadly, drop pooling and serve per-region. L1, the
 Executability Gap, the monotonicity check and the whole of Phase 6 are unaffected — only L2's
@@ -299,7 +311,7 @@ already-slim odds get slimmer. Nothing is staked on the premise holding.
 - **P5-1** `agg_champion_band` and `agg_matchup_band` materialised views (§8), nightly `REFRESH CONCURRENTLY`. Plus `agg_region_agreement` and the pooled views gated on it (§5.3).
 - **P5-2** `GET /api/v1/counters/{championId}?role=&band=` — ranked by `winrate_LOW − 0.5`, returning `gap`, `n`, CI, **all three per-band winrates, and the `monotonic` flag** (§5.1.1). Return the three winrates even though the gap is only two of them; the page needs the shape, not just the delta.
 - **P5-2b** ⚠️ **The floor rule does not apply to this endpoint** (§6.1.2). `wr_low` is an input to the gap, not a comparison to the viewer, so it is always computed and always returned. What changes per viewer is *emphasis*: highlight their own band's winrate, and let `wr_low` appear only inside the skill-gated explanation. **Do not add a band filter that drops `LOW` rows here** — it silently zeroes out `gap` for every champion.
-- **P5-3** Page: enemy champion dropdown, role toggle, optional Riot ID for band auto-detection. **Trap badge when `gap > 3%` AND `monotonic`** — a large non-monotonic gap gets no badge, because a jump that skips the middle rung is more likely noise than a trap. Show the three-band winrate progression as a sparkline; the shape is the evidence for the badge.
+- **P5-3** Page: enemy champion dropdown, role toggle, optional Riot ID for band auto-detection. **Trap badge when the lower 95% bound of `HIGH − LOW` is above 3% AND `monotonic`** — a large non-monotonic gap gets no badge, because a jump that skips the middle rung is more likely noise than a trap, and a gap whose interval reaches below the threshold is not evidence of one either. Show the three-band winrate progression as a sparkline; the shape is the evidence for the badge.
 
 **Exit:** the counter list for a popular champion is defensible — you can explain every number on the page, including why some are suppressed. **Satisfiable by L1 + monotonicity alone; L2 is not required to pass this gate** (§5.2).
 
@@ -685,7 +697,8 @@ CREATE UNIQUE INDEX ON agg_matchup_band (platform, patch, role, champion_id, opp
 ```
 
 Cross-region agreement (§5.3) — computed from the per-region view, and the gate on pooling.
-Written for two corpus regions; generalise to `count(*) = <n_regions>` when widening.
+Scoped to exactly EUW and KR *before* the regions are counted, so widening the corpus does not
+change this comparison or the pooled baseline until its agreement policy is expanded.
 
 ```sql
 CREATE VIEW agg_region_agreement AS
@@ -696,13 +709,15 @@ WITH per_band AS (
          max(winrate) FILTER (WHERE platform = 'kr')   AS p_kr,
          max(n)       FILTER (WHERE platform = 'kr')   AS n_kr
   FROM agg_champion_band
+  WHERE platform IN ('euw1', 'kr')  -- exactly these two, before the count
   GROUP BY 1,2,3,4
   HAVING count(*) = 2          -- both regions cleared n=150 in this band
 )
 SELECT patch, role, champion_id,
        bool_and(
-         abs(p_euw - p_kr) <
-         1.96 * sqrt( p_euw*(1-p_euw)/n_euw + p_kr*(1-p_kr)/n_kr )
+         abs(p_euw - p_kr)
+         + 1.96 * sqrt( p_euw*(1-p_euw)/n_euw + p_kr*(1-p_kr)/n_kr )
+         <= 0.05                   -- whole CI inside the practical margin
        ) AS poolable,          -- must hold in EVERY band, hence bool_and
        count(*) AS bands_compared
 FROM per_band
