@@ -33,6 +33,7 @@ read the same column, so they cannot drift.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol, Sequence
 
 # Band order is load bearing: it matches the `tier_band` enum's declaration
@@ -257,6 +258,9 @@ class CounterStore(Protocol):
         come from `match.game_start`, with the parsed numeric components used
         only to break a tie deterministically.
         """
+
+    def last_refresh_at(self) -> datetime | None:
+        """When every counter aggregate last refreshed successfully."""
 
     def agreement_counts(self, patch: str, role: str) -> AgreementCounts:
         """Champions compared and champions poolable, for the pass rate."""

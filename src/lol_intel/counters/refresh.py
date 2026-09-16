@@ -1,11 +1,11 @@
-"""Nightly refresh of the Phase 5 counter materialised views.
+"""Frequent refresh of the Phase 5 counter materialised views.
 
 Two properties this module exists to guarantee, both of which are cheap to
 forget and expensive to discover at 04:00:
 
   * **Two refreshes cannot overlap.** REFRESH ... CONCURRENTLY takes a SHARE
     UPDATE EXCLUSIVE-style lock and is safe to read through, but two concurrent
-    refreshes of the same view still fight, and a nightly cron that overlaps a
+    refreshes of the same view still fight, and a five-minute cron that overlaps a
     manual run should not do that. A session-level advisory lock makes the
     second caller a no-op instead of a queue.
 
@@ -46,6 +46,11 @@ MATERIALIZED_VIEWS: Sequence[str] = (
 
 SQL_TRY_LOCK = "SELECT pg_try_advisory_lock(%s)"
 SQL_UNLOCK = "SELECT pg_advisory_unlock(%s)"
+SQL_RECORD_REFRESH = """
+UPDATE counter_refresh_state
+SET refreshed_at = clock_timestamp()
+WHERE singleton
+"""
 SQL_IS_POPULATED = """
 SELECT c.relispopulated
 FROM pg_class c
@@ -97,6 +102,10 @@ def refresh_counters(conn: Any) -> dict[str, Any]:
             with conn.cursor() as cur:
                 cur.execute(statement)
             refreshed.append({"view": view, "concurrently": concurrently})
+        # Only a fully completed pass earns a timestamp. A partial refresh must
+        # leave the previous time visible rather than claim fresh data.
+        with conn.cursor() as cur:
+            cur.execute(SQL_RECORD_REFRESH)
     finally:
         # Released even when a refresh raised: a lock leaked here would make
         # every later night's run silently skip, which looks exactly like "the

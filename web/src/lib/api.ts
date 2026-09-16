@@ -193,6 +193,8 @@ export interface CounterAgreement {
 export interface CountersResponse {
   /** null when no patch has qualified for serving yet. */
   patch: string | null;
+  /** UTC time when every counter aggregate last finished refreshing. */
+  refreshed_at: string | null;
   role: CounterRole;
   enemy_champion_id: number;
   /** The band the viewer asked for. It changes emphasis only. */
@@ -983,6 +985,7 @@ function mockGetCounters(
       reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
       counters: [],
       suppressed_matchups: 0,
+      refreshed_at: "2026-01-01T00:00:00Z",
     };
   }
 
@@ -992,6 +995,7 @@ function mockGetCounters(
 
   return {
     patch: MOCK_COUNTER_PATCH,
+    refreshed_at: "2026-01-01T00:00:00Z",
     role,
     enemy_champion_id: enemyChampionId,
     viewer_band: band,

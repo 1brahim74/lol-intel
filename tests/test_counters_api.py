@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import datetime, timezone
 import warnings
 
 import pytest
@@ -28,7 +29,7 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266)):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
@@ -36,9 +37,13 @@ class FakeCounterStore:
         self.popular = popular
         self.samples = samples
         self.pair_ready = pair_ready
+        self.refreshed_at = refreshed_at
 
     def serving_patch(self):
         return self.patch
+
+    def last_refresh_at(self):
+        return self.refreshed_at
 
     def agreement_counts(self, patch, role):
         return self.agreement
@@ -99,10 +104,11 @@ def test_counters_api_has_the_documented_shape_and_key_order():
 
     assert response.status_code == 200
     body = response.json()
-    assert list(body) == ["patch", "role", "enemy_champion_id", "viewer_band", "agreement", "minimum_sample", "reliable_matchup_sample", "counters", "suppressed_matchups"]
+    assert list(body) == ["patch", "role", "enemy_champion_id", "viewer_band", "agreement", "minimum_sample", "reliable_matchup_sample", "counters", "suppressed_matchups", "refreshed_at"]
     assert body["patch"] == "16.17"
     assert body["role"] == "TOP"
     assert body["enemy_champion_id"] == 58
+    assert body["refreshed_at"] is None
     assert body["viewer_band"] == "MID"
     assert list(body["agreement"]) == ["compared_champions", "poolable_champions", "pass_rate"]
     assert set(body["counters"][0]) == {"champion_id", "baseline_source", "region_sensitive", "champion", "matchup", "matchup_sample", "trap_badge"}
@@ -151,7 +157,15 @@ def test_no_qualifying_patch_is_a_successful_empty_state():
         "reliable_matchup_sample": 1000,
         "counters": [],
         "suppressed_matchups": 0,
+        "refreshed_at": None,
     }
+
+
+def test_counter_response_reports_the_last_completed_refresh_in_utc():
+    refreshed_at = datetime(2026, 9, 16, 13, 25, 18, tzinfo=timezone.utc)
+    with make_client(FakeCounterStore(refreshed_at=refreshed_at)) as http:
+        body = http.get("/api/v1/counters/58?role=TOP&band=LOW").json()
+    assert body["refreshed_at"] == "2026-09-16T13:25:18Z"
 
 
 def test_qualified_patch_with_no_rows_for_role_keeps_patch_and_returns_empty_lists():

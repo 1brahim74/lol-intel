@@ -187,6 +187,7 @@ FastAPI's default 422 body.
 ```json
 {
   "patch": "16.17",
+  "refreshed_at": "2026-09-16T13:25:18Z",
   "role": "TOP",
   "enemy_champion_id": 58,
   "viewer_band": "MID",
@@ -276,6 +277,8 @@ icons remain a frontend Data Dragon concern. The response rules are:
   gap baseline.
 - The patch label belongs beside the sample sizes. All numbers are from one selected patch; no
   aggregate crosses patches.
+- `refreshed_at` is the UTC time when every counter aggregate last completed refreshing. It is
+  `null` before the first completed refresh; it never reports the start of a failed or partial run.
 
 If no patch has qualified for serving, or the selected patch has no rows for the requested role, the
 endpoint still returns 200 with the same shape: `patch: null` (or the selected patch when it has no

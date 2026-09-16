@@ -79,6 +79,15 @@ def _job_body(job: Any) -> dict[str, Any]:
     }
 
 
+def _utc_timestamp(value: datetime | None) -> str | None:
+    """Return a browser-safe UTC timestamp for the counter snapshot."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def create_app(
     deps: ApiDeps,
     *,
@@ -303,6 +312,9 @@ def create_app(
                     role=role,
                     band=band,
                     enemy_champion_id=enemy_champion_id,
+                )
+                body["refreshed_at"] = _utc_timestamp(
+                    session.counter_store.last_refresh_at()
                 )
         except Exception:
             response_cache.abandon(cache_key)

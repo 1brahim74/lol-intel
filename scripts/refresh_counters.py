@@ -9,9 +9,9 @@ and its env already holds `DATABASE_URL`):
 
     docker compose exec -T api python /app/scripts/refresh_counters.py
 
-Nightly, from the host's crontab:
+Every five minutes, from the host's crontab:
 
-    15 4 * * * cd /opt/lol-intel && docker compose exec -T api \
+    */5 * * * * cd /opt/lol-intel && docker compose exec -T api \
         python /app/scripts/refresh_counters.py >> /var/log/lol-intel-refresh.log 2>&1
 
 Exit codes are deliberate. 0 means "refreshed" *and* "someone else was already

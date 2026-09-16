@@ -184,7 +184,7 @@ ssh root@167.71.199.67 'cd /opt/lol-intel && docker compose exec -T api     pyth
 ```
 
 Safe to run any time: a session advisory lock makes a second concurrent refresh a no-op rather
-than a queue, so a manual run cannot collide with a nightly cron.
+than a queue, so a manual run cannot collide with the five-minute cron.
 
 **An empty Counter Finder is usually correct, not broken.** Three thresholds gate it, and early in
 a patch none of them are met:

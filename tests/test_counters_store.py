@@ -498,6 +498,10 @@ def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
     assert any(
         "pg_advisory_unlock" in statement for statement, _ in conn.executed
     )
+    assert any(
+        "UPDATE counter_refresh_state" in statement
+        for statement, _ in conn.executed
+    )
 
 
 def test_refresh_falls_back_to_a_blocking_refresh_on_an_unpopulated_view():
@@ -526,6 +530,10 @@ def test_a_failed_refresh_still_releases_the_lock():
         raise AssertionError("the refresh failure should propagate")
     assert any(
         "pg_advisory_unlock" in statement for statement, _ in conn.executed
+    )
+    assert not any(
+        "UPDATE counter_refresh_state" in statement
+        for statement, _ in conn.executed
     )
 
 

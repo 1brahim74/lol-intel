@@ -24,6 +24,7 @@ documented proportion-difference test, and that the serving patch is ordered by
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any, Iterable, Sequence
 
 from lol_intel.counters.models import (
@@ -55,6 +56,12 @@ CORPUS_REGIONS: tuple[str, ...] = ("euw1", "kr")
 SQL_SERVING_PATCH = """
 SELECT patch
 FROM agg_serving_patch
+"""
+
+SQL_LAST_REFRESH_AT = """
+SELECT refreshed_at
+FROM counter_refresh_state
+WHERE singleton
 """
 
 # Section 5.3's pass rate: the share of *compared* champions that cleared the
@@ -202,6 +209,13 @@ class PgCounterStore:
             row = cur.fetchone()
         self._conn.commit()
         return None if row is None else str(row[0])
+
+    def last_refresh_at(self) -> datetime | None:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_LAST_REFRESH_AT)
+            row = cur.fetchone()
+        self._conn.commit()
+        return None if row is None or row[0] is None else row[0]
 
     def agreement_counts(self, patch: str, role: str) -> AgreementCounts:
         with self._conn.cursor() as cur:

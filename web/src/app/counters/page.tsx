@@ -129,6 +129,12 @@ function CountersSkeleton({ label }: { label: string }) {
   );
 }
 
+function formatRefreshTime(value: string): string {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "an unknown time";
+  return `${parsed.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
 export default function CountersPage() {
   const [enemyChampionId, setEnemyChampionId] = useState<number | null>(null);
   const [role, setRole] = useState<CounterRole>("TOP");
@@ -259,6 +265,10 @@ export default function CountersPage() {
   // The served floor comes from the API whenever a counters response has
   // arrived; the contract value only covers the controls card before that.
   const pairFloor = data?.minimum_sample ?? CONTRACT_MINIMUM_SAMPLE;
+  const refreshTime =
+    data?.refreshed_at === null || data?.refreshed_at === undefined
+      ? null
+      : formatRefreshTime(data.refreshed_at);
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
@@ -487,6 +497,11 @@ export default function CountersPage() {
                     : "updating emphasis…"}
                 </span>
               ) : null}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {refreshTime === null
+                ? "Stats are refreshing now; the update time will appear after the next completed refresh."
+                : `Stats last refreshed ${refreshTime}. New games are included every five minutes.`}
             </p>
           </div>
 
