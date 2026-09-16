@@ -164,6 +164,13 @@ Per §10's steady-state count (5 calls warm, up to 8 cold):
 | puuid → recent match ids | puuid | 5 minutes | A viewer might have a game finish mid-session |
 | match summary (any match, any viewer) | `match_id` **globally**, not per-viewer | forever | A completed match never changes, and two visitors may have played the same game — caching per-user duplicates a call that was already paid for |
 
+**Negative results need caching too (added 2026-09-16, from live traffic).** An account with no
+ranked games resolves no route, so nothing was cached and every repeat lookup re-probed every route:
+4 ranked probes plus 4 any-queue probes, 8 Riot calls, on a public endpoint with no auth or rate
+limit in front of it. Cache the "no ranked route" answer for **1 hour** (not 30 days — the player
+may rank tomorrow), distinguishing "has other-queue games" from "no games at all" so the page can
+say which.
+
 **The global match-summary cache is the one correctness trap here.** It must **not** write
 `is_corpus = TRUE` and must **not** land in `lane_matchup` — that table and that flag belong to
 the crawler's corpus exclusively (worker.py's module docstring: *"The crawler is the only write

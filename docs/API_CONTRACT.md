@@ -110,6 +110,7 @@ bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
   "generated_at": "2026-09-14T03:10:00Z",
   "game_count": 150,
   "no_ranked_games": false,
+  "other_queue_games": false,
   "tilt_curve": [
     { "game_index": 1, "games": 60, "wins": 33, "win_rate": 0.55 },
     { "game_index": 2, "games": 41, "wins": 20, "win_rate": 0.488 }
@@ -145,6 +146,15 @@ Rules both sides rely on:
 - When `no_ranked_games` is `true`: `game_count` is `0` and every list is `[]`. `route` is `null`
   when no route had any ranked games at all (nothing was ever found to resolve); otherwise it is the
   route string.
+- `other_queue_games` separates the two very different empty results, which a viewer reads as "the
+  site is broken" unless they are told apart:
+  - `no_ranked_games: true` with `other_queue_games: true` — the account HAS match history (Normal,
+    ARAM, Flex…) but nothing in Ranked Solo/Duo, the only queue Deep History analyses.
+  - `no_ranked_games: true` with `other_queue_games: false` — Riot returned no games at all for this
+    account on any route.
+  It is always `false` when ranked games exist, so the frontend only ever reads it in the empty
+  state. Measured case that motivated it: an account with ARAM on EUN1 and Normal Draft on SG2 and
+  zero ranked games was told it had "no ranked games to show yet", which read as a failure.
 - Ordering is part of the contract, because the frontend renders lists in the order received:
   `tilt_curve` by `game_index` ascending; `by_champion` by `games` descending, ties by
   `champion_id` ascending; `by_role` by `games` descending, ties by `role` ascending; `by_hour` by
