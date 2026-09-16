@@ -141,6 +141,7 @@ export default function CountersPage() {
   const [role, setRole] = useState<CounterRole>("TOP");
   // Low is the default emphasis because the Executability Gap is anchored there.
   const [band, setBand] = useState<CounterBand>("LOW");
+  const [pickPool, setPickPool] = useState<"META" | "OFF_META">("META");
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [names, setNames] = useState<ChampionNameMap>({});
@@ -272,6 +273,8 @@ export default function CountersPage() {
   const offMetaCandidates = data?.counters.filter((candidate) =>
     !isPriorityLanePick(role, candidate.champion_id, names)
   ) ?? [];
+  const visibleCandidates =
+    pickPool === "META" ? priorityCandidates : offMetaCandidates;
   const refreshTime =
     data?.refreshed_at === null || data?.refreshed_at === undefined
       ? null
@@ -523,66 +526,58 @@ export default function CountersPage() {
               suppressedMatchups={data.suppressed_matchups}
             />
           ) : (
-            <div className="space-y-6">
-              <section aria-labelledby="priority-picks-heading" className="space-y-3">
-                <div>
-                  <h3 id="priority-picks-heading" className="text-base font-semibold">
-                    {roleLabel(data.role)} picks
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Champions selected for this lane. Results remain ordered by the chosen skill band.
-                  </p>
-                </div>
-                {priorityCandidates.length === 0 ? (
-                  <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
-                    None of the selected {roleLabel(data.role).toLowerCase()} picks cleared the sample floor yet. Available alternatives are below.
-                  </p>
-                ) : (
-                  <ul className="space-y-4">
-                    {priorityCandidates.map((candidate) => (
-                      <li key={candidate.champion_id}>
-                        <CounterCard
-                          candidate={candidate}
-                          enemyName={enemyName}
-                          role={data.role}
-                          emphasis={band}
-                          names={names}
-                          patch={data.patch ?? ""}
-                          minimumSample={data.minimum_sample}
-                          reliableMatchupSample={data.reliable_matchup_sample}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-              {offMetaCandidates.length > 0 ? (
-                <details className="rounded-xl border bg-muted/20 p-4" open={priorityCandidates.length === 0}>
-                  <summary className="cursor-pointer font-semibold">
-                    Off-meta picks ({offMetaCandidates.length})
-                  </summary>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    These champions have enough data in this lane but are outside the selected lane pool.
-                  </p>
-                  <ul className="mt-4 space-y-4">
-                    {offMetaCandidates.map((candidate) => (
-                      <li key={candidate.champion_id}>
-                        <CounterCard
-                          candidate={candidate}
-                          enemyName={enemyName}
-                          role={data.role}
-                          emphasis={band}
-                          names={names}
-                          patch={data.patch ?? ""}
-                          minimumSample={data.minimum_sample}
-                          reliableMatchupSample={data.reliable_matchup_sample}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              ) : null}
-            </div>
+            <section aria-labelledby="pick-pool-heading" className="space-y-3">
+              <div>
+                <h3 id="pick-pool-heading" className="text-base font-semibold">
+                  {pickPool === "META" ? `${roleLabel(data.role)} picks` : "Off-meta picks"}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Results remain ordered by the selected skill band.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2" aria-label="Champion pool">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={pickPool === "META" ? "default" : "outline"}
+                  onClick={() => setPickPool("META")}
+                >
+                  Meta picks ({priorityCandidates.length})
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={pickPool === "OFF_META" ? "default" : "outline"}
+                  onClick={() => setPickPool("OFF_META")}
+                >
+                  Off-meta picks ({offMetaCandidates.length})
+                </Button>
+              </div>
+              {visibleCandidates.length === 0 ? (
+                <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
+                  {pickPool === "META"
+                    ? `None of the selected ${roleLabel(data.role).toLowerCase()} picks cleared the sample floor yet.`
+                    : "No off-meta picks cleared the sample floor for this lane."}
+                </p>
+              ) : (
+                <ul className="space-y-4">
+                  {visibleCandidates.map((candidate) => (
+                    <li key={candidate.champion_id}>
+                      <CounterCard
+                        candidate={candidate}
+                        enemyName={enemyName}
+                        role={data.role}
+                        emphasis={band}
+                        names={names}
+                        patch={data.patch ?? ""}
+                        minimumSample={data.minimum_sample}
+                        reliableMatchupSample={data.reliable_matchup_sample}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           )}
 
           <CountersFooter data={data} />
