@@ -27,6 +27,8 @@ from lol_intel.counters.store import (
     SQL_AGREEMENT_COUNTS,
     SQL_CHAMPION_ROWS,
     SQL_MATCHUP_ROWS,
+    SQL_MATCHUP_SAMPLE_ROWS,
+    SQL_PAIR_READY_OPPONENT_IDS,
     SQL_SERVING_PATCH,
     PgCounterStore,
     _group_served_rows,
@@ -481,10 +483,18 @@ def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
         f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view}"
         for view in MATERIALIZED_VIEWS
     ]
-    assert [step["concurrently"] for step in result["refreshed"]] == [True, True]
+    assert [step["concurrently"] for step in result["refreshed"]] == [
+        True,
+        True,
+        True,
+    ]
     # The champion view feeds the agreement view that gates pooling, so it is
-    # refreshed first.
-    assert list(MATERIALIZED_VIEWS) == ["agg_champion_band", "agg_matchup_band"]
+    # refreshed first. The sample view (0007) feeds nothing, so it goes last.
+    assert list(MATERIALIZED_VIEWS) == [
+        "agg_champion_band",
+        "agg_matchup_band",
+        "agg_matchup_sample",
+    ]
     assert any(
         "pg_advisory_unlock" in statement for statement, _ in conn.executed
     )
@@ -496,6 +506,7 @@ def test_refresh_falls_back_to_a_blocking_refresh_on_an_unpopulated_view():
     assert conn.refreshes() == [
         "REFRESH MATERIALIZED VIEW agg_champion_band",
         "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_matchup_band",
+        "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_matchup_sample",
     ]
 
 
@@ -522,3 +533,45 @@ def test_refresh_uses_its_own_advisory_lock_key():
     # A key shared with the crawler would let a nightly refresh block ingest.
     assert REFRESH_LOCK_KEY == int.from_bytes(b"counters", "big")
     assert len(b"counters") == 8
+
+
+# ------------------------------------------- pair sample reads (0007) --
+def test_the_sample_query_has_no_floor_and_selects_no_win_rate():
+    # The whole point of the view: it keeps the buckets the 150-game floor
+    # rejects. Selecting a rate here would hand callers the noise the floor
+    # exists to suppress.
+    assert SQL_MATCHUP_SAMPLE_ROWS.count("%s") == 3
+    assert "agg_matchup_sample" in SQL_MATCHUP_SAMPLE_ROWS
+    assert "HAVING" not in SQL_MATCHUP_SAMPLE_ROWS.upper()
+    assert "winrate" not in SQL_MATCHUP_SAMPLE_ROWS
+    assert "ci95" not in SQL_MATCHUP_SAMPLE_ROWS
+
+
+def test_pair_readiness_reuses_the_served_view_instead_of_rederiving_the_rule():
+    # agg_matchup_served already enforces "three bands on one basis"; a second
+    # copy of that rule here would be a second place for it to drift.
+    assert SQL_PAIR_READY_OPPONENT_IDS.count("%s") == 2
+    assert "agg_matchup_served" in SQL_PAIR_READY_OPPONENT_IDS
+    assert "150" not in SQL_PAIR_READY_OPPONENT_IDS
+
+
+def test_sample_rows_are_mapped_with_their_platform_and_band():
+    conn = StoreConn(
+        all_rows=[
+            (54, "euw1", "LOW", 142),
+            (54, "kr", "LOW", 500),
+        ]
+    )
+    rows = PgCounterStore(conn).matchup_sample_rows("16.18", "TOP", 126)
+    assert [(row.champion_id, row.platform, row.band, row.n) for row in rows] == [
+        (54, "euw1", "LOW", 142),
+        (54, "kr", "LOW", 500),
+    ]
+    assert conn.last_params == ("16.18", "TOP", 126)
+    assert conn.commits == 1
+
+
+def test_pair_ready_opponent_ids_are_plain_ints():
+    conn = StoreConn(all_rows=[(54,), (266,)])
+    assert PgCounterStore(conn).pair_ready_opponent_ids("16.18", "TOP") == [54, 266]
+    assert conn.last_params == ("16.18", "TOP")

@@ -6,7 +6,12 @@
  * applied in the API, and this module must not soften, re-rank or filter them.
  */
 
-import type { BandStat, CounterBand, GapProfile } from "@/lib/api";
+import type {
+  BandStat,
+  CounterBand,
+  GapProfile,
+  MatchupSample,
+} from "@/lib/api";
 
 export const BAND_ORDER: readonly CounterBand[] = ["LOW", "MID", "HIGH"];
 
@@ -69,3 +74,84 @@ export const PERCENTAGE_POINT_NOTE =
 
 export const EUW_KR_NOTE =
   "EUW is Europe West and KR is Korea: the two regions the counter corpus has full ranked samples for.";
+
+/**
+ * The contract's per-band floor (§4). The API's `minimum_sample` is
+ * authoritative and is used whenever a counters response has arrived; this is
+ * only the fallback for the controls card, which renders before any such
+ * response does.
+ */
+export const CONTRACT_MINIMUM_SAMPLE = 150;
+
+/** One band's raw count out of a pair's `matchup_sample`. */
+function sampleForBand(sample: MatchupSample, band: CounterBand): number {
+  if (band === "LOW") return sample.low;
+  if (band === "MID") return sample.mid;
+  return sample.high;
+}
+
+/**
+ * The pair's per-band game counts against the floor, written as
+ * `Low 142 / 150 · Mid 98 / 150 · High 61 / 150`. Counts, not win rates: a
+ * pair below the floor has no win rate to show, and the count is the fact that
+ * explains why.
+ */
+export function formatMatchupSample(
+  sample: MatchupSample,
+  minimumSample: number
+): string {
+  const floor = formatSample(minimumSample);
+  return BAND_ORDER.map(
+    (band) =>
+      `${BAND_LABELS[band]} ${formatSample(
+        sampleForBand(sample, band)
+      )} / ${floor}`
+  ).join(" · ");
+}
+
+/**
+ * What a withheld pair still needs before the floor lets its win rates show,
+ * naming only the bands that are short: "needs 52 more games in Mid and 89 in
+ * High on this patch". A band already at the floor is not missing anything and
+ * is not mentioned.
+ */
+export function describeMatchupShortfall(
+  sample: MatchupSample,
+  minimumSample: number
+): string {
+  const short = BAND_ORDER.map((band) => ({
+    band,
+    missing: minimumSample - sampleForBand(sample, band),
+  })).filter((entry) => entry.missing > 0);
+
+  if (short.length === 0) {
+    // Not reachable for a pair the API withheld, but the wording must not
+    // invent a shortfall the counts do not show.
+    return "has no band below the floor.";
+  }
+
+  const [first, ...rest] = short;
+  let text = `${formatSample(first.missing)} more ${
+    first.missing === 1 ? "game" : "games"
+  } in ${BAND_LABELS[first.band]}`;
+
+  if (rest.length === 1) {
+    text += ` and ${formatSample(rest[0].missing)} in ${
+      BAND_LABELS[rest[0].band]
+    }`;
+  } else if (rest.length > 1) {
+    const middle = rest
+      .slice(0, -1)
+      .map(
+        (entry) =>
+          `${formatSample(entry.missing)} in ${BAND_LABELS[entry.band]}`
+      )
+      .join(", ");
+    const last = rest[rest.length - 1];
+    text += `, ${middle} and ${formatSample(last.missing)} in ${
+      BAND_LABELS[last.band]
+    }`;
+  }
+
+  return `needs ${text} on this patch.`;
+}

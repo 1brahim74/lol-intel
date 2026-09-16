@@ -36,7 +36,13 @@ REFRESH_LOCK_KEY: int = int.from_bytes(b"counters", "big")
 # Refreshed in dependency order. The plain views (agg_region_agreement,
 # agg_*_pooled, agg_*_served, agg_serving_patch) read these and are always
 # current, so they need no refresh of their own.
-MATERIALIZED_VIEWS: Sequence[str] = ("agg_champion_band", "agg_matchup_band")
+MATERIALIZED_VIEWS: Sequence[str] = (
+    "agg_champion_band",
+    "agg_matchup_band",
+    # Counts only, and nothing reads it but the response builder, so unlike the
+    # two above its position in this order is free.
+    "agg_matchup_sample",
+)
 
 SQL_TRY_LOCK = "SELECT pg_try_advisory_lock(%s)"
 SQL_UNLOCK = "SELECT pg_advisory_unlock(%s)"

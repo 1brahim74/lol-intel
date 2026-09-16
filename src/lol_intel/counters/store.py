@@ -32,6 +32,7 @@ from lol_intel.counters.models import (
     BandRow,
     ChampionRow,
     MatchupRow,
+    MatchupSampleRow,
     SourceBands,
 )
 
@@ -99,6 +100,30 @@ SELECT champion_id, source, poolable, band::text, n, winrate, ci95
 FROM agg_matchup_served
 WHERE patch = %s AND role = %s AND opponent_id = %s
 ORDER BY champion_id, band
+"""
+
+# The same pair, counted rather than rated, and WITHOUT the floor: this reads
+# `agg_matchup_sample` (migration 0007), which keeps the buckets section 5.2
+# rejects. It is what lets the page say how short a withheld pair is instead of
+# only that it is withheld. No win rate is selected because none exists in that
+# view -- a rate below the floor is noise, and the column's absence is the
+# guarantee that nothing downstream can serve one.
+SQL_MATCHUP_SAMPLE_ROWS = """
+SELECT champion_id, platform, band::text, n
+FROM agg_matchup_sample
+WHERE patch = %s AND role = %s AND opponent_id = %s
+ORDER BY champion_id, platform, band
+"""
+
+# Which enemies have at least one pair that cleared the floor in all three
+# bands. `agg_matchup_served` already enforces exactly that (its
+# `bands_on_basis = 3`), so readiness is simply "appears there"; re-deriving the
+# rule here would be a second place for it to drift.
+SQL_PAIR_READY_OPPONENT_IDS = """
+SELECT DISTINCT opponent_id
+FROM agg_matchup_served
+WHERE patch = %s AND role = %s
+ORDER BY opponent_id
 """
 
 
@@ -215,6 +240,32 @@ class PgCounterStore:
             MatchupRow(champion_id=champion_id, poolable=poolable, served=served)
             for champion_id, (poolable, served) in grouped.items()
         ]
+
+    def matchup_sample_rows(
+        self, patch: str, role: str, enemy_champion_id: int
+    ) -> Sequence[MatchupSampleRow]:
+        with self._conn.cursor() as cur:
+            cur.execute(
+                SQL_MATCHUP_SAMPLE_ROWS, (patch, role, enemy_champion_id)
+            )
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            MatchupSampleRow(
+                champion_id=int(champion_id),
+                platform=str(platform),
+                band=str(band),
+                n=int(n),
+            )
+            for champion_id, platform, band, n in rows
+        ]
+
+    def pair_ready_opponent_ids(self, patch: str, role: str) -> Sequence[int]:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_PAIR_READY_OPPONENT_IDS, (patch, role))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [int(row[0]) for row in rows]
 
     # ------------------------------------------------------------ internals --
     def _group(

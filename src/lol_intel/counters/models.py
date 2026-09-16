@@ -202,6 +202,23 @@ class MatchupRow:
 
 
 @dataclass(frozen=True, slots=True)
+class MatchupSampleRow:
+    """One (champion, platform, band) game count for the selected pair.
+
+    The type that explains an absence. `MatchupRow` only exists for pairs that
+    cleared the floor; this one exists for the pairs that did not, which on a
+    young patch is nearly all of them. It carries no win rate by construction:
+    below the floor a rate is noise (section 5.2), while the count is a fact,
+    and a type that cannot hold a rate cannot leak one.
+    """
+
+    champion_id: int
+    platform: str
+    band: str
+    n: int
+
+
+@dataclass(frozen=True, slots=True)
 class AgreementCounts:
     """The section 5.3 pass rate's numerator and denominator, for one patch and
     role.
@@ -219,7 +236,7 @@ class AgreementCounts:
 class CounterStore(Protocol):
     """What the serving layer needs from the database, and nothing more.
 
-    Four calls, each answering one question the response needs. Anything the
+    Six calls, each answering one question the response needs. Anything the
     policy layer could compute from these it computes itself, which is what
     keeps the policy layer testable with hand-written lists.
     """
@@ -267,4 +284,23 @@ class CounterStore(Protocol):
         the champion level can still have too little pair data to say anything,
         and that champion still belongs on the page (matchup = null) rather
         than being dropped.
+        """
+
+    def matchup_sample_rows(
+        self, patch: str, role: str, enemy_champion_id: int
+    ) -> Sequence[MatchupSampleRow]:
+        """Per-band pair game counts against one enemy, floor or no floor.
+
+        Separate from matchup_rows because it answers the opposite question:
+        matchup_rows says what can be shown, this says why the rest cannot.
+        Every platform is returned; which ones to sum is a policy decision that
+        follows the candidate's own pooling verdict.
+        """
+
+    def pair_ready_opponent_ids(self, patch: str, role: str) -> Sequence[int]:
+        """Enemy champion ids that have at least one servable pair.
+
+        Exists so the page can point at the matchups that have pair data. Early
+        in a patch this is empty, and that is the honest answer -- a viewer
+        should not have to try champions one by one to discover it.
         """

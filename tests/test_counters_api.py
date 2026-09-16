@@ -28,12 +28,14 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266)):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266)):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
         self.agreement = agreement
         self.popular = popular
+        self.samples = samples
+        self.pair_ready = pair_ready
 
     def serving_patch(self):
         return self.patch
@@ -49,6 +51,12 @@ class FakeCounterStore:
 
     def matchup_rows(self, patch, role, enemy_champion_id):
         return self.matchups
+
+    def matchup_sample_rows(self, patch, role, enemy_champion_id):
+        return self.samples
+
+    def pair_ready_opponent_ids(self, patch, role):
+        return self.pair_ready
 
 
 class CountingCounterStore(FakeCounterStore):
@@ -97,7 +105,7 @@ def test_counters_api_has_the_documented_shape_and_key_order():
     assert body["enemy_champion_id"] == 58
     assert body["viewer_band"] == "MID"
     assert list(body["agreement"]) == ["compared_champions", "poolable_champions", "pass_rate"]
-    assert set(body["counters"][0]) == {"champion_id", "baseline_source", "region_sensitive", "champion", "matchup", "trap_badge"}
+    assert set(body["counters"][0]) == {"champion_id", "baseline_source", "region_sensitive", "champion", "matchup", "matchup_sample", "trap_badge"}
     assert set(body["counters"][0]["champion"]) == {"wr_low", "wr_mid", "wr_high", "gap", "monotonic", "n_min_band"}
     assert set(body["counters"][0]["matchup"]) == {"wr_low", "wr_mid", "wr_high", "gap", "monotonic", "n_min_band", "reliable"}
 
@@ -124,6 +132,7 @@ def test_counter_shortcuts_follow_the_requested_role_and_band():
         "role": "TOP",
         "band": "MID",
         "champion_ids": [266, 58, 54],
+        "pair_ready_champion_ids": [54, 266],
     }
 
 
@@ -203,3 +212,34 @@ def test_counter_requests_are_limited_before_distinct_ids_hit_the_store():
     assert limited.json()["error"] == "rate_limited"
     assert store.champion_reads == 2
 
+
+
+def test_shortcuts_also_name_the_enemies_that_have_pair_data():
+    # Popularity alone sends a viewer to matchups whose pairs are all withheld,
+    # which is exactly how a working feature reads as broken.
+    with make_client(FakeCounterStore(pair_ready=(54, 266))) as http:
+        body = http.get("/api/v1/counters/shortcuts?role=TOP&band=LOW").json()
+    assert set(body) == {
+        "patch",
+        "role",
+        "band",
+        "champion_ids",
+        "pair_ready_champion_ids",
+    }
+    assert body["pair_ready_champion_ids"] == [54, 266]
+
+
+def test_no_pair_ready_enemies_is_an_empty_list_not_an_error():
+    # Routinely true early in a patch. It must not become a 500 or a null.
+    with make_client(FakeCounterStore(pair_ready=())) as http:
+        response = http.get("/api/v1/counters/shortcuts?role=TOP&band=LOW")
+    assert response.status_code == 200
+    assert response.json()["pair_ready_champion_ids"] == []
+
+
+def test_shortcuts_report_no_pair_ready_enemies_when_no_patch_is_served():
+    with make_client(FakeCounterStore(patch=None, pair_ready=(54,))) as http:
+        body = http.get("/api/v1/counters/shortcuts?role=TOP&band=LOW").json()
+    assert body["patch"] is None
+    assert body["champion_ids"] == []
+    assert body["pair_ready_champion_ids"] == []

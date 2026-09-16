@@ -7,13 +7,14 @@ from lol_intel.counters.models import (
     BandRow,
     ChampionRow,
     MatchupRow,
+    MatchupSampleRow,
     SourceBands,
 )
 from lol_intel.counters.serve import _gap_lower_bound, build_counters_response
 
 
 class FakeStore:
-    """The four reads serve.py needs, answered from hand-written lists."""
+    """The six reads serve.py needs, answered from hand-written lists."""
 
     def __init__(
         self,
@@ -21,11 +22,15 @@ class FakeStore:
         patch="16.17",
         champions=(),
         matchups=(),
+        samples=(),
+        pair_ready=(),
         agreement=AgreementCounts(16, 15),
     ):
         self.patch = patch
         self.champions = list(champions)
         self.matchups = list(matchups)
+        self.samples = list(samples)
+        self.pair_ready = list(pair_ready)
         self.agreement = agreement
 
     def serving_patch(self):
@@ -39,6 +44,12 @@ class FakeStore:
 
     def matchup_rows(self, patch, role, enemy_champion_id):
         return self.matchups
+
+    def matchup_sample_rows(self, patch, role, enemy_champion_id):
+        return self.samples
+
+    def pair_ready_opponent_ids(self, patch, role):
+        return self.pair_ready
 
 
 def bands(low, mid, high, *, n=2_000, ci95=0.02, source="MAJOR"):
@@ -339,3 +350,104 @@ def test_empty_patch_has_the_contract_empty_state():
     assert response["suppressed_matchups"] == 0
     assert response["agreement"]["pass_rate"] is None
     assert response["agreement"]["compared_champions"] == 0
+
+
+# --------------------------------------------- pair sample counts (0007) --
+def sample_rows(champion_id, *, platform="euw1", low=0, mid=0, high=0):
+    """Hand-written pair counts, skipping bands with no games recorded."""
+    return [
+        MatchupSampleRow(
+            champion_id=champion_id, platform=platform, band=band, n=n
+        )
+        for band, n in (("LOW", low), ("MID", mid), ("HIGH", high))
+        if n
+    ]
+
+
+def test_matchup_sample_is_reported_even_when_the_pair_itself_is_withheld():
+    # The case that made the live page look broken: the pair is below the floor,
+    # so no rate may be shown, but the counts explain why nothing is there.
+    store = FakeStore(
+        champions=[champion(54, 0.50, 0.52, 0.55)],
+        matchups=[],
+        samples=sample_rows(54, low=142, mid=98, high=61),
+    )
+    body = build_counters_response(
+        store, role="TOP", band="LOW", enemy_champion_id=126
+    )
+    entry = body["counters"][0]
+    assert entry["matchup"] is None
+    assert entry["matchup_sample"] == {"low": 142, "mid": 98, "high": 61}
+    assert body["suppressed_matchups"] == 1
+
+
+def test_matchup_sample_carries_only_the_three_band_counts():
+    store = FakeStore(
+        champions=[champion(54, 0.50, 0.52, 0.55)],
+        samples=sample_rows(54, low=10, mid=10, high=10),
+    )
+    body = build_counters_response(
+        store, role="TOP", band="LOW", enemy_champion_id=126
+    )
+    # No win rate, no interval, no gap: a rate under the floor is the noise the
+    # floor exists to suppress, and this object must not be able to carry one.
+    assert set(body["counters"][0]["matchup_sample"]) == {"low", "mid", "high"}
+
+
+def test_an_euw_served_candidate_counts_only_euw_games():
+    store = FakeStore(
+        champions=[champion(54, 0.50, 0.52, 0.55, poolable=False)],
+        samples=(
+            sample_rows(54, platform="euw1", low=100, mid=90, high=80)
+            + sample_rows(54, platform="kr", low=500, mid=500, high=500)
+        ),
+    )
+    body = build_counters_response(
+        store, role="TOP", band="LOW", enemy_champion_id=126
+    )
+    entry = body["counters"][0]
+    assert entry["baseline_source"] == "EUW"
+    # KR games are not on this candidate's basis, so counting them would show a
+    # progress number no baseline on screen uses.
+    assert entry["matchup_sample"] == {"low": 100, "mid": 90, "high": 80}
+
+
+def test_a_pooled_candidate_sums_both_corpus_regions():
+    store = FakeStore(
+        champions=[champion(54, 0.50, 0.52, 0.55, poolable=True)],
+        samples=(
+            sample_rows(54, platform="euw1", low=100, mid=90, high=80)
+            + sample_rows(54, platform="kr", low=500, mid=400, high=300)
+        ),
+    )
+    body = build_counters_response(
+        store, role="TOP", band="LOW", enemy_champion_id=126
+    )
+    entry = body["counters"][0]
+    assert entry["baseline_source"] == "MAJOR"
+    assert entry["matchup_sample"] == {"low": 600, "mid": 490, "high": 380}
+
+
+def test_a_pair_with_no_games_at_all_has_no_sample():
+    # "no games" and "not enough games" are different sentences and the page
+    # says something different for each, so they cannot share a shape.
+    store = FakeStore(champions=[champion(54, 0.50, 0.52, 0.55)], samples=[])
+    body = build_counters_response(
+        store, role="TOP", band="LOW", enemy_champion_id=126
+    )
+    assert body["counters"][0]["matchup_sample"] is None
+
+
+def test_a_missing_band_counts_as_zero_rather_than_dropping_the_object():
+    store = FakeStore(
+        champions=[champion(54, 0.50, 0.52, 0.55)],
+        samples=sample_rows(54, low=151),
+    )
+    body = build_counters_response(
+        store, role="TOP", band="LOW", enemy_champion_id=126
+    )
+    assert body["counters"][0]["matchup_sample"] == {
+        "low": 151,
+        "mid": 0,
+        "high": 0,
+    }

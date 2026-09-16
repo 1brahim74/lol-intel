@@ -154,6 +154,18 @@ export interface MatchupProfile extends GapProfile {
   reliable: boolean;
 }
 
+/**
+ * The pair's raw per-band game counts, present whenever the pair has at least
+ * one game — including when `matchup` is null, so a viewer can see how far the
+ * pair is from the floor. Counts only; the contract never sends a win rate from
+ * below the floor. `null` only when the pair has no games at all.
+ */
+export interface MatchupSample {
+  low: number;
+  mid: number;
+  high: number;
+}
+
 export interface CounterCandidate {
   champion_id: number;
   baseline_source: BaselineSource;
@@ -162,6 +174,11 @@ export interface CounterCandidate {
   champion: GapProfile;
   /** null means pair data was suppressed, not that the champion is weak. */
   matchup: MatchupProfile | null;
+  /**
+   * Per-band pair game counts. Present even when `matchup` is null; `null` only
+   * when the pair has no games at all on the served patch.
+   */
+  matchup_sample: MatchupSample | null;
   trap_badge: boolean;
 }
 
@@ -193,6 +210,12 @@ export interface CounterShortcutsResponse {
   role: CounterRole;
   band: CounterBand;
   champion_ids: number[];
+  /**
+   * Enemy champion ids with at least one candidate whose pair clears the floor
+   * in all three bands, so a pair gap can be shown. Per role, independent of
+   * viewer band, and routinely empty early in a patch.
+   */
+  pair_ready_champion_ids: number[];
 }
 
 // ---------------------------------------------------------------------------
@@ -390,6 +413,9 @@ export async function getCounterShortcuts(
       band,
       champion_ids:
         role === "TOP" ? [58, 266, 54, 36, 122, 14] : [103, 157, 84, 238, 13, 7],
+      // TOP is non-empty so the pair-ready row is reachable offline; MIDDLE is
+      // empty so the withheld explanation is reachable too.
+      pair_ready_champion_ids: role === "TOP" ? [54, 266] : [],
     };
   }
   const query = new URLSearchParams({ role, band });
@@ -671,14 +697,25 @@ interface MockCandidateSpec {
   championId: number;
   poolable: boolean | null;
   champion: MockBandShape;
-  /** Absent when the pair data is suppressed (null matchup). */
+  /** Present when the pair clears the floor and its profile is served. */
   matchup?: MockBandShape;
+  /**
+   * Counts for a pair that has games but does not clear the floor, so its
+   * matchup is withheld. Absent means the pair has no games at all.
+   */
+  matchupSample?: MatchupSample;
 }
 
 function mockCandidate(spec: MockCandidateSpec): CounterCandidate {
   const champion = mockProfile(spec.champion);
   let matchup: MatchupProfile | null = null;
   let trapBadge = false;
+
+  // A served pair's counts are its own bands; a withheld pair carries explicit
+  // counts, or null when it has no games at all on this patch.
+  const matchupSample: MatchupSample | null = spec.matchup
+    ? { low: spec.matchup[3], mid: spec.matchup[4], high: spec.matchup[5] }
+    : (spec.matchupSample ?? null);
 
   if (spec.matchup) {
     const pair = mockProfile(spec.matchup);
@@ -713,6 +750,7 @@ function mockCandidate(spec: MockCandidateSpec): CounterCandidate {
     region_sensitive: spec.poolable === false,
     champion,
     matchup,
+    matchup_sample: matchupSample,
     trap_badge: trapBadge,
   };
 }
@@ -790,11 +828,14 @@ const MOCK_SCENARIO_CANDIDATES: Record<
       championId: 39,
       poolable: true,
       champion: [0.512, 0.523, 0.531, 16000, 14000, 12000],
+      // Withheld but part-way: the counts show exactly what is missing.
+      matchupSample: { low: 142, mid: 98, high: 61 },
     },
     {
       championId: 122,
       poolable: true,
       champion: [0.469, 0.488, 0.507, 11000, 10000, 8500],
+      // No `matchupSample`: this pair has no games at all on this patch.
     },
     {
       championId: 92,

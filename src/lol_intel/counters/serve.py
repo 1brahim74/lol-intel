@@ -32,7 +32,7 @@ from __future__ import annotations
 
 import math
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any, Mapping
+from typing import Any, Iterable, Mapping
 
 from lol_intel.counters.models import (
     BANDS,
@@ -170,6 +170,35 @@ def _empty_response(
     }
 
 
+# The platform an EUW-sourced candidate is served from. A MAJOR candidate sums
+# every platform the view returns, which migration 0006 already scopes to the
+# two corpus regions -- so pooling needs no list here and cannot fall out of
+# step with the views' own definition of the basis.
+_EUW_PLATFORM = "euw1"
+
+
+def _sample_totals(rows: Iterable[Any], *, pooled: bool) -> dict[str, int] | None:
+    """Per-band pair counts on the same basis the candidate is served on.
+
+    Summing a pooled candidate's counts across both regions, while an EUW-served
+    one counts only euw1, keeps the progress number and the floor on one scale.
+    Mixing them would show a count no baseline on screen actually uses.
+
+    `None` when the pair has no games at all: "no games" and "not enough games"
+    are different sentences, and the page says something different for each.
+    """
+    totals = {band: 0 for band in BANDS}
+    for row in rows:
+        if not pooled and str(row.platform) != _EUW_PLATFORM:
+            continue
+        band = str(row.band)
+        if band in totals:
+            totals[band] += int(row.n)
+    if not any(totals.values()):
+        return None
+    return {band.lower(): int(totals[band]) for band in BANDS}
+
+
 def build_counters_response(
     store: CounterStore,
     *,
@@ -198,6 +227,15 @@ def build_counters_response(
         row.champion_id: row
         for row in store.matchup_rows(selected_patch, role, enemy_champion_id)
     }
+    # Counts for every candidate, floor or no floor (migration 0007). Read once
+    # for the whole enemy rather than per candidate: one query answers the page.
+    sample_rows_by_champion: dict[int, list[Any]] = {}
+    for sample_row in store.matchup_sample_rows(
+        selected_patch, role, enemy_champion_id
+    ):
+        sample_rows_by_champion.setdefault(
+            int(sample_row.champion_id), []
+        ).append(sample_row)
 
     # (has_pair, -selected_winrate, -gap, champion_id, entry). Rows with
     # pair data rank first -- the page leads with the requested head-to-head
@@ -233,6 +271,14 @@ def build_counters_response(
             "region_sensitive": poolable is False,
             "champion": champion_profile,
             "matchup": None,
+            # Present even when the pair is withheld below: these counts are
+            # what turn "withheld" into "52 games short in Mid", which is the
+            # difference between a page that looks broken and one that looks
+            # like it is filling.
+            "matchup_sample": _sample_totals(
+                sample_rows_by_champion.get(int(row.champion_id), ()),
+                pooled=poolable is True,
+            ),
             "trap_badge": False,
         }
 

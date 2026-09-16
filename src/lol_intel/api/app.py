@@ -240,11 +240,20 @@ def create_app(
                     patch, role, band, _SHORTCUT_LIMIT
                 )
             )
+            # Which enemies have any pair data at all. Popularity alone sends a
+            # viewer to matchups whose pairs are all withheld, which reads as a
+            # broken feature; this list is the one that shows it working.
+            pair_ready = (
+                []
+                if patch is None
+                else session.counter_store.pair_ready_opponent_ids(patch, role)
+            )
         return {
             "patch": patch,
             "role": role,
             "band": band,
             "champion_ids": champion_ids,
+            "pair_ready_champion_ids": list(pair_ready),
         }
 
     @app.get("/api/v1/counters/{enemy_champion_id}")

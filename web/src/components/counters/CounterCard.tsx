@@ -16,7 +16,9 @@ import type {
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import {
+  describeMatchupShortfall,
   formatCi95,
+  formatMatchupSample,
   formatSample,
   formatSignedPoints,
   gapCi95,
@@ -213,10 +215,35 @@ export function CounterCard({
               <p className="text-sm font-medium">No pair data for this matchup</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {name} cleared the {formatSample(minimumSample)}-game floor
-                lane-wide, but the games of this specific pair do not reach that
-                floor in all three bands, so the pair numbers are withheld. A
-                withheld matchup is not evidence that {name} is weak here, and
-                it is not the same as a pair we can show.
+                lane-wide, but this pair&apos;s own games do not clear that floor
+                in all three bands, so its win rates are withheld.
+              </p>
+              {candidate.matchup_sample === null ? (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  This pair has no games at all on this patch. An empty pair
+                  record is a different fact from a pair sitting under the{" "}
+                  {formatSample(minimumSample)}-game floor.
+                </p>
+              ) : (
+                <>
+                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
+                    {formatMatchupSample(
+                      candidate.matchup_sample,
+                      minimumSample
+                    )}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    This pair{" "}
+                    {describeMatchupShortfall(
+                      candidate.matchup_sample,
+                      minimumSample
+                    )}
+                  </p>
+                </>
+              )}
+              <p className="mt-1 text-xs text-muted-foreground">
+                A withheld matchup is not evidence that {name} is weak here,
+                and it is not the same as a pair we can show.
               </p>
             </div>
           ) : (

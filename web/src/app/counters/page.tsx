@@ -41,6 +41,7 @@ import {
   BAND_LABELS,
   BAND_ORDER,
   BAND_TIERS,
+  CONTRACT_MINIMUM_SAMPLE,
   EUW_KR_NOTE,
   formatSample,
 } from "@/lib/counters";
@@ -139,6 +140,8 @@ export default function CountersPage() {
   const [shortcuts, setShortcuts] = useState<{
     key: string;
     championIds: number[];
+    pairReadyChampionIds: number[];
+    patch: string | null;
   } | null>(null);
 
   // Enemy, role, emphasis and the retry count are the whole question. Nothing
@@ -167,7 +170,12 @@ export default function CountersPage() {
     void getCounterShortcuts(role, band, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) {
-          setShortcuts({ key: shortcutKey, championIds: result.champion_ids });
+          setShortcuts({
+            key: shortcutKey,
+            championIds: result.champion_ids,
+            pairReadyChampionIds: result.pair_ready_champion_ids,
+            patch: result.patch,
+          });
         }
       })
       .catch(() => {
@@ -179,6 +187,10 @@ export default function CountersPage() {
 
   const shortcutIds =
     shortcuts?.key === shortcutKey ? shortcuts.championIds : [];
+  const pairReadyIds =
+    shortcuts?.key === shortcutKey ? shortcuts.pairReadyChampionIds : [];
+  const shortcutsPatch =
+    shortcuts?.key === shortcutKey ? shortcuts.patch : null;
   const shortcutsLoading = shortcuts?.key !== shortcutKey;
 
   useEffect(() => {
@@ -244,6 +256,9 @@ export default function CountersPage() {
 
   const isStale = phase === "loading" && data !== null;
   const showResults = data !== null && (phase === "done" || isStale);
+  // The served floor comes from the API whenever a counters response has
+  // arrived; the contract value only covers the controls card before that.
+  const pairFloor = data?.minimum_sample ?? CONTRACT_MINIMUM_SAMPLE;
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
@@ -367,6 +382,47 @@ export default function CountersPage() {
                 </div>
               </div>
             ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Matchups with pair data</p>
+            {shortcutsLoading ? null : pairReadyIds.length > 0 ? (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  These enemies have at least one qualifying pair on patch{" "}
+                  {shortcutsPatch ?? "none"}, so they are the only ones whose
+                  pair gaps can be shown right now.
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {pairReadyIds.map((championId) => (
+                    <ShortcutButton
+                      key={championId}
+                      championId={championId}
+                      names={names}
+                      onSelect={setEnemyChampionId}
+                    />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {shortcutsPatch === null ? (
+                  <>
+                    No patch is being served yet, so no matchup has reached the{" "}
+                    {formatSample(pairFloor)}-game floor in all three bands and
+                    pair gaps are withheld. The champion gaps below are
+                    unaffected.
+                  </>
+                ) : (
+                  <>
+                    No matchup on patch {shortcutsPatch} has reached the{" "}
+                    {formatSample(pairFloor)}-game floor in all three bands yet,
+                    so pair gaps are withheld. The champion gaps below are
+                    unaffected.
+                  </>
+                )}
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>
