@@ -136,6 +136,17 @@ not fine for anything public or indexed.
 
 ## 7. Verify the sprint exit gate (`SPRINT_3_PLAN.md` §6)
 
+Run the scripted checks first — they cover §5's calls plus every documented error shape, and exit
+non-zero if anything is off:
+
+```sh
+ssh root@167.71.199.67 'cd /opt/lol-intel && docker compose exec -T api     python /app/scripts/verify_sprint3.py --base-url http://localhost:8000 --riot-id "<a real Riot ID>"'
+```
+
+It also proves the job's `completed` actually advanced rather than jumping from 0 to done. What it
+cannot see from outside — ingest rate and corpus purity — stays below.
+
+
 | Gate item | How to check |
 |---|---|
 | A cold Riot ID from any region returns a real result | §5, with a Riot ID from a region outside EUW/KR |
