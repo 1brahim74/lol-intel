@@ -502,7 +502,10 @@ Call them **"top observed one-tricks."** Your corpus is a sample of the ladder, 
 Report a **cluster** where possible: 3+ players sharing a divergent path is weak evidence; one player is none. Print `n_players`, `n_games`, and the CI on every claim.
 
 - **P7-1** OTP query + `player` join for LP context.
-- **P7-2** Build fingerprint: modal keystone, modal first-3-item order.
+- **P7-2** Build fingerprint: modal keystone, modal first-3-item order. **Build, rune, and
+  purchase-path aggregates use `band = 'HIGH'` only** (Master, Grandmaster, Challenger). LOW and
+  MID remain inputs to win-rate gaps and monotonicity, but never contribute to a displayed build.
+  This is a source rule, not presentation filtering: enforce it in the aggregate query.
 - **P7-3** Divergence detection: fingerprint vs champion aggregate; group divergent players into clusters.
 - **P7-4** Page, with the §7.2 framing baked into the copy — not a disclaimer at the bottom.
 

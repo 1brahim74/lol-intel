@@ -866,15 +866,6 @@ const MOCK_SCENARIO_AGREEMENT: Record<ServedMockScenario, CounterAgreement> = {
   },
 };
 
-const MOCK_SCENARIO_SUPPRESSED: Record<ServedMockScenario, number> = {
-  pooled: 1,
-  "region-sensitive": 2,
-  "suppressed-pairs": 11,
-  "unreliable-pairs": 1,
-  "trap-pairs": 2,
-  mixed: 5,
-};
-
 function mockScenarioFor(enemyChampionId: number): MockCounterScenario {
   const index =
     Math.abs(Math.trunc(enemyChampionId)) % MOCK_COUNTER_SCENARIO_ORDER.length;
@@ -906,6 +897,10 @@ function mockGetCounters(
     };
   }
 
+  const counters = mockSortCandidates(
+    MOCK_SCENARIO_CANDIDATES[scenario].map(mockCandidate)
+  );
+
   return {
     patch: MOCK_COUNTER_PATCH,
     role,
@@ -914,9 +909,9 @@ function mockGetCounters(
     agreement: MOCK_SCENARIO_AGREEMENT[scenario],
     minimum_sample: MOCK_MINIMUM_SAMPLE,
     reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
-    counters: mockSortCandidates(
-      MOCK_SCENARIO_CANDIDATES[scenario].map(mockCandidate)
-    ),
-    suppressed_matchups: MOCK_SCENARIO_SUPPRESSED[scenario],
+    counters,
+    suppressed_matchups: counters.filter(
+      (candidate) => candidate.matchup === null
+    ).length,
   };
 }

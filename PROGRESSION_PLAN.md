@@ -209,6 +209,8 @@ This does not break the plan. §5.2 already designs for it with the two-layer me
 ### Gate 7 → v1
 - [ ] Every claim carries `n_players`, `n_games`, and a CI
 - [ ] Clusters (3+ players) reported, never a single player
+- [ ] Every item, rune, and build-path aggregate is sourced only from `HIGH` band rows; verify the
+      SQL filter, not just the page label
 - [ ] Nothing on the page reads as advice — the §7.2 framing is in the copy, not a footnote
 
 ---

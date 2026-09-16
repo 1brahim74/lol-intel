@@ -76,13 +76,13 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
 
       <p>
         <span className="font-medium text-foreground">What is withheld.</span>{" "}
-        {data.suppressed_matchups} matchup
-        {data.suppressed_matchups === 1 ? "" : "s"} had fewer than{" "}
-        {formatSample(data.minimum_sample)} games in at least one band and are
-        not shown at all; champions below that floor do not appear in this list
-        either and are counted here rather than listed. Of the champions shown,{" "}
-        {withheldPairs} have a matchup withheld, which is the same rule applied
-        to one pair.
+        {data.suppressed_matchups} candidate
+        {data.suppressed_matchups === 1 ? " has" : "s have"} pair data
+        below {formatSample(data.minimum_sample)} games in at least one band.
+        Those candidates remain listed with their champion-wide profile, while
+        the specific matchup figures are withheld. Champions whose own profile
+        misses the floor in any band do not appear. The response currently shows{" "}
+        {withheldPairs} withheld pair{withheldPairs === 1 ? "" : "s"}.
       </p>
 
       <p>

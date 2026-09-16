@@ -14,7 +14,7 @@ const NAV_LINKS = [
   {
     href: "/counters",
     label: "Counter Finder",
-    description: "who beats a lane opponent",
+    description: "compare lane matchups",
   },
 ] as const;
 

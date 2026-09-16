@@ -225,10 +225,10 @@ export default function CountersPage() {
           Counter Finder
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Pick the enemy champion you expect in lane and see which champions
-          beat them there. Top and Middle only, because the laning corpus has no
-          other role. Every figure carries the patch it came from, the games
-          behind it, and a 95% confidence interval.
+          Pick the enemy champion you expect in lane and compare candidate
+          champions against them. Top and Middle only, because the laning corpus
+          has no other role. Every figure carries the patch it came from, the
+          games behind it, and a 95% confidence interval.
           <InfoTooltip label="Where these numbers come from" className="ml-1">
             Ranked games from one patch, pooled across EUW and KR where the two
             regions agree. {EUW_KR_NOTE}

@@ -37,7 +37,7 @@ function BaselineBadge({
         <InfoTooltip label="What region-sensitive means">
           EUW and KR disagree by more than their intervals allow in at least one
           band, so this champion is served from EUW only. Pooling them would
-          report the average of two different champions.
+          hide a measured regional difference.
         </InfoTooltip>
       </>
     );
