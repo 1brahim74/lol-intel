@@ -7,6 +7,7 @@ import { InfoTooltip } from "@/components/InfoTooltip";
 import { SiteNav } from "@/components/SiteNav";
 import { ChampionPicker } from "@/components/counters/ChampionPicker";
 import { CounterCard } from "@/components/counters/CounterCard";
+import { isPriorityLanePick } from "@/lib/counter-pools";
 import { CountersEmpty } from "@/components/counters/CountersEmpty";
 import { CountersError } from "@/components/counters/CountersError";
 import { CountersFooter } from "@/components/counters/CountersFooter";
@@ -265,6 +266,12 @@ export default function CountersPage() {
   // The served floor comes from the API whenever a counters response has
   // arrived; the contract value only covers the controls card before that.
   const pairFloor = data?.minimum_sample ?? CONTRACT_MINIMUM_SAMPLE;
+  const priorityCandidates = data?.counters.filter((candidate) =>
+    isPriorityLanePick(role, candidate.champion_id, names)
+  ) ?? [];
+  const offMetaCandidates = data?.counters.filter((candidate) =>
+    !isPriorityLanePick(role, candidate.champion_id, names)
+  ) ?? [];
   const refreshTime =
     data?.refreshed_at === null || data?.refreshed_at === undefined
       ? null
@@ -516,22 +523,66 @@ export default function CountersPage() {
               suppressedMatchups={data.suppressed_matchups}
             />
           ) : (
-            <ul className="space-y-4">
-              {data.counters.map((candidate) => (
-                <li key={candidate.champion_id}>
-                  <CounterCard
-                    candidate={candidate}
-                    enemyName={enemyName}
-                    role={data.role}
-                    emphasis={band}
-                    names={names}
-                    patch={data.patch ?? ""}
-                    minimumSample={data.minimum_sample}
-                    reliableMatchupSample={data.reliable_matchup_sample}
-                  />
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-6">
+              <section aria-labelledby="priority-picks-heading" className="space-y-3">
+                <div>
+                  <h3 id="priority-picks-heading" className="text-base font-semibold">
+                    {roleLabel(data.role)} picks
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Champions selected for this lane. Results remain ordered by the chosen skill band.
+                  </p>
+                </div>
+                {priorityCandidates.length === 0 ? (
+                  <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
+                    None of the selected {roleLabel(data.role).toLowerCase()} picks cleared the sample floor yet. Available alternatives are below.
+                  </p>
+                ) : (
+                  <ul className="space-y-4">
+                    {priorityCandidates.map((candidate) => (
+                      <li key={candidate.champion_id}>
+                        <CounterCard
+                          candidate={candidate}
+                          enemyName={enemyName}
+                          role={data.role}
+                          emphasis={band}
+                          names={names}
+                          patch={data.patch ?? ""}
+                          minimumSample={data.minimum_sample}
+                          reliableMatchupSample={data.reliable_matchup_sample}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+              {offMetaCandidates.length > 0 ? (
+                <details className="rounded-xl border bg-muted/20 p-4" open={priorityCandidates.length === 0}>
+                  <summary className="cursor-pointer font-semibold">
+                    Off-meta picks ({offMetaCandidates.length})
+                  </summary>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    These champions have enough data in this lane but are outside the selected lane pool.
+                  </p>
+                  <ul className="mt-4 space-y-4">
+                    {offMetaCandidates.map((candidate) => (
+                      <li key={candidate.champion_id}>
+                        <CounterCard
+                          candidate={candidate}
+                          enemyName={enemyName}
+                          role={data.role}
+                          emphasis={band}
+                          names={names}
+                          patch={data.patch ?? ""}
+                          minimumSample={data.minimum_sample}
+                          reliableMatchupSample={data.reliable_matchup_sample}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </div>
           )}
 
           <CountersFooter data={data} />
