@@ -264,7 +264,7 @@ export default function Home() {
 
       {phase === "done" && history ? (
         history.no_ranked_games ? (
-          <NoRankedGames />
+          <NoRankedGames otherQueueGames={history.other_queue_games} />
         ) : (
           <div className="space-y-4">
             <LaningScopeBanner />

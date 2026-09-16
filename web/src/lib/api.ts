@@ -95,6 +95,13 @@ export interface PlayerHistory {
   generated_at: string;
   game_count: number;
   no_ranked_games: boolean;
+  /**
+   * Only meaningful when `no_ranked_games` is true (contract §3): `true` means
+   * the account has Normal/ARAM/Flex games but nothing in Ranked Solo/Duo,
+   * the only queue Deep History analyses; `false` means Riot returned no games
+   * at all. Always `false` when ranked games exist.
+   */
+  other_queue_games: boolean;
   tilt_curve: TiltCurveBucket[];
   by_champion: ChampionBucket[];
   by_role: RoleBucket[];
@@ -268,6 +275,7 @@ interface MockJob {
   polls: number;
   riotId: string;
   noRankedGames: boolean;
+  otherQueueGames: boolean;
   failWith: ApiErrorCode | null;
 }
 
@@ -301,7 +309,8 @@ function mockStartLookup(riotId: string): StartLookupResponse {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "")}`;
 
-  const noRankedGames = gameName === "noranked";
+  // `noranked` has other-queue games; `emptyaccount` has nothing at all.
+  const noRankedGames = gameName === "noranked" || gameName === "emptyaccount";
   mockJobs.set(jobId, {
     jobId,
     puuid,
@@ -309,6 +318,7 @@ function mockStartLookup(riotId: string): StartLookupResponse {
     polls: 0,
     riotId: validation.normalized,
     noRankedGames,
+    otherQueueGames: gameName === "noranked",
     failWith: gameName === "riotdown" ? "riot_unavailable" : null,
   });
 
@@ -386,6 +396,7 @@ function mockGetHistory(puuid: string): PlayerHistory {
       generated_at: new Date().toISOString(),
       game_count: 0,
       no_ranked_games: true,
+      other_queue_games: job.otherQueueGames,
       tilt_curve: [],
       by_champion: [],
       by_role: [],
@@ -399,6 +410,7 @@ function mockGetHistory(puuid: string): PlayerHistory {
     generated_at: new Date().toISOString(),
     game_count: 150,
     no_ranked_games: false,
+    other_queue_games: false,
     tilt_curve: [
       { game_index: 1, games: 150, wins: 78, win_rate: 0.52 },
       { game_index: 2, games: 118, wins: 60, win_rate: 0.508 },
