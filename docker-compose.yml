@@ -88,6 +88,32 @@ services:
     deploy:
       replicas: 1
 
+  # Frontend image. NEXT_PUBLIC_API_BASE_URL is inlined by `next build`, so a new
+  # PUBLIC_SITE_ORIGIN only takes effect after `docker compose build web` -- a
+  # restart would keep serving the old baked-in bundle.
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_BASE_URL: "${PUBLIC_SITE_ORIGIN:-http://localhost}"
+    restart: unless-stopped
+    expose: ["3000"]
+    # No published ports: only the proxy below is reachable from outside.
+
+  # The single public origin. /api/* goes to the API, everything else to the
+  # frontend, so both answer on one origin and the API is never exposed directly.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, web]
+
 volumes:
   pgdata:
   redisdata:
+  caddy_data:
+  caddy_config:

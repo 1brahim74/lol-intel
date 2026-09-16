@@ -100,21 +100,39 @@ Also check the two deliberate failure shapes: a Riot ID without `#` must return
 
 ## 6. The frontend, and the one thing that will bite
 
-`NEXT_PUBLIC_API_BASE_URL` is baked in at **build** time, not read at runtime. The API is bound to
-localhost, so the browser cannot reach it directly.
+`NEXT_PUBLIC_API_BASE_URL` is inlined by `next build`; it is NOT read at runtime. The API is bound
+to `127.0.0.1:8000` and must never be published to the internet. So `deploy/Caddyfile` serves ONE
+origin on port 80: `/api/*` goes to `api:8000` (prefix intact — FastAPI serves `/api/v1/...`), and
+everything else to `web:3000`. Same origin means production needs no CORS at all.
 
-**Serve both behind one origin** (recommended): a reverse proxy on :80 sending `/api/*` to
-`api:8000` and everything else to the frontend. Then the page and the API share an origin, CORS
-stops mattering in production, and the API is never exposed directly. Build the frontend with
-`NEXT_PUBLIC_API_BASE_URL=http://167.71.199.67` (no trailing slash, no `/api/v1` — the client adds
-that itself).
+Set the origin BEFORE building, because the value is baked into the browser bundle:
 
-Do NOT publish port 8000 to the world as a shortcut: it has no auth, no TLS and no rate limiting of
-its own, and it spends the same Riot budget the crawler needs.
+```sh
+ssh root@167.71.199.67 'cd /opt/lol-intel &&     grep -q PUBLIC_SITE_ORIGIN .env || echo "PUBLIC_SITE_ORIGIN=http://167.71.199.67" >> .env'
+ssh root@167.71.199.67 'cd /opt/lol-intel && docker compose build web && docker compose up -d web proxy'
+```
 
-TLS, a domain and the proxy config are Phase 4's job (`PROGRESSION_PLAN.md`). Until then the site
-is reachable by IP over plain HTTP, which is fine for handing the URL to one stranger (§6's gate
-item) and not fine for anything public.
+`docker compose build web` on the droplet runs `npm ci` and `next build` inside the image: a few
+minutes, ~1 GB of RAM, and it does not touch the crawler. If the box is tight on memory, check
+`free -h` first.
+
+The firewall currently allows SSH only, so the site is unreachable until port 80 is opened. This is
+the step that actually exposes the site publicly, over plain HTTP:
+
+```sh
+ssh root@167.71.199.67 'ufw allow 80/tcp && ufw status'
+curl -sI http://167.71.199.67/ | head -3          # from your own machine: 200 from the frontend
+curl -s http://167.71.199.67/api/v1/jobs/not-a-uuid   # {"error":"job_not_found",...}
+```
+
+Changing `PUBLIC_SITE_ORIGIN` later needs `docker compose build web` again — a restart keeps serving
+the old bundle. Keep `API_CORS_ORIGINS` equal to the same origin: it is unused behind the proxy but
+matters the moment anything calls the API cross-origin (a local `npm run dev` against production,
+for example).
+
+TLS, a domain, backups and the rest of the hardening are Phase 4 (`PROGRESSION_PLAN.md`). Until
+then the site is IP-only plain HTTP: fine for handing the URL to one stranger (§7's last gate item),
+not fine for anything public or indexed.
 
 ## 7. Verify the sprint exit gate (`SPRINT_3_PLAN.md` §6)
 

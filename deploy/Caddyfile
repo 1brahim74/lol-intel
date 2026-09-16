@@ -1,0 +1,13 @@
+# One origin in front of both containers: the browser loads the page and calls
+# /api/v1/... on the same host, so production needs no CORS and the API port is
+# never published to the internet. The /api/* prefix is kept intact on the way
+# through -- FastAPI serves /api/v1/..., so stripping it would 404 every call.
+:80 {
+	encode gzip
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

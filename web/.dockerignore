@@ -1,0 +1,9 @@
+# Context hygiene. node_modules and .next are rebuilt inside the image, and a
+# stray .env file must never leak in: NEXT_PUBLIC_API_BASE_URL is the build ARG,
+# and a local .env would silently override it at build time.
+node_modules
+.next
+.git
+*.log
+npm-debug.log*
+.env*
