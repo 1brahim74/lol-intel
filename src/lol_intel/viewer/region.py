@@ -15,6 +15,7 @@ from lol_intel.riot.client import RiotClient, RiotNotFound, RiotUnavailable
 from lol_intel.riot.clock import Clock
 
 ROUTES: tuple[str, ...] = ("americas", "asia", "europe", "sea")
+RANKED_QUEUE_ID = 420
 ROUTE_CACHE_TTL_SECONDS = 2_592_000
 
 
@@ -88,7 +89,13 @@ def _route_host(route: str) -> str:
 def _match_ids_url(route: str, puuid: str) -> str:
     return (
         f"{_route_host(route)}/lol/match/v5/matches/by-puuid/{puuid}/ids"
-        "?count=1"
+        f"?queue={RANKED_QUEUE_ID}&count=1"
+    )
+
+
+def _match_summary_url(route: str, match_id: object) -> str:
+    return (
+        f"{_route_host(route)}/lol/match/v5/matches/{match_id}"
     )
 
 
@@ -98,8 +105,10 @@ def resolve_route(
     puuid: str,
     tag_line: str,
 ) -> str | None:
-    """Resolve and cache the regional route where ``puuid`` has matches.
+    """Resolve and cache the regional route where ``puuid`` has ranked games.
 
+    WHY: two old Quickplay games on ME1 beat five current ranked games on SG2
+    when the probe used any queue, so first-non-empty-wins is not reliable.
     A missing account on one route is expected, while client failures that
     indicate an unavailable service or invalid key deliberately pass through.
     Expiry is owned by the injected cache.
@@ -114,6 +123,7 @@ def resolve_route(
         route for route in ROUTES if route != hint
     ]
 
+    candidates: list[tuple[str, object]] = []
     for route in routes:
         try:
             body = client.get(
@@ -124,15 +134,47 @@ def resolve_route(
         except RiotNotFound:
             continue
 
-        if isinstance(body, list):
-            if body:
-                cache.set(puuid, route, ROUTE_CACHE_TTL_SECONDS)
-                return route
-            continue
+        if not isinstance(body, list):
+            raise RiotUnavailable(
+                f"unexpected response body from route {route}: "
+                f"expected list, got {type(body).__name__}"
+            )
+        if body:
+            candidates.append((route, body[0]))
 
-        raise RiotUnavailable(
-            f"unexpected response body from route {route}: "
-            f"expected list, got {type(body).__name__}"
-        )
+    if not candidates:
+        return None
 
-    return None
+    if len(candidates) == 1:
+        winner = candidates[0][0]
+        cache.set(puuid, winner, ROUTE_CACHE_TTL_SECONDS)
+        return winner
+
+    best_route = candidates[0][0]
+    best_timestamp: int | None = None
+    for route, match_id in candidates:
+        try:
+            summary = client.get(
+                region=route,
+                method="match-v5.getMatch",
+                url=_match_summary_url(route, match_id),
+            )
+        except RiotNotFound:
+            timestamp = None
+        else:
+            timestamp = None
+            if isinstance(summary, dict):
+                info = summary.get("info")
+                if isinstance(info, dict):
+                    value = info.get("gameStartTimestamp")
+                    if isinstance(value, int) and not isinstance(value, bool):
+                        timestamp = value
+
+        if timestamp is not None and (
+            best_timestamp is None or timestamp > best_timestamp
+        ):
+            best_route = route
+            best_timestamp = timestamp
+
+    cache.set(puuid, best_route, ROUTE_CACHE_TTL_SECONDS)
+    return best_route

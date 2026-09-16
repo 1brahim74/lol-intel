@@ -146,9 +146,11 @@ def test_missing_route_short_circuits_before_history_pages():
     )
 
     assert result == CollectResult(None, 0, 0, 0)
+    # Route probes now also carry queue=420 (they ask about ranked games), so
+    # only the history pages' start= parameter still separates the two.
     assert [
         call for call in client.calls
-        if call[1] == "match-v5.getMatchIdsByPUUID" and "queue=420" in call[2]
+        if call[1] == "match-v5.getMatchIdsByPUUID" and "start=" in call[2]
     ] == []
     assert [call for call in client.calls if call[1] == "match-v5.getMatch"] == []
 
