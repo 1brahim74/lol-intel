@@ -109,6 +109,85 @@ export interface PlayerHistory {
 }
 
 // ---------------------------------------------------------------------------
+// Counter Finder (contract §4)
+// ---------------------------------------------------------------------------
+
+/** The three skill bands, in load-bearing LOW < MID < HIGH order. */
+export type CounterBand = "LOW" | "MID" | "HIGH";
+
+/**
+ * The Counter Finder answers for Top and Middle only. `lane_matchup` carries no
+ * other role by construction, so a Jungle request is invalid rather than empty.
+ */
+export type CounterRole = "TOP" | "MIDDLE";
+
+/** `MAJOR` is the pooled EUW + KR baseline; `EUW` is the fallback basis. */
+export type BaselineSource = "MAJOR" | "EUW";
+
+/** One win rate. `ci95` is the half-width of the 95% interval, shown as a ±. */
+export interface BandStat {
+  win_rate: number;
+  n: number;
+  ci95: number;
+}
+
+/** One champion's (or one pair's) three bands plus the Executability Gap. */
+export interface GapProfile {
+  wr_low: BandStat;
+  wr_mid: BandStat;
+  wr_high: BandStat;
+  /** `wr_high.win_rate - wr_low.win_rate`, as a proportion. */
+  gap: number;
+  /** True when the curve from Low to High does not dip beyond its intervals. */
+  monotonic: boolean;
+  /** The thinnest band behind this row: the honest sample size. */
+  n_min_band: number;
+}
+
+/**
+ * L2 pair data. `reliable` is false when any band is under 1000 games: the
+ * numbers are still real and still shown, but no claim may rest on them, and no
+ * trap badge can appear. Distinct from `matchup === null`, which means the pair
+ * data was withheld entirely.
+ */
+export interface MatchupProfile extends GapProfile {
+  reliable: boolean;
+}
+
+export interface CounterCandidate {
+  champion_id: number;
+  baseline_source: BaselineSource;
+  /** True only for an explicit non-poolable verdict. A fallback is not a finding. */
+  region_sensitive: boolean;
+  champion: GapProfile;
+  /** null means pair data was suppressed, not that the champion is weak. */
+  matchup: MatchupProfile | null;
+  trap_badge: boolean;
+}
+
+export interface CounterAgreement {
+  /** Only champions that got a verdict; the untested never sat the test. */
+  compared_champions: number;
+  poolable_champions: number;
+  /** null when no champion had a verdict to compare. */
+  pass_rate: number | null;
+}
+
+export interface CountersResponse {
+  /** null when no patch has qualified for serving yet. */
+  patch: string | null;
+  role: CounterRole;
+  enemy_champion_id: number;
+  /** The band the viewer asked for. It changes emphasis only. */
+  viewer_band: CounterBand;
+  agreement: CounterAgreement;
+  minimum_sample: number;
+  reliable_matchup_sample: number;
+  counters: CounterCandidate[];
+  suppressed_matchups: number;
+}
+
+// ---------------------------------------------------------------------------
 // Errors
 // ---------------------------------------------------------------------------
 
@@ -172,14 +251,25 @@ export const IS_MOCK = process.env.NEXT_PUBLIC_API_MOCK === "1";
 // Transport
 // ---------------------------------------------------------------------------
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  callerSignal?: AbortSignal
+): Promise<T> {
+  // Two aborts compose here: the request's own timeout, so nothing hangs
+  // forever, and the caller's cancellation, so a superseded Counter Finder
+  // selection stops holding the connection it no longer belongs to.
+  const signal = callerSignal
+    ? AbortSignal.any([AbortSignal.timeout(REQUEST_TIMEOUT_MS), callerSignal])
+    : AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${API_PREFIX}${path}`, {
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       ...init,
+      signal,
     });
   } catch (cause) {
     throw new NetworkError(
@@ -260,6 +350,22 @@ export async function getHistory(
     `/players/${encodeURIComponent(puuid)}/history?tz_offset_minutes=${encodeURIComponent(
       String(tzOffsetMinutes)
     )}`
+  );
+}
+
+/** GET /api/v1/counters/{enemy_champion_id}?role=…&band=… */
+export async function getCounters(
+  enemyChampionId: number,
+  role: CounterRole,
+  band: CounterBand,
+  signal?: AbortSignal
+): Promise<CountersResponse> {
+  if (IS_MOCK) return mockGetCounters(enemyChampionId, role, band);
+  const query = new URLSearchParams({ role, band });
+  return request<CountersResponse>(
+    `/counters/${encodeURIComponent(String(enemyChampionId))}?${query.toString()}`,
+    undefined,
+    signal
   );
 }
 
@@ -442,5 +548,375 @@ function mockGetHistory(puuid: string): PlayerHistory {
       { hour: 22, games: 24, wins: 10, win_rate: 0.417 },
       { hour: 23, games: 12, wins: 5, win_rate: 0.417 },
     ],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Counter Finder fixtures
+//
+// Seven states the page has to render honestly, each reachable offline through
+// a champion id. The fixtures derive `gap`, `monotonic`, `reliable` and
+// `trap_badge` with the same rules the serving layer uses, so a fixture can
+// never promise a badge the real rule would withhold.
+// ---------------------------------------------------------------------------
+
+/** One state per remainder of `enemy_champion_id % 7`. */
+export type MockCounterScenario =
+  | "pooled"
+  | "region-sensitive"
+  | "suppressed-pairs"
+  | "unreliable-pairs"
+  | "trap-pairs"
+  | "mixed"
+  | "empty";
+
+const MOCK_COUNTER_SCENARIO_ORDER: readonly MockCounterScenario[] = [
+  "pooled",
+  "region-sensitive",
+  "suppressed-pairs",
+  "unreliable-pairs",
+  "trap-pairs",
+  "mixed",
+  "empty",
+];
+
+/** The champion ids that reach each fixture state, for the picker's shortcuts. */
+export const MOCK_SCENARIO_CHAMPION_IDS: readonly {
+  scenario: MockCounterScenario;
+  championId: number;
+}[] = MOCK_COUNTER_SCENARIO_ORDER.map((scenario, index) => ({
+  scenario,
+  championId: MOCK_COUNTER_SCENARIO_ORDER.length + index,
+}));
+
+const MOCK_COUNTER_PATCH = "16.17";
+const MOCK_MINIMUM_SAMPLE = 150;
+const MOCK_RELIABLE_MATCHUP_SAMPLE = 1000;
+/** The contract's 1.96, and its 3% pair-gap badge threshold. */
+const CI95_Z = 1.96;
+const MOCK_TRAP_GAP_THRESHOLD = 0.03;
+
+function mockRound3(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
+
+function mockHalfWidth(winRate: number, n: number): number {
+  return CI95_Z * Math.sqrt((winRate * (1 - winRate)) / n);
+}
+
+/** LOW/MID/HIGH win rates followed by the three sample sizes. */
+type MockBandShape = readonly [number, number, number, number, number, number];
+
+function mockStat(winRate: number, n: number): BandStat {
+  return {
+    win_rate: mockRound3(winRate),
+    n,
+    ci95: mockRound3(mockHalfWidth(winRate, n)),
+  };
+}
+
+function mockProfile(shape: MockBandShape): GapProfile {
+  const [low, mid, high, nLow, nMid, nHigh] = shape;
+  // Monotonicity is decided on the unrounded proportions and intervals, the way
+  // the serving layer decides it. Display rounding is for people.
+  const monotonic =
+    mid >= low - mockHalfWidth(mid, nMid) / 2 &&
+    high >= mid - mockHalfWidth(high, nHigh) / 2;
+  return {
+    wr_low: mockStat(low, nLow),
+    wr_mid: mockStat(mid, nMid),
+    wr_high: mockStat(high, nHigh),
+    gap: mockRound3(high - low),
+    monotonic,
+    n_min_band: Math.min(nLow, nMid, nHigh),
+  };
+}
+
+interface MockCandidateSpec {
+  championId: number;
+  poolable: boolean | null;
+  champion: MockBandShape;
+  /** Absent when the pair data is suppressed (null matchup). */
+  matchup?: MockBandShape;
+}
+
+function mockCandidate(spec: MockCandidateSpec): CounterCandidate {
+  const champion = mockProfile(spec.champion);
+  let matchup: MatchupProfile | null = null;
+  let trapBadge = false;
+
+  if (spec.matchup) {
+    const pair = mockProfile(spec.matchup);
+    const reliable =
+      spec.matchup[3] >= MOCK_RELIABLE_MATCHUP_SAMPLE &&
+      spec.matchup[4] >= MOCK_RELIABLE_MATCHUP_SAMPLE &&
+      spec.matchup[5] >= MOCK_RELIABLE_MATCHUP_SAMPLE;
+    matchup = { ...pair, reliable };
+    trapBadge =
+      spec.matchup[2] - spec.matchup[0] > MOCK_TRAP_GAP_THRESHOLD &&
+      pair.monotonic &&
+      reliable;
+  }
+
+  return {
+    champion_id: spec.championId,
+    // A missing verdict is served from EUW without being called a finding.
+    baseline_source: spec.poolable === true ? "MAJOR" : "EUW",
+    region_sensitive: spec.poolable === false,
+    champion,
+    matchup,
+    trap_badge: trapBadge,
+  };
+}
+
+/** The contract's ordering: pair data first, by pair Low win rate, then gap. */
+function mockSortCandidates(
+  candidates: readonly CounterCandidate[]
+): CounterCandidate[] {
+  return [...candidates].sort((a, b) => {
+    if ((a.matchup === null) !== (b.matchup === null)) {
+      return a.matchup === null ? 1 : -1;
+    }
+    if (a.matchup && b.matchup) {
+      const byPairLow = b.matchup.wr_low.win_rate - a.matchup.wr_low.win_rate;
+      if (byPairLow !== 0) return byPairLow;
+    }
+    const byGap = b.champion.gap - a.champion.gap;
+    if (byGap !== 0) return byGap;
+    return a.champion_id - b.champion_id;
+  });
+}
+
+type ServedMockScenario = Exclude<MockCounterScenario, "empty">;
+
+const MOCK_SCENARIO_CANDIDATES: Record<
+  ServedMockScenario,
+  readonly MockCandidateSpec[]
+> = {
+  // Every champion on the pooled MAJOR basis, every pair reliable, no badge.
+  pooled: [
+    {
+      championId: 266,
+      poolable: true,
+      champion: [0.482, 0.512, 0.545, 24000, 21000, 19000],
+      matchup: [0.494, 0.502, 0.514, 3100, 2700, 2400],
+    },
+    {
+      championId: 103,
+      poolable: true,
+      champion: [0.505, 0.521, 0.538, 19000, 17000, 15000],
+      matchup: [0.512, 0.508, 0.529, 2200, 2000, 1800],
+    },
+    {
+      championId: 84,
+      poolable: true,
+      champion: [0.498, 0.509, 0.517, 15000, 13000, 11000],
+      matchup: [0.503, 0.511, 0.519, 1800, 1500, 1200],
+    },
+  ],
+  // Two champions EUW and KR measurably disagree about, plus one with no
+  // verdict at all, which is served from EUW and must not be flagged.
+  "region-sensitive": [
+    {
+      championId: 157,
+      poolable: false,
+      champion: [0.47, 0.505, 0.552, 17000, 15000, 13000],
+      matchup: [0.48, 0.494, 0.509, 1500, 1300, 1100],
+    },
+    {
+      championId: 64,
+      poolable: false,
+      champion: [0.455, 0.47, 0.49, 12000, 11000, 9000],
+      matchup: [0.44, 0.452, 0.463, 1200, 1100, 1050],
+    },
+    {
+      championId: 105,
+      poolable: null,
+      champion: [0.49, 0.498, 0.503, 9000, 8000, 7000],
+      matchup: [0.487, 0.494, 0.5, 1100, 1050, 1050],
+    },
+  ],
+  // Champion rows that cleared the floor while their pair data did not.
+  "suppressed-pairs": [
+    {
+      championId: 39,
+      poolable: true,
+      champion: [0.512, 0.523, 0.531, 16000, 14000, 12000],
+    },
+    {
+      championId: 122,
+      poolable: true,
+      champion: [0.469, 0.488, 0.507, 11000, 10000, 8500],
+    },
+    {
+      championId: 92,
+      poolable: false,
+      champion: [0.503, 0.497, 0.512, 13000, 12000, 10000],
+      matchup: [0.498, 0.505, 0.519, 1400, 1200, 1100],
+    },
+  ],
+  // Pair data exists but is thin: one row has a wide, smooth pair gap that must
+  // still carry no badge, because the sample cannot support the claim.
+  "unreliable-pairs": [
+    {
+      championId: 54,
+      poolable: true,
+      champion: [0.49, 0.52, 0.556, 21000, 19000, 17000],
+      matchup: [0.47, 0.512, 0.55, 420, 380, 340],
+    },
+    {
+      championId: 75,
+      poolable: true,
+      champion: [0.501, 0.512, 0.52, 12500, 11500, 9500],
+      matchup: [0.5, 0.505, 0.512, 900, 850, 800],
+    },
+    {
+      championId: 517,
+      poolable: null,
+      champion: [0.478, 0.484, 0.489, 8000, 7500, 6500],
+      matchup: [0.478, 0.49, 0.505, 640, 610, 590],
+    },
+  ],
+  // Two earned badges, one pair that moves the opposite way from its champion,
+  // and one wide pair gap that the sample gate withholds a badge from.
+  "trap-pairs": [
+    {
+      championId: 86,
+      poolable: true,
+      champion: [0.5, 0.535, 0.578, 26000, 23000, 20000],
+      matchup: [0.472, 0.512, 0.556, 3400, 3000, 2600],
+    },
+    {
+      championId: 41,
+      poolable: true,
+      champion: [0.478, 0.505, 0.541, 14000, 12000, 10000],
+      matchup: [0.501, 0.517, 0.542, 1600, 1400, 1200],
+    },
+    {
+      championId: 24,
+      poolable: true,
+      champion: [0.515, 0.502, 0.531, 13000, 12000, 10000],
+      matchup: [0.52, 0.522, 0.499, 1500, 1350, 1200],
+    },
+    {
+      championId: 23,
+      poolable: true,
+      champion: [0.496, 0.522, 0.553, 15000, 14000, 12000],
+      matchup: [0.49, 0.521, 0.552, 980, 900, 850],
+    },
+  ],
+  // One of every state on one screen.
+  mixed: [
+    {
+      championId: 1,
+      poolable: true,
+      champion: [0.5, 0.512, 0.523, 14000, 13000, 11000],
+      matchup: [0.497, 0.505, 0.512, 1200, 1100, 1050],
+    },
+    {
+      championId: 2,
+      poolable: false,
+      champion: [0.463, 0.492, 0.524, 10000, 9000, 8000],
+    },
+    {
+      championId: 3,
+      poolable: null,
+      champion: [0.508, 0.513, 0.519, 9000, 8500, 7500],
+      matchup: [0.505, 0.515, 0.531, 760, 700, 640],
+    },
+    {
+      championId: 4,
+      poolable: true,
+      champion: [0.484, 0.51, 0.538, 16000, 15000, 13000],
+      matchup: [0.489, 0.508, 0.531, 2400, 2100, 1800],
+    },
+  ],
+};
+
+const MOCK_SCENARIO_AGREEMENT: Record<ServedMockScenario, CounterAgreement> = {
+  pooled: {
+    compared_champions: 18,
+    poolable_champions: 15,
+    pass_rate: 0.833,
+  },
+  "region-sensitive": {
+    compared_champions: 14,
+    poolable_champions: 9,
+    pass_rate: 0.643,
+  },
+  "suppressed-pairs": {
+    compared_champions: 22,
+    poolable_champions: 20,
+    pass_rate: 0.909,
+  },
+  "unreliable-pairs": {
+    compared_champions: 18,
+    poolable_champions: 15,
+    pass_rate: 0.833,
+  },
+  "trap-pairs": {
+    compared_champions: 19,
+    poolable_champions: 16,
+    pass_rate: 0.842,
+  },
+  mixed: {
+    compared_champions: 20,
+    poolable_champions: 17,
+    pass_rate: 0.85,
+  },
+};
+
+const MOCK_SCENARIO_SUPPRESSED: Record<ServedMockScenario, number> = {
+  pooled: 1,
+  "region-sensitive": 2,
+  "suppressed-pairs": 11,
+  "unreliable-pairs": 1,
+  "trap-pairs": 2,
+  mixed: 5,
+};
+
+function mockScenarioFor(enemyChampionId: number): MockCounterScenario {
+  const index =
+    Math.abs(Math.trunc(enemyChampionId)) % MOCK_COUNTER_SCENARIO_ORDER.length;
+  return MOCK_COUNTER_SCENARIO_ORDER[index];
+}
+
+function mockGetCounters(
+  enemyChampionId: number,
+  role: CounterRole,
+  band: CounterBand
+): CountersResponse {
+  const scenario = mockScenarioFor(enemyChampionId);
+
+  if (scenario === "empty") {
+    return {
+      patch: null,
+      role,
+      enemy_champion_id: enemyChampionId,
+      viewer_band: band,
+      agreement: {
+        compared_champions: 0,
+        poolable_champions: 0,
+        pass_rate: null,
+      },
+      minimum_sample: MOCK_MINIMUM_SAMPLE,
+      reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
+      counters: [],
+      suppressed_matchups: 0,
+    };
+  }
+
+  return {
+    patch: MOCK_COUNTER_PATCH,
+    role,
+    enemy_champion_id: enemyChampionId,
+    viewer_band: band,
+    agreement: MOCK_SCENARIO_AGREEMENT[scenario],
+    minimum_sample: MOCK_MINIMUM_SAMPLE,
+    reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
+    counters: mockSortCandidates(
+      MOCK_SCENARIO_CANDIDATES[scenario].map(mockCandidate)
+    ),
+    suppressed_matchups: MOCK_SCENARIO_SUPPRESSED[scenario],
   };
 }

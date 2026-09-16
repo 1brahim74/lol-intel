@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { InfoTooltip } from "@/components/InfoTooltip";
+import { SiteNav } from "@/components/SiteNav";
 import {
   BandNoticeBanner,
   BaselineDisclosureBanner,
@@ -225,6 +226,8 @@ export default function Home() {
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
+      <SiteNav />
+
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           Laning Lab
