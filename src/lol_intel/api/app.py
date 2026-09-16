@@ -189,6 +189,7 @@ def create_app(deps: ApiDeps) -> FastAPI:
             generated_at=datetime.fromtimestamp(
                 deps.clock.now(), tz=timezone.utc
             ),
+            other_queue_games=bool(job.other_queue_games),
         )
 
     return app

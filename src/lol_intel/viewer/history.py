@@ -8,7 +8,7 @@ from typing import Any, Callable, Iterable, Protocol
 
 from lol_intel.crawler import worker
 from lol_intel.riot.client import RiotClient, RiotNotFound, RiotUnavailable
-from lol_intel.viewer.region import RouteCache, resolve_route
+from lol_intel.viewer.region import RouteCache, resolve_route_detail
 
 PAGE_SIZE = 100
 DEFAULT_MAX_IDS = 150
@@ -157,6 +157,7 @@ class CollectResult:
     total: int
     fetched: int
     reused: int
+    other_queue_games: bool = False
 
 
 def _match_ids_url(route: str, puuid: str, start: int, count: int) -> str:
@@ -177,9 +178,16 @@ def collect_history(
     progress: Callable[[int, int], None] | None = None,
 ) -> CollectResult:
     """Discover and persist a viewer's summaries on the resolved route."""
-    route = resolve_route(client, route_cache, puuid, tag_line)
+    resolution = resolve_route_detail(client, route_cache, puuid, tag_line)
+    route = resolution.route
     if route is None:
-        return CollectResult(route=None, total=0, fetched=0, reused=0)
+        return CollectResult(
+            route=None,
+            total=0,
+            fetched=0,
+            reused=0,
+            other_queue_games=resolution.other_queue_games,
+        )
 
     cap = FULL_HISTORY_MAX_IDS if full_history else DEFAULT_MAX_IDS
     match_ids: list[str] = []

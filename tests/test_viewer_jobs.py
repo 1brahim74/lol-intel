@@ -104,8 +104,8 @@ class RecordingJobStore:
         self.progress_calls.append((completed, total))
         return self.inner.progress(job_id, completed, total)
 
-    def finish(self, job_id, route):
-        return self.inner.finish(job_id, route)
+    def finish(self, job_id, route, other_queue_games=False):
+        return self.inner.finish(job_id, route, other_queue_games)
 
     def fail(self, job_id, error):
         return self.inner.fail(job_id, error)
@@ -151,7 +151,35 @@ def test_inline_lookup_finishes_and_reports_each_summary_progress_step():
     assert finished.status == DONE
     assert (finished.total, finished.completed, finished.route) == (3, 3, "europe")
     assert finished.error is None
+    assert finished.other_queue_games is False
     assert recording.progress_calls == [(1, 3), (2, 3), (3, 3)]
+
+
+def test_other_queue_games_survive_on_a_successful_job():
+    class OtherQueueClient(HistoryClient):
+        def get(self, *, region, method, url):
+            if method == "match-v5.getMatchIdsByPUUID":
+                return [] if "queue=420" in url else ["aram-1"]
+            return super().get(region=region, method=method, url=url)
+
+    clock = FakeClock()
+    store = make_store(clock)
+    job = store.create("p-viewer")
+    run_lookup_job(
+        job.job_id,
+        job_store=store,
+        client=OtherQueueClient([]),
+        route_cache=InMemoryRouteCache(clock),
+        match_store=InMemoryViewerMatchStore(),
+        puuid="p-viewer",
+        tag_line="EUW",
+    )
+
+    result = store.get(job.job_id)
+    assert result is not None
+    assert result.status == DONE
+    assert result.other_queue_games is True
+    assert result.route is None
 
 
 def test_none_route_is_a_success_with_zero_progress():
@@ -173,6 +201,7 @@ def test_none_route_is_a_success_with_zero_progress():
     assert result.status == DONE
     assert result.total == result.completed == 0
     assert result.route is None
+    assert result.other_queue_games is False
     assert result.error is None
 
 

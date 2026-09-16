@@ -622,12 +622,12 @@ INSERT_JOB = """
 INSERT INTO job (job_id, puuid, status, total, completed, error, route)
 VALUES (%s, %s, 'QUEUED', 0, 0, NULL, NULL)
 RETURNING job_id, puuid, status, total, completed, error, route,
-          created_at, updated_at
+          other_queue_games, created_at, updated_at
 """
 
 SELECT_JOB = """
 SELECT job_id, puuid, status, total, completed, error, route,
-       created_at, updated_at
+       other_queue_games, created_at, updated_at
 FROM job
 WHERE job_id = %s
 """
@@ -648,7 +648,8 @@ RETURNING job_id
 
 FINISH_JOB = """
 UPDATE job
-SET status = 'DONE', completed = total, route = %s, updated_at = now()
+SET status = 'DONE', completed = total, route = %s,
+    other_queue_games = %s, updated_at = now()
 WHERE job_id = %s AND status = 'RUNNING'
 RETURNING job_id
 """
@@ -662,7 +663,7 @@ RETURNING job_id
 
 LATEST_DONE_JOB = """
 SELECT job_id, puuid, status, total, completed, error, route,
-       created_at, updated_at
+       other_queue_games, created_at, updated_at
 FROM job
 WHERE puuid = %s AND status = 'DONE'
 ORDER BY created_at DESC
@@ -680,6 +681,17 @@ RETURNING job_id
 def _job_from_row(row: Sequence[Any]) -> Any:
     from lol_intel.viewer.jobs import Job
 
+    # The new column is selected immediately before the timestamps. Keep the
+    # old nine-column shape readable for callers holding a pre-migration row;
+    # PostgreSQL queries above always use the ten-column shape.
+    if len(row) >= 10:
+        other_queue_games = bool(row[7])
+        created_at = row[8]
+        updated_at = row[9]
+    else:
+        other_queue_games = False
+        created_at = row[7]
+        updated_at = row[8]
     return Job(
         job_id=str(row[0]),
         puuid=row[1],
@@ -688,8 +700,9 @@ def _job_from_row(row: Sequence[Any]) -> Any:
         completed=int(row[4]),
         error=row[5],
         route=row[6],
-        created_at=row[7],
-        updated_at=row[8],
+        created_at=created_at,
+        updated_at=updated_at,
+        other_queue_games=other_queue_games,
     )
 
 
@@ -750,8 +763,13 @@ class PgJobStore:
             raise ValueError("completed and total must be non-negative and completed <= total")
         self._transition(PROGRESS_JOB, (completed, total, job_id))
 
-    def finish(self, job_id: str, route: str | None) -> None:
-        self._transition(FINISH_JOB, (route, job_id))
+    def finish(
+        self,
+        job_id: str,
+        route: str | None,
+        other_queue_games: bool = False,
+    ) -> None:
+        self._transition(FINISH_JOB, (route, other_queue_games, job_id))
 
     def fail(self, job_id: str, error: str) -> None:
         self._validate_error(error)

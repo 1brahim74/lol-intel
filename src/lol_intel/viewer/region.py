@@ -9,6 +9,7 @@ be used without a database or network in tests.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from typing import Protocol
 
 from lol_intel.riot.client import RiotClient, RiotNotFound, RiotUnavailable
@@ -17,6 +18,15 @@ from lol_intel.riot.clock import Clock
 ROUTES: tuple[str, ...] = ("americas", "asia", "europe", "sea")
 RANKED_QUEUE_ID = 420
 ROUTE_CACHE_TTL_SECONDS = 2_592_000
+NO_RANKED_TTL_SECONDS = 3600          # not 30 days: the player may rank tomorrow
+_CACHED_NONE_WITH_OTHER = "-other"    # sentinel values stored in the route cache
+_CACHED_NONE_EMPTY = "-empty"
+
+
+@dataclass(frozen=True, slots=True)
+class RouteResolution:
+    route: str | None
+    other_queue_games: bool
 
 
 class RouteCache(Protocol):
@@ -93,18 +103,25 @@ def _match_ids_url(route: str, puuid: str) -> str:
     )
 
 
+def _any_queue_match_ids_url(route: str, puuid: str) -> str:
+    return (
+        f"{_route_host(route)}/lol/match/v5/matches/by-puuid/{puuid}/ids"
+        "?count=1"
+    )
+
+
 def _match_summary_url(route: str, match_id: object) -> str:
     return (
         f"{_route_host(route)}/lol/match/v5/matches/{match_id}"
     )
 
 
-def resolve_route(
+def resolve_route_detail(
     client: RiotClient,
     cache: RouteCache,
     puuid: str,
     tag_line: str,
-) -> str | None:
+) -> RouteResolution:
     """Resolve and cache the regional route where ``puuid`` has ranked games.
 
     WHY: two old Quickplay games on ME1 beat five current ranked games on SG2
@@ -116,7 +133,11 @@ def resolve_route(
 
     cached_route = cache.get(puuid)
     if cached_route is not None:
-        return cached_route
+        if cached_route == _CACHED_NONE_WITH_OTHER:
+            return RouteResolution(None, True)
+        if cached_route == _CACHED_NONE_EMPTY:
+            return RouteResolution(None, False)
+        return RouteResolution(cached_route, False)
 
     hint = _hint_route(tag_line)
     routes = ([hint] if hint is not None else []) + [
@@ -143,12 +164,37 @@ def resolve_route(
             candidates.append((route, body[0]))
 
     if not candidates:
-        return None
+        # WHY: without the negative cache every repeat lookup of a rankless
+        # account costs 8 Riot calls on a public, unauthenticated endpoint;
+        # cache for 1 hour because the player may rank tomorrow.
+        for route in routes:
+            try:
+                body = client.get(
+                    region=route,
+                    method="match-v5.getMatchIdsByPUUID",
+                    url=_any_queue_match_ids_url(route, puuid),
+                )
+            except RiotNotFound:
+                continue
+
+            if not isinstance(body, list):
+                raise RiotUnavailable(
+                    f"unexpected response body from route {route}: "
+                    f"expected list, got {type(body).__name__}"
+                )
+            if body:
+                cache.set(
+                    puuid, _CACHED_NONE_WITH_OTHER, NO_RANKED_TTL_SECONDS
+                )
+                return RouteResolution(None, True)
+
+        cache.set(puuid, _CACHED_NONE_EMPTY, NO_RANKED_TTL_SECONDS)
+        return RouteResolution(None, False)
 
     if len(candidates) == 1:
         winner = candidates[0][0]
         cache.set(puuid, winner, ROUTE_CACHE_TTL_SECONDS)
-        return winner
+        return RouteResolution(winner, False)
 
     best_route = candidates[0][0]
     best_timestamp: int | None = None
@@ -177,4 +223,14 @@ def resolve_route(
             best_timestamp = timestamp
 
     cache.set(puuid, best_route, ROUTE_CACHE_TTL_SECONDS)
-    return best_route
+    return RouteResolution(best_route, False)
+
+
+def resolve_route(
+    client: RiotClient,
+    cache: RouteCache,
+    puuid: str,
+    tag_line: str,
+) -> str | None:
+    """Resolve a route while preserving the original plain-route API."""
+    return resolve_route_detail(client, cache, puuid, tag_line).route

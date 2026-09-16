@@ -196,6 +196,7 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
             "generated_at",
             "game_count",
             "no_ranked_games",
+            "other_queue_games",
             "tilt_curve",
             "by_champion",
             "by_role",
@@ -204,6 +205,7 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
         body = history.json()
         assert body["game_count"] == 2
         assert body["route"] == "europe"
+        assert body["other_queue_games"] is False
         for bucket_list in (
             body["tilt_curve"],
             body["by_champion"],
@@ -308,8 +310,29 @@ def test_no_ranked_games_is_a_success_with_empty_history_and_no_route():
     assert body["no_ranked_games"] is True
     assert body["game_count"] == 0
     assert body["route"] is None
+    assert body["other_queue_games"] is False
     for key in ("tilt_curve", "by_champion", "by_role", "by_hour"):
         assert body[key] == []
+
+
+def test_other_queue_games_are_distinguished_from_no_games():
+    client = ScriptedRiotClient(probe_routes={"europe": ["aram-match"]})
+    with running_client(client) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        history = http.get("/api/v1/players/p-viewer/history")
+
+    body = history.json()
+    assert history.status_code == 200
+    assert set(body) == {
+        "puuid", "route", "generated_at", "game_count", "no_ranked_games",
+        "other_queue_games", "tilt_curve", "by_champion", "by_role", "by_hour",
+    }
+    assert body["no_ranked_games"] is True
+    assert body["other_queue_games"] is True
+    assert body["route"] is None
+    assert body["game_count"] == 0
+    assert all(body[key] == [] for key in ("tilt_curve", "by_champion", "by_role", "by_hour"))
 
 
 def test_timezone_offset_changes_by_hour_without_changing_the_games():

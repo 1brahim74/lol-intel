@@ -126,11 +126,12 @@ def by_hour(rows: Iterable[Any], tz_offset_minutes: int) -> list[dict[str, Any]]
 
 def build_history(
     puuid: str,
-    route: str,
+    route: str | None,
     rows: Iterable[Any],
     *,
     tz_offset_minutes: int,
     generated_at: datetime,
+    other_queue_games: bool = False,
 ) -> dict[str, Any]:
     """Build the contract-shaped history response from already-fetched rows."""
     if generated_at.tzinfo is None or generated_at.utcoffset() is None:
@@ -152,6 +153,7 @@ def build_history(
         "generated_at": generated_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "game_count": len(materialized),
         "no_ranked_games": not materialized,
+        "other_queue_games": other_queue_games,
         "tilt_curve": tilt_curve(materialized),
         "by_champion": by_champion(materialized),
         "by_role": by_role(materialized),

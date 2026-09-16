@@ -187,6 +187,7 @@ def test_build_history_empty_shape_and_validates_offset():
         "generated_at": "2026-09-14T03:10:00Z",
         "game_count": 0,
         "no_ranked_games": True,
+        "other_queue_games": False,
         "tilt_curve": [],
         "by_champion": [],
         "by_role": [],
@@ -221,6 +222,7 @@ def test_build_history_rows_shape_format_and_puuid_validation():
         "generated_at",
         "game_count",
         "no_ranked_games",
+        "other_queue_games",
         "tilt_curve",
         "by_champion",
         "by_role",
@@ -228,6 +230,7 @@ def test_build_history_rows_shape_format_and_puuid_validation():
     }
     assert result["game_count"] == 2
     assert result["no_ranked_games"] is False
+    assert result["other_queue_games"] is False
     assert result["generated_at"] == "2026-09-14T03:10:00Z"
     with pytest.raises(ValueError):
         build_history(

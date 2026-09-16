@@ -40,6 +40,7 @@ from lol_intel.db.stores import (
     FINISH_JOB,
     FAIL_JOB,
     LATEST_DONE_JOB,
+    SELECT_JOB,
     FAIL_UNFINISHED_JOBS,
     MARK_STATUS,
     REQUEUE_TRANSIENT,
@@ -662,7 +663,7 @@ class TestJobStore:
         assert placeholders(INSERT_JOB) == 2
         assert placeholders(START_JOB) == 1
         assert placeholders(PROGRESS_JOB) == 3
-        assert placeholders(FINISH_JOB) == 2
+        assert placeholders(FINISH_JOB) == 3
         assert placeholders(FAIL_JOB) == 2
         assert placeholders(LATEST_DONE_JOB) == 1
         assert placeholders(FAIL_UNFINISHED_JOBS) == 1
@@ -671,8 +672,21 @@ class TestJobStore:
         assert "status = 'QUEUED'" in START_JOB
         assert "status = 'RUNNING'" in PROGRESS_JOB
         assert "status = 'RUNNING'" in FINISH_JOB
+        assert "other_queue_games = %s" in FINISH_JOB
         assert "status IN ('QUEUED', 'RUNNING')" in FAIL_JOB
         assert "status IN ('QUEUED', 'RUNNING')" in FAIL_UNFINISHED_JOBS
+
+    def test_selects_include_other_queue_games(self):
+        assert "other_queue_games" in SELECT_JOB
+        assert "other_queue_games" in LATEST_DONE_JOB
+
+    def test_finish_binds_route_boolean_and_job_id(self):
+        conn = FakeConn(rows=[("job-1",)])
+
+        PgJobStore(conn).finish("job-1", "europe", True)
+
+        assert conn.params_for(FINISH_JOB) == [("europe", True, "job-1")]
+        assert "status = 'RUNNING'" in FINISH_JOB
 
     def test_returning_no_row_is_an_invalid_transition_and_rolls_back(self):
         from lol_intel.viewer.jobs import InvalidJobTransition
@@ -713,11 +727,14 @@ class TestJobStore:
         job_uuid = uuid.uuid4()
         created = datetime(2026, 9, 14, 3, 0, tzinfo=timezone.utc)
         updated = datetime(2026, 9, 14, 3, 5, tzinfo=timezone.utc)
-        row = (job_uuid, "p-1", DONE, 150, 150, None, "europe", created, updated)
+        row = (
+            job_uuid, "p-1", DONE, 150, 150, None, "europe", True,
+            created, updated,
+        )
         expected = Job(
             job_id=str(job_uuid), puuid="p-1", status=DONE, total=150,
             completed=150, error=None, route="europe",
-            created_at=created, updated_at=updated,
+            created_at=created, updated_at=updated, other_queue_games=True,
         )
 
         assert PgJobStore(FakeConn(rows=[row])).get(str(job_uuid)) == expected
@@ -731,7 +748,9 @@ class TestJobStore:
 
         now = datetime(2026, 9, 14, 3, 0, tzinfo=timezone.utc)
         job_uuid = uuid.uuid4()
-        conn = FakeConn(rows=[(job_uuid, "p-1", QUEUED, 0, 0, None, None, now, now)])
+        conn = FakeConn(
+            rows=[(job_uuid, "p-1", QUEUED, 0, 0, None, None, False, now, now)]
+        )
 
         job = PgJobStore(conn).create("p-1")
 

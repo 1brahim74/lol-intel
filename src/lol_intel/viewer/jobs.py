@@ -36,6 +36,7 @@ class Job:
     route: str | None
     created_at: datetime
     updated_at: datetime
+    other_queue_games: bool = False
 
 
 class InvalidJobTransition(Exception):
@@ -51,7 +52,9 @@ class JobStore(Protocol):
 
     def progress(self, job_id: str, completed: int, total: int) -> None: ...
 
-    def finish(self, job_id: str, route: str | None) -> None: ...
+    def finish(
+        self, job_id: str, route: str | None, other_queue_games: bool = False
+    ) -> None: ...
 
     def fail(self, job_id: str, error: str) -> None: ...
 
@@ -99,6 +102,7 @@ class InMemoryJobStore:
                 route=None,
                 created_at=now,
                 updated_at=now,
+                other_queue_games=False,
             )
             self._jobs[job_id] = job
             self._creation_order[job_id] = self._next_creation_order
@@ -131,7 +135,12 @@ class InMemoryJobStore:
                 job, completed=completed, total=total
             )
 
-    def finish(self, job_id: str, route: str | None) -> None:
+    def finish(
+        self,
+        job_id: str,
+        route: str | None,
+        other_queue_games: bool = False,
+    ) -> None:
         with self._lock:
             job = self._require(job_id)
             if job.status != RUNNING:
@@ -139,7 +148,11 @@ class InMemoryJobStore:
                     f"cannot finish job {job_id} from {job.status}"
                 )
             self._jobs[job_id] = self._with_update(
-                job, status=DONE, completed=job.total, route=route
+                job,
+                status=DONE,
+                completed=job.total,
+                route=route,
+                other_queue_games=other_queue_games,
             )
 
     def fail(self, job_id: str, error: str) -> None:
@@ -200,6 +213,9 @@ class InMemoryJobStore:
             route=changes.get("route", job.route),
             created_at=changes.get("created_at", job.created_at),
             updated_at=changes["updated_at"],
+            other_queue_games=changes.get(
+                "other_queue_games", job.other_queue_games
+            ),
         )
 
 
@@ -257,7 +273,9 @@ def run_lookup_job(
         return
 
     try:
-        job_store.finish(job_id, result.route)
+        job_store.finish(
+            job_id, result.route, result.other_queue_games
+        )
     except Exception:
         _LOG.exception("could not finish lookup job %s", job_id)
         _safe_fail(job_store, job_id, ERROR_INTERNAL)

@@ -136,6 +136,26 @@ def test_default_and_full_history_caps():
         assert client.counts == expected
 
 
+def test_rankless_other_queue_games_are_reported_without_history_pages():
+    class OtherQueueClient(HistoryClient):
+        def get(self, *, region, method, url):
+            if method == "match-v5.getMatchIdsByPUUID":
+                self.calls.append((region, method, url))
+                return [] if "queue=420" in url else ["aram-1"]
+            return super().get(region=region, method=method, url=url)
+
+    clock = FakeClock()
+    client = OtherQueueClient([])
+
+    result = collect_history(
+        client, InMemoryRouteCache(clock), InMemoryViewerMatchStore(),
+        "p-viewer", "EUW",
+    )
+
+    assert result == CollectResult(None, 0, 0, 0, True)
+    assert [call for call in client.calls if "start=" in call[2]] == []
+
+
 def test_missing_route_short_circuits_before_history_pages():
     clock = FakeClock()
     client = HistoryClient([])

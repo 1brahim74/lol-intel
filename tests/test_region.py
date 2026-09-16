@@ -17,10 +17,13 @@ from lol_intel.riot.rate_limiter import (
     RateLimitWindow,
 )
 from lol_intel.viewer.region import (
+    NO_RANKED_TTL_SECONDS,
     ROUTE_CACHE_TTL_SECONDS,
     ROUTES,
     InMemoryRouteCache,
+    RouteResolution,
     resolve_route,
+    resolve_route_detail,
 )
 
 
@@ -31,11 +34,14 @@ class RouteTransport:
         self,
         scripts: dict[str, list[object]] | None = None,
         summary_scripts: dict[str, list[object]] | None = None,
+        any_queue_scripts: dict[str, list[object]] | None = None,
     ) -> None:
         self.scripts = scripts or {}
         self.summary_scripts = summary_scripts or {}
+        self.any_queue_scripts = any_queue_scripts or {}
         self.calls: list[str] = []
         self.probe_calls: list[str] = []
+        self.any_queue_calls: list[str] = []
         self.summary_calls: list[str] = []
         self.urls: list[str] = []
 
@@ -48,7 +54,10 @@ class RouteTransport:
         self.calls.append(route)
         self.urls.append(url)
 
-        if "queue=420" in url:
+        if "?count=1" in url:
+            self.any_queue_calls.append(url)
+            script = self.any_queue_scripts.get(route, [])
+        elif "queue=420" in url:
             self.probe_calls.append(url)
             script = self.scripts.get(route, [])
         else:
@@ -223,7 +232,10 @@ class TestRouteResolution:
         cache = InMemoryRouteCache(clock)
 
         assert resolve(client, cache, "not-a-region") is None
-        assert transport.calls == ["americas", "asia", "europe", "sea"]
+        assert transport.calls == [
+            "americas", "asia", "europe", "sea",
+            "americas", "asia", "europe", "sea",
+        ]
 
     def test_no_route_with_games_returns_none_and_does_not_cache(self):
         clock = FakeClock()
@@ -232,7 +244,61 @@ class TestRouteResolution:
         cache = InMemoryRouteCache(clock)
 
         assert resolve(client, cache) is None
-        assert transport.calls == ["americas", "asia", "europe", "sea"]
+        assert transport.calls == [
+            "americas", "asia", "europe", "sea",
+            "americas", "asia", "europe", "sea",
+        ]
+        assert cache.get("puuid-1") == "-empty"
+
+    def test_rankless_account_with_other_queue_games_is_cached_as_detail(self):
+        clock = FakeClock()
+        transport = RouteTransport(
+            any_queue_scripts={"sea": [["aram-match"]]},
+        )
+        client = make_client(transport, clock)
+        cache = InMemoryRouteCache(clock)
+
+        assert resolve_route_detail(client, cache, "puuid-1", "EUW") == RouteResolution(
+            None, True
+        )
+        assert all("queue=" not in url for url in transport.any_queue_calls)
+        assert cache.get("puuid-1") == "-other"
+        calls = transport.call_count
+        assert resolve_route_detail(client, cache, "puuid-1", "EUW").other_queue_games
+        assert transport.call_count == calls
+
+    def test_rankless_account_with_no_games_is_cached_as_empty(self):
+        clock = FakeClock()
+        transport = RouteTransport()
+        client = make_client(transport, clock)
+        cache = InMemoryRouteCache(clock)
+
+        assert resolve_route_detail(client, cache, "puuid-1", "EUW").route is None
+        assert cache.get("puuid-1") == "-empty"
+        calls = transport.call_count
+        assert resolve_route_detail(client, cache, "puuid-1", "EUW").other_queue_games is False
+        assert transport.call_count == calls
+
+    def test_rankless_sentinel_expires_after_the_short_ttl(self):
+        clock = FakeClock()
+        transport = RouteTransport()
+        client = make_client(transport, clock)
+        cache = InMemoryRouteCache(clock)
+
+        resolve_route_detail(client, cache, "puuid-1", "EUW")
+        clock.advance(NO_RANKED_TTL_SECONDS + 1)
+        resolve_route_detail(client, cache, "puuid-1", "EUW")
+
+        assert transport.call_count == 16
+
+    def test_non_list_any_queue_body_is_anomaly_and_is_not_cached(self):
+        clock = FakeClock()
+        transport = RouteTransport(any_queue_scripts={"americas": [{"matches": []}]})
+        client = make_client(transport, clock)
+        cache = InMemoryRouteCache(clock)
+
+        with pytest.raises(RiotUnavailable, match=r"americas.*dict"):
+            resolve_route_detail(client, cache, "puuid-1", "unknown")
         assert cache.get("puuid-1") is None
 
     def test_none_body_is_anomaly_and_stops_without_caching(self):
@@ -348,7 +414,12 @@ class TestRouteResolution:
         cache = InMemoryRouteCache(clock)
 
         assert resolve(client, cache, "EUW") is None
-        assert len(transport.calls) == len(set(transport.calls)) == 4
+        assert transport.calls == [
+            "europe", "americas", "asia", "sea",
+            "europe", "americas", "asia", "sea",
+        ]
+        assert resolve(client, cache, "EUW") is None
+        assert len(transport.calls) == 8
         assert transport.calls[0] == "europe"
 
     def test_probe_url_uses_the_ranked_queue_query(self):
