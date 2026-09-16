@@ -167,6 +167,14 @@ ids from the currently served patch, ordered by their game count in that exact
 role and skill band. The Counter Finder uses it to keep shortcut buttons in
 sync with the selected lane and elo; popularity is not a matchup recommendation.
 
+It also returns `pair_ready_champion_ids`: the enemy champion ids on the served patch and role for
+which at least one candidate's pair clears the floor in all three bands. Pair readiness does not
+depend on the viewer band, so this list is per role. It is routinely EMPTY early in a patch — a
+pair needs 150 games per band on one patch in one region, which the most-played matchup reaches
+only late — and it exists so the page can point at matchups that have pair data instead of leaving
+a viewer to discover by trial that most are withheld. Full shape:
+`{patch, role, band, champion_ids, pair_ready_champion_ids}`.
+
 `GET /api/v1/counters/{enemy_champion_id}?role=TOP&band=MID`
 
 `role` is required and is exactly `TOP` or `MIDDLE`. `band` is required and is exactly `LOW`,
@@ -211,6 +219,7 @@ FastAPI's default 422 body.
         "n_min_band": 1050,
         "reliable": true
       },
+      "matchup_sample": {"low": 1200, "mid": 1100, "high": 1050},
       "trap_badge": true
     }
   ],
@@ -234,6 +243,12 @@ icons remain a frontend Data Dragon concern. The response rules are:
   the **lower 95% bound of High minus Low is still above `0.03`**: `gap - sqrt(ci95_high² +
   ci95_low²) > 0.03`. A 5-point gap measured to ±3 points does not clear that bar — its interval
   reaches below the threshold — so the point estimate alone is never enough.
+- `matchup_sample` carries the pair's raw per-band game counts (`low`, `mid`, `high`) on the same
+  basis as `baseline_source`, and is present whenever the pair has at least one game — **including
+  when `matchup` is `null`**, which is the point: a viewer can see that a pair is 52 games short of
+  the floor rather than being told only that it is withheld. It is **counts only, never win rates**.
+  Showing a win rate from 98 games is exactly the noise the floor exists to suppress, while showing
+  the count is a fact that explains the absence. `null` only when the pair has no games at all.
 - `baseline_source` names the basis on screen: `MAJOR` means the pooled EUW + KR baseline, while
   `EUW` is the fallback for an explicit non-poolable verdict or a missing verdict.
   `region_sensitive` is true only when practical equivalence was not established. That can mean a
