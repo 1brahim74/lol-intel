@@ -91,7 +91,7 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
         <span className="font-medium text-foreground">Order.</span> Candidates
         with pair data come first, ordered by their matchup win rate in the
         selected rank band, highest first. Candidates without pair data follow,
-        ordered by champion-level gap.
+        ordered by their champion-wide win rate in that same band.
       </p>
 
       <p>

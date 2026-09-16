@@ -105,9 +105,11 @@ def test_thin_pair_is_present_as_null_and_counted_as_suppressed():
         [champion(1, 0.40, 0.50, 0.60), champion(2, 0.45, 0.50, 0.55)],
         [matchup(1, 0.40, 0.50, 0.60, n=149)],
     )
-    assert [row["champion_id"] for row in response["counters"]] == [1, 2]
-    assert response["counters"][0]["matchup"] is None
-    assert response["counters"][0]["trap_badge"] is False
+    # The thin pair is withheld, so both rows use the selected LOW champion
+    # rate and the 45% candidate correctly comes before the 40% candidate.
+    assert [row["champion_id"] for row in response["counters"]] == [2, 1]
+    assert response["counters"][1]["matchup"] is None
+    assert response["counters"][1]["trap_badge"] is False
     assert response["suppressed_matchups"] == 2
 
 
@@ -292,6 +294,18 @@ def test_pair_rows_rank_ahead_of_champions_with_no_pair_data():
     response = build(rows, [matchup(2, 0.35, 0.40, 0.45)])
     assert [row["champion_id"] for row in response["counters"]] == [2, 1]
     assert response["suppressed_matchups"] == 1
+
+
+def test_rows_without_pair_data_sort_by_the_selected_band_win_rate():
+    rows = [
+        champion(1, 0.51, 0.40, 0.60),
+        champion(2, 0.57, 0.45, 0.50),
+        champion(3, 0.53, 0.62, 0.55),
+    ]
+    low = build(rows, [], viewer_band="LOW")
+    mid = build(rows, [], viewer_band="MID")
+    assert [row["champion_id"] for row in low["counters"]] == [2, 3, 1]
+    assert [row["champion_id"] for row in mid["counters"]] == [3, 2, 1]
 
 
 def test_agreement_rounding_is_half_up_and_empty_is_null():

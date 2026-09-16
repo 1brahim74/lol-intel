@@ -251,8 +251,9 @@ icons remain a frontend Data Dragon concern. The response rules are:
   contract, and no `Cache-Control` header is promised.
 - Candidates with matchup data come first, ordered by the selected viewer band's matchup win rate
   descending, then champion-level gap descending, then champion id ascending. Candidates without
-  matchup data follow, ordered by champion-level gap descending, then champion id ascending. LOW
-  remains in the response as the gap baseline.
+  matchup data follow, ordered by their champion-wide selected-band win rate descending, then
+  champion-level gap descending, then champion id ascending. LOW remains in the response as the
+  gap baseline.
 - The patch label belongs beside the sample sizes. All numbers are from one selected patch; no
   aggregate crosses patches.
 
