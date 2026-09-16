@@ -294,9 +294,9 @@ def _pass_rate(counts: AgreementCounts) -> float | None:
     """Section 5.3's published pass rate, or null when nobody sat the test.
 
     `null` and `0.0` are different answers: the first says the corpus has no
-    comparable champions yet, the second says every champion it could compare
-    disagrees between EUW and KR. Publishing 0.0 for the empty case would report
-    the crawl's progress as if it were the regions' disagreement.
+    comparable champions yet, the second says no champion it could compare
+    established practical equivalence between EUW and KR. Publishing 0.0 for the
+    empty case would report the crawl's progress as if it were a regional finding.
     """
     if counts.compared <= 0:
         return None

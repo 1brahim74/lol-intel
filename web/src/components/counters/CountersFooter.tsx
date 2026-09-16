@@ -61,8 +61,9 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
         <InfoTooltip label="What the agreement test is">
           {EUW_KR_NOTE} The two regions are compared band by band, and their
           games are pooled only when the whole 95% interval on the difference
-          sits inside a 5 percentage-point margin. Where the difference is
-          larger than that the champion is served from EUW only and flagged.
+          sits inside a 5 percentage-point margin. Otherwise practical
+          equivalence was not established, so the champion is served from EUW
+          only and flagged.
         </InfoTooltip>
       </p>
 
@@ -70,7 +71,7 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
         <span className="font-medium text-foreground">Basis of each row.</span>{" "}
         {pooled} pooled EUW + KR
         {euwOnly > 0
-          ? `, ${euwOnly} served from EUW only — ${regionSensitive} because the regions measurably disagree, ${noVerdict} because there was no verdict at all`
+          ? `, ${euwOnly} served from EUW only — ${regionSensitive} without established practical equivalence, ${noVerdict} because there was no verdict at all`
           : ""}
         . A champion with no verdict is not presented as a regional finding.
       </p>

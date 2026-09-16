@@ -26,7 +26,7 @@ from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
 from lol_intel.api.deps import ApiDeps, StoreSession
-from lol_intel.counters.cache import BoundedResponseCache
+from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
 from lol_intel.counters.models import (
     BANDS,
     ROLES,
@@ -41,6 +41,8 @@ _JOB_NOT_FOUND = "Job not found."
 _PLAYER_NOT_FOUND = "No completed lookup exists for that player."
 _RIOT_UNAVAILABLE = "Riot is temporarily unavailable. Please try again shortly."
 _INTERNAL_ERROR = "Internal server error."
+_COUNTERS_BUSY = "Counter requests are temporarily limited. Please try again shortly."
+_COUNTERS_UNAVAILABLE = "Counter data is temporarily unavailable. Please try again shortly."
 
 
 class ApiError(Exception):
@@ -77,7 +79,10 @@ def _job_body(job: Any) -> dict[str, Any]:
 
 
 def create_app(
-    deps: ApiDeps, *, counters_cache: BoundedResponseCache | None = None
+    deps: ApiDeps,
+    *,
+    counters_cache: BoundedResponseCache | None = None,
+    counters_limiter: TokenBucket | None = None,
 ) -> FastAPI:
     """Build an API from injected clients, caches, stores, and clock.
 
@@ -90,6 +95,11 @@ def create_app(
         counters_cache
         if counters_cache is not None
         else BoundedResponseCache(clock=deps.clock)
+    )
+    request_limiter = (
+        counters_limiter
+        if counters_limiter is not None
+        else TokenBucket(clock=deps.clock, capacity=30, refill_per_second=2.0)
     )
 
     @asynccontextmanager
@@ -230,18 +240,39 @@ def create_app(
         if cached is not None:
             return cached
 
-        with deps.stores() as session:
-            if session.counter_store is None:
-                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
-            # The store reads through this session's connection, so the response
-            # has to be assembled before the context closes.
-            body = build_counters_response(
-                session.counter_store,
-                role=role,
-                band=band,
-                enemy_champion_id=enemy_champion_id,
-            )
-        response_cache.set(cache_key, body)
+        # A miss has one producer. Other simultaneous requests for the same
+        # page wait for its response instead of repeating the read chain.
+        producer, event = response_cache.reserve(cache_key)
+        if not producer:
+            if event.wait(timeout=5.0):
+                cached = response_cache.get(cache_key)
+                if cached is not None:
+                    return cached
+            raise ApiError(503, "counters_unavailable", _COUNTERS_UNAVAILABLE)
+
+        # A caller can cycle arbitrary champion ids to evade a response cache.
+        # This fixed, process-wide budget bounds cold database work without
+        # trusting a spoofable forwarded-client header.
+        if not request_limiter.allow():
+            response_cache.abandon(cache_key)
+            raise ApiError(429, "rate_limited", _COUNTERS_BUSY)
+
+        try:
+            with deps.stores() as session:
+                if session.counter_store is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                # The store reads through this session's connection, so the response
+                # has to be assembled before the context closes.
+                body = build_counters_response(
+                    session.counter_store,
+                    role=role,
+                    band=band,
+                    enemy_champion_id=enemy_champion_id,
+                )
+        except Exception:
+            response_cache.abandon(cache_key)
+            raise
+        response_cache.fulfill(cache_key, body)
         return body
 
     return app

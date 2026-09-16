@@ -35,9 +35,10 @@ function BaselineBadge({
       <>
         <Badge variant="destructive">Region-sensitive</Badge>
         <InfoTooltip label="What region-sensitive means">
-          EUW and KR differ by more than the 5 percentage-point practical margin
-          in at least one band, so this champion is served from EUW only.
-          Pooling them would hide a regional difference players would notice.
+          Practical equivalence was not established in at least one band, so
+          this champion is served from EUW only. The regional difference may be
+          over the 5 percentage-point margin or the available interval may be
+          too wide to establish pooling safely.
         </InfoTooltip>
       </>
     );

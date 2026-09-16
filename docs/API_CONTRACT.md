@@ -231,7 +231,8 @@ icons remain a frontend Data Dragon concern. The response rules are:
   reaches below the threshold — so the point estimate alone is never enough.
 - `baseline_source` names the basis on screen: `MAJOR` means the pooled EUW + KR baseline, while
   `EUW` is the fallback for an explicit non-poolable verdict or a missing verdict.
-  `region_sensitive` is true only for the explicit non-poolable verdict. An untested champion is
+  `region_sensitive` is true only when practical equivalence was not established. That can mean a
+  difference over the margin or an interval too wide to establish pooling; an untested champion is
   not presented as a regional finding.
 - Pooling is a **practical equivalence test**, not a significance test. For each champion and band
   the whole 95% interval on the difference must sit inside a **5 percentage-point margin**:
@@ -243,9 +244,10 @@ icons remain a frontend Data Dragon concern. The response rules are:
   the corpus threshold** (25,000 corpus matches in every band, EUW + KR pooled). A patch cannot be
   served on its status alone.
 - The endpoint is protected by a **bounded, TTL-limited server-side response cache**, keyed by
-  role, band and enemy champion id (256 entries and a 30-second TTL by default). Two identical
-  requests inside the TTL return the same body without another database read; after a patch
-  rollover the previous body can be served for at most one TTL. There is no client caching
+  role, band and enemy champion id (256 entries and a 30-second TTL by default), plus a global
+  120-request-per-minute budget with a 30-request burst. Two identical requests inside the TTL
+  return the same body without another database read; cycling arbitrary IDs cannot create
+  unbounded cold reads. After a patch rollover the previous body can be served for at most one TTL. There is no client caching
   contract, and no `Cache-Control` header is promised.
 - Candidates with matchup data come first, ordered by matchup LOW-band win rate descending, then
   champion-level gap descending, then champion id ascending. Candidates without matchup data follow,

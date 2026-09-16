@@ -78,7 +78,9 @@ sample can hide a real one. Requiring the whole 95% interval on the difference t
 interchangeable in practice? 5 pp is the conservative default; no other contract names a margin.
 
 A champion is **poolable** only if it agrees in **all three bands** — the same all-or-nothing
-rule used for the monotonicity check. Otherwise it is served per-region and flagged.
+rule used for the monotonicity check. Otherwise practical equivalence was not established, so it
+is served per-region and flagged; this can mean a larger difference or an interval too wide to
+establish pooling safely.
 
 The comparison is deliberately and **only EUW vs KR**. A third corpus platform is additive to
 collection, but excluded from this test before the regions are counted, so widening the corpus can
@@ -88,11 +90,10 @@ separate agreement policy explicitly includes it.
 | Outcome | Served as | Shown as |
 |---|---|---|
 | Agrees in all 3 bands | Pooled `MAJOR` baseline — bigger `n`, tighter CI | "EUW + KR combined" |
-| Disagrees in any band | `euw1` baseline only | **"Region-sensitive"** flag |
+| Practical equivalence not established in any band | `euw1` baseline only | **"Region-sensitive"** flag |
 
-**A champion that fails the test is a finding, not a defect.** "This champion performs
-measurably differently in KR than in EUW" is genuinely interesting content that no aggregate
-site surfaces — so the failure case ships as a feature, not as an apology.
+**A champion that does not establish pooling is a finding, not a defect.** It needs an EUW-only
+baseline because the data did not establish that the two regions can be pooled safely.
 
 **Report the headline number.** The share of champions passing the agreement test is the
 empirical verdict on the premise above, and it belongs on the site and in the README once

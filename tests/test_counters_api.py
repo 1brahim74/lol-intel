@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from lol_intel.api.app import create_app
 from lol_intel.api.deps import ApiDeps, StoreSession, in_memory_store_provider
-from lol_intel.counters.cache import BoundedResponseCache
+from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
 from lol_intel.counters.models import AgreementCounts, BandRow, ChampionRow, MatchupRow, SourceBands
 from lol_intel.riot.clock import FakeClock
 from lol_intel.viewer.account import InMemoryPuuidCache
@@ -59,7 +59,7 @@ class CountingCounterStore(FakeCounterStore):
         return super().champion_rows(patch, role)
 
 
-def make_client(counter_store, *, counters_cache=None):
+def make_client(counter_store, *, counters_cache=None, counters_limiter=None):
     clock = FakeClock(1_700_000_000)
     stores = in_memory_store_provider(clock, counter_store=counter_store)
     app = create_app(ApiDeps(
@@ -70,7 +70,7 @@ def make_client(counter_store, *, counters_cache=None):
         runner=InlineJobRunner(),
         clock=clock,
         cors_origins=("http://localhost:3000",),
-    ), counters_cache=counters_cache)
+    ), counters_cache=counters_cache, counters_limiter=counters_limiter)
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -169,5 +169,21 @@ def test_an_expired_entry_is_read_from_the_store_again():
 
         clock.advance(30.0)
         http.get("/api/v1/counters/58?role=TOP&band=MID")
+    assert store.champion_reads == 2
+
+
+def test_counter_requests_are_limited_before_distinct_ids_hit_the_store():
+    clock = FakeClock(1_700_000_000)
+    limiter = TokenBucket(clock=clock, capacity=2, refill_per_second=1.0)
+    store = CountingCounterStore(
+        champions=[ChampionRow(1, True, bands(0.40, 0.50, 0.60))], matchups=[]
+    )
+    with make_client(store, counters_limiter=limiter) as http:
+        first = http.get("/api/v1/counters/1?role=TOP&band=MID")
+        second = http.get("/api/v1/counters/2?role=TOP&band=MID")
+        limited = http.get("/api/v1/counters/3?role=TOP&band=MID")
+    assert first.status_code == second.status_code == 200
+    assert limited.status_code == 429
+    assert limited.json()["error"] == "rate_limited"
     assert store.champion_reads == 2
 

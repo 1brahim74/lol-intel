@@ -105,12 +105,24 @@ class TestCountersCacheBounds:
         assert s.counters_cache_max_entries == 256
 
     def test_values_are_read_from_the_environment_aliases(self):
-        s = make(COUNTERS_CACHE_TTL_SECONDS="5", COUNTERS_CACHE_MAX_ENTRIES="10")
+        s = make(
+            COUNTERS_CACHE_TTL_SECONDS="5",
+            COUNTERS_CACHE_MAX_ENTRIES="10",
+            COUNTERS_REQUESTS_PER_MINUTE="50",
+            COUNTERS_REQUEST_BURST="6",
+        )
         assert s.counters_cache_ttl_seconds == 5.0
         assert s.counters_cache_max_entries == 10
+        assert s.counters_requests_per_minute == 50
+        assert s.counters_request_burst == 6
 
     @pytest.mark.parametrize("bad", ["0", "-1"])
     def test_a_ttl_that_never_hits_is_rejected(self, bad):
+        with pytest.raises(ValueError):
+            make(COUNTERS_CACHE_TTL_SECONDS=bad)
+
+    @pytest.mark.parametrize("bad", ["nan", "inf"])
+    def test_a_non_finite_ttl_is_rejected(self, bad):
         with pytest.raises(ValueError):
             make(COUNTERS_CACHE_TTL_SECONDS=bad)
 
@@ -118,3 +130,8 @@ class TestCountersCacheBounds:
     def test_a_zero_entry_cache_is_rejected(self, bad):
         with pytest.raises(ValueError):
             make(COUNTERS_CACHE_MAX_ENTRIES=bad)
+
+    @pytest.mark.parametrize("field", ["COUNTERS_REQUESTS_PER_MINUTE", "COUNTERS_REQUEST_BURST"])
+    def test_a_zero_counter_request_limit_is_rejected(self, field):
+        with pytest.raises(ValueError):
+            make(**{field: "0"})

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import lru_cache
+from math import isfinite
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -85,6 +86,10 @@ class Settings(BaseSettings):
     counters_cache_max_entries: int = Field(
         256, alias="COUNTERS_CACHE_MAX_ENTRIES"
     )
+    counters_requests_per_minute: int = Field(
+        120, alias="COUNTERS_REQUESTS_PER_MINUTE"
+    )
+    counters_request_burst: int = Field(30, alias="COUNTERS_REQUEST_BURST")
 
     log_level: str = Field("INFO", alias="LOG_LEVEL")
 
@@ -102,7 +107,7 @@ class Settings(BaseSettings):
     @field_validator("counters_cache_ttl_seconds")
     @classmethod
     def _positive_cache_ttl(cls, v: float) -> float:
-        if v <= 0:
+        if not isfinite(v) or v <= 0:
             raise ValueError("COUNTERS_CACHE_TTL_SECONDS must be greater than zero")
         return v
 
@@ -111,6 +116,13 @@ class Settings(BaseSettings):
     def _positive_cache_entries(cls, v: int) -> int:
         if v < 1:
             raise ValueError("COUNTERS_CACHE_MAX_ENTRIES must be at least 1")
+        return v
+
+    @field_validator("counters_requests_per_minute", "counters_request_burst")
+    @classmethod
+    def _positive_counter_request_limit(cls, v: int) -> int:
+        if v < 1:
+            raise ValueError("counter request limits must be at least 1")
         return v
 
     @property

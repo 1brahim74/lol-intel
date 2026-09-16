@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from lol_intel.counters.cache import BoundedResponseCache
+from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
 from lol_intel.riot.clock import FakeClock
 
 
@@ -80,3 +80,46 @@ def test_a_cache_with_no_room_is_rejected(max_entries):
 def test_a_cache_that_never_hits_is_rejected(ttl_seconds):
     with pytest.raises(ValueError, match="ttl_seconds"):
         BoundedResponseCache(clock=FakeClock(), ttl_seconds=ttl_seconds)
+
+
+@pytest.mark.parametrize("ttl_seconds", [float("nan"), float("inf")])
+def test_a_non_finite_cache_ttl_is_rejected(ttl_seconds):
+    with pytest.raises(ValueError, match="ttl_seconds"):
+        BoundedResponseCache(clock=FakeClock(), ttl_seconds=ttl_seconds)
+
+
+def test_token_bucket_has_a_burst_ceiling_and_refills_with_the_clock():
+    clock = FakeClock(1_700_000_000)
+    bucket = TokenBucket(clock=clock, capacity=2, refill_per_second=0.5)
+    assert bucket.allow() is True
+    assert bucket.allow() is True
+    assert bucket.allow() is False
+    clock.advance(2.0)
+    assert bucket.allow() is True
+    assert bucket.allow() is False
+
+
+def test_a_cold_key_has_one_producer_and_releases_its_waiters_with_the_body():
+    cache, _ = make()
+    producer, event = cache.reserve(("TOP", "LOW", 58))
+    follower, same_event = cache.reserve(("TOP", "LOW", 58))
+    assert producer is True
+    assert follower is False
+    assert same_event is event
+    cache.fulfill(("TOP", "LOW", 58), {"patch": "16.17"})
+    assert event.is_set()
+    assert cache.get(("TOP", "LOW", 58)) == {"patch": "16.17"}
+
+
+def test_a_failed_producer_releases_its_waiters_without_caching_a_body():
+    cache, _ = make()
+    _, event = cache.reserve(("TOP", "LOW", 58))
+    cache.abandon(("TOP", "LOW", 58))
+    assert event.is_set()
+    assert cache.get(("TOP", "LOW", 58)) is None
+
+
+@pytest.mark.parametrize("refill", [0.0, -1.0, float("nan"), float("inf")])
+def test_token_bucket_rejects_a_non_positive_or_non_finite_refill(refill):
+    with pytest.raises(ValueError):
+        TokenBucket(clock=FakeClock(), capacity=1, refill_per_second=refill)

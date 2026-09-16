@@ -22,6 +22,7 @@ entry, which is unambiguous because no caller stores `None`.
 
 from __future__ import annotations
 
+import math
 import threading
 from collections import OrderedDict
 from typing import Any, Hashable
@@ -53,13 +54,14 @@ class BoundedResponseCache:
     ) -> None:
         if max_entries < 1:
             raise ValueError("max_entries must be at least 1")
-        if ttl_seconds <= 0:
+        if not math.isfinite(ttl_seconds) or ttl_seconds <= 0:
             raise ValueError("ttl_seconds must be greater than zero")
         self._clock = clock
         self._max_entries = int(max_entries)
         self._ttl_seconds = float(ttl_seconds)
         self._lock = threading.Lock()
         self._entries: OrderedDict[Hashable, tuple[float, Any]] = OrderedDict()
+        self._inflight: dict[Hashable, threading.Event] = {}
 
     @property
     def max_entries(self) -> int:
@@ -95,5 +97,71 @@ class BoundedResponseCache:
             while len(self._entries) > self._max_entries:
                 self._entries.popitem(last=False)
 
+    def reserve(self, key: Hashable) -> tuple[bool, threading.Event]:
+        """Claim a cold key, or return its existing producer's completion event.
+
+        Only the request that creates an event may read from Postgres. Requests
+        reaching the same cold key wait for its finished body instead, avoiding
+        a thundering herd after expiry or a popular page first loads.
+        """
+        with self._lock:
+            event = self._inflight.get(key)
+            if event is not None:
+                return False, event
+            event = threading.Event()
+            self._inflight[key] = event
+            return True, event
+
+    def fulfill(self, key: Hashable, value: Any) -> None:
+        """Cache a producer's body and release every waiter for this key."""
+        with self._lock:
+            self._entries[key] = (self._clock.now(), value)
+            self._entries.move_to_end(key)
+            while len(self._entries) > self._max_entries:
+                self._entries.popitem(last=False)
+            event = self._inflight.pop(key, None)
+            if event is not None:
+                event.set()
+
+    def abandon(self, key: Hashable) -> None:
+        """Release waiters when the producer cannot build a response."""
+        with self._lock:
+            event = self._inflight.pop(key, None)
+            if event is not None:
+                event.set()
+
     def __len__(self) -> int:
         return len(self._entries)
+
+
+class TokenBucket:
+    """A thread-safe, bounded global request budget for an expensive endpoint."""
+
+    def __init__(
+        self, *, clock: Clock, capacity: int, refill_per_second: float
+    ) -> None:
+        if capacity < 1:
+            raise ValueError("capacity must be at least 1")
+        if not math.isfinite(refill_per_second) or refill_per_second <= 0:
+            raise ValueError("refill_per_second must be finite and greater than zero")
+        self._clock = clock
+        self._capacity = int(capacity)
+        self._refill_per_second = float(refill_per_second)
+        self._tokens = float(capacity)
+        self._updated_at = clock.now()
+        self._lock = threading.Lock()
+
+    def allow(self) -> bool:
+        """Spend one request token, returning false only when the budget is empty."""
+        with self._lock:
+            now = self._clock.now()
+            elapsed = max(0.0, now - self._updated_at)
+            self._tokens = min(
+                float(self._capacity),
+                self._tokens + elapsed * self._refill_per_second,
+            )
+            self._updated_at = now
+            if self._tokens < 1.0:
+                return False
+            self._tokens -= 1.0
+            return True

@@ -167,13 +167,13 @@ class ChampionRow:
     """One candidate champion's champion-level record, on its served basis.
 
     `poolable` is the section 5.3 verdict for this (patch, role, champion):
-    True when EUW and KR agree in all three bands, False when they measurably
-    disagree, and None when there was no verdict at all -- neither region
+    True when EUW and KR agree in all three bands, False when practical
+    equivalence was not established, and None when there was no verdict at all -- neither region
     cleared the floor, or one of the three bands had only one region in it.
 
     False and None are deliberately distinct values that lead to different
-    presentation. False is a finding ("this champion performs measurably
-    differently in KR than in EUW") and is flagged region-sensitive. None is an
+    presentation. False is a finding ("this champion could not be safely pooled
+    across KR and EUW") and is flagged region-sensitive. None is an
     absence of evidence, falls back to EUW like the failures do, and carries no
     flag -- claiming "region-sensitive" from a missing verdict, or treating an
     untested champion as poolable, are both wrong in the same direction: they
