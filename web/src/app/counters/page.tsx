@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { ChampionIcon } from "@/components/ChampionIcon";
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { SiteNav } from "@/components/SiteNav";
 import { ChampionPicker } from "@/components/counters/ChampionPicker";
@@ -90,6 +91,12 @@ function ShortcutButton({
       title={`Champion id ${championId}`}
       onClick={() => onSelect(championId)}
     >
+      <ChampionIcon
+        championId={championId}
+        champions={names}
+        size={18}
+        className="mr-1.5"
+      />
       {label ? `${label} · ` : ""}
       {championName(names, championId)}
     </Button>
@@ -396,13 +403,22 @@ export default function CountersPage() {
           <div className="space-y-1">
             <h2
               id="counter-results-heading"
-              className="text-lg font-semibold tracking-tight"
+              className="flex items-center gap-2 text-lg font-semibold tracking-tight"
             >
-              {data.patch === null
-                ? `Nothing to serve against ${enemyName} yet`
-                : data.counters.length === 0
-                  ? `No candidate cleared the floor against ${enemyName}`
-                  : `${data.counters.length} candidate${data.counters.length === 1 ? "" : "s"} against ${enemyName}`}
+              {enemyChampionId === null ? null : (
+                <ChampionIcon
+                  championId={enemyChampionId}
+                  champions={names}
+                  size={28}
+                />
+              )}
+              <span>
+                {data.patch === null
+                  ? `Nothing to serve against ${enemyName} yet`
+                  : data.counters.length === 0
+                    ? `No candidate cleared the floor against ${enemyName}`
+                    : `${data.counters.length} candidate${data.counters.length === 1 ? "" : "s"} against ${enemyName}`}
+              </span>
             </h2>
             <p className="text-sm text-muted-foreground">
               {roleLabel(data.role)} · patch {data.patch ?? "none"} · emphasis{" "}
@@ -453,7 +469,8 @@ export default function CountersPage() {
 
       <footer className="mt-auto border-t pt-4 text-xs text-muted-foreground">
         Laning Lab is an independent project and is not endorsed by or affiliated
-        with Riot Games. Champion names come from Riot&apos;s public Data Dragon.
+        with Riot Games. Champion names and portraits come from Riot&apos;s public
+        Data Dragon.
         Counter figures come from ranked games only.
       </footer>
     </main>

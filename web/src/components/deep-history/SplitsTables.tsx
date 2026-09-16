@@ -1,3 +1,4 @@
+import { ChampionIcon } from "@/components/ChampionIcon";
 import { InfoTooltip } from "@/components/InfoTooltip";
 import {
   Card,
@@ -53,7 +54,13 @@ export function ChampionTable({
             {buckets.map((bucket) => (
               <TableRow key={bucket.champion_id}>
                 <TableCell className="font-medium">
-                  {championName(championNames, bucket.champion_id)}
+                  <span className="flex items-center gap-2">
+                    <ChampionIcon
+                      championId={bucket.champion_id}
+                      champions={championNames}
+                    />
+                    {championName(championNames, bucket.champion_id)}
+                  </span>
                 </TableCell>
                 <SampleSizeCell games={bucket.games} wins={bucket.wins} />
                 <TableCell className="text-right">

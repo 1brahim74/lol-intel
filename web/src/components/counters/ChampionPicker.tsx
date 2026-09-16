@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "cn";
 
 import { Input } from "@/components/ui/input";
+import { ChampionIcon } from "@/components/ChampionIcon";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 
 const LISTBOX_ID = "enemy-champion-listbox";
@@ -169,7 +170,14 @@ export function ChampionPicker({
                       championId === value ? "font-medium" : undefined
                     )}
                   >
-                    <span>{championName(names, championId)}</span>
+                    <span className="flex items-center gap-2">
+                      <ChampionIcon
+                        championId={championId}
+                        champions={names}
+                        size={20}
+                      />
+                      {championName(names, championId)}
+                    </span>
                     <span className="text-xs text-muted-foreground">
                       {championId}
                     </span>

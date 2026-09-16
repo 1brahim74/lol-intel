@@ -13,6 +13,7 @@ import type {
   CounterRole,
   GapProfile,
 } from "@/lib/api";
+import { ChampionIcon } from "@/components/ChampionIcon";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import {
   formatCi95,
@@ -152,7 +153,14 @@ export function CounterCard({
     <Card>
       <CardHeader className="gap-2">
         <CardTitle className="flex flex-wrap items-center gap-2">
-          <span>{name}</span>
+          <span className="flex items-center gap-2">
+            <ChampionIcon
+              championId={candidate.champion_id}
+              champions={names}
+              size={28}
+            />
+            {name}
+          </span>
           <BaselineBadge
             source={candidate.baseline_source}
             regionSensitive={candidate.region_sensitive}
