@@ -42,6 +42,9 @@ MATERIALIZED_VIEWS: Sequence[str] = (
     # Counts only, and nothing reads it but the response builder, so unlike the
     # two above its position in this order is free.
     "agg_matchup_sample",
+    "agg_counter_window_champion_band",
+    "agg_counter_window_matchup_band",
+    "agg_counter_window_matchup_sample",
 )
 
 SQL_TRY_LOCK = "SELECT pg_try_advisory_lock(%s)"

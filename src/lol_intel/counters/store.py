@@ -55,7 +55,7 @@ CORPUS_REGIONS: tuple[str, ...] = ("euw1", "kr")
 # serve a patch several minor versions stale.
 SQL_SERVING_PATCH = """
 SELECT patch
-FROM agg_serving_patch
+FROM agg_counter_window_serving_patch
 """
 
 SQL_LAST_REFRESH_AT = """
@@ -71,7 +71,7 @@ SQL_AGREEMENT_COUNTS = """
 SELECT
     count(*)::int AS compared_champions,
     count(*) FILTER (WHERE poolable)::int AS poolable_champions
-FROM agg_region_agreement
+FROM agg_counter_window_region_agreement
 WHERE patch = %s AND role = %s
 """
 
@@ -79,7 +79,7 @@ WHERE patch = %s AND role = %s
 # stable result set only -- ranking is the policy layer's job.
 SQL_CHAMPION_ROWS = """
 SELECT champion_id, source, poolable, band::text, n, winrate, ci95
-FROM agg_champion_served
+FROM agg_counter_window_champion_served
 WHERE patch = %s AND role = %s
 ORDER BY champion_id, band
 """
@@ -89,7 +89,7 @@ ORDER BY champion_id, band
 # count, so this is the exact lane-and-elo question the shortcut labels make.
 SQL_POPULAR_CHAMPION_IDS = """
 SELECT champion_id
-FROM agg_champion_served
+FROM agg_counter_window_champion_served
 WHERE patch = %s AND role = %s AND band = %s
 ORDER BY n DESC, champion_id ASC
 LIMIT %s
@@ -104,7 +104,7 @@ LIMIT %s
 # serve this lookup.
 SQL_MATCHUP_ROWS = """
 SELECT champion_id, source, poolable, band::text, n, winrate, ci95
-FROM agg_matchup_served
+FROM agg_counter_window_matchup_served
 WHERE patch = %s AND role = %s AND opponent_id = %s
 ORDER BY champion_id, band
 """
@@ -117,7 +117,7 @@ ORDER BY champion_id, band
 # guarantee that nothing downstream can serve one.
 SQL_MATCHUP_SAMPLE_ROWS = """
 SELECT champion_id, platform, band::text, n
-FROM agg_matchup_sample
+FROM agg_counter_window_matchup_sample
 WHERE patch = %s AND role = %s AND opponent_id = %s
 ORDER BY champion_id, platform, band
 """
@@ -128,7 +128,7 @@ ORDER BY champion_id, platform, band
 # rule here would be a second place for it to drift.
 SQL_PAIR_READY_OPPONENT_IDS = """
 SELECT DISTINCT opponent_id
-FROM agg_matchup_served
+FROM agg_counter_window_matchup_served
 WHERE patch = %s AND role = %s
 ORDER BY opponent_id
 """

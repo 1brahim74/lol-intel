@@ -276,10 +276,10 @@ def test_every_store_read_comes_from_a_view_that_already_applied_the_filters():
         assert "lane_matchup" not in statement
         assert "FROM match" not in statement
     assert SQL_SERVING_PATCH.strip().startswith("SELECT patch")
-    assert "agg_serving_patch" in SQL_SERVING_PATCH
-    assert "agg_matchup_served" in SQL_MATCHUP_ROWS
+    assert "agg_counter_window_serving_patch" in SQL_SERVING_PATCH
+    assert "agg_counter_window_matchup_served" in SQL_MATCHUP_ROWS
     assert "opponent_id = %s" in SQL_MATCHUP_ROWS
-    assert "agg_champion_served" in SQL_CHAMPION_ROWS
+    assert "agg_counter_window_champion_served" in SQL_CHAMPION_ROWS
 
 
 def test_nothing_in_the_phase_5_read_path_writes_patch_state():
@@ -487,13 +487,19 @@ def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
         True,
         True,
         True,
+        True,
+        True,
+        True,
     ]
     # The champion view feeds the agreement view that gates pooling, so it is
-    # refreshed first. The sample view (0007) feeds nothing, so it goes last.
+    # refreshed first. The window views follow their single-patch sources.
     assert list(MATERIALIZED_VIEWS) == [
         "agg_champion_band",
         "agg_matchup_band",
         "agg_matchup_sample",
+        "agg_counter_window_champion_band",
+        "agg_counter_window_matchup_band",
+        "agg_counter_window_matchup_sample",
     ]
     assert any(
         "pg_advisory_unlock" in statement for statement, _ in conn.executed
@@ -511,6 +517,9 @@ def test_refresh_falls_back_to_a_blocking_refresh_on_an_unpopulated_view():
         "REFRESH MATERIALIZED VIEW agg_champion_band",
         "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_matchup_band",
         "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_matchup_sample",
+        "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_counter_window_champion_band",
+        "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_counter_window_matchup_band",
+        "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_counter_window_matchup_sample",
     ]
 
 
@@ -549,17 +558,17 @@ def test_the_sample_query_has_no_floor_and_selects_no_win_rate():
     # rejects. Selecting a rate here would hand callers the noise the floor
     # exists to suppress.
     assert SQL_MATCHUP_SAMPLE_ROWS.count("%s") == 3
-    assert "agg_matchup_sample" in SQL_MATCHUP_SAMPLE_ROWS
+    assert "agg_counter_window_matchup_sample" in SQL_MATCHUP_SAMPLE_ROWS
     assert "HAVING" not in SQL_MATCHUP_SAMPLE_ROWS.upper()
     assert "winrate" not in SQL_MATCHUP_SAMPLE_ROWS
     assert "ci95" not in SQL_MATCHUP_SAMPLE_ROWS
 
 
 def test_pair_readiness_reuses_the_served_view_instead_of_rederiving_the_rule():
-    # agg_matchup_served already enforces "three bands on one basis"; a second
+    # The window served view already enforces "three bands on one basis"; a second
     # copy of that rule here would be a second place for it to drift.
     assert SQL_PAIR_READY_OPPONENT_IDS.count("%s") == 2
-    assert "agg_matchup_served" in SQL_PAIR_READY_OPPONENT_IDS
+    assert "agg_counter_window_matchup_served" in SQL_PAIR_READY_OPPONENT_IDS
     assert "150" not in SQL_PAIR_READY_OPPONENT_IDS
 
 

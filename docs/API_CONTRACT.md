@@ -170,7 +170,7 @@ sync with the selected lane and elo; popularity is not a matchup recommendation.
 It also returns `pair_ready_champion_ids`: the enemy champion ids on the served patch and role for
 which at least one candidate's pair clears the floor in all three bands. Pair readiness does not
 depend on the viewer band, so this list is per role. It is routinely EMPTY early in a patch — a
-pair needs 150 games per band on one patch in one region, which the most-played matchup reaches
+pair needs 150 games per band in the explicitly labeled two-adjacent-patch window on one region, which the most-played matchup reaches
 only late — and it exists so the page can point at matchups that have pair data instead of leaving
 a viewer to discover by trial that most are withheld. Full shape:
 `{patch, role, band, champion_ids, pair_ready_champion_ids}`.

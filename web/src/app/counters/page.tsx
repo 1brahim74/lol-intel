@@ -284,7 +284,7 @@ export default function CountersPage() {
           has no other role. Every figure carries the patch it came from, the
           games behind it, and a 95% confidence interval.
           <InfoTooltip label="Where these numbers come from" className="ml-1">
-            Ranked games from one patch, pooled across EUW and KR where the two
+            Ranked games from the two patches named below, pooled across EUW and KR where the two
             regions agree. {EUW_KR_NOTE}
           </InfoTooltip>
         </p>

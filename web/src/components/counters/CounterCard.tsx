@@ -212,11 +212,13 @@ export function CounterCard({
 
           {matchup === null ? (
             <div className="rounded-lg border border-dashed px-3 py-2">
-              <p className="text-sm font-medium">No pair data for this matchup</p>
+              <p className="text-sm font-medium">Direct matchup data is still limited</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {name} cleared the {formatSample(minimumSample)}-game floor
                 lane-wide, but this pair&apos;s own games do not clear that floor
-                in all three bands, so its win rates are withheld.
+                in all three bands, so direct win rates are withheld. The
+                champion-level lane performance below is the best available
+                fallback; it is not a head-to-head result.
               </p>
               {candidate.matchup_sample === null ? (
                 <p className="mt-1 text-xs text-muted-foreground">

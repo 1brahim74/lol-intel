@@ -46,8 +46,8 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
           <span className="font-medium text-foreground">
             Patch {data.patch}.
           </span>{" "}
-          Every figure on this page comes from this one patch. Nothing here
-          averages two patches together.
+          Every figure on this page combines the two adjacent patches named
+          above. It does not combine older or non-adjacent patches.
         </p>
       ) : null}
 
