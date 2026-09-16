@@ -1,216 +1,337 @@
-"""Offline tests for the Phase 5 SQL layer.
+"""Offline invariants for the Phase 5 aggregate SQL and the Phase 5 store.
 
-No database is touched, and that is not a shortcut: the two failures this file
-exists to catch are invisible to a live connection. A lexical patch ordering
-serves the *wrong patch* without raising, and a materialised view that forgot
-m.is_corpus serves a slightly wrong number that looks exactly like a right one.
-The first is caught by driving the store through a recording double and by
-asserting the named ordering clause; the second by reading the migration's SQL
-rather than importing it (alembic is not a test dependency, so the migration is
-parsed as source).
+Nothing here needs a database. The failures these tests are written to catch
+are the ones a live database would only reveal as a wrong number, days later:
+a materialised view created WITHOUT DATA that makes the first nightly
+CONCURRENTLY refresh illegal, a missing is_corpus filter, a served view that
+filters by viewer band and silently zeroes every gap, and a serving-patch
+fallback that sorts patch text and so prefers 16.9 to 16.18.
+
+The migration is checked as source text rather than by running it, so the
+assertions are on whitespace-collapsed SQL: the file is Python that builds
+strings, and a fragment split across two adjacent string literals is one
+statement to Postgres and two lines to a reader.
 """
 
 from __future__ import annotations
 
-import ast
-from decimal import Decimal
 from pathlib import Path
 
-import pytest
-
-from lol_intel.counters import models
+from lol_intel.counters.models import BANDS
 from lol_intel.counters.refresh import (
-    ADVISORY_LOCK_KEY,
-    AGGREGATES,
-    RefreshResult,
-    refresh_aggregates,
+    MATERIALIZED_VIEWS,
+    REFRESH_LOCK_KEY,
+    refresh_counters,
 )
 from lol_intel.counters.store import (
-    ACTIVE_PATCH,
-    AGREEMENT_COUNTS,
-    CHAMPION_SERVED,
-    CORPUS_PLATFORMS,
-    MATCHUP_SERVED,
-    SERVING_PATCH_BOOTSTRAP,
-    SERVING_PATCH_ORDER_BY,
+    SQL_AGREEMENT_COUNTS,
+    SQL_CHAMPION_ROWS,
+    SQL_MATCHUP_ROWS,
+    SQL_SERVING_PATCH,
     PgCounterStore,
+    _group_served_rows,
+    patch_sort_key,
 )
 
-MIGRATION_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "migrations"
-    / "versions"
-    / "0005_phase5_counter_aggregates.py"
-)
+ROOT = Path(__file__).resolve().parents[1]
+MIGRATION = (
+    ROOT / "migrations/versions/0005_phase5_counter_aggregates.py"
+).read_text(encoding="utf-8")
+STORE_SOURCE = (
+    ROOT / "src/lol_intel/counters/store.py"
+).read_text(encoding="utf-8")
+REFRESH_SOURCE = (
+    ROOT / "src/lol_intel/counters/refresh.py"
+).read_text(encoding="utf-8")
+SCRIPT_SOURCE = (
+    ROOT / "scripts/refresh_counters.py"
+).read_text(encoding="utf-8")
+
+# Everything after the module docstring. The docstring explains the rules in
+# prose and names CONCURRENTLY and WITH NO DATA while doing so, so a check for
+# "does the SQL do this" has to look past it.
+TRIPLE_QUOTE = chr(34) * 3
+MIGRATION_SQL = MIGRATION.split(TRIPLE_QUOTE, 2)[2]
+# Comments carry the reasoning, and they also name the very words the
+# assertions below search for. Strip them so a match means the SQL says it.
+SQL_LINES = [
+    line for line in MIGRATION_SQL.splitlines() if not line.strip().startswith("#")
+]
+FLAT_SQL = " ".join(" ".join(SQL_LINES).split())
 
 
-# ------------------------------------------------------------- the migration --
-def _literal(node: ast.AST) -> str:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    if isinstance(node, ast.JoinedStr):
-        return "".join(
-            part.value for part in node.values if isinstance(part, ast.Constant)
-        )
-    raise AssertionError(f"not a string literal: {ast.dump(node)}")
+def sql(start, end=None):
+    """One CREATE statement out of the migration, whitespace-collapsed."""
+    assert start in FLAT_SQL, f"missing from migration 0005: {start}"
+    chunk = FLAT_SQL.split(start, 1)[1]
+    if end is not None:
+        assert end in chunk, f"missing end marker after {start}: {end}"
+        chunk = chunk.split(end, 1)[0]
+    return chunk
 
 
-def statements(function_name: str) -> list[str]:
-    """Every string handed to op.execute() in one migration function, in order."""
-    tree = ast.parse(MIGRATION_PATH.read_text(encoding="utf-8"))
-    func = next(
-        node
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == function_name
+# ----------------------------------------------------------- migration SQL --
+
+
+def test_both_materialised_views_filter_viewer_matches_out_of_the_corpus():
+    champion_band = sql("CREATE MATERIALIZED VIEW agg_champion_band AS", "CREATE UNIQUE INDEX")
+    matchup_band = sql("CREATE MATERIALIZED VIEW agg_matchup_band AS", "CREATE UNIQUE INDEX")
+    for statement in (champion_band, matchup_band):
+        assert "JOIN match m USING (match_id) WHERE m.is_corpus" in statement
+
+
+def test_materialised_views_are_created_populated_so_the_first_concurrent_refresh_is_legal():
+    # CONCURRENTLY is rejected on a view that has never been populated. Creating
+    # these WITH NO DATA would leave the endpoint empty until an operator
+    # discovered a hidden first-refresh step.
+    champion_band = sql("CREATE MATERIALIZED VIEW agg_champion_band AS", "CREATE UNIQUE INDEX")
+    matchup_band = sql("CREATE MATERIALIZED VIEW agg_matchup_band AS", "CREATE UNIQUE INDEX")
+    for statement in (champion_band, matchup_band):
+        assert "WITH DATA" in statement
+        assert "WITH NO DATA" not in statement
+    # The migration itself must not refresh: it cannot, and it does not need to.
+    assert "CONCURRENTLY" not in FLAT_SQL
+
+
+def test_unique_indexes_cover_the_full_grouping_key_of_each_materialised_view():
+    # CONCURRENTLY needs a unique index on column names, over the full key.
+    assert "CREATE UNIQUE INDEX uq_agg_champion_band" in FLAT_SQL
+    assert "(platform, patch, role, champion_id, band)" in FLAT_SQL
+    assert "CREATE UNIQUE INDEX uq_agg_matchup_band" in FLAT_SQL
+    assert "(platform, patch, role, champion_id, opponent_id, band)" in FLAT_SQL
+
+
+def test_the_per_band_sample_floor_is_applied_in_sql_not_left_to_callers():
+    assert "MIN_BAND_SAMPLE = 150" in MIGRATION
+    champion_band = sql("CREATE MATERIALIZED VIEW agg_champion_band AS", "CREATE UNIQUE INDEX")
+    matchup_band = sql("CREATE MATERIALIZED VIEW agg_matchup_band AS", "CREATE UNIQUE INDEX")
+    assert "HAVING count(*) >= {MIN_BAND_SAMPLE}" in champion_band
+    assert "HAVING count(*) >= {MIN_BAND_SAMPLE}" in matchup_band
+
+
+def test_agreement_requires_both_regions_in_every_band_then_all_three_bands():
+    agreement = sql("CREATE VIEW agg_region_agreement AS", "CREATE VIEW agg_champion_pooled AS")
+    assert "HAVING count(*) = 2" in agreement
+    assert "HAVING count(*) = 3" in agreement
+    # The documented proportion-difference test, not a fixed epsilon.
+    assert "abs(p_euw - p_kr)" in agreement
+    assert "1.96" in agreement
+    assert "p_euw * (1 - p_euw) / n_euw + p_kr * (1 - p_kr) / n_kr" in agreement
+
+
+def test_pooled_views_recompute_the_proportion_from_both_regions():
+    pooled = sql("CREATE VIEW agg_champion_pooled AS", "CREATE VIEW agg_matchup_pooled AS")
+    assert "WHERE platform IN (" in pooled
+    assert "sum(n)" in pooled
+    assert "sum(wins)::float8 / sum(n)" in pooled
+
+
+def test_a_one_region_pair_band_cannot_be_served_as_major():
+    # A pair is not a champion. A champion reaching these views has already
+    # passed the agreement test, which clears both regions in all three bands;
+    # a *pair* has no such verdict, so a band can clear n=150 in EUW and not in
+    # KR. Without a region guard in the pooled base, three such bands -- say two
+    # from EUW and one from KR -- form a complete three-band pivot, pass
+    # bands_on_basis = 3 below, and get served as MAJOR with a total that no
+    # single region supports and that was never pooled. The guard is therefore
+    # the difference between a pooled number and a mislabelled one.
+    matchup_pooled = sql(
+        "CREATE VIEW agg_matchup_pooled AS", "CREATE VIEW agg_champion_served AS"
     )
-    calls = [
-        node
-        for node in ast.walk(func)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "execute"
+    assert "HAVING count(DISTINCT platform) = 2" in matchup_pooled
+    # DISTINCT is the load-bearing word: counting rows would let two rows from
+    # one region satisfy a guard that is supposed to mean two regions.
+    assert "count(platform) = 2" not in matchup_pooled
+    # The guard has to sit on the region-restricted base, after the region
+    # filter, or it is guarding a different relation than the one served.
+    assert matchup_pooled.index("WHERE platform IN (") < matchup_pooled.index(
+        "HAVING count(DISTINCT platform)"
+    )
+    assert "GROUP BY 1, 2, 3, 4, 5 HAVING count(DISTINCT platform) = 2" in matchup_pooled
+
+    # One band short is still no pair: dropping the single-region band leaves
+    # two, and the served view is all-or-nothing by design. So the failure mode
+    # of a thin region is a suppressed pair -- matchup null, champion-level gap
+    # kept -- and never a MAJOR row built from one region's games.
+    matchup = sql("CREATE VIEW agg_matchup_served AS", "CREATE VIEW agg_serving_patch AS")
+    assert "WHERE bands_on_basis = 3" in matchup
+    assert "FROM agg_matchup_pooled p" in matchup
+
+
+def test_the_champion_pooled_base_carries_the_same_region_guard_as_the_pair():
+    # The champion verdict already implies both regions in every band, so this
+    # guard is a restatement rather than a new filter -- which is exactly why
+    # it is worth asserting: the two pooled bases must agree about what MAJOR
+    # means, and a loosened verdict join must not silently widen either one.
+    champion_pooled = sql(
+        "CREATE VIEW agg_champion_pooled AS", "CREATE VIEW agg_matchup_pooled AS"
+    )
+    assert "HAVING count(DISTINCT platform) = 2" in champion_pooled
+    assert "GROUP BY 1, 2, 3, 4 HAVING count(DISTINCT platform) = 2" in champion_pooled
+
+
+def test_served_views_pool_only_a_true_verdict_and_fall_back_to_euw_otherwise():
+    served = sql("CREATE VIEW agg_champion_served AS", "CREATE VIEW agg_matchup_served AS")
+    assert "WHERE v.poolable IS TRUE" in served
+    assert "WHERE b.platform = " in served and "AND v.poolable IS NOT TRUE" in served
+    assert "WHERE bands_on_basis = 3" in served
+
+
+def test_served_views_never_filter_by_viewer_band():
+    # LOW is an input to the gap. A band filter here is the bug that silently
+    # zeroes the Executability Gap for every MID and HIGH viewer.
+    ends = {
+        "agg_champion_served": "CREATE VIEW agg_matchup_served AS",
+        "agg_matchup_served": "CREATE VIEW agg_serving_patch AS",
+    }
+    for view, end in ends.items():
+        statement = sql(f"CREATE VIEW {view} AS", end)
+        for band in BANDS:
+            assert f"'{band}'" not in statement, f"{view} filters by band {band}"
+
+
+def test_matchup_served_pools_on_the_candidate_champions_verdict_not_the_pairs():
+    matchup = sql("CREATE VIEW agg_matchup_served AS", "CREATE VIEW agg_serving_patch AS")
+    assert "JOIN agg_region_agreement v" in matchup
+    assert "v.poolable IS TRUE" in matchup
+    assert "v.poolable IS NOT TRUE" in matchup
+    # The pair key includes the opponent; the champion key does not.
+    assert "PARTITION BY r.patch, r.role, r.champion_id, r.opponent_id" in matchup
+
+
+def test_serving_patch_prefers_active_then_requires_the_promotion_bar_in_every_band():
+    assert "ACTIVE_PATCH_MIN_MATCHES = 25_000" in MIGRATION
+    serving = sql("CREATE VIEW agg_serving_patch AS")
+    assert "FROM patch_state ps WHERE ps.status = 'ACTIVE'" in serving
+    assert "basis_rank" in serving
+    for band in BANDS:
+        assert (
+            f"count(*) FILTER (WHERE m.band = '{band}') >= {{ACTIVE_PATCH_MIN_MATCHES}}"
+            in serving
+        ), band
+
+
+def test_serving_patch_orders_by_real_elapsed_time_not_patch_text():
+    serving = sql("CREATE VIEW agg_serving_patch AS")
+    assert "max(m.game_start)" in serving
+    order_by = serving.split("ORDER BY", 1)[1]
+    positions = [
+        order_by.index("last_game_start DESC NULLS LAST"),
+        order_by.index("major DESC"),
+        order_by.index("minor DESC"),
+        order_by.index("patch DESC"),
     ]
-    calls.sort(key=lambda node: node.lineno)
-    return [_literal(call.args[0]) for call in calls]
+    assert positions == sorted(positions)
 
 
-def definition(view: str) -> str:
-    joined = " ".join(statements("upgrade"))
-    assert view in joined
-    return next(stmt for stmt in statements("upgrade") if view in stmt)
+def test_patch_text_is_not_lexically_sortable_and_the_fallback_does_not_try():
+    # The trap this ordering exists to avoid: as text, 16.9 sorts after 16.18.
+    assert "16.18" < "16.9"
+    assert patch_sort_key("16.18") > patch_sort_key("16.9")
+    assert patch_sort_key("16.17") < patch_sort_key("16.18")
+    assert patch_sort_key("16") == (16, 0)
+    assert patch_sort_key("nonsense") == (0, 0)
 
 
-def upstream() -> str:
-    return " ".join(statements("upgrade"))
+def test_the_fallback_ordering_serves_the_newer_patch_where_lexical_order_would_not():
+    # A model of the view's ORDER BY, checked against the case that motivated
+    # it: 16.18 is newer, 16.9 is textually "bigger", and only the
+    # game_start-based ordering picks the patch the rollover policy would serve.
+    candidates = [("16.9", 1_700_000_000, 16, 9), ("16.18", 1_760_000_000, 16, 18)]
+
+    def key(row):
+        patch, last_game_start, major, minor = row
+        return (1, -last_game_start, -major, -minor)
+
+    assert sorted(candidates, key=key)[0][0] == "16.18"
+    assert sorted(candidates, key=lambda row: row[0], reverse=True)[0][0] == "16.9"
 
 
-class TestMigrationIdentity:
-    def test_revision_sits_on_top_of_0004(self):
-        tree = ast.parse(MIGRATION_PATH.read_text(encoding="utf-8"))
-        assigned = {}
-        for node in tree.body:
-            if isinstance(node, ast.Assign):
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        assigned[target.id] = ast.literal_eval(node.value)
-        assert assigned["revision"] == "0005"
-        assert assigned["down_revision"] == "0004"
+def test_the_downgrade_drops_the_dependants_before_the_materialised_views():
+    downgrade = MIGRATION.split("def downgrade() -> None:", 1)[1]
+    order = [
+        downgrade.index("DROP VIEW IF EXISTS agg_serving_patch"),
+        downgrade.index("DROP VIEW IF EXISTS agg_champion_served"),
+        downgrade.index("DROP VIEW IF EXISTS agg_region_agreement"),
+        downgrade.index("DROP MATERIALIZED VIEW IF EXISTS agg_champion_band"),
+    ]
+    assert order == sorted(order)
 
 
-class TestCorpusScoping:
-    """R13. A viewer's own games are written with is_corpus = FALSE and may
-    carry platform 'euw1' -- so every aggregate has to join match and filter on
-    it, not merely filter by platform."""
-
-    @pytest.mark.parametrize("view", ["agg_champion_band", "agg_matchup_band"])
-    def test_both_materialised_views_exclude_non_corpus_matches(self, view):
-        sql = definition(f"CREATE MATERIALIZED VIEW {view} AS")
-        assert "JOIN match m USING (match_id)" in sql
-        assert "WHERE m.is_corpus" in sql
-
-    def test_each_band_keeps_its_own_sample_floor(self):
-        assert f"HAVING count(*) >= {models.MIN_BAND_SAMPLE}" in upstream()
-        assert f"{models.CI_Z} * sqrt(" in upstream()
+# ------------------------------------------------------------- store layer --
 
 
-class TestAgreementView:
-    def test_a_verdict_needs_both_regions_in_every_band(self):
-        sql = definition("CREATE VIEW agg_region_agreement")
-        assert "HAVING count(*) = 2" in sql
-        assert "HAVING count(*) = 3" in sql
-        assert "bool_and(" in sql
-
-    def test_both_regions_are_compared(self):
-        sql = definition("CREATE VIEW agg_region_agreement")
-        assert "max(winrate) FILTER (WHERE platform = 'euw1')" in sql
-        assert "max(winrate) FILTER (WHERE platform = 'kr')" in sql
-        assert "min(n)" not in sql
-
-    def test_the_view_reads_the_per_region_aggregate(self):
-        assert "FROM agg_champion_band" in definition(
-            "CREATE VIEW agg_region_agreement"
-        )
-
-
-class TestServedViews:
-    @pytest.mark.parametrize(
-        "view", ["agg_champion_served", "agg_matchup_served"]
-    )
-    def test_pooling_happens_only_on_a_true_verdict(self, view):
-        sql = definition(f"CREATE VIEW {view}")
-        assert "WHERE v.poolable" in sql
-        assert "b.platform IN ('euw1', 'kr')" in sql
-
-    @pytest.mark.parametrize(
-        "view", ["agg_champion_served", "agg_matchup_served"]
-    )
-    def test_euw_is_served_for_a_false_verdict_and_for_no_verdict(self, view):
-        sql = definition(f"CREATE VIEW {view}")
-        assert "v.poolable IS DISTINCT FROM TRUE" in sql
-        assert "b.platform = 'euw1'" in sql
-        # `= FALSE` is the tempting wording and it silently drops every
-        # champion with no verdict, which is most of them on a young patch.
-        assert "= FALSE" not in sql
-
-    def test_the_pooled_baseline_sums_counts_not_winrates(self):
-        sql = definition("CREATE VIEW agg_champion_served")
-        assert "sum(b.n)" in sql
-        assert "sum(b.wins)::numeric" in sql
-        assert "pooled.wins / pooled.n AS winrate" in sql
-
-    @pytest.mark.parametrize("view", ["agg_champion_band", "agg_matchup_band"])
-    def test_the_materialised_views_carry_wins_for_exact_pooling(self, view):
-        assert "sum(lm.win::int) AS wins" in definition(
-            f"CREATE MATERIALIZED VIEW {view} AS"
-        )
-
-    def test_both_regions_named_by_the_store_are_the_ones_pooled(self):
-        expected = "(" + ", ".join(f"'{p}'" for p in CORPUS_PLATFORMS) + ")"
-        assert f"b.platform IN {expected}" in upstream()
-
-    def test_the_pairing_view_filters_on_the_enemy_not_the_candidate(self):
-        sql = definition("CREATE VIEW agg_matchup_served")
-        assert "pooled.opponent_id" in sql
-        assert "b.opponent_id" in sql
-
-
-class TestConcurrentRefreshPreconditions:
-    @pytest.mark.parametrize("view", ["agg_champion_band", "agg_matchup_band"])
-    def test_each_materialised_view_has_the_unique_index_concurrently_needs(
-        self, view
+def test_every_store_read_comes_from_a_view_that_already_applied_the_filters():
+    # The corpus filter and the sample floor live in migration 0005. If a store
+    # query reached lane_matchup or match directly it would bypass both.
+    for statement in (
+        SQL_SERVING_PATCH,
+        SQL_AGREEMENT_COUNTS,
+        SQL_CHAMPION_ROWS,
+        SQL_MATCHUP_ROWS,
     ):
-        assert f"CREATE UNIQUE INDEX uq_{view} ON {view}" in upstream()
-        assert definition(f"CREATE UNIQUE INDEX uq_{view} ON {view}")
-
-    def test_views_are_built_populated_and_never_refreshed_here(self):
-        assert upstream().count("WITH DATA") == 2
-        assert "WITH NO DATA" not in upstream()
-        assert "CONCURRENTLY" not in upstream()
-        assert "REFRESH" not in upstream()
-
-    def test_downgrade_drops_dependents_before_their_sources(self):
-        assert statements("downgrade") == [
-            "DROP VIEW IF EXISTS agg_matchup_served",
-            "DROP VIEW IF EXISTS agg_champion_served",
-            "DROP VIEW IF EXISTS agg_region_agreement",
-            "DROP MATERIALIZED VIEW IF EXISTS agg_matchup_band",
-            "DROP MATERIALIZED VIEW IF EXISTS agg_champion_band",
-        ]
+        assert "FROM agg_" in statement
+        assert "lane_matchup" not in statement
+        assert "FROM match" not in statement
+    assert SQL_SERVING_PATCH.strip().startswith("SELECT patch")
+    assert "agg_serving_patch" in SQL_SERVING_PATCH
+    assert "agg_matchup_served" in SQL_MATCHUP_ROWS
+    assert "opponent_id = %s" in SQL_MATCHUP_ROWS
+    assert "agg_champion_served" in SQL_CHAMPION_ROWS
 
 
-# ---------------------------------------------------------------- recording --
-class RecordingCursor:
-    """One queued result set per statement, the way a server hands them back.
+def test_nothing_in_the_phase_5_read_path_writes_patch_state():
+    # Promotion is the rollover policy's job (section 9.1). An endpoint that
+    # promoted a patch as a side effect of a page view would make the served
+    # patch depend on who loaded the site.
+    for source in (STORE_SOURCE, REFRESH_SOURCE, SCRIPT_SOURCE):
+        for keyword in (
+            "INSERT INTO",
+            "DELETE FROM",
+            "UPDATE patch_state",
+            "UPDATE match",
+            "UPDATE lane_matchup",
+        ):
+            assert keyword not in source, f"{keyword!r} found in a read-only module"
 
-    execute() takes the next set off the queue, so the queue has to be as long
-    as the number of statements the code issues. Too short and the extra
-    queries read empty instead of silently reusing an earlier answer -- which
-    is the point of modelling it this way.
-    """
 
+def test_grouping_keeps_missing_bands_absent_rather_than_zero():
+    rows = [
+        (7, "MAJOR", True, "LOW", 10, 0.4, 0.3),
+        (7, "MAJOR", True, "MID", 20, 0.5, 0.2),
+        (7, "MAJOR", True, "HIGH", 30, 0.6, 0.1),
+        (9, "EUW", False, "LOW", 5, 0.2, 0.4),
+        (9, "EUW", False, "HIGH", 6, 0.3, 0.4),
+    ]
+    grouped = _group_served_rows(rows)
+
+    poolable, served = grouped[7]
+    assert poolable is True
+    assert served.source == "MAJOR"
+    assert served.complete is True
+    assert served.n_min_band == 10
+    assert [row.band for row in served.bands] == ["LOW", "MID", "HIGH"]
+    assert served.by_band["HIGH"].win_rate == 0.6
+    assert served.by_band["HIGH"].ci95 == 0.1
+
+    poolable, served = grouped[9]
+    assert poolable is False
+    assert served.source == "EUW"
+    # Two bands is not a smaller claim, it is no claim: MID is absent, not 0.
+    assert served.complete is False
+    assert set(served.by_band) == {"LOW", "HIGH"}
+
+
+def test_a_missing_verdict_survives_the_grouping_as_none_not_false():
+    grouped = _group_served_rows([(4, "EUW", None, "LOW", 1, 0.5, 0.5)])
+    poolable, served = grouped[4]
+    assert poolable is None
+    assert served.complete is False
+
+
+class StoreCursor:
     def __init__(self, conn):
         self._conn = conn
-        self._rows: list[tuple] = []
 
     def __enter__(self):
         return self
@@ -218,328 +339,180 @@ class RecordingCursor:
     def __exit__(self, *exc):
         return False
 
-    def execute(self, sql, params=None):
-        self._conn.statements.append((sql, params))
-        self._rows = list(self._conn.results.pop(0)) if self._conn.results else []
-        for needle in self._conn.raise_on:
-            if needle in sql:
-                raise RuntimeError("boom")
-
-    def fetchall(self):
-        return list(self._rows)
+    def execute(self, statement, params=None):
+        self._conn.queries.append(statement)
+        self._conn.last_params = params
 
     def fetchone(self):
-        return self._rows[0] if self._rows else None
+        return self._conn.one
+
+    def fetchall(self):
+        return list(self._conn.all_rows)
 
 
-class RecordingConn:
-    """Records every statement and hands back queued result sets in order."""
-
-    def __init__(self, results=(), raise_on=()):
-        self.statements: list[tuple[str, object]] = []
-        self.results = [list(rows) for rows in results]
-        self.raise_on = tuple(raise_on)
-        self.autocommit = False
+class StoreConn:
+    def __init__(self, one=None, all_rows=()):
+        self.one = one
+        self.all_rows = list(all_rows)
+        self.last_params = None
+        self.queries = []
         self.commits = 0
-        self.rollbacks = 0
 
     def cursor(self):
-        return RecordingCursor(self)
+        return StoreCursor(self)
 
     def commit(self):
         self.commits += 1
 
-    def rollback(self):
-        self.rollbacks += 1
 
-    def sql(self):
-        return [sql for sql, _ in self.statements]
-
-
-def served_row(champion_id, band, n, win_rate, ci95, poolable, source):
-    return (champion_id, band, n, win_rate, ci95, poolable, source)
+def test_serving_patch_is_none_when_no_patch_qualifies():
+    conn = StoreConn(one=None)
+    assert PgCounterStore(conn).serving_patch() is None
+    assert conn.commits == 1
 
 
-class TestServingPatch:
-    def test_a_promoted_patch_wins_without_a_bootstrap_scan(self):
-        conn = RecordingConn(results=[[("16.18",)]])
-
-        assert PgCounterStore(conn).serving_patch() == "16.18"
-        assert len(conn.statements) == 1
-        assert "FROM patch_state" in conn.sql()[0]
-
-    def test_an_unwritten_patch_state_falls_back_to_the_bootstrap_scan(self):
-        conn = RecordingConn(results=[[], [("16.17",)]])
-
-        assert PgCounterStore(conn).serving_patch() == "16.17"
-        assert conn.sql()[1] == SERVING_PATCH_BOOTSTRAP
-
-    def test_nothing_qualifies_and_none_is_served(self):
-        """Better an honest empty state than the thinnest slice dressed up."""
-        conn = RecordingConn(results=[[], []])
-
-        assert PgCounterStore(conn).serving_patch() is None
-
-    def test_the_bootstrap_scan_is_corpus_scoped_and_band_complete(self):
-        sql = SERVING_PATCH_BOOTSTRAP
-        assert "is_corpus" in sql
-        for platform in CORPUS_PLATFORMS:
-            assert f"'{platform}'" in sql
-        assert f"count(*) = {len(models.BANDS)}" in sql
-        assert f"min(matches) >= {models.ACTIVE_PATCH_MIN_MATCHES}" in sql
-
-    def test_patch_ordering_is_by_time_then_number_never_by_text(self):
-        """The bug the constant is named after: '16.9' sorts ABOVE '16.18' as
-        text, so a lexical ORDER BY would serve the older patch the moment a
-        minor version crossed a digit boundary. game_start is the real order;
-        the parsed components only break a tie deterministically."""
-        first, *rest = SERVING_PATCH_ORDER_BY.split(",")
-        assert first.strip() == "n.game_start DESC NULLS LAST"
-        assert "substring(n.patch from '^([0-9]+)')::int" in SERVING_PATCH_ORDER_BY
-        assert (
-            "substring(n.patch from '^[0-9]+[.]([0-9]+)')::int"
-            in SERVING_PATCH_ORDER_BY
-        )
-        assert rest, "the numeric tie-break must be present, not a bare text sort"
-        assert SERVING_PATCH_ORDER_BY in SERVING_PATCH_BOOTSTRAP
-        assert sorted(["16.9", "16.18"], reverse=True)[0] == "16.9"
-
-    def test_a_non_numeric_patch_label_cannot_abort_the_scan(self):
-        """substring returns NULL on no match and NULL::int is NULL, so a
-        preseason tag sorts last instead of raising on every request -- which
-        split_part(...)::int would do."""
-        assert "split_part" not in SERVING_PATCH_BOOTSTRAP
-        assert "CASE WHEN" not in SERVING_PATCH_BOOTSTRAP
+def test_serving_patch_returns_the_label_the_view_selected():
+    conn = StoreConn(one=("16.18",))
+    assert PgCounterStore(conn).serving_patch() == "16.18"
 
 
-class TestAgreementCounts:
-    def test_the_pass_rate_reads_its_two_halves(self):
-        conn = RecordingConn(results=[[(12, 7)]])
-
-        counts = PgCounterStore(conn).agreement_counts("16.18", "TOP")
-
-        assert counts == models.AgreementCounts(compared=12, poolable=7)
-
-    def test_no_verdicts_is_zero_not_an_error(self):
-        conn = RecordingConn(results=[[]])
-
-        counts = PgCounterStore(conn).agreement_counts("16.18", "TOP")
-
-        assert counts == models.AgreementCounts(compared=0, poolable=0)
-
-    def test_the_denominator_is_verdicts_not_candidates(self):
-        """A champion with no verdict never sat the test; counting it would
-        report the crawl's progress as if it were the regions disagreeing."""
-        assert "FROM agg_region_agreement" in AGREEMENT_COUNTS
-        assert "count(*)                         AS compared" in AGREEMENT_COUNTS
-        assert "count(*) FILTER (WHERE poolable) AS poolable" in AGREEMENT_COUNTS
+def test_agreement_counts_default_to_zero_when_there_is_no_row():
+    store = PgCounterStore(StoreConn(one=None))
+    counts = store.agreement_counts("16.18", "TOP")
+    assert (counts.compared, counts.poolable) == (0, 0)
 
 
-class TestChampionRows:
-    def test_bands_arrive_grouped_under_one_champion(self):
-        conn = RecordingConn(results=[[
-            served_row(101, "LOW", 1000, 0.52, 0.031, True, "MAJOR"),
-            served_row(101, "MID", 1100, 0.53, 0.030, True, "MAJOR"),
-            served_row(101, "HIGH", 900, 0.55, 0.033, True, "MAJOR"),
-        ]])
-
-        rows = PgCounterStore(conn).champion_rows("16.18", "TOP")
-
-        assert len(rows) == 1
-        assert rows[0].champion_id == 101
-        assert rows[0].poolable is True
-        assert rows[0].served.source == "MAJOR"
-        assert [band.band for band in rows[0].served.bands] == ["LOW", "MID", "HIGH"]
-        assert rows[0].served.complete is True
-
-    def test_two_champions_stay_two_rows(self):
-        conn = RecordingConn(results=[[
-            served_row(101, "LOW", 1000, 0.52, 0.031, True, "MAJOR"),
-            served_row(102, "LOW", 950, 0.48, 0.032, True, "MAJOR"),
-        ]])
-
-        rows = PgCounterStore(conn).champion_rows("16.18", "TOP")
-
-        assert [row.champion_id for row in rows] == [101, 102]
-
-    def test_numbers_arrive_as_python_floats_and_ints(self):
-        """Postgres returns numeric as Decimal; the policy layer compares and
-        formats these, so they are converted once, here."""
-        conn = RecordingConn(results=[[
-            served_row(101, "LOW", 1000, Decimal("0.5200"), Decimal("0.0310"), False, "EUW"),
-        ]])
-
-        band = PgCounterStore(conn).champion_rows("16.18", "TOP")[0].served.bands[0]
-
-        assert band.n == 1000
-        assert isinstance(band.n, int)
-        assert band.win_rate == pytest.approx(0.52)
-        assert band.ci95 == pytest.approx(0.031)
-        assert isinstance(band.ci95, float)
-
-    def test_a_missing_verdict_survives_as_none(self):
-        """None is not False: nothing was measured, so nothing may be flagged."""
-        conn = RecordingConn(results=[[
-            served_row(101, "LOW", 1000, 0.52, 0.031, None, "EUW"),
-        ]])
-
-        rows = PgCounterStore(conn).champion_rows("16.18", "TOP")
-
-        assert rows[0].poolable is None
-        assert rows[0].served.source == "EUW"
-
-    def test_an_incomplete_champion_is_still_returned_for_policy_to_drop(self):
-        conn = RecordingConn(results=[[
-            served_row(101, "LOW", 1000, 0.52, 0.031, True, "MAJOR"),
-            served_row(101, "MID", 1100, 0.53, 0.030, True, "MAJOR"),
-        ]])
-
-        rows = PgCounterStore(conn).champion_rows("16.18", "TOP")
-
-        assert rows[0].served.complete is False
-
-    def test_patch_and_role_are_bound_parameters_not_interpolated(self):
-        conn = RecordingConn(results=[[]])
-
-        PgCounterStore(conn).champion_rows("16.18", "TOP")
-
-        sql, params = conn.statements[0]
-        assert params == ("16.18", "TOP")
-        assert "16.18" not in sql
-
-    def test_the_store_does_not_choose_an_order(self):
-        """Ranking is policy (serve.py), not the database's favourite index."""
-        assert "ORDER BY" not in CHAMPION_SERVED
-        assert "ORDER BY" not in MATCHUP_SERVED
-
-
-class TestMatchupRows:
-    def test_the_selected_enemy_is_the_filter_and_the_candidates_are_the_rows(self):
-        conn = RecordingConn(results=[[
-            served_row(101, "LOW", 400, 0.48, 0.05, True, "MAJOR"),
-            served_row(102, "LOW", 380, 0.51, 0.05, True, "MAJOR"),
-        ]])
-
-        rows = PgCounterStore(conn).matchup_rows("16.18", "TOP", 106)
-
-        assert [row.champion_id for row in rows] == [101, 102]
-        sql, params = conn.statements[0]
-        assert "opponent_id = %s" in sql
-        assert params == ("16.18", "TOP", 106)
-
-    def test_the_rows_map_like_champion_rows(self):
-        conn = RecordingConn(results=[[
-            served_row(101, "LOW", 400, 0.48, 0.05, None, "EUW"),
-        ]])
-
-        rows = PgCounterStore(conn).matchup_rows("16.18", "MIDDLE", 106)
-
-        assert rows[0].poolable is None
-        assert rows[0].served.source == "EUW"
-        assert rows[0].served.reliable is False
-
-
-class TestStoreIsReadOnly:
-    def test_no_statement_in_the_store_writes_anything(self):
-        """A request path that can reach a write is a request path that can
-        touch patch_state or stall behind a REFRESH."""
-        from lol_intel.counters import store as store_module
-
-        banned = ("INSERT", "UPDATE", "DELETE", "REFRESH", "CREATE", "DROP")
-        offenders = [
-            name
-            for name in dir(store_module)
-            if name.isupper()
-            and isinstance(getattr(store_module, name), str)
-            and any(word in getattr(store_module, name).upper() for word in banned)
+def test_champion_rows_are_grouped_from_the_served_view():
+    conn = StoreConn(
+        all_rows=[
+            (7, "MAJOR", True, "HIGH", 30, 0.6, 0.1),
+            (7, "MAJOR", True, "LOW", 10, 0.4, 0.3),
+            (7, "MAJOR", True, "MID", 20, 0.5, 0.2),
         ]
-        assert offenders == []
-
-    def test_every_query_is_a_select_or_a_cte(self):
-        for name in (
-            "ACTIVE_PATCH",
-            "SERVING_PATCH_BOOTSTRAP",
-            "AGREEMENT_COUNTS",
-            "CHAMPION_SERVED",
-            "MATCHUP_SERVED",
-        ):
-            from lol_intel.counters import store as store_module
-
-            assert getattr(store_module, name).lstrip().upper().startswith(
-                ("SELECT", "WITH")
-            )
+    )
+    rows = PgCounterStore(conn).champion_rows("16.18", "TOP")
+    assert len(rows) == 1
+    assert rows[0].champion_id == 7
+    assert rows[0].served.source == "MAJOR"
+    assert [row.band for row in rows[0].served.bands] == ["LOW", "MID", "HIGH"]
+    assert conn.last_params == ("16.18", "TOP")
 
 
-# ------------------------------------------------------------------ refresh --
-ALL_CONCURRENT = [[(True,)], [(True,)], [], [(True,)], [], [(True,)]]
-NONE_POPULATED = [[(True,)], [(False,)], [], [(False,)], [], [(True,)]]
+def test_matchup_rows_are_scoped_to_the_selected_enemy():
+    conn = StoreConn(all_rows=[(7, "EUW", False, "LOW", 10, 0.4, 0.3)])
+    rows = PgCounterStore(conn).matchup_rows("16.18", "MIDDLE", 58)
+    assert rows[0].poolable is False
+    assert conn.last_params == ("16.18", "MIDDLE", 58)
 
 
-class TestRefreshAggregates:
-    def test_views_are_refreshed_in_dependency_order(self):
-        conn = RecordingConn(results=ALL_CONCURRENT)
+# ------------------------------------------------------------ refresh path --
 
-        result = refresh_aggregates(conn)
 
-        assert [view.view for view in result.views] == list(AGGREGATES)
-        assert result.skipped is False
+class RefreshCursor:
+    def __init__(self, conn):
+        self._conn = conn
 
-    def test_a_populated_view_is_refreshed_concurrently(self):
-        """The only refresh that does not lock readers out."""
-        conn = RecordingConn(results=ALL_CONCURRENT)
+    def __enter__(self):
+        return self
 
-        result = refresh_aggregates(conn)
+    def __exit__(self, *exc):
+        return False
 
-        assert all(view.concurrent for view in result.views)
-        assert "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_champion_band" in conn.sql()
+    def execute(self, statement, params=None):
+        self._conn.executed.append((statement, params))
+        if self._conn.raise_on is not None and self._conn.raise_on in statement:
+            raise RuntimeError("refresh failed")
+        if "pg_try_advisory_lock" in statement:
+            self._conn.pending = self._conn.lock_result
+        elif "relispopulated" in statement:
+            self._conn.pending = (self._conn.populated.get(params[0], True),)
+        else:
+            self._conn.pending = None
 
-    def test_an_unpopulated_view_is_built_with_data_instead(self):
-        conn = RecordingConn(results=NONE_POPULATED)
+    def fetchone(self):
+        return self._conn.pending
 
-        result = refresh_aggregates(conn)
+    def fetchall(self):
+        return []
 
-        assert not any(view.concurrent for view in result.views)
-        assert "REFRESH MATERIALIZED VIEW agg_champion_band WITH DATA" in conn.sql()
-        assert "REFRESH MATERIALIZED VIEW agg_matchup_band WITH DATA" in conn.sql()
 
-    def test_autocommit_is_on_before_any_refresh_runs(self):
-        """CONCURRENTLY is illegal inside a transaction block."""
-        conn = RecordingConn(results=ALL_CONCURRENT)
+class RefreshConn:
+    def __init__(self, *, lock=True, populated=None, raise_on=None, autocommit=False):
+        self.autocommit = autocommit
+        self.lock_result = (lock,)
+        self.populated = populated or {}
+        self.raise_on = raise_on
+        self.executed = []
+        self.pending = None
 
-        refresh_aggregates(conn)
+    def cursor(self):
+        return RefreshCursor(self)
 
-        assert conn.autocommit is True
+    def refreshes(self):
+        return [
+            statement
+            for statement, _ in self.executed
+            if statement.startswith("REFRESH")
+        ]
 
-    def test_the_lock_is_taken_and_released(self):
-        conn = RecordingConn(results=ALL_CONCURRENT)
 
-        refresh_aggregates(conn)
+def test_refresh_declines_when_another_refresh_holds_the_lock():
+    conn = RefreshConn(lock=False)
+    result = refresh_counters(conn)
+    assert result["skipped"] is True
+    assert result["refreshed"] == []
+    assert conn.refreshes() == []
+    assert not any(
+        "pg_advisory_unlock" in statement for statement, _ in conn.executed
+    )
 
-        assert conn.statements[0] == (
-            "SELECT pg_try_advisory_lock(%s)",
-            (ADVISORY_LOCK_KEY,),
-        )
-        assert conn.statements[-1] == (
-            "SELECT pg_advisory_unlock(%s)",
-            (ADVISORY_LOCK_KEY,),
-        )
 
-    def test_a_run_that_cannot_get_the_lock_refreshes_nothing(self):
-        conn = RecordingConn(results=[[(False,)]])
+def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
+    conn = RefreshConn(lock=True)
+    result = refresh_counters(conn)
+    assert result["skipped"] is False
+    assert conn.refreshes() == [
+        f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view}"
+        for view in MATERIALIZED_VIEWS
+    ]
+    assert [step["concurrently"] for step in result["refreshed"]] == [True, True]
+    # The champion view feeds the agreement view that gates pooling, so it is
+    # refreshed first.
+    assert list(MATERIALIZED_VIEWS) == ["agg_champion_band", "agg_matchup_band"]
+    assert any(
+        "pg_advisory_unlock" in statement for statement, _ in conn.executed
+    )
 
-        result = refresh_aggregates(conn)
 
-        assert result == RefreshResult(skipped=True, views=())
-        assert conn.sql() == ["SELECT pg_try_advisory_lock(%s)"]
-        assert not any("REFRESH" in sql for sql in conn.sql())
+def test_refresh_falls_back_to_a_blocking_refresh_on_an_unpopulated_view():
+    conn = RefreshConn(lock=True, populated={"agg_champion_band": False})
+    refresh_counters(conn)
+    assert conn.refreshes() == [
+        "REFRESH MATERIALIZED VIEW agg_champion_band",
+        "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_matchup_band",
+    ]
 
-    def test_the_lock_is_released_even_when_a_refresh_fails(self):
-        conn = RecordingConn(results=[[(True,)]], raise_on=("REFRESH",))
 
-        with pytest.raises(RuntimeError):
-            refresh_aggregates(conn)
+def test_refresh_requires_autocommit_because_concurrently_forbids_a_transaction():
+    conn = RefreshConn(lock=True, autocommit=False)
+    refresh_counters(conn)
+    assert conn.autocommit is True
 
-        assert conn.statements[-1] == (
-            "SELECT pg_advisory_unlock(%s)",
-            (ADVISORY_LOCK_KEY,),
-        )
+
+def test_a_failed_refresh_still_releases_the_lock():
+    conn = RefreshConn(lock=True, raise_on="agg_matchup_band")
+    try:
+        refresh_counters(conn)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("the refresh failure should propagate")
+    assert any(
+        "pg_advisory_unlock" in statement for statement, _ in conn.executed
+    )
+
+
+def test_refresh_uses_its_own_advisory_lock_key():
+    # A key shared with the crawler would let a nightly refresh block ingest.
+    assert REFRESH_LOCK_KEY == int.from_bytes(b"counters", "big")
+    assert len(b"counters") == 8

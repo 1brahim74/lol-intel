@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -26,6 +26,11 @@ from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
 from lol_intel.api.deps import ApiDeps, StoreSession
+from lol_intel.counters.models import (
+    BANDS,
+    ROLES,
+)
+from lol_intel.counters.serve import build_counters_response
 
 _LOG = logging.getLogger(__name__)
 
@@ -191,5 +196,26 @@ def create_app(deps: ApiDeps) -> FastAPI:
             ),
             other_queue_games=bool(job.other_queue_games),
         )
+
+    @app.get("/api/v1/counters/{enemy_champion_id}")
+    def get_counters(
+        enemy_champion_id: int = Path(..., ge=1),
+        role: str = Query(...),
+        band: str = Query(...),
+    ) -> dict[str, Any]:
+        if role not in ROLES or band not in BANDS:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+
+        with deps.stores() as session:
+            if session.counter_store is None:
+                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+            # The store reads through this session's connection, so the response
+            # has to be assembled before the context closes.
+            return build_counters_response(
+                session.counter_store,
+                role=role,
+                band=band,
+                enemy_champion_id=enemy_champion_id,
+            )
 
     return app

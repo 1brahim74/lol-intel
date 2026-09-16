@@ -1,19 +1,26 @@
-"""Refresh the Phase 5 counter aggregates (P5-1).
+"""Refresh the Phase 5 counter materialised views.
 
-Usage, from the repo root:
+Usage, from the repo root with `src` importable:
 
     PYTHONPATH=src python scripts/refresh_counters.py
 
-or on the droplet, where the image already carries psycopg, PYTHONPATH=/app/src
-and DATABASE_URL:
+or, on the droplet (the image carries psycopg, `scripts/` and `PYTHONPATH=/app/src`,
+and its env already holds `DATABASE_URL`):
 
     docker compose exec -T api python /app/scripts/refresh_counters.py
 
-Intended to run nightly, beside the crawler. The exit code is 0 for a completed
-refresh AND for a run that correctly did nothing because another was already in
-flight; it is non-zero only when the database refused the work. A skip is
-printed rather than swallowed, because "the scheduler ran and nothing happened"
-is worth being able to see.
+Nightly, from the host's crontab:
+
+    15 4 * * * cd /opt/lol-intel && docker compose exec -T api \
+        python /app/scripts/refresh_counters.py >> /var/log/lol-intel-refresh.log 2>&1
+
+Exit codes are deliberate. 0 means "refreshed" *and* "someone else was already
+refreshing" -- the second is a correct outcome for an overlapping cron, not a
+failure, and returning non-zero for it is how a log line becomes noise nobody
+reads. 1 means the refresh genuinely failed.
+
+The views are created populated by migration 0005, so this script never has to
+be run before the endpoint works; it exists to keep them current.
 """
 
 from __future__ import annotations
@@ -22,8 +29,10 @@ import argparse
 import os
 import sys
 
-from lol_intel.counters.refresh import RefreshResult, refresh_aggregates
-from lol_intel.db.stores import connect
+import psycopg
+
+from lol_intel.counters.refresh import refresh_counters
+from lol_intel.db.stores import normalise_dsn
 
 
 def parse_args() -> argparse.Namespace:
@@ -39,24 +48,27 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def print_report(result: RefreshResult) -> None:
-    if result.skipped:
-        print("refresh skipped: another run holds the advisory lock")
-        return
-    print(f"refreshed {len(result.views)} aggregate(s)")
-    for view in result.views:
-        mode = "concurrently" if view.concurrent else "with data"
-        print(f"{view.view} {mode}")
-
-
 def main() -> int:
     args = parse_args()
-    with connect(args.database_url) as connection:
-        result = refresh_aggregates(connection)
-    print_report(result)
+    # normalise_dsn, not the raw URL: DATABASE_URL is a SQLAlchemy URL
+    # (postgresql+psycopg://) and psycopg rejects that form outright. Same trap
+    # the ingest-rate report documents; this is the third place it would bite.
+    with psycopg.connect(normalise_dsn(args.database_url)) as connection:
+        result = refresh_counters(connection)
+
+    if result["skipped"]:
+        print(f"skipped: {result['reason']}")
+        return 0
+
+    for step in result["refreshed"]:
+        mode = "concurrently" if step["concurrently"] else "blocking"
+        print(f"refreshed {step['view']} ({mode})")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
-
+    try:
+        sys.exit(main())
+    except Exception as exc:  # noqa: BLE001 - a cron job needs a message and a code
+        print(f"refresh failed: {exc}", file=sys.stderr)
+        sys.exit(1)

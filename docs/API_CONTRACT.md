@@ -160,9 +160,99 @@ Rules both sides rely on:
   `champion_id` ascending; `by_role` by `games` descending, ties by `role` ascending; `by_hour` by
   `hour` ascending.
 
+## 4. Find counters against an enemy champion
+
+`GET /api/v1/counters/{enemy_champion_id}?role=TOP&band=MID`
+
+`role` is required and is exactly `TOP` or `MIDDLE`. `band` is required and is exactly `LOW`,
+`MID`, or `HIGH`; it is echoed as `viewer_band`. The path id must be a positive integer. Every
+invalid value uses the standard `invalid_request` error body with HTTP 400. The frontend never sees
+FastAPI's default 422 body.
+
+**200 OK**
+
+```json
+{
+  "patch": "16.17",
+  "role": "TOP",
+  "enemy_champion_id": 58,
+  "viewer_band": "MID",
+  "agreement": {
+    "compared_champions": 16,
+    "poolable_champions": 15,
+    "pass_rate": 0.938
+  },
+  "minimum_sample": 150,
+  "reliable_matchup_sample": 1000,
+  "counters": [
+    {
+      "champion_id": 54,
+      "baseline_source": "MAJOR",
+      "region_sensitive": false,
+      "champion": {
+        "wr_low": {"win_rate": 0.511, "n": 24000, "ci95": 0.006},
+        "wr_mid": {"win_rate": 0.544, "n": 21000, "ci95": 0.007},
+        "wr_high": {"win_rate": 0.579, "n": 19000, "ci95": 0.007},
+        "gap": 0.068,
+        "monotonic": true,
+        "n_min_band": 19000
+      },
+      "matchup": {
+        "wr_low": {"win_rate": 0.482, "n": 1200, "ci95": 0.028},
+        "wr_mid": {"win_rate": 0.536, "n": 1100, "ci95": 0.029},
+        "wr_high": {"win_rate": 0.551, "n": 1050, "ci95": 0.030},
+        "gap": 0.069,
+        "monotonic": true,
+        "n_min_band": 1050,
+        "reliable": true
+      },
+      "trap_badge": true
+    }
+  ],
+  "suppressed_matchups": 4
+}
+```
+
+`enemy_champion_id` above is a placeholder for the requested positive integer; champion names and
+icons remain a frontend Data Dragon concern. The response rules are:
+
+- `wr_low`, `wr_mid`, and `wr_high` are always returned for a qualifying champion, regardless of
+  the requested viewer band. LOW is an input to the Executability Gap, so MID and HIGH requests
+  must still contain `wr_low` and a populated `gap`. The viewer band changes emphasis only.
+- A champion appears only when all three champion-level bands have `n >= 150`. A pair is shown
+  only when all three matchup bands have `n >= 150`; otherwise `matchup` is `null` and
+  `suppressed_matchups` counts it. A null matchup means pair data was suppressed, not that the
+  champion is weak.
+- Every statistic contains `win_rate`, `n`, and `ci95`. Display proportions use three-decimal
+  half-up rounding. Monotonicity and the trap badge use the unrounded proportions. The badge is
+  true only when matchup data exists, its gap is greater than `0.03`, its curve is monotonic, and
+  every pair band has `n >= 1000`.
+- `baseline_source` names the basis on screen: `MAJOR` means the pooled EUW + KR baseline, while
+  `EUW` is the fallback for an explicit non-poolable verdict or a missing verdict.
+  `region_sensitive` is true only for the explicit non-poolable verdict. An untested champion is
+  not presented as a regional finding.
+- Candidates with matchup data come first, ordered by matchup LOW-band win rate descending, then
+  champion-level gap descending, then champion id ascending. Candidates without matchup data follow,
+  ordered by champion-level gap descending, then champion id ascending. LOW is used for ordering
+  even when the viewer requests MID or HIGH.
+- The patch label belongs beside the sample sizes. All numbers are from one selected patch; no
+  aggregate crosses patches.
+
+If no patch has qualified for serving, or the selected patch has no rows for the requested role, the
+endpoint still returns 200 with the same shape: `patch: null` (or the selected patch when it has no
+role rows), `counters: []`, `suppressed_matchups: 0`, and
+`agreement: {"compared_champions": 0, "poolable_champions": 0, "pass_rate": null}`. This is
+an honest empty state while the corpus is collecting, rather than an API error.
+
 ## What is deliberately not here
 
 - No rank, region, role, or match-ID inputs anywhere (master plan §10: the user types exactly a
   Riot ID and, later, a champion name).
+- No item-build, rune-build, or build-path fields. The counter response is win rate only, so
+  there is no build shape here to source. If one is added to this feature later it must come
+  exclusively from `band='HIGH'` (Master/Grandmaster/Challenger): LOW and MID stay inputs to the
+  win-rate gap and monotonicity stats, and no build figure may be drawn from mixed or lower
+  bands. A build path derived from a pool that includes LOW or MID is not an answer to "what do
+  the good players build".
 - No endpoint returns another player's data beyond what that player's own Riot ID lookup produced.
 - No laning-report or baseline endpoints — those are Phase 6.

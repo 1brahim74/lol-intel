@@ -1,41 +1,32 @@
-"""Read-only Postgres implementation of the CounterStore protocol.
+"""Postgres reads for the Phase 5 counter aggregates.
 
-`counters/serve.py` reads this and nothing else; this reads the agg_*_served
-views and knows nothing about ranking, trap badges or rounding. The module
-exists to get four things right, and each one is a failure a live database
-reports as a *wrong number* rather than as an error:
+This half of Phase 5 only reads. Every policy decision -- how rows are ranked,
+when a trap badge is warranted, how the pass rate is rounded -- lives in
+serve.py; every *sampling* decision lives in the views (see migration 0005).
+The split is deliberate: the policies here are the sentences a viewer can check
+against a table of hand-written numbers, and the views are the ones a database
+has to confirm.
 
-  * R13. Every row this returns already excluded non-corpus matches, because
-    the materialised views filtered on m.is_corpus when they were built. This
-    module must never re-derive a baseline from lane_matchup directly: a second
-    copy of that predicate is a second place for it to be forgotten, and a
-    viewer's own EUW games would slip into the EUW baseline carrying a band
-    attribution that is a guess.
+Two filters are applied in SQL and only in SQL, because they are the two that
+fail silently when a caller forgets them:
 
-  * Patch ordering. Patch labels are not sortable as text -- '16.9' sorts after
-    '16.18' -- so serving_patch() orders by match.game_start, which is real
-    elapsed time, and uses the parsed numeric components only to break a tie
-    deterministically. That ordering lives in the named constant
-    SERVING_PATCH_ORDER_BY precisely so the bug has somewhere to be tested.
+  * `m.is_corpus` -- viewer matches carry a fabricated band (their platform is
+    plausible, their band is not) and must never enter a baseline (R13).
+  * `HAVING count(*) >= 150` per band -- section 5.2's floor. Nothing here
+    re-checks it in Python and nothing here is allowed to relax it.
 
-  * Writes. The store is read-only by construction. It contains no INSERT,
-    UPDATE, DELETE or REFRESH, so a request can never touch patch_state or an
-    aggregate; the only writer in this package is counters/refresh.py.
-
-  * Bootstrap honesty. patch_state has never been written in production, so
-    serving_patch() falls back to the patch the rollover policy would have
-    promoted: the newest patch by real elapsed time carrying
-    ACTIVE_PATCH_MIN_MATCHES corpus matches in every band, EUW and KR pooled.
-    When no patch reaches that bar it returns None rather than serving the
-    thinnest slice as though it were a full one.
+The queries are module-level constants rather than inline strings so that the
+offline tests can assert invariants on the SQL that a live database would take
+from us: that the corpus filter is present, that the agreement test is the
+documented proportion-difference test, and that the serving patch is ordered by
+`max(game_start)` and not by patch text.
 """
 
 from __future__ import annotations
 
-from typing import Any, Sequence
+from typing import Any, Iterable, Sequence
 
 from lol_intel.counters.models import (
-    ACTIVE_PATCH_MIN_MATCHES,
     BANDS,
     AgreementCounts,
     BandRow,
@@ -44,194 +35,167 @@ from lol_intel.counters.models import (
     SourceBands,
 )
 
-# The corpus platforms, in the order section 5.3 names them. Spelled out here
-# rather than imported from config because migration 0005 spells the same pair
-# out inside its view definitions and the two must agree; the test compares
-# that migration literal against this tuple.
-CORPUS_PLATFORMS: tuple[str, ...] = ("euw1", "kr")
+# The two corpus regions section 5.3 pools. Duplicated from migration 0005's own
+# constant on purpose: the views decide the basis, and this tuple exists to
+# document which rows that basis is built from. It is never used to decide a
+# second time.
+CORPUS_REGIONS: tuple[str, ...] = ("euw1", "kr")
 
-# Section 9.1. `one_active_patch` is a partial unique index, so at most one row
-# can match; the ORDER BY is not needed for correctness and is here so that a
-# corrupted table cannot make the served patch depend on physical row order.
-ACTIVE_PATCH = """
+
+# ------------------------------------------------------------------ queries --
+# The serving patch, as decided by the view. `agg_serving_patch` prefers
+# patch_state.status = 'ACTIVE' and otherwise falls back to the newest patch by
+# max(match.game_start) that clears 25k corpus matches in every band. The
+# ordering has to live in the view rather than here: patch strings are not
+# sortable as text ('16.9' > '16.18'), and a lexical ORDER BY would quietly
+# serve a patch several minor versions stale.
+SQL_SERVING_PATCH = """
 SELECT patch
-FROM patch_state
-WHERE status = 'ACTIVE'
-ORDER BY promoted_at DESC NULLS LAST, patch DESC
-LIMIT 1
+FROM agg_serving_patch
 """
 
-# The bootstrap ordering, as its own constant because it is the clause that is
-# easiest to get quietly wrong.
-#
-# game_start first: it is the real ordering, and it is what makes "newest
-# patch" mean the patch players are actually playing. Under a lexical ordering
-# '16.9' sorts above '16.18', so a text sort would serve the older patch the
-# moment the minor version crossed a digit boundary -- a mistake this project
-# has already made once (see db/stores.py CLAIM_PENDING_CORPUS).
-#
-# The two substring casts are the deterministic tie-break. They are written as
-# substring(...) rather than split_part(...)::int on purpose: substring returns
-# NULL when the pattern does not match, and NULL::int is NULL, so a patch label
-# that is not `digits.digits` (a preseason tag, a hotfix suffix) sorts last
-# instead of raising on every request.
-SERVING_PATCH_ORDER_BY = (
-    "n.game_start DESC NULLS LAST, "
-    "substring(n.patch from '^([0-9]+)')::int DESC NULLS LAST, "
-    "substring(n.patch from '^[0-9]+[.]([0-9]+)')::int DESC NULLS LAST, "
-    "n.patch DESC"
-)
-
-_PLATFORM_LITERALS = ", ".join(
-    f"'{platform}'" for platform in CORPUS_PLATFORMS
-)
-
-# Section 9.1's fallback, for a patch_state that has never been written.
-#
-# One row per patch, kept only if every band cleared ACTIVE_PATCH_MIN_MATCHES
-# with EUW and KR pooled -- the same bar the rollover policy promotes on, so
-# the patch served here is the patch promotion would have selected.
-SERVING_PATCH_BOOTSTRAP = f"""
-WITH band_counts AS (
-    SELECT patch, band, count(*) AS matches
-    FROM match
-    WHERE is_corpus
-      AND platform IN ({_PLATFORM_LITERALS})
-    GROUP BY patch, band
-),
-qualified AS (
-    SELECT patch
-    FROM band_counts
-    GROUP BY patch
-    HAVING count(*) = {len(BANDS)}
-       AND min(matches) >= {ACTIVE_PATCH_MIN_MATCHES}
-),
-newest AS (
-    SELECT m.patch, max(m.game_start) AS game_start
-    FROM match m
-    JOIN qualified q ON q.patch = m.patch
-    WHERE m.is_corpus
-    GROUP BY m.patch
-)
-SELECT n.patch
-FROM newest n
-ORDER BY {SERVING_PATCH_ORDER_BY}
-LIMIT 1
-"""
-
-# The section 5.3 pass rate. The denominator is deliberately the verdict view,
-# not the candidate list: a champion with no verdict never sat the test, and
-# counting it would report the crawl's progress as if it were the regions
-# disagreeing.
-AGREEMENT_COUNTS = """
-SELECT count(*)                         AS compared,
-       count(*) FILTER (WHERE poolable) AS poolable
+# Section 5.3's pass rate: the share of *compared* champions that cleared the
+# pooling test. Champions with no verdict are not in agg_region_agreement at
+# all, so they neither help nor hurt the rate -- they never sat the test.
+SQL_AGREEMENT_COUNTS = """
+SELECT
+    count(*)::int AS compared_champions,
+    count(*) FILTER (WHERE poolable)::int AS poolable_champions
 FROM agg_region_agreement
 WHERE patch = %s AND role = %s
 """
 
-# Both served views have the same shape -- source, patch, role, champion, [the
-# pairing], band, n, winrate, ci95, poolable -- so the two queries differ only
-# in which view they read and whether the enemy is part of the key.
-CHAMPION_SERVED = """
-SELECT champion_id, band, n, winrate, ci95, poolable, source
+# `band::text` so the enum arrives as a plain string. Row order here is for a
+# stable result set only -- ranking is the policy layer's job.
+SQL_CHAMPION_ROWS = """
+SELECT champion_id, source, poolable, band::text, n, winrate, ci95
 FROM agg_champion_served
 WHERE patch = %s AND role = %s
+ORDER BY champion_id, band
 """
 
-# The requested champion is the OPPONENT here; the rows returned are the
-# candidates that lane against it. Getting this backwards returns the enemies
-# of the enemy, which reads as a plausible list of champions.
-MATCHUP_SERVED = """
-SELECT champion_id, band, n, winrate, ci95, poolable, source
+# The pair rows, restricted to one enemy. Kept a separate query rather than a
+# join onto the champion rows: the two have different sample gates, and a
+# champion with no pair data still belongs in the response with matchup = null.
+SQL_MATCHUP_ROWS = """
+SELECT champion_id, source, poolable, band::text, n, winrate, ci95
 FROM agg_matchup_served
 WHERE patch = %s AND role = %s AND opponent_id = %s
+ORDER BY champion_id, band
 """
 
 
-def _served_by_champion(rows: Sequence[Any]) -> list[tuple[int, bool | None, SourceBands]]:
-    """Fold one row per band into one entry per champion, keeping its basis.
+def patch_sort_key(patch: str) -> tuple[int, int]:
+    """Numeric components of a patch label, for tie-breaks only.
 
-    A champion is served wholly from MAJOR or wholly from EUW -- the two
-    served views are disjoint by construction -- so the last source seen is
-    the only source there is, and taking it rather than asserting it keeps this
-    a mapping step instead of a validation one.
+    Mirrors the `major DESC, minor DESC` tail of `agg_serving_patch`'s ORDER
+    BY, and exists so that ordering rule is testable without a database. It is
+    never the primary key: '16.9' beats '16.18' under any comparison of these
+    components alone only because both patches are from the same family, and
+    two patches that share a release window are ordered by real elapsed time
+    (`max(game_start)`) before this function is consulted at all.
     """
-    sources: dict[int, str] = {}
-    verdicts: dict[int, bool | None] = {}
-    bands: dict[int, list[BandRow]] = {}
-    for champion_id, band, n, winrate, ci95, poolable, source in rows:
-        bands.setdefault(champion_id, []).append(
+    parts = patch.split(".")
+
+    def component(index: int) -> int:
+        if index >= len(parts):
+            return 0
+        digits = "".join(char for char in parts[index] if char.isdigit())
+        return int(digits) if digits else 0
+
+    return (component(0), component(1))
+
+
+def _group_served_rows(
+    rows: Iterable[Sequence[Any]],
+) -> dict[int, tuple[bool | None, SourceBands]]:
+    """Fold (champion, band) rows into one SourceBands per champion.
+
+    A band the database has nothing for is simply absent. It is never filled in
+    with a zero: "no games recorded" and "zero wins" are different statements,
+    and a synthesised zero would make the second one out of the first.
+    """
+    bands_by_champion: dict[int, list[BandRow]] = {}
+    basis_by_champion: dict[int, tuple[str, bool | None]] = {}
+    for champion_id, source, poolable, band, n, winrate, ci95 in rows:
+        key = int(champion_id)
+        bands_by_champion.setdefault(key, []).append(
             BandRow(
-                band=band,
+                band=str(band),
                 n=int(n),
                 win_rate=float(winrate),
                 ci95=float(ci95),
             )
         )
-        sources[champion_id] = source
-        verdicts[champion_id] = poolable
-    return [
-        (
-            champion_id,
-            verdicts[champion_id],
-            SourceBands(source=sources[champion_id], bands=tuple(rows_)),
+        basis_by_champion[key] = (
+            str(source),
+            None if poolable is None else bool(poolable),
         )
-        for champion_id, rows_ in bands.items()
-    ]
+
+    grouped: dict[int, tuple[bool | None, SourceBands]] = {}
+    for key, bands in bands_by_champion.items():
+        ordered = tuple(sorted(bands, key=lambda row: BANDS.index(row.band)))
+        source, poolable = basis_by_champion[key]
+        grouped[key] = (poolable, SourceBands(source=source, bands=ordered))
+    return grouped
 
 
 class PgCounterStore:
-    """counters.models.CounterStore over the agg_*_served views."""
+    """models.CounterStore backed by Postgres.
+
+    Read-only by construction: this class holds SELECT statements and nothing
+    else. It never writes to `patch_state` -- promotion is the rollover
+    policy's job (section 9.1), and an endpoint that promoted a patch as a side
+    effect of a page view would make the served patch depend on who happened to
+    load the site.
+    """
 
     def __init__(self, conn: Any) -> None:
         self._conn = conn
 
+    # ------------------------------------------------------------- reading --
     def serving_patch(self) -> str | None:
-        """Prefer a promoted patch; otherwise the newest qualifying one.
-
-        A patch an operator has explicitly promoted is taken at face value,
-        with no data check of our own -- second-guessing the promotion here
-        would make the rollover policy unreachable.
-        """
         with self._conn.cursor() as cur:
-            cur.execute(ACTIVE_PATCH)
-            promoted = cur.fetchone()
-        if promoted is not None:
-            return promoted[0]
-        with self._conn.cursor() as cur:
-            cur.execute(SERVING_PATCH_BOOTSTRAP)
-            fallback = cur.fetchone()
-        return None if fallback is None else fallback[0]
+            cur.execute(SQL_SERVING_PATCH)
+            row = cur.fetchone()
+        self._conn.commit()
+        return None if row is None else str(row[0])
 
     def agreement_counts(self, patch: str, role: str) -> AgreementCounts:
         with self._conn.cursor() as cur:
-            cur.execute(AGREEMENT_COUNTS, (patch, role))
+            cur.execute(SQL_AGREEMENT_COUNTS, (patch, role))
             row = cur.fetchone()
+        self._conn.commit()
         if row is None:
-            # count(*) with no GROUP BY always returns a row, so this is
-            # defensive rather than reachable; zero is the honest default
-            # because there were no verdicts to count.
             return AgreementCounts(compared=0, poolable=0)
-        return AgreementCounts(compared=int(row[0]), poolable=int(row[1]))
+        return AgreementCounts(
+            compared=int(row[0] or 0), poolable=int(row[1] or 0)
+        )
 
     def champion_rows(self, patch: str, role: str) -> Sequence[ChampionRow]:
-        with self._conn.cursor() as cur:
-            cur.execute(CHAMPION_SERVED, (patch, role))
-            rows = cur.fetchall()
+        grouped = self._group(SQL_CHAMPION_ROWS, (patch, role))
         return [
             ChampionRow(champion_id=champion_id, poolable=poolable, served=served)
-            for champion_id, poolable, served in _served_by_champion(rows)
+            for champion_id, (poolable, served) in grouped.items()
         ]
 
     def matchup_rows(
         self, patch: str, role: str, enemy_champion_id: int
     ) -> Sequence[MatchupRow]:
-        with self._conn.cursor() as cur:
-            cur.execute(MATCHUP_SERVED, (patch, role, enemy_champion_id))
-            rows = cur.fetchall()
+        grouped = self._group(
+            SQL_MATCHUP_ROWS, (patch, role, enemy_champion_id)
+        )
         return [
             MatchupRow(champion_id=champion_id, poolable=poolable, served=served)
-            for champion_id, poolable, served in _served_by_champion(rows)
+            for champion_id, (poolable, served) in grouped.items()
         ]
 
+    # ------------------------------------------------------------ internals --
+    def _group(
+        self, sql: str, params: tuple[Any, ...]
+    ) -> dict[int, tuple[bool | None, SourceBands]]:
+        with self._conn.cursor() as cur:
+            cur.execute(sql, params)
+            rows = cur.fetchall()
+        self._conn.commit()
+        return _group_served_rows(rows)

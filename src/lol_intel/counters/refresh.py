@@ -1,111 +1,101 @@
-"""Refresh the Phase 5 materialised aggregates.
+"""Nightly refresh of the Phase 5 counter materialised views.
 
-This is the only writer in the counters package, which is why it is its own
-module: counters/store.py is read-only by construction, and a request path that
-could reach a REFRESH is a request path that can stall for minutes behind one.
+Two properties this module exists to guarantee, both of which are cheap to
+forget and expensive to discover at 04:00:
 
-Two properties matter and both are easy to lose:
+  * **Two refreshes cannot overlap.** REFRESH ... CONCURRENTLY takes a SHARE
+    UPDATE EXCLUSIVE-style lock and is safe to read through, but two concurrent
+    refreshes of the same view still fight, and a nightly cron that overlaps a
+    manual run should not do that. A session-level advisory lock makes the
+    second caller a no-op instead of a queue.
 
-  * CONCURRENTLY is illegal inside a transaction block, and it is also the only
-    refresh that does not lock readers out. So the connection is switched to
-    autocommit for the duration; left alone, every refresh would fail with
-    `cannot be executed from a function or multi-command string` the first
-    time it ran in anger.
+  * **CONCURRENTLY is only used when it is legal.** Postgres rejects
+    `REFRESH MATERIALIZED VIEW CONCURRENTLY` on a view that has never been
+    populated. Migration 0005 creates both views WITH DATA, so the first
+    deployment is already in the legal state; the `relispopulated` check here
+    is what keeps that true if anyone ever rebuilds a view WITHOUT DATA.
 
-  * The refresh must not stack. A slow rebuild overlapping the next tick would
-    build the same view twice, and the second REFRESH would sit waiting on the
-    first while holding a connection. A session-level advisory lock makes the
-    second run a no-op that reports itself as skipped, so the scheduler stays
-    green without queueing work nobody asked for.
+The order matters: `agg_champion_band` feeds the agreement view that gates
+pooling, so it is refreshed before `agg_matchup_band` for the same reason the
+plain views were created after both.
 
-A view that has never been populated cannot be refreshed CONCURRENTLY -- there
-is no populated copy to diff against. Migration 0005 creates both views WITH
-DATA, so the branch below is not on the happy path; it exists because a view
-rebuilt by hand, or one created WITH NO DATA by a future migration, would
-otherwise fail here with a confusing error.
+CONCURRENTLY cannot run inside a transaction block, so this function requires
+an autocommit connection and sets it if the caller's connection is not already
+there. The advisory lock is session-scoped, not transaction-scoped, so it
+survives that mode change and is released explicitly in a `finally`.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any
+from typing import Any, Sequence
 
-# Dependency order. The served views read agg_region_agreement, which reads
-# agg_champion_band, so refreshing in this order means a reader arriving
-# between the two statements sees one stale aggregate rather than an aggregate
-# newer than the verdict it was gated on.
-AGGREGATES: tuple[str, ...] = ("agg_champion_band", "agg_matchup_band")
+# Any fixed bigint will do; what matters is that it is *this* feature's key and
+# cannot collide with a lock the crawler takes.
+REFRESH_LOCK_KEY: int = int.from_bytes(b"counters", "big")
 
-# Any fixed key works as long as it is stable across runs and hosts; this one
-# is the ASCII of "COUNTERS" as a 64-bit integer, which makes it greppable in
-# pg_locks when the lock is held and someone is asking why.
-ADVISORY_LOCK_KEY = 0x434F554E54455253
+# Refreshed in dependency order. The plain views (agg_region_agreement,
+# agg_*_pooled, agg_*_served, agg_serving_patch) read these and are always
+# current, so they need no refresh of their own.
+MATERIALIZED_VIEWS: Sequence[str] = ("agg_champion_band", "agg_matchup_band")
 
-_POPULATED = """
-SELECT relispopulated
-FROM pg_class
-WHERE relname = %s AND relkind = 'm'
+SQL_TRY_LOCK = "SELECT pg_try_advisory_lock(%s)"
+SQL_UNLOCK = "SELECT pg_advisory_unlock(%s)"
+SQL_IS_POPULATED = """
+SELECT c.relispopulated
+FROM pg_class c
+WHERE c.oid = to_regclass(%s::text)
 """
-
-
-@dataclass(frozen=True, slots=True)
-class ViewRefresh:
-    """One view, and whether it was rebuilt without blocking readers."""
-
-    view: str
-    concurrent: bool
-
-
-@dataclass(frozen=True, slots=True)
-class RefreshResult:
-    """What a run did, in a shape a scheduler can inspect.
-
-    `skipped` is not an error: it means another run held the advisory lock and
-    this one correctly did nothing, which is why the caller exits zero. `views`
-    is empty in that case.
-    """
-
-    skipped: bool
-    views: tuple[ViewRefresh, ...]
 
 
 def _is_populated(conn: Any, view: str) -> bool:
     with conn.cursor() as cur:
-        cur.execute(_POPULATED, (view,))
+        cur.execute(SQL_IS_POPULATED, (view,))
         row = cur.fetchone()
-    return bool(row and row[0])
+    if row is None:
+        raise RuntimeError(
+            f"materialized view {view!r} does not exist; run alembic upgrade head"
+        )
+    return bool(row[0])
 
 
-def refresh_aggregates(conn: Any) -> RefreshResult:
-    """Refresh every aggregate, or report that another run beat this one.
+def refresh_counters(conn: Any) -> dict[str, Any]:
+    """Refresh the counter views, or decline if another refresh is running.
 
-    `conn` must be dedicated to this call: the advisory lock is session-level
-    and autocommit is left on afterwards.
+    Returns a summary dict rather than raising on contention: a cron job that
+    overlapped a manual run is not a failure, and a non-zero exit there would
+    train whoever reads the logs to ignore them.
     """
-    conn.autocommit = True
+    # psycopg raises if autocommit is switched while a transaction is open, so
+    # only touch it when there is something to change.
+    if not getattr(conn, "autocommit", True):
+        conn.autocommit = True
 
     with conn.cursor() as cur:
-        cur.execute("SELECT pg_try_advisory_lock(%s)", (ADVISORY_LOCK_KEY,))
-        acquired = cur.fetchone()
-    if not acquired or not acquired[0]:
-        return RefreshResult(skipped=True, views=())
+        cur.execute(SQL_TRY_LOCK, (REFRESH_LOCK_KEY,))
+        row = cur.fetchone()
+    if row is None or not row[0]:
+        return {
+            "skipped": True,
+            "reason": "another refresh already holds the advisory lock",
+            "refreshed": [],
+        }
 
+    refreshed: list[dict[str, Any]] = []
     try:
-        refreshed: list[ViewRefresh] = []
-        for view in AGGREGATES:
-            concurrent = _is_populated(conn, view)
-            if concurrent:
-                statement = f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view}"
-            else:
-                statement = f"REFRESH MATERIALIZED VIEW {view} WITH DATA"
+        for view in MATERIALIZED_VIEWS:
+            concurrently = _is_populated(conn, view)
+            statement = "REFRESH MATERIALIZED VIEW "
+            if concurrently:
+                statement += "CONCURRENTLY "
+            statement += view
             with conn.cursor() as cur:
                 cur.execute(statement)
-            refreshed.append(ViewRefresh(view=view, concurrent=concurrent))
-        return RefreshResult(skipped=False, views=tuple(refreshed))
+            refreshed.append({"view": view, "concurrently": concurrently})
     finally:
-        # Session-level, so it survives statement boundaries but not a crash;
-        # releasing it here rather than at connection close keeps a pooled
-        # connection from holding the refresh lock for the rest of its life.
+        # Released even when a refresh raised: a lock leaked here would make
+        # every later night's run silently skip, which looks exactly like "the
+        # data never changed" from the outside.
         with conn.cursor() as cur:
-            cur.execute("SELECT pg_advisory_unlock(%s)", (ADVISORY_LOCK_KEY,))
+            cur.execute(SQL_UNLOCK, (REFRESH_LOCK_KEY,))
 
+    return {"skipped": False, "reason": None, "refreshed": refreshed}

@@ -1,0 +1,284 @@
+"""Phase 5 policy: the stored aggregates become the counters response.
+
+No database here, and no psycopg import: this module is handed a
+`models.CounterStore` and returns the response body. That is what makes the
+rules below testable against hand-written numbers -- and these rules are the
+ones a viewer actually sees when they go wrong:
+
+  * LOW is never dropped for a MID or HIGH viewer (P5-2b / R11). The gap is
+    `HIGH - LOW`, so a band filter here would silently zero the Executability
+    Gap for every champion on the page while still looking like a fuller table.
+  * A missing agreement verdict is not a regional finding. FALSE is; None falls
+    back to EUW and carries no flag.
+  * A trap badge is a *pair-level* claim, so it requires the pair's own
+    reliability; a champion-level gap is a different statement and never
+    produces one.
+
+Thresholds are evaluated on unrounded values and rounded only for display, so a
+pair whose gap is 0.0300001 and one whose gap is 0.03 cannot differ by an
+artefact of the formatter. Display rounding is half-up (Decimal, not Python's
+banker's-rounding `round()`), matching the sibling history endpoint: 15/16 is
+0.938, not 0.938 rounded down to 0.9375-then-0.938-again.
+
+Validation is the API's job, not this module's: `role` and `band` reach here
+already checked against `models.ROLES` and `models.BANDS`.
+"""
+
+from __future__ import annotations
+
+from decimal import ROUND_HALF_UP, Decimal
+from typing import Any, Mapping
+
+from lol_intel.counters.models import (
+    BANDS,
+    MIN_BAND_SAMPLE,
+    RELIABLE_MATCHUP_SAMPLE,
+    ROLES,
+    SOURCE_EUW,
+    SOURCE_MAJOR,
+    TRAP_GAP_THRESHOLD,
+    AgreementCounts,
+    BandRow,
+    CounterStore,
+    SourceBands,
+)
+
+# Three decimals, matching the history endpoint and the frontend's formatter:
+# the page renders percentages to one decimal and gaps in whole percentage
+# points, so more precision would be shown to nobody and stored in every
+# response.
+DISPLAY_PLACES = 3
+
+_BAND_KEYS = {"LOW": "wr_low", "MID": "wr_mid", "HIGH": "wr_high"}
+
+
+def _round_half_up(value: float, places: int = DISPLAY_PLACES) -> float:
+    """Round half away from zero, the way the contract reads.
+
+    `repr` is deliberate: `Decimal(0.9385)` would quantise the binary
+    expansion of that float (0.93849999999999...), which is the opposite of the
+    intent. The decimal a viewer would write is the one in `repr`.
+    """
+    quantum = Decimal(1).scaleb(-places)
+    return float(
+        Decimal(repr(float(value))).quantize(quantum, rounding=ROUND_HALF_UP)
+    )
+
+
+def _stat(row: BandRow) -> dict[str, Any]:
+    """One band as the contract wants it: a rate that cannot travel without its
+    sample size and its interval (section 7)."""
+    return {
+        "win_rate": _round_half_up(row.win_rate),
+        "n": int(row.n),
+        "ci95": _round_half_up(row.ci95),
+    }
+
+
+def _monotonic(bands: Mapping[str, BandRow]) -> bool:
+    """Section 5.1.1's monotonicity check, with the plan's half-CI slack.
+
+    `wr(LOW) <= wr(MID) <= wr(HIGH)` allowing for overlapping intervals: each
+    rung only has to reach the one below it minus half of *its own* interval, so
+    a curve that is genuinely rising but noisy through the middle band is not
+    failed for it. The slack is half of the upper rung's ci95 in both
+    comparisons, exactly as section 8 writes it.
+    """
+    low, mid, high = bands["LOW"], bands["MID"], bands["HIGH"]
+    return bool(
+        mid.win_rate >= low.win_rate - mid.ci95 / 2
+        and high.win_rate >= mid.win_rate - high.ci95 / 2
+    )
+
+
+def _clears_floor(served: SourceBands) -> bool:
+    """Section 5.2's gate: all three bands, each at or above the floor.
+
+    The views already apply `HAVING count(*) >= 150` per band, so a band under
+    the floor normally arrives absent rather than small. This checks both facts
+    anyway because the gate is a promise the response makes ("a champion appears
+    only after all three bands clear n >= 150"), and a promise that depends on a
+    different module being right is not one this module can keep.
+    """
+    return served.complete and served.n_min_band >= MIN_BAND_SAMPLE
+
+
+def _profile(served: SourceBands) -> tuple[dict[str, Any], float, bool]:
+    """Build one champion-or-pair profile, plus the raw values the badge and the
+    ranking need.
+
+    Returns `(profile, raw_gap, monotonic)`. The raw gap is returned alongside
+    the rounded one because the trap threshold is a real-number comparison, and
+    re-deriving it from the printed value would let rounding decide whether a
+    badge appears.
+    """
+    bands = served.by_band
+    gap = bands["HIGH"].win_rate - bands["LOW"].win_rate
+    monotonic = _monotonic(bands)
+    profile: dict[str, Any] = {
+        key: _stat(bands[band])
+        for band, key in _BAND_KEYS.items()
+    }
+    profile["gap"] = _round_half_up(gap)
+    profile["monotonic"] = monotonic
+    profile["n_min_band"] = int(served.n_min_band)
+    return profile, gap, monotonic
+
+
+def _empty_response(
+    *, role: str, band: str, enemy_champion_id: int
+) -> dict[str, Any]:
+    """The honest empty state: nothing to serve yet, and not an error.
+
+    Section 9.1 labels the patch on every page, so a server with no qualifying
+    patch says so with `patch: null` rather than inventing a label or
+    pretending the request was malformed.
+    """
+    return {
+        "patch": None,
+        "role": role,
+        "enemy_champion_id": int(enemy_champion_id),
+        "viewer_band": band,
+        "agreement": {
+            "compared_champions": 0,
+            "poolable_champions": 0,
+            "pass_rate": None,
+        },
+        "minimum_sample": MIN_BAND_SAMPLE,
+        "reliable_matchup_sample": RELIABLE_MATCHUP_SAMPLE,
+        "counters": [],
+        "suppressed_matchups": 0,
+    }
+
+
+def build_counters_response(
+    store: CounterStore,
+    *,
+    role: str,
+    band: str,
+    enemy_champion_id: int,
+    patch: str | None = None,
+) -> dict[str, Any]:
+    """Assemble the Counter Finder body for one enemy champion and role.
+
+    `patch` is an escape hatch for tests and for pinning a slice during an
+    incident; production passes nothing and gets whatever the store says is
+    servable.
+    """
+    selected_patch = patch if patch is not None else store.serving_patch()
+    if selected_patch is None:
+        # Nothing has qualified and there is no slice to fall back to. Do not
+        # ask the store for rows: an empty page must not depend on the aggregate
+        # tables being readable at all.
+        return _empty_response(
+            role=role, band=band, enemy_champion_id=enemy_champion_id
+        )
+
+    champion_rows = store.champion_rows(selected_patch, role)
+    matchup_by_champion = {
+        row.champion_id: row
+        for row in store.matchup_rows(selected_patch, role, enemy_champion_id)
+    }
+
+    # (has_pair, -pair_low, -gap, champion_id, entry). Rows with pair data rank
+    # first -- the page leads with what is actionable -- and every other
+    # candidate still ships as a general executability profile with
+    # matchup = null. LOW is the ordering key even for a MID or HIGH viewer,
+    # because it is the band the gap is measured from.
+    ranked: list[tuple[int, float, float, int, dict[str, Any]]] = []
+    suppressed = 0
+
+    for row in champion_rows:
+        if row.champion_id == enemy_champion_id:
+            # "counters to the champion I picked" has one uninteresting answer.
+            continue
+        if not _clears_floor(row.served):
+            # A champion with two bands is not a smaller claim, it is no claim
+            # (section 5.2). It does not appear at all.
+            continue
+
+        champion_profile, champion_gap, _ = _profile(row.served)
+        poolable = row.poolable
+        entry: dict[str, Any] = {
+            "champion_id": int(row.champion_id),
+            # The basis is the pooling verdict and nothing else: TRUE was
+            # served pooled, FALSE and None were served on EUW alone.
+            "baseline_source": SOURCE_MAJOR if poolable is True else SOURCE_EUW,
+            # Only an explicit verdict is a finding. A champion that never sat
+            # the test is an absence of evidence, and calling that
+            # region-sensitive would assert something the data never said.
+            "region_sensitive": poolable is False,
+            "champion": champion_profile,
+            "matchup": None,
+            "trap_badge": False,
+        }
+
+        pair = matchup_by_champion.get(row.champion_id)
+        has_pair = pair is not None and _clears_floor(pair.served)
+        pair_low = 0.0
+        if has_pair:
+            assert pair is not None  # for type checkers; implied by has_pair
+            matchup_profile, matchup_gap, matchup_monotonic = _profile(pair.served)
+            reliable = pair.served.reliable
+            matchup_profile["reliable"] = reliable
+            entry["matchup"] = matchup_profile
+            pair_low = pair.served.by_band["LOW"].win_rate
+            # All four conditions, and the reliability one is what keeps a
+            # pair-level claim off a thin sample: a badge at n=180 is exactly
+            # what section 5.2's arithmetic warns against.
+            entry["trap_badge"] = bool(
+                matchup_gap > TRAP_GAP_THRESHOLD
+                and matchup_monotonic
+                and reliable
+            )
+        else:
+            suppressed += 1
+
+        ranked.append(
+            (
+                0 if has_pair else 1,
+                -pair_low,
+                -champion_gap,
+                int(row.champion_id),
+                entry,
+            )
+        )
+
+    ranked.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+
+    counts = store.agreement_counts(selected_patch, role)
+    pass_rate = _pass_rate(counts)
+
+    return {
+        "patch": selected_patch,
+        "role": role,
+        "enemy_champion_id": int(enemy_champion_id),
+        "viewer_band": band,
+        "agreement": {
+            "compared_champions": int(counts.compared),
+            "poolable_champions": int(counts.poolable),
+            "pass_rate": pass_rate,
+        },
+        "minimum_sample": MIN_BAND_SAMPLE,
+        "reliable_matchup_sample": RELIABLE_MATCHUP_SAMPLE,
+        "counters": [item[4] for item in ranked],
+        "suppressed_matchups": suppressed,
+    }
+
+
+def _pass_rate(counts: AgreementCounts) -> float | None:
+    """Section 5.3's published pass rate, or null when nobody sat the test.
+
+    `null` and `0.0` are different answers: the first says the corpus has no
+    comparable champions yet, the second says every champion it could compare
+    disagrees between EUW and KR. Publishing 0.0 for the empty case would report
+    the crawl's progress as if it were the regions' disagreement.
+    """
+    if counts.compared <= 0:
+        return None
+    return _round_half_up(counts.poolable / counts.compared)
+
+
+# Re-exported for the API's validation step so the endpoint and this module
+# cannot drift about which roles and bands exist.
+__all__ = ["build_counters_response", "BANDS", "ROLES"]

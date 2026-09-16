@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Callable, ContextManager, Iterator
 
+from lol_intel.counters.models import CounterStore
 from lol_intel.db.stores import PgJobStore, PgViewerMatchStore, connect
 from lol_intel.riot.clock import Clock
 from lol_intel.viewer.account import PuuidCache
@@ -23,23 +24,30 @@ from lol_intel.viewer.region import RouteCache
 
 @dataclass
 class StoreSession:
-    """The two stores which must share one request or job connection."""
+    """The stores which must share one request or job connection."""
 
     job_store: JobStore
     match_store: ViewerMatchStore
+    counter_store: CounterStore | None = None
 
 
 StoreProvider = Callable[[], ContextManager[StoreSession]]
 
 
-def in_memory_store_provider(clock: Clock) -> StoreProvider:
+def in_memory_store_provider(
+    clock: Clock, counter_store: CounterStore | None = None
+) -> StoreProvider:
     """Return a provider backed by one shared pair of in-memory stores."""
     job_store = InMemoryJobStore(clock)
     match_store = InMemoryViewerMatchStore()
 
     @contextmanager
     def provider() -> Iterator[StoreSession]:
-        yield StoreSession(job_store=job_store, match_store=match_store)
+        yield StoreSession(
+            job_store=job_store,
+            match_store=match_store,
+            counter_store=counter_store,
+        )
 
     return provider
 
@@ -49,11 +57,15 @@ def pg_store_provider(database_url: str) -> StoreProvider:
 
     @contextmanager
     def provider() -> Iterator[StoreSession]:
+        # Keep the package importable without the Phase 5 store or psycopg.
+        from lol_intel.counters.store import PgCounterStore
+
         conn = connect(database_url)
         try:
             yield StoreSession(
                 job_store=PgJobStore(conn),
                 match_store=PgViewerMatchStore(conn),
+                counter_store=PgCounterStore(conn),
             )
         finally:
             conn.close()

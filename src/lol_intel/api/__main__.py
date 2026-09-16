@@ -1,4 +1,4 @@
-"""Production entrypoint for the viewer HTTP service."""
+"""Production entrypoint for the viewer and counter HTTP service."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def build_viewer_client(settings: Settings) -> RiotClient:
 
 
 def create_production_app(settings: Settings) -> FastAPI:
-    """Wire the production client, Redis caches, Postgres stores, and runner."""
+    """Wire viewer and counter clients, caches, Postgres stores, and runner."""
     import redis
 
     redis_client = redis.Redis.from_url(settings.redis_url)

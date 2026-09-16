@@ -1,0 +1,270 @@
+from __future__ import annotations
+
+from lol_intel.counters.models import (
+    AgreementCounts,
+    BandRow,
+    ChampionRow,
+    MatchupRow,
+    SourceBands,
+)
+from lol_intel.counters.serve import build_counters_response
+
+
+class FakeStore:
+    """The four reads serve.py needs, answered from hand-written lists."""
+
+    def __init__(
+        self,
+        *,
+        patch="16.17",
+        champions=(),
+        matchups=(),
+        agreement=AgreementCounts(16, 15),
+    ):
+        self.patch = patch
+        self.champions = list(champions)
+        self.matchups = list(matchups)
+        self.agreement = agreement
+
+    def serving_patch(self):
+        return self.patch
+
+    def agreement_counts(self, patch, role):
+        return self.agreement
+
+    def champion_rows(self, patch, role):
+        return self.champions
+
+    def matchup_rows(self, patch, role, enemy_champion_id):
+        return self.matchups
+
+
+def bands(low, mid, high, *, n=2_000, ci95=0.02, source="MAJOR"):
+    return SourceBands(
+        source,
+        (
+            BandRow("LOW", n, low, ci95),
+            BandRow("MID", n, mid, ci95),
+            BandRow("HIGH", n, high, ci95),
+        ),
+    )
+
+
+def champion(champion_id, low, mid, high, *, poolable=True, n=2_000, ci95=0.02):
+    return ChampionRow(champion_id, poolable, bands(low, mid, high, n=n, ci95=ci95))
+
+
+def matchup(champion_id, low, mid, high, *, n=2_000, ci95=0.02):
+    return MatchupRow(champion_id, True, bands(low, mid, high, n=n, ci95=ci95))
+
+
+def build(champions, matchups, *, viewer_band="LOW", agreement=AgreementCounts(16, 15), patch="16.17"):
+    return build_counters_response(
+        FakeStore(
+            patch=patch, champions=champions, matchups=matchups, agreement=agreement
+        ),
+        role="TOP",
+        band=viewer_band,
+        enemy_champion_id=58,
+    )
+
+
+def test_mid_and_high_viewers_keep_low_as_gap_input():
+    rows = [champion(1, 0.40, 0.50, 0.60)]
+    for viewer_band in ("MID", "HIGH"):
+        body = build(rows, [], viewer_band=viewer_band)["counters"][0]
+        assert body["champion"]["wr_low"]["win_rate"] == 0.4
+        assert body["champion"]["gap"] == 0.2
+
+
+def test_a_champion_missing_a_band_is_dropped_entirely():
+    thin = ChampionRow(
+        1,
+        True,
+        SourceBands(
+            "MAJOR",
+            (BandRow("LOW", 500, 0.40, 0.02), BandRow("HIGH", 500, 0.60, 0.02)),
+        ),
+    )
+    response = build([thin], [])
+    assert response["counters"] == []
+    # Nothing was suppressed: the champion never made it onto the page, so it is
+    # not a candidate whose pair data is missing.
+    assert response["suppressed_matchups"] == 0
+
+
+def test_a_champion_below_the_sample_floor_is_dropped_even_with_three_bands():
+    response = build([champion(1, 0.40, 0.50, 0.60, n=149)], [])
+    assert response["counters"] == []
+
+
+def test_thin_pair_is_present_as_null_and_counted_as_suppressed():
+    response = build(
+        [champion(1, 0.40, 0.50, 0.60), champion(2, 0.45, 0.50, 0.55)],
+        [matchup(1, 0.40, 0.50, 0.60, n=149)],
+    )
+    assert [row["champion_id"] for row in response["counters"]] == [1, 2]
+    assert response["counters"][0]["matchup"] is None
+    assert response["counters"][0]["trap_badge"] is False
+    assert response["suppressed_matchups"] == 2
+
+
+def test_a_pair_missing_one_band_is_suppressed_not_zero_filled():
+    pair = MatchupRow(
+        1,
+        True,
+        SourceBands(
+            "MAJOR",
+            (BandRow("LOW", 2_000, 0.40, 0.02), BandRow("HIGH", 2_000, 0.60, 0.02)),
+        ),
+    )
+    response = build([champion(1, 0.40, 0.50, 0.60)], [pair])
+    assert response["counters"][0]["matchup"] is None
+    assert response["suppressed_matchups"] == 1
+
+
+def test_enemy_champion_is_never_listed_as_its_own_counter():
+    response = build_counters_response(
+        FakeStore(champions=[champion(58, 0.40, 0.50, 0.60), champion(1, 0.4, 0.5, 0.6)]),
+        role="TOP",
+        band="LOW",
+        enemy_champion_id=58,
+    )
+    assert [row["champion_id"] for row in response["counters"]] == [1]
+
+
+def test_trap_badge_requires_pair_gap_monotonicity_and_reliability():
+    champions = [champion(1, 0.40, 0.50, 0.60)]
+    thin = build(champions, [matchup(1, 0.40, 0.50, 0.65, n=999)])
+    non_monotonic = build(champions, [matchup(1, 0.40, 0.30, 0.65, n=1_000)])
+    all_four = build(champions, [matchup(1, 0.40, 0.50, 0.65, n=1_000)])
+    assert thin["counters"][0]["trap_badge"] is False
+    assert non_monotonic["counters"][0]["trap_badge"] is False
+    assert all_four["counters"][0]["trap_badge"] is True
+
+
+def test_trap_badge_ignores_a_large_champion_gap_with_no_pair_data():
+    # The champion-level gap is a different claim. It is shown, and it never
+    # produces a trap badge, because a badge is a pair-level statement.
+    response = build([champion(1, 0.30, 0.50, 0.70)], [])
+    entry = response["counters"][0]
+    assert entry["champion"]["gap"] == 0.4
+    assert entry["matchup"] is None
+    assert entry["trap_badge"] is False
+
+
+def test_trap_badge_uses_the_unrounded_gap():
+    # Both of these gaps print as 0.03, and only one of them is over 3%. Deciding
+    # the badge on the rounded value would make the two indistinguishable.
+    just_over = build([champion(1, 0.40, 0.50, 0.60)], [matchup(1, 0.40, 0.41, 0.4300001)])
+    just_under = build([champion(1, 0.40, 0.50, 0.60)], [matchup(1, 0.40, 0.41, 0.4299999)])
+    assert just_over["counters"][0]["matchup"]["gap"] == 0.03
+    assert just_under["counters"][0]["matchup"]["gap"] == 0.03
+    assert just_over["counters"][0]["trap_badge"] is True
+    assert just_under["counters"][0]["trap_badge"] is False
+
+
+def test_monotonicity_allows_half_of_the_upper_bands_interval_as_slack():
+    # wr_mid dips 0.009 below wr_low, and wr_mid has ci95 0.02 -> slack 0.01,
+    # so this passes. A dip of 0.011 does not.
+    passes = build([champion(1, 0.40, 0.391, 0.60)], [])
+    fails = build([champion(1, 0.40, 0.389, 0.60)], [])
+    assert passes["counters"][0]["champion"]["monotonic"] is True
+    assert fails["counters"][0]["champion"]["monotonic"] is False
+
+
+def test_region_source_and_sensitive_flag_follow_verdict():
+    response = build(
+        [
+            champion(1, 0.40, 0.50, 0.60, poolable=False),
+            champion(2, 0.40, 0.50, 0.60, poolable=None),
+            champion(3, 0.40, 0.50, 0.60, poolable=True),
+        ],
+        [],
+    )
+    by_id = {row["champion_id"]: row for row in response["counters"]}
+    assert by_id[1]["baseline_source"] == "EUW"
+    assert by_id[1]["region_sensitive"] is True
+    assert by_id[2]["baseline_source"] == "EUW"
+    assert by_id[2]["region_sensitive"] is False
+    assert by_id[3]["baseline_source"] == "MAJOR"
+    assert by_id[3]["region_sensitive"] is False
+
+
+def test_every_returned_statistic_has_n_and_ci95():
+    counter = build([champion(1, 0.40, 0.50, 0.60)], [matchup(1, 0.45, 0.50, 0.60)])["counters"][0]
+    for profile_name in ("champion", "matchup"):
+        for statistic_name in ("wr_low", "wr_mid", "wr_high"):
+            assert set(counter[profile_name][statistic_name]) == {"win_rate", "n", "ci95"}
+            assert counter[profile_name][statistic_name]["n"] == 2_000
+            assert counter[profile_name][statistic_name]["ci95"] == 0.02
+    assert counter["champion"]["n_min_band"] == 2_000
+    assert counter["matchup"]["n_min_band"] == 2_000
+
+
+def test_pair_reliability_is_reported_per_pair_not_per_champion():
+    # A pair over the 150 floor but under the 1000 reliability bar is shown with
+    # its real numbers and reliable=false. Withholding the numbers would lose
+    # information; badging them would make a pair-level claim from thin n.
+    reliable_champion = champion(1, 0.40, 0.50, 0.60, n=5_000)
+    thin_pair = build([reliable_champion], [matchup(1, 0.40, 0.45, 0.60, n=999)])["counters"][0]
+    assert thin_pair["matchup"]["reliable"] is False
+    assert thin_pair["matchup"]["wr_low"]["n"] == 999
+    assert thin_pair["trap_badge"] is False
+
+    reliable_pair = build([reliable_champion], [matchup(1, 0.40, 0.45, 0.60, n=1_000)])["counters"][0]
+    assert reliable_pair["matchup"]["reliable"] is True
+    assert reliable_pair["trap_badge"] is True
+
+
+def test_ordering_is_total_and_does_not_depend_on_input_order():
+    rows = [
+        champion(3, 0.40, 0.50, 0.60),
+        champion(1, 0.40, 0.50, 0.60),
+        champion(4, 0.40, 0.50, 0.60),
+        champion(2, 0.40, 0.50, 0.60),
+    ]
+    response = build(rows, [matchup(4, 0.40, 0.50, 0.70), matchup(2, 0.50, 0.55, 0.70)])
+    # Pairs first, by LOW matchup win rate descending; then the rest by champion
+    # gap descending and, all else equal, champion id ascending.
+    assert [row["champion_id"] for row in response["counters"]] == [2, 4, 1, 3]
+
+
+def test_pair_rows_rank_ahead_of_champions_with_no_pair_data():
+    rows = [champion(1, 0.30, 0.50, 0.70), champion(2, 0.40, 0.50, 0.52)]
+    response = build(rows, [matchup(2, 0.35, 0.40, 0.45)])
+    assert [row["champion_id"] for row in response["counters"]] == [2, 1]
+    assert response["suppressed_matchups"] == 1
+
+
+def test_agreement_rounding_is_half_up_and_empty_is_null():
+    half = build([champion(1, 0.40, 0.50, 0.60)], [], agreement=AgreementCounts(16, 1))
+    two_thirds = build([champion(1, 0.40, 0.50, 0.60)], [], agreement=AgreementCounts(3, 2))
+    empty = build([champion(1, 0.40, 0.50, 0.60)], [], agreement=AgreementCounts(0, 0))
+    assert half["agreement"]["pass_rate"] == 0.063
+    assert two_thirds["agreement"]["pass_rate"] == 0.667
+    assert empty["agreement"] == {"compared_champions": 0, "poolable_champions": 0, "pass_rate": None}
+
+
+def test_response_carries_the_documented_thresholds_and_echoes_the_request():
+    response = build([], [], viewer_band="HIGH")
+    assert response["minimum_sample"] == 150
+    assert response["reliable_matchup_sample"] == 1000
+    assert response["role"] == "TOP"
+    assert response["viewer_band"] == "HIGH"
+    assert response["enemy_champion_id"] == 58
+    assert response["patch"] == "16.17"
+
+
+def test_empty_patch_has_the_contract_empty_state():
+    response = build_counters_response(
+        FakeStore(patch=None, agreement=AgreementCounts(99, 99), champions=[champion(1, 0.4, 0.5, 0.6)]),
+        role="MIDDLE",
+        band="HIGH",
+        enemy_champion_id=58,
+    )
+    assert response["patch"] is None
+    assert response["counters"] == []
+    assert response["suppressed_matchups"] == 0
+    assert response["agreement"]["pass_rate"] is None
+    assert response["agreement"]["compared_champions"] == 0
