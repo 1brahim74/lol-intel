@@ -28,11 +28,12 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1)):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266)):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
         self.agreement = agreement
+        self.popular = popular
 
     def serving_patch(self):
         return self.patch
@@ -42,6 +43,9 @@ class FakeCounterStore:
 
     def champion_rows(self, patch, role):
         return self.champions
+
+    def popular_champion_ids(self, patch, role, band, limit):
+        return self.popular[:limit]
 
     def matchup_rows(self, patch, role, enemy_champion_id):
         return self.matchups
@@ -109,6 +113,18 @@ def test_counter_validation_uses_the_shared_invalid_request_envelope():
         ]
     for response in responses:
         assert_error(response)
+
+
+def test_counter_shortcuts_follow_the_requested_role_and_band():
+    with make_client(FakeCounterStore(popular=(266, 58, 54))) as http:
+        response = http.get("/api/v1/counters/shortcuts?role=TOP&band=MID")
+    assert response.status_code == 200
+    assert response.json() == {
+        "patch": "16.17",
+        "role": "TOP",
+        "band": "MID",
+        "champion_ids": [266, 58, 54],
+    }
 
 
 def test_no_qualifying_patch_is_a_successful_empty_state():

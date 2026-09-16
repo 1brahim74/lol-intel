@@ -187,6 +187,14 @@ export interface CountersResponse {
   suppressed_matchups: number;
 }
 
+/** Most-played shortcut choices for the currently selected lane and skill band. */
+export interface CounterShortcutsResponse {
+  patch: string | null;
+  role: CounterRole;
+  band: CounterBand;
+  champion_ids: number[];
+}
+
 // ---------------------------------------------------------------------------
 // Errors
 // ---------------------------------------------------------------------------
@@ -364,6 +372,29 @@ export async function getCounters(
   const query = new URLSearchParams({ role, band });
   return request<CountersResponse>(
     `/counters/${encodeURIComponent(String(enemyChampionId))}?${query.toString()}`,
+    undefined,
+    signal
+  );
+}
+
+/** GET /api/v1/counters/shortcuts?role=…&band=… */
+export async function getCounterShortcuts(
+  role: CounterRole,
+  band: CounterBand,
+  signal?: AbortSignal
+): Promise<CounterShortcutsResponse> {
+  if (IS_MOCK) {
+    return {
+      patch: MOCK_COUNTER_PATCH,
+      role,
+      band,
+      champion_ids:
+        role === "TOP" ? [58, 266, 54, 36, 122, 14] : [103, 157, 84, 238, 13, 7],
+    };
+  }
+  const query = new URLSearchParams({ role, band });
+  return request<CounterShortcutsResponse>(
+    `/counters/shortcuts?${query.toString()}`,
     undefined,
     signal
   );

@@ -398,6 +398,12 @@ def test_champion_rows_are_grouped_from_the_served_view():
     assert conn.last_params == ("16.18", "TOP")
 
 
+def test_popular_champion_ids_use_the_requested_role_band_and_limit():
+    conn = StoreConn(all_rows=[(266,), (58,), (54,)])
+    assert PgCounterStore(conn).popular_champion_ids("16.18", "TOP", "MID", 6) == [266, 58, 54]
+    assert conn.last_params == ("16.18", "TOP", "MID", 6)
+
+
 def test_matchup_rows_are_scoped_to_the_selected_enemy():
     conn = StoreConn(all_rows=[(7, "EUW", False, "LOW", 10, 0.4, 0.3)])
     rows = PgCounterStore(conn).matchup_rows("16.18", "MIDDLE", 58)

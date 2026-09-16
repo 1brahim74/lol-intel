@@ -76,6 +76,17 @@ WHERE patch = %s AND role = %s
 ORDER BY champion_id, band
 """
 
+# Shortcut choices are popularity, not a recommendation. The selected band's
+# served rows already represent the EUW/KR pooling policy, and `n` is its game
+# count, so this is the exact lane-and-elo question the shortcut labels make.
+SQL_POPULAR_CHAMPION_IDS = """
+SELECT champion_id
+FROM agg_champion_served
+WHERE patch = %s AND role = %s AND band = %s
+ORDER BY n DESC, champion_id ASC
+LIMIT %s
+"""
+
 # The pair rows, restricted to one enemy. Kept a separate query rather than a
 # join onto the champion rows: the two have different sample gates, and a
 # champion with no pair data still belongs in the response with matchup = null.
@@ -184,6 +195,15 @@ class PgCounterStore:
             ChampionRow(champion_id=champion_id, poolable=poolable, served=served)
             for champion_id, (poolable, served) in grouped.items()
         ]
+
+    def popular_champion_ids(
+        self, patch: str, role: str, band: str, limit: int
+    ) -> Sequence[int]:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_POPULAR_CHAMPION_IDS, (patch, role, band, limit))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [int(row[0]) for row in rows]
 
     def matchup_rows(
         self, patch: str, role: str, enemy_champion_id: int

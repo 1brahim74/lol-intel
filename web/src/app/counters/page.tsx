@@ -25,6 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
   IS_MOCK,
   MOCK_SCENARIO_CHAMPION_IDS,
+  getCounterShortcuts,
   getCounters,
   type CounterBand,
   type CounterRole,
@@ -58,9 +59,6 @@ const BAND_OPTIONS: readonly SegmentedOption<CounterBand>[] = BAND_ORDER.map(
     hint: BAND_TIERS[band],
   })
 );
-
-/** A few common lane opponents, so the page is usable without typing. */
-const COMMON_ENEMIES = [58, 157, 103, 64, 54, 84] as const;
 
 type Phase = "idle" | "loading" | "done" | "error";
 
@@ -131,12 +129,17 @@ export default function CountersPage() {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [names, setNames] = useState<ChampionNameMap>({});
+  const [shortcuts, setShortcuts] = useState<{
+    key: string;
+    championIds: number[];
+  } | null>(null);
 
   // Enemy, role, emphasis and the retry count are the whole question. Nothing
   // else can change an answer, so this key is what a reply is checked against.
   const requestKey = [enemyChampionId ?? "none", role, band, attempt].join(
     "|"
   );
+  const shortcutKey = [role, band].join("|");
 
   // Identifies the newest request. A response whose token is stale belongs to a
   // selection the viewer has already left and must not touch state.
@@ -151,6 +154,25 @@ export default function CountersPage() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getCounterShortcuts(role, band, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setShortcuts({ key: shortcutKey, championIds: result.champion_ids });
+        }
+      })
+      .catch(() => {
+        // Shortcut choices are a convenience; the champion search remains the
+        // complete path when this small popularity request is unavailable.
+      })
+    return () => controller.abort();
+  }, [role, band, shortcutKey]);
+
+  const shortcutIds =
+    shortcuts?.key === shortcutKey ? shortcuts.championIds : [];
+  const shortcutsLoading = shortcuts?.key !== shortcutKey;
 
   useEffect(() => {
     if (enemyChampionId === null) return;
@@ -246,6 +268,9 @@ export default function CountersPage() {
         </CardHeader>
         <CardContent className="space-y-5">
           <ChampionPicker
+            key={`${enemyChampionId ?? "none"}:${
+              enemyChampionId === null ? "" : championName(names, enemyChampionId)
+            }`}
             options={championOptions}
             names={names}
             value={enemyChampionId}
@@ -294,9 +319,11 @@ export default function CountersPage() {
           </div>
 
           <div className="space-y-2">
-            <p className="text-sm font-medium">Shortcuts</p>
+            <p className="text-sm font-medium">
+              Most played {roleLabel(role)} opponents · {BAND_LABELS[band]}
+            </p>
             <div className="flex flex-wrap gap-1">
-              {COMMON_ENEMIES.map((championId) => (
+              {shortcutIds.map((championId) => (
                 <ShortcutButton
                   key={championId}
                   championId={championId}
@@ -305,6 +332,14 @@ export default function CountersPage() {
                 />
               ))}
             </div>
+            {shortcutsLoading ? (
+              <p className="text-xs text-muted-foreground">Loading shortcuts…</p>
+            ) : shortcutIds.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No shortcut data is available for this lane and band yet. Search
+                for any champion above.
+              </p>
+            ) : null}
             {IS_MOCK ? (
               <div className="space-y-1 pt-1">
                 <p className="text-xs text-muted-foreground">

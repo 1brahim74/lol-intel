@@ -252,6 +252,11 @@ class CounterStore(Protocol):
         database's favourite index.
         """
 
+    def popular_champion_ids(
+        self, patch: str, role: str, band: str, limit: int
+    ) -> Sequence[int]:
+        """The most-played enemy champions for one lane and skill band."""
+
     def matchup_rows(
         self, patch: str, role: str, enemy_champion_id: int
     ) -> Sequence[MatchupRow]:

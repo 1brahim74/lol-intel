@@ -162,6 +162,11 @@ Rules both sides rely on:
 
 ## 4. Find counters against an enemy champion
 
+`GET /api/v1/counters/shortcuts?role=TOP&band=MID` returns up to six champion
+ids from the currently served patch, ordered by their game count in that exact
+role and skill band. The Counter Finder uses it to keep shortcut buttons in
+sync with the selected lane and elo; popularity is not a matchup recommendation.
+
 `GET /api/v1/counters/{enemy_champion_id}?role=TOP&band=MID`
 
 `role` is required and is exactly `TOP` or `MIDDLE`. `band` is required and is exactly `LOW`,

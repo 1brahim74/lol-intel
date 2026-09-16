@@ -34,7 +34,9 @@ export function ChampionPicker({
   onChange: (championId: number | null) => void;
   disabled?: boolean;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() =>
+    value === null ? "" : championName(names, value)
+  );
   const [open, setOpen] = useState(false);
   // The highlighted option belongs to the query it was chosen under. Keeping
   // the two together lets a new query start the highlight at the top of the

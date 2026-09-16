@@ -43,6 +43,7 @@ _RIOT_UNAVAILABLE = "Riot is temporarily unavailable. Please try again shortly."
 _INTERNAL_ERROR = "Internal server error."
 _COUNTERS_BUSY = "Counter requests are temporarily limited. Please try again shortly."
 _COUNTERS_UNAVAILABLE = "Counter data is temporarily unavailable. Please try again shortly."
+_SHORTCUT_LIMIT = 6
 
 
 class ApiError(Exception):
@@ -220,6 +221,31 @@ def create_app(
             ),
             other_queue_games=bool(job.other_queue_games),
         )
+
+    @app.get("/api/v1/counters/shortcuts")
+    def get_counter_shortcuts(
+        role: str = Query(...), band: str = Query(...)
+    ) -> dict[str, Any]:
+        """Most-played enemy champions for the lane and band currently chosen."""
+        if role not in ROLES or band not in BANDS:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        with deps.stores() as session:
+            if session.counter_store is None:
+                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+            patch = session.counter_store.serving_patch()
+            champion_ids = (
+                []
+                if patch is None
+                else session.counter_store.popular_champion_ids(
+                    patch, role, band, _SHORTCUT_LIMIT
+                )
+            )
+        return {
+            "patch": patch,
+            "role": role,
+            "band": band,
+            "champion_ids": champion_ids,
+        }
 
     @app.get("/api/v1/counters/{enemy_champion_id}")
     def get_counters(
