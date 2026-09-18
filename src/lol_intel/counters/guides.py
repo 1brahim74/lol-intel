@@ -22,7 +22,11 @@ def guide_items() -> list[dict[str, Any]]:
     """Every distinct named item used by a reviewed matchup guide."""
     items: dict[tuple[str, int], dict[str, Any]] = {}
     for guide in _guides().values():
-        for item in [*guide.get("items", ()), guide.get("anti_heal_item")]:
+        for item in [
+            *guide.get("items", ()),
+            guide.get("boots_item"),
+            guide.get("anti_heal_item"),
+        ]:
             if item and item.get("id"):
                 items[(str(item["name"]), int(item["id"]))] = item
     return sorted(items.values(), key=lambda item: str(item["name"]).casefold())

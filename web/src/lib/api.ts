@@ -223,8 +223,18 @@ export interface MatchupRuneAsset {
 
 export interface MatchupRunePlan {
   primary: MatchupRuneAsset | null;
+  primary_style: MatchupRuneAsset | null;
+  primary_runes: MatchupRuneAsset[];
   secondary_style: MatchupRuneAsset | null;
   secondary: MatchupRuneAsset[];
+  source: "high_pair" | "spreadsheet" | "spreadsheet_with_pair_fill" | "spreadsheet_with_champion_fill" | "high_champion_override";
+  sample_n: number | null;
+}
+
+export interface MatchupBootTiming {
+  median_minute: number;
+  sample_n: number;
+  priority: string;
 }
 
 export interface GuideItemGallery {
@@ -232,11 +242,13 @@ export interface GuideItemGallery {
 }
 
 export interface MatchupGuide {
+  difficulty: "Easy" | "Skill / balanced" | "Hard" | null;
   keystone: string;
   secondary: string;
   runes: MatchupRunePlan;
   boots: string;
   boots_item: MatchupGuideItem;
+  boots_timing: MatchupBootTiming | null;
   core: string;
   items: MatchupGuideItem[];
   anti_heal: string;

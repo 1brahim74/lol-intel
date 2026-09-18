@@ -8,13 +8,8 @@ import { Input } from "@/components/ui/input";
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 
-const LISTBOX_ID = "enemy-champion-listbox";
 /** Long enough to browse, short enough to keep the DOM small. */
 const MAX_VISIBLE = 50;
-
-function optionId(championId: number): string {
-  return `enemy-champion-option-${championId}`;
-}
 
 /**
  * Champion id picker over Data Dragon names: a combobox with a listbox popup,
@@ -28,13 +23,19 @@ export function ChampionPicker({
   value,
   onChange,
   disabled = false,
+  label = "Enemy champion",
+  inputId = "enemy-champion",
 }: {
   options: readonly number[];
   names: ChampionNameMap;
   value: number | null;
   onChange: (championId: number | null) => void;
   disabled?: boolean;
+  label?: string;
+  inputId?: string;
 }) {
+  const listboxId = `${inputId}-listbox`;
+  const optionId = (championId: number) => `${inputId}-option-${championId}`;
   const [query, setQuery] = useState(() =>
     value === null ? "" : championName(names, value)
   );
@@ -83,8 +84,8 @@ export function ChampionPicker({
   return (
     <div ref={rootRef} className="space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <label htmlFor="enemy-champion-input" className="text-sm font-medium">
-          Enemy champion
+        <label htmlFor={`${inputId}-input`} className="text-sm font-medium">
+          {label}
         </label>
         {value !== null ? (
           <button
@@ -103,10 +104,10 @@ export function ChampionPicker({
       {namesLoaded ? (
         <div className="relative">
           <Input
-            id="enemy-champion-input"
+            id={`${inputId}-input`}
             role="combobox"
             aria-expanded={open}
-            aria-controls={LISTBOX_ID}
+            aria-controls={listboxId}
             aria-autocomplete="list"
             aria-activedescendant={
               open && active !== undefined ? optionId(active) : undefined
@@ -143,7 +144,7 @@ export function ChampionPicker({
 
           {open ? (
             <ul
-              id={LISTBOX_ID}
+              id={listboxId}
               role="listbox"
               aria-label="Champion matches"
               className="absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border bg-popover p-1 text-sm shadow-lg"

@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { getMatchupGuide, type CounterRole, type MatchupGuide as Guide, type MatchupRuneAsset } from "@/lib/api";
+import {
+  getMatchupGuide,
+  type CounterRole,
+  type MatchupGuide as Guide,
+  type MatchupRuneAsset,
+} from "@/lib/api";
 
 function Item({ item }: { item: { name: string; id: number | null } }) {
   return (
@@ -19,34 +24,142 @@ function Item({ item }: { item: { name: string; id: number | null } }) {
             event.currentTarget.src = "/item-art/missing.svg";
           }}
         />
-      ) : <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-lg">?</div>}
+      ) : (
+        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-lg">?</div>
+      )}
       <span>{item.name}</span>
     </div>
   );
 }
 
-function Rune({ rune }: { rune: MatchupRuneAsset }) {
-  return <div className="flex min-w-14 flex-col items-center gap-1 text-center text-[11px] text-muted-foreground">
-    {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img className="h-9 w-9 rounded-full ring-1 ring-foreground/15" src={`/rune-art/${rune.id}.png`} alt={rune.name} />
-    <span>{rune.name}</span>
-  </div>;
+function Rune({ rune, tree = false }: { rune: MatchupRuneAsset; tree?: boolean }) {
+  return (
+    <div className="flex min-w-14 flex-col items-center gap-1 text-center text-[11px] text-muted-foreground">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={tree ? "h-8 w-8 object-contain opacity-80" : "h-9 w-9 rounded-full ring-1 ring-foreground/15"}
+        src={`/rune-art/${rune.id}.png`}
+        alt={rune.name}
+      />
+      <span>{rune.name}</span>
+    </div>
+  );
+}
+
+function RuneRow({ style, runes }: { style: MatchupRuneAsset | null; runes: MatchupRuneAsset[] }) {
+  return (
+    <div className="flex flex-wrap items-start gap-3">
+      {style ? <Rune rune={style} tree /> : null}
+      {runes.map((rune) => <Rune key={rune.id} rune={rune} />)}
+    </div>
+  );
+}
+
+function sourceLabel(guide: Guide): string {
+  if (guide.runes.source === "high_pair") {
+    return `Most common complete high-rank pair page${guide.runes.sample_n ? ` · ${guide.runes.sample_n} games` : ""}`;
+  }
+  if (guide.runes.source === "spreadsheet_with_pair_fill") {
+    return `Reviewed spreadsheet, with missing icons filled from a small direct pair sample${guide.runes.sample_n ? ` · ${guide.runes.sample_n} games` : ""}`;
+  }
+  if (guide.runes.source === "spreadsheet_with_champion_fill") {
+    return "Reviewed matchup spreadsheet, with missing icons filled from the champion's common high-rank page";
+  }
+  if (guide.runes.source === "high_champion_override") {
+    return `Common complete high-rank champion page used because the spreadsheet page was incomplete or incompatible${guide.runes.sample_n ? ` · ${guide.runes.sample_n} games` : ""}`;
+  }
+  return "Reviewed matchup spreadsheet";
 }
 
 export function MatchupGuide({ role, championId, enemyChampionId }: { role: CounterRole; championId: number; enemyChampionId: number }) {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     if (!open || guide || failed) return;
     const controller = new AbortController();
-    getMatchupGuide(championId, enemyChampionId, role, controller.signal).then(setGuide).catch(() => setFailed(true));
+    getMatchupGuide(championId, enemyChampionId, role, controller.signal)
+      .then(setGuide)
+      .catch(() => setFailed(true));
     return () => controller.abort();
   }, [open, guide, failed, championId, enemyChampionId, role]);
-  return <section className="rounded-xl border bg-muted/20 p-3">
-    <div className="flex items-center justify-between gap-3"><div><h4 className="font-medium">Matchup build and lane plan</h4><p className="text-xs text-muted-foreground">Reviewed guide for this exact lane matchup.</p></div><Button size="xs" variant="outline" onClick={() => setOpen(!open)}>{open ? "Hide guide" : "Show guide"}</Button></div>
-    {open && !guide && !failed ? <p className="mt-3 text-xs text-muted-foreground">Loading guide…</p> : null}
-    {open && failed ? <p className="mt-3 text-xs text-muted-foreground">This matchup guide is not available yet.</p> : null}
-    {guide ? <div className="mt-4 space-y-4"><div><p className="text-xs font-medium uppercase text-muted-foreground">Build path</p><div className="mt-2 flex flex-wrap items-start gap-3">{guide.items.map((item, index) => <div key={item.name} className="flex items-start gap-3"><Item item={item} />{index < guide.items.length - 1 ? <span className="mt-3 text-muted-foreground">→</span> : null}</div>)}{guide.boots_item?.id ? <><span className="mt-3 text-muted-foreground">→</span><Item item={guide.boots_item} /></> : <span className="mt-2 text-xs text-muted-foreground">Boots: {guide.boots}</span>}</div></div><div><p className="text-xs font-medium uppercase text-muted-foreground">Rune tree</p>{guide.runes.primary ? <div className="mt-2 grid gap-3 rounded-lg border bg-background/40 p-3 sm:grid-cols-2"><div><p className="mb-2 text-xs font-medium text-muted-foreground">Primary</p><Rune rune={guide.runes.primary} /></div><div><p className="mb-2 text-xs font-medium text-muted-foreground">Secondary{guide.runes.secondary_style ? ` · ${guide.runes.secondary_style.name}` : ""}</p><div className="flex flex-wrap gap-3">{guide.runes.secondary_style ? <Rune rune={guide.runes.secondary_style} /> : null}{guide.runes.secondary.map((rune) => <Rune key={rune.id} rune={rune} />)}</div></div></div> : <p className="mt-1 text-sm text-muted-foreground">{guide.keystone} · {guide.secondary}</p>}</div>{guide.anti_heal_item ? <div className="flex items-center gap-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-2"><Item item={guide.anti_heal_item} /><p className="text-xs text-muted-foreground"><span className="font-medium text-foreground">Anti-heal:</span> {guide.anti_heal}</p></div> : null}<div><p className="text-xs font-medium uppercase text-muted-foreground">Laning plan</p><p className="mt-1 text-sm leading-6">{guide.tip}</p></div></div> : null}
-  </section>;
+
+  return (
+    <section className="rounded-xl border bg-muted/20 p-3">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h4 className="font-medium">Matchup build and lane plan</h4>
+          <p className="text-xs text-muted-foreground">Reviewed guide for this exact lane matchup.</p>
+        </div>
+        <Button size="xs" variant="outline" onClick={() => setOpen((value) => !value)}>
+          {open ? "Hide guide" : "Show guide"}
+        </Button>
+      </div>
+
+      {open && !guide && !failed ? <p className="mt-3 text-xs text-muted-foreground">Loading guide…</p> : null}
+      {open && failed ? <p className="mt-3 text-xs text-muted-foreground">This matchup guide is not available yet.</p> : null}
+      {open && guide ? (
+        <div className="mt-4 space-y-5">
+          <div>
+            <p className="text-xs font-medium uppercase text-muted-foreground">Completed-item core</p>
+            <div className="mt-2 flex flex-wrap items-start gap-3">
+              {guide.items.map((item, index) => (
+                <div key={`${item.id}-${item.name}`} className="flex items-start gap-3">
+                  <Item item={item} />
+                  {index < guide.items.length - 1 ? <span className="mt-3 text-muted-foreground">→</span> : null}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-background/40 p-3">
+            <Item item={guide.boots_item} />
+            <div className="min-w-48 flex-1 text-xs text-muted-foreground">
+              <p className="font-medium text-foreground">Boot priority</p>
+              {guide.boots_timing ? (
+                <p className="mt-1">
+                  Usually completed {guide.boots_timing.priority}, around {guide.boots_timing.median_minute.toFixed(1)} minutes
+                  {` (${guide.boots_timing.sample_n} high-rank purchases).`}
+                </p>
+              ) : (
+                <p className="mt-1">Use the matchup recommendation; there is not enough purchase-timeline data for a timing claim.</p>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-xs font-medium uppercase text-muted-foreground">Rune tree</p>
+            {guide.runes.primary ? (
+              <div className="mt-2 grid gap-4 rounded-lg border bg-background/40 p-3 sm:grid-cols-2">
+                <div>
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">Primary · {guide.runes.primary_style?.name ?? "tree"}</p>
+                  <RuneRow style={guide.runes.primary_style} runes={[guide.runes.primary, ...guide.runes.primary_runes]} />
+                </div>
+                <div>
+                  <p className="mb-2 text-xs font-medium text-muted-foreground">Secondary · {guide.runes.secondary_style?.name ?? "tree"}</p>
+                  <RuneRow style={guide.runes.secondary_style} runes={guide.runes.secondary} />
+                </div>
+                <p className="text-[11px] text-muted-foreground sm:col-span-2">{sourceLabel(guide)}</p>
+              </div>
+            ) : (
+              <p className="mt-1 text-sm text-muted-foreground">{guide.keystone} · {guide.secondary}</p>
+            )}
+          </div>
+
+          {guide.anti_heal_item ? (
+            <div className="flex items-center gap-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-2">
+              <Item item={guide.anti_heal_item} />
+              <p className="text-xs text-muted-foreground"><span className="font-medium text-foreground">Anti-heal:</span> {guide.anti_heal}</p>
+            </div>
+          ) : null}
+
+          <div>
+            <p className="text-xs font-medium uppercase text-muted-foreground">Laning plan</p>
+            <p className="mt-1 text-sm leading-6">{guide.tip}</p>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
 }

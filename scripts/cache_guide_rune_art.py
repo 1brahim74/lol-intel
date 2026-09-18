@@ -18,7 +18,13 @@ def main() -> None:
     assets = {}
     for guide in guides.values():
         plan = guide.get("runes", {})
-        for asset in [plan.get("primary"), plan.get("secondary_style"), *plan.get("secondary", ())]:
+        for asset in [
+            plan.get("primary_style"),
+            plan.get("primary"),
+            *plan.get("primary_runes", ()),
+            plan.get("secondary_style"),
+            *plan.get("secondary", ()),
+        ]:
             if asset:
                 assets[int(asset["id"])] = asset["icon"]
 

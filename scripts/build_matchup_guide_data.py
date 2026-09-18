@@ -15,7 +15,14 @@ def key(value: str) -> str:
 
 
 champion_ids = {key(item["name"]): int(item["key"]) for item in champions.values()}
-item_ids = {key(item["name"]): int(item_id) for item_id, item in items.items()}
+item_ids = {}
+for item_id, item in items.items():
+    normalized = key(item["name"])
+    numeric_id = int(item_id)
+    # Data Dragon includes Arena/ARAM duplicates with the same display name.
+    # Prefer the normal Summoner's Rift id so cached art and builds stay current.
+    if normalized not in item_ids or numeric_id < item_ids[normalized]:
+        item_ids[normalized] = numeric_id
 runes = {
     rune["name"]: {"id": int(rune["id"]), "name": rune["name"], "icon": rune["icon"]}
     for style in rune_styles
@@ -36,6 +43,23 @@ rune_style_by_id = {
 }
 HIGH_RUNE_MIN_SAMPLE = 5
 
+BOOT_IDS = {3006, 3008, 3009, 3020, 3047, 3111, 3117, 3158, 3173}
+HEALING_THREATS = {
+    key(name)
+    for name in (
+        "Aatrox", "Briar", "Darius", "Dr. Mundo", "Fiora", "Gwen", "Illaoi",
+        "Nasus", "Olaf", "Renekton", "Swain", "Sylas", "Trundle", "Tryndamere",
+        "Vladimir", "Volibear", "Warwick", "Yone", "Zac",
+    )
+}
+TANKS = {
+    key(name)
+    for name in (
+        "Cho'Gath", "Dr. Mundo", "K'Sante", "Malphite", "Maokai", "Ornn", "Poppy",
+        "Shen", "Singed", "Sion", "Skarner", "Tahm Kench", "Zac",
+    )
+}
+
 
 def high_rune_rows(role: str, name: str):
     source = ROOT / f"high_{'top' if role == 'TOP' else 'mid'}_matchup_{name}.tsv"
@@ -51,29 +75,106 @@ high_substyles = {role: high_rune_rows(role, "substyles") for role in ("TOP", "M
 high_perks = {role: high_rune_rows(role, "perks") for role in ("TOP", "MIDDLE")}
 
 
+def counted_rows(path: Path, *, role_in_file: bool = False):
+    rows = {}
+    if not path.exists():
+        return rows
+    for line in path.read_text(encoding="utf-8").splitlines():
+        parts = line.split("|")
+        if role_in_file:
+            role, champion_id, opponent_id, value, count, extra = parts
+            pair = (role, int(champion_id), int(opponent_id))
+            rows.setdefault(pair, []).append((int(count), int(value), float(extra)))
+        else:
+            champion_id, opponent_id, value, count = parts
+            pair = (int(champion_id), int(opponent_id))
+            rows.setdefault(pair, []).append((int(count), int(value)))
+    return rows
+
+
+high_items = {
+    role: counted_rows(ROOT / f"high_{'top' if role == 'TOP' else 'mid'}_matchup_items.tsv")
+    for role in ("TOP", "MIDDLE")
+}
+boot_timings = counted_rows(ROOT / "high_matchup_boot_timings.tsv", role_in_file=True)
+
+
+def champion_rune_rows():
+    rows = {}
+    source = ROOT / "high_champion_runes.tsv"
+    if not source.exists():
+        return rows
+    for line in source.read_text(encoding="utf-8").splitlines():
+        role, champion_id, keystone_id, primary_style, sub_style, packed_ids, count = line.split("|")
+        rows.setdefault((role, int(champion_id)), []).append(
+            (int(count), int(keystone_id), int(primary_style), int(sub_style), packed_ids)
+        )
+    return rows
+
+
+def champion_item_rows():
+    rows = {}
+    source = ROOT / "high_champion_items.tsv"
+    if not source.exists():
+        return rows
+    for line in source.read_text(encoding="utf-8").splitlines():
+        role, champion_id, item_id, count = line.split("|")
+        rows.setdefault((role, int(champion_id)), []).append((int(count), int(item_id)))
+    return rows
+
+
+def pair_difficulty_rows():
+    rows = {}
+    source = ROOT / "high_pair_difficulty.tsv"
+    if not source.exists():
+        return rows
+    for line in source.read_text(encoding="utf-8").splitlines():
+        role, champion_id, opponent_id, count, win_rate = line.split("|")
+        rows[(role, int(champion_id), int(opponent_id))] = (int(count), float(win_rate))
+    return rows
+
+
+high_champion_runes = champion_rune_rows()
+high_champion_items = champion_item_rows()
+high_pair_difficulties = pair_difficulty_rows()
+
+
 def text(row, columns, name):
     index = columns.get(name)
     return "" if index is None or row[index] is None else str(row[index])
 
 
-def anti_heal_item(note: str, core: str):
+def anti_heal_recommendation(owner: str, opponent: str, note: str, core: str):
     lowered = note.lower()
-    if not any(token in lowered for token in ("bramble", "executioner", "oblivion", "anti-heal", "grievous", "healing decides", "sustain")):
-        return None
-    if "not buy by default" in lowered or "not needed" in lowered or "optional" in lowered:
-        return None
+    negative = (
+        "not buy", "not needed", "not essential", "not very effective", "low early sustain",
+        "low sustain", "optional", "reassess",
+    )
+    positive = (
+        "bramble", "executioner", "oblivion", "anti-heal", "grievous", "healing changes",
+        "healing decides", "becomes important", "buy after", "required",
+    )
+    if key(opponent) not in HEALING_THREATS or any(token in lowered for token in negative):
+        return "", None
+    if not any(token in lowered for token in positive):
+        return "", None
     if "bramble" in lowered:
-        return {"name": "Bramble Vest", "id": item_ids.get(key("Bramble Vest"))}
-    if "executioner" in lowered:
-        return {"name": "Executioner's Calling", "id": item_ids.get(key("Executioner's Calling"))}
-    if "oblivion" in lowered:
-        return {"name": "Oblivion Orb", "id": item_ids.get(key("Oblivion Orb"))}
-    core_lower = core.lower()
-    if any(token in core_lower for token in ("malignance", "blackfire", "lich bane", "shadowflame", "rabadon")):
-        return {"name": "Oblivion Orb", "id": item_ids.get(key("Oblivion Orb"))}
-    if any(token in core_lower for token in ("stridebreaker", "eclipse", "youmuu", "voltaic", "trinity")):
-        return {"name": "Executioner's Calling", "id": item_ids.get(key("Executioner's Calling"))}
-    return {"name": "Bramble Vest", "id": item_ids.get(key("Bramble Vest"))}
+        item_name = "Bramble Vest"
+    elif "executioner" in lowered:
+        item_name = "Executioner's Calling"
+    elif "oblivion" in lowered:
+        item_name = "Oblivion Orb"
+    else:
+        core_lower = core.lower()
+        if any(token in core_lower for token in ("malignance", "blackfire", "lich bane", "shadowflame", "rabadon", "luden", "stormsurge")):
+            item_name = "Oblivion Orb"
+        elif key(owner) in TANKS:
+            item_name = "Bramble Vest"
+        else:
+            item_name = "Executioner's Calling"
+    item = {"name": item_name, "id": item_ids.get(key(item_name))}
+    guidance = f"Consider {item_name} after your first major component if {opponent}'s healing is deciding extended trades."
+    return guidance, item
 
 
 def without_sample(value: str) -> str:
@@ -89,9 +190,29 @@ def spreadsheet_rune_plan(keystone: str, secondary: str):
         secondary_names = [name.strip() for name in after_tree.split(",")]
     return {
         "primary": runes.get(primary_name),
+        "primary_style": styles_by_id.get(rune_style_by_id.get(runes.get(primary_name, {}).get("id"))),
+        "primary_runes": [],
         "secondary_style": styles.get(secondary_tree) if secondary_tree else None,
         "secondary": [runes[name] for name in secondary_names if name in runes],
     }
+
+
+def full_perk_row(role: str, champion_id: int, opponent_id: int, keystone_id: int | None = None):
+    for perk_count, packed_ids in sorted(high_perks[role].get((champion_id, opponent_id), ()), reverse=True):
+        rune_ids = [int(value) for value in packed_ids.strip("{}").split(",")]
+        known_ids = [rune_id for rune_id in rune_ids if rune_id in runes_by_id]
+        if keystone_id is not None and keystone_id not in known_ids:
+            continue
+        primary_id = rune_style_by_id.get(keystone_id) if keystone_id is not None else None
+        if primary_id is None and known_ids:
+            primary_id = rune_style_by_id.get(known_ids[0])
+        primary = [runes_by_id[rune_id] for rune_id in known_ids if rune_style_by_id.get(rune_id) == primary_id and rune_id != keystone_id]
+        secondary_ids = [rune_style_by_id.get(rune_id) for rune_id in known_ids if rune_style_by_id.get(rune_id) != primary_id]
+        secondary_id = max(set(secondary_ids), key=secondary_ids.count) if secondary_ids else None
+        secondary = [runes_by_id[rune_id] for rune_id in known_ids if rune_style_by_id.get(rune_id) == secondary_id]
+        if len(primary) >= 3 and len(secondary) >= 2:
+            return perk_count, primary[:3], styles_by_id.get(secondary_id), secondary[:2]
+    return None
 
 
 def high_pair_rune_plan(role: str, champion_id: int, opponent_id: int):
@@ -112,13 +233,144 @@ def high_pair_rune_plan(role: str, champion_id: int, opponent_id: int):
     if secondary_style is None or style_count < HIGH_RUNE_MIN_SAMPLE:
         return None
 
-    for perk_count, packed_ids in sorted(high_perks[role].get(pair, ()), reverse=True):
-        if perk_count < HIGH_RUNE_MIN_SAMPLE:
+    full = full_perk_row(role, champion_id, opponent_id, keystone["id"])
+    if full:
+        perk_count, primary_runes, inferred_secondary_style, secondary = full
+        if perk_count >= HIGH_RUNE_MIN_SAMPLE:
+            return {
+                "primary": keystone,
+                "primary_style": styles_by_id.get(rune_style_by_id.get(keystone["id"])),
+                "primary_runes": primary_runes,
+                "secondary_style": inferred_secondary_style or secondary_style,
+                "secondary": secondary,
+                "source": "high_pair",
+                "sample_n": perk_count,
+            }
+    return None
+
+
+def spreadsheet_or_thin_rune_plan(role: str, champion_id: int, opponent_id: int, keystone: str, secondary: str):
+    plan = spreadsheet_rune_plan(keystone, secondary)
+    keystone_id = plan["primary"]["id"] if plan["primary"] else None
+    full = full_perk_row(role, champion_id, opponent_id, keystone_id)
+    if full:
+        perk_count, primary_runes, secondary_style, secondary_runes = full
+        plan["primary_runes"] = primary_runes
+        if len(plan["secondary"]) < 2:
+            plan["secondary_style"] = secondary_style
+            plan["secondary"] = secondary_runes
+        plan["sample_n"] = perk_count
+        plan["source"] = "spreadsheet_with_pair_fill"
+    if len(plan["primary_runes"]) < 3 or len(plan["secondary"]) < 2:
+        wanted_keystone = plan["primary"]["id"] if plan["primary"] else None
+        wanted_secondary = plan["secondary_style"]["id"] if plan["secondary_style"] else None
+        champion_rows = sorted(high_champion_runes.get((role, champion_id), ()), reverse=True)
+        exact_rows = [row for row in champion_rows if wanted_keystone is None or row[1] == wanted_keystone]
+        primary_style_id = plan["primary_style"]["id"] if plan.get("primary_style") else None
+        compatible_rows = [row for row in champion_rows if row[2] == primary_style_id]
+        for count, keystone_id, primary_id, secondary_id, packed_ids in [*exact_rows, *compatible_rows]:
+            rune_ids = [int(value) for value in packed_ids.strip("{}").split(",")]
+            primary_runes = [
+                runes_by_id[rune_id] for rune_id in rune_ids
+                if rune_id in runes_by_id and rune_style_by_id.get(rune_id) == primary_id and rune_id != keystone_id
+            ]
+            secondary_runes = [
+                runes_by_id[rune_id] for rune_id in rune_ids
+                if rune_id in runes_by_id and rune_style_by_id.get(rune_id) == secondary_id
+            ]
+            if len(plan["primary_runes"]) < 3 and len(primary_runes) >= 3:
+                plan["primary_runes"] = primary_runes[:3]
+                plan["primary_style"] = styles_by_id.get(primary_id)
+            if len(plan["secondary"]) < 2 and len(secondary_runes) >= 2 and (wanted_secondary is None or wanted_secondary == secondary_id):
+                plan["secondary"] = secondary_runes[:2]
+                plan["secondary_style"] = styles_by_id.get(secondary_id)
+            if len(plan["primary_runes"]) >= 3 and len(plan["secondary"]) >= 2:
+                plan["sample_n"] = max(plan.get("sample_n") or 0, count)
+                plan["source"] = "spreadsheet_with_champion_fill"
+                break
+    if len(plan["primary_runes"]) < 3 or len(plan["secondary"]) < 2:
+        champion_rows = sorted(high_champion_runes.get((role, champion_id), ()), reverse=True)
+        if champion_rows:
+            count, keystone_id, primary_id, secondary_id, packed_ids = champion_rows[0]
+            rune_ids = [int(value) for value in packed_ids.strip("{}").split(",")]
+            primary_runes = [
+                runes_by_id[rune_id] for rune_id in rune_ids
+                if rune_id in runes_by_id and rune_style_by_id.get(rune_id) == primary_id and rune_id != keystone_id
+            ]
+            secondary_runes = [
+                runes_by_id[rune_id] for rune_id in rune_ids
+                if rune_id in runes_by_id and rune_style_by_id.get(rune_id) == secondary_id
+            ]
+            if keystone_id in runes_by_id and len(primary_runes) >= 3 and len(secondary_runes) >= 2:
+                plan = {
+                    "primary": runes_by_id[keystone_id],
+                    "primary_style": styles_by_id.get(primary_id),
+                    "primary_runes": primary_runes[:3],
+                    "secondary_style": styles_by_id.get(secondary_id),
+                    "secondary": secondary_runes[:2],
+                    "sample_n": count,
+                    "source": "high_champion_override",
+                }
+    if "source" not in plan:
+        plan["sample_n"] = None
+        plan["source"] = "spreadsheet"
+    return plan
+
+
+def completed_items_from_rows(rows):
+    choices = []
+    for count, item_id in sorted(rows, reverse=True):
+        data = items.get(str(item_id), {})
+        gold = int(data.get("gold", {}).get("total", 0))
+        if item_id in BOOT_IDS or gold < 2000 or data.get("into"):
+            continue
+        name = data.get("name")
+        if name and all(choice["id"] != item_id for choice in choices):
+            choices.append({"name": name, "id": item_id, "sample_n": count})
+        if len(choices) == 3:
             break
-        rune_ids = [int(value) for value in packed_ids.strip("{}").split(",")]
-        secondary = [runes_by_id[rune_id] for rune_id in rune_ids if rune_id in runes_by_id and rune_style_by_id.get(rune_id) == secondary_style["id"]]
-        if len(secondary) >= 2:
-            return {"primary": keystone, "secondary_style": secondary_style, "secondary": secondary[:2], "source": "high_pair"}
+    return choices
+
+
+def completed_item_plan(role: str, champion_id: int, opponent_id: int):
+    pair_choices = completed_items_from_rows(high_items[role].get((champion_id, opponent_id), ()))
+    if len(pair_choices) >= 2:
+        return pair_choices
+    return completed_items_from_rows(high_champion_items.get((role, champion_id), ()))
+
+
+def boot_plan(role: str, champion_id: int, opponent_id: int, spreadsheet_boots: str):
+    rows = sorted(boot_timings.get((role, champion_id, opponent_id), ()), reverse=True)
+    spreadsheet_id = item_ids.get(key(spreadsheet_boots))
+    selected = next((row for row in rows if row[1] == spreadsheet_id), rows[0] if rows else None)
+    if selected:
+        count, item_id, median_minute = selected
+        data = items.get(str(item_id), {})
+        name = data.get("name", spreadsheet_boots)
+        priority = "early" if median_minute <= 10 else "around the first completed item" if median_minute <= 15 else "after the first completed item"
+        return name, {"name": name, "id": item_id}, {"median_minute": median_minute, "sample_n": count, "priority": priority}
+    return spreadsheet_boots, {"name": spreadsheet_boots, "id": spreadsheet_id}, None
+
+
+def normalize_difficulty(value: str):
+    lowered = value.lower()
+    if any(token in lowered for token in ("hard", "unfav", "difficult")):
+        return "Hard"
+    if any(token in lowered for token in ("favored", "favour", "easy")):
+        return "Easy"
+    if value:
+        return "Skill / balanced"
+    return None
+
+
+def guide_difficulty(role: str, champion_id: int, opponent_id: int, spreadsheet_value: str):
+    normalized = normalize_difficulty(spreadsheet_value)
+    if normalized:
+        return normalized
+    observed = high_pair_difficulties.get((role, champion_id, opponent_id))
+    if observed and observed[0] >= HIGH_RUNE_MIN_SAMPLE:
+        win_rate = observed[1]
+        return "Easy" if win_rate >= 0.52 else "Hard" if win_rate < 0.48 else "Skill / balanced"
     return None
 
 
@@ -142,20 +394,29 @@ for folder, role in ((ROOT / "matchup toplane", "TOP"), (ROOT / "matchup midlane
                 continue
             core = text(row, columns, "Most common completed-item core") or text(row, columns, "Core Build Adjustment")
             item_names = [part.strip() for part in core.split("->") if part.strip()]
+            guide_items = [{"name": name, "id": item_ids.get(key(name))} for name in item_names]
+            observed_items = completed_item_plan(role, owner_id, opponent_id)
+            if len([item for item in guide_items if item["id"]]) < 2 and len(observed_items) >= 2:
+                guide_items = observed_items
+                core = " -> ".join(item["name"] for item in guide_items)
             keystone = text(row, columns, "Keystone Rune")
             secondary = text(row, columns, "Secondary Rune Tree (key runes)")
-            boots = text(row, columns, "Most common boots") or text(row, columns, "Boots")
+            spreadsheet_boots = text(row, columns, "Most common boots") or text(row, columns, "Boots")
+            boots, boots_item, boots_timing = boot_plan(role, owner_id, opponent_id, spreadsheet_boots)
             anti_heal = text(row, columns, "Anti-Heal Timing") or text(row, columns, "Sustain/Defensive Item Note")
+            anti_heal, anti_heal_item = anti_heal_recommendation(owner, str(row[0]), anti_heal, core)
             guides[f"{role}:{owner_id}:{opponent_id}"] = {
+                "difficulty": guide_difficulty(role, owner_id, opponent_id, text(row, columns, "Matchup Difficulty")),
                 "keystone": keystone,
                 "secondary": secondary,
-                "runes": high_pair_rune_plan(role, owner_id, opponent_id) or {**spreadsheet_rune_plan(keystone, secondary), "source": "spreadsheet"},
+                "runes": high_pair_rune_plan(role, owner_id, opponent_id) or spreadsheet_or_thin_rune_plan(role, owner_id, opponent_id, keystone, secondary),
                 "boots": boots,
-                "boots_item": {"name": boots, "id": item_ids.get(key(boots))},
+                "boots_item": boots_item,
+                "boots_timing": boots_timing,
                 "core": core,
-                "items": [{"name": name, "id": item_ids.get(key(name))} for name in item_names],
+                "items": guide_items,
                 "anti_heal": anti_heal,
-                "anti_heal_item": anti_heal_item(anti_heal, core),
+                "anti_heal_item": anti_heal_item,
                 "tip": text(row, columns, "Detailed Laning Plan") or text(row, columns, "Key Laning Tip"),
             }
 

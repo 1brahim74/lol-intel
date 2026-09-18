@@ -48,6 +48,7 @@ from lol_intel.counters.models import (
     CounterStore,
     SourceBands,
 )
+from lol_intel.counters.guides import matchup_guide
 
 # Three decimals, matching the history endpoint and the frontend's formatter:
 # the page renders percentages to one decimal and gaps in whole percentage
@@ -248,7 +249,7 @@ def build_counters_response(
     # or HIGH sorting choice. Rows missing head-to-head data follow those
     # answers and use their champion-wide selected-band rate, never a gap, so
     # their fallback order stays useful and deterministic.
-    ranked: list[tuple[int, int, float, int, float, float, int, dict[str, Any]]] = []
+    ranked: list[tuple[int, int, float, float, int, float, int, dict[str, Any]]] = []
     suppressed = 0
 
     for row in champion_rows:
@@ -284,6 +285,9 @@ def build_counters_response(
             ),
             "trap_badge": False,
         }
+        reviewed_guide = matchup_guide(role, int(row.champion_id), enemy_champion_id)
+        if reviewed_guide is not None:
+            entry["matchup_difficulty"] = reviewed_guide.get("difficulty")
 
         pair = matchup_by_champion.get(row.champion_id)
         has_pair = pair is not None and _clears_floor(pair.served)
@@ -319,7 +323,12 @@ def build_counters_response(
             )
         else:
             suppressed += 1
-            difficulty_rank = 3
+            fallback_difficulty = entry.get("matchup_difficulty")
+            difficulty_rank = {
+                "Easy": 0,
+                "Skill / balanced": 1,
+                "Hard": 2,
+            }.get(fallback_difficulty, 3)
             pair_gap_rank = 2
             pair_gap_value = 0.0
 
@@ -328,8 +337,8 @@ def build_counters_response(
                 0 if has_pair else 1,
                 pair_gap_rank,
                 pair_gap_value,
-                difficulty_rank,
                 -selected_winrate,
+                difficulty_rank,
                 -champion_gap,
                 int(row.champion_id),
                 entry,

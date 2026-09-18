@@ -7,6 +7,7 @@ import { InfoTooltip } from "@/components/InfoTooltip";
 import { SiteNav } from "@/components/SiteNav";
 import { ChampionPicker } from "@/components/counters/ChampionPicker";
 import { CounterCard } from "@/components/counters/CounterCard";
+import { ItemArtGallery } from "@/components/counters/ItemArtGallery";
 import { isPriorityLanePick } from "@/lib/counter-pools";
 import { CountersEmpty } from "@/components/counters/CountersEmpty";
 import { CountersError } from "@/components/counters/CountersError";
@@ -135,6 +136,7 @@ function formatRefreshTime(value: string): string {
 
 export default function CountersPage() {
   const [enemyChampionId, setEnemyChampionId] = useState<number | null>(null);
+  const [userChampionId, setUserChampionId] = useState<number | null>(null);
   const [role, setRole] = useState<CounterRole>("TOP");
   // Low is the default emphasis because the Executability Gap is anchored there.
   const [band, setBand] = useState<CounterBand>("LOW");
@@ -145,8 +147,6 @@ export default function CountersPage() {
   const [shortcuts, setShortcuts] = useState<{
     key: string;
     championIds: number[];
-    pairReadyChampionIds: number[];
-    patch: string | null;
   } | null>(null);
 
   // Enemy, role, emphasis and the retry count are the whole question. Nothing
@@ -178,8 +178,6 @@ export default function CountersPage() {
           setShortcuts({
             key: shortcutKey,
             championIds: result.champion_ids,
-            pairReadyChampionIds: result.pair_ready_champion_ids,
-            patch: result.patch,
           });
         }
       })
@@ -192,10 +190,6 @@ export default function CountersPage() {
 
   const shortcutIds =
     shortcuts?.key === shortcutKey ? shortcuts.championIds : [];
-  const pairReadyIds =
-    shortcuts?.key === shortcutKey ? shortcuts.pairReadyChampionIds : [];
-  const shortcutsPatch =
-    shortcuts?.key === shortcutKey ? shortcuts.patch : null;
   const shortcutsLoading = shortcuts?.key !== shortcutKey;
 
   useEffect(() => {
@@ -261,14 +255,23 @@ export default function CountersPage() {
 
   const isStale = phase === "loading" && data !== null;
   const showResults = data !== null && (phase === "done" || isStale);
-  const priorityCandidates = data?.counters.filter((candidate) =>
+  const recommendationCandidates = data?.counters.filter((candidate) => {
+    if (userChampionId !== null) return candidate.champion_id === userChampionId;
+    const selected = candidate.matchup?.[
+      band === "LOW" ? "wr_low" : band === "MID" ? "wr_mid" : "wr_high"
+    ];
+    return candidate.matchup_difficulty !== "Hard" && (selected === undefined || selected.win_rate >= 0.51);
+  }) ?? [];
+  const priorityCandidates = recommendationCandidates.filter((candidate) =>
     isPriorityLanePick(role, candidate.champion_id, names)
-  ) ?? [];
-  const offMetaCandidates = data?.counters.filter((candidate) =>
+  );
+  const offMetaCandidates = recommendationCandidates.filter((candidate) =>
     !isPriorityLanePick(role, candidate.champion_id, names)
-  ) ?? [];
+  );
   const visibleCandidates =
-    pickPool === "META" ? priorityCandidates : offMetaCandidates;
+    userChampionId !== null
+      ? recommendationCandidates
+      : pickPool === "META" ? priorityCandidates : offMetaCandidates;
   const refreshTime =
     data?.refreshed_at === null || data?.refreshed_at === undefined
       ? null
@@ -283,10 +286,9 @@ export default function CountersPage() {
           Counter Finder
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Pick the enemy champion you expect in lane and compare candidate
-          champions against them. Top and Middle only, because the laning corpus
-          has no other role. Every figure carries the patch it came from, the
-          games behind it, and a 95% confidence interval.
+          Choose the lane opponent to see favorable, practical answers for your
+          selected skill band. Add your own champion when you want its matchup
+          guide even if it is difficult or has a negative direct record.
           <InfoTooltip label="Where these numbers come from" className="ml-1">
             Low uses up to five patches from EUW, KR, NA, EUNE, and Singapore.
             Mid uses up to three EUW/KR patches. High uses the latest EUW/KR
@@ -295,12 +297,13 @@ export default function CountersPage() {
         </p>
       </header>
 
+      <ItemArtGallery />
+
       <Card>
         <CardHeader>
           <CardTitle>What are you laning into?</CardTitle>
           <CardDescription>
-            Three choices and nothing else: the enemy champion, your role, and
-            which skill band the page should emphasise.
+            Choose the opponent, lane, and skill band. Your champion is optional.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -312,6 +315,16 @@ export default function CountersPage() {
             names={names}
             value={enemyChampionId}
             onChange={setEnemyChampionId}
+          />
+
+          <ChampionPicker
+            key={`user:${userChampionId ?? "none"}`}
+            options={championOptions}
+            names={names}
+            value={userChampionId}
+            onChange={setUserChampionId}
+            label="Your champion (optional)"
+            inputId="user-champion"
           />
 
           <div className="space-y-2">
@@ -343,16 +356,9 @@ export default function CountersPage() {
               onChange={setBand}
             />
             <p className="text-xs text-muted-foreground">
-              All three bands are always shown, each with its own games and
-              interval. This choice only decides which one is marked.
+              This choice controls recommendation order and filtering. Limited
+              direct records stay hidden until you choose to inspect them.
             </p>
-            {band === "LOW" ? null : (
-              <p className="text-xs text-muted-foreground">
-                Low stays on screen even now: it is the low-ranked baseline the
-                Executability Gap subtracts from, so dropping it would silently
-                change every gap on the page.
-              </p>
-            )}
           </div>
 
           <div className="space-y-2">
@@ -399,46 +405,6 @@ export default function CountersPage() {
             ) : null}
           </div>
 
-          <div className="space-y-2">
-            <p className="text-sm font-medium">Matchups with pair data</p>
-            {shortcutsLoading ? null : pairReadyIds.length > 0 ? (
-              <>
-                <p className="text-xs text-muted-foreground">
-                  These enemies have at least one qualifying pair on patch{" "}
-                  {shortcutsPatch ?? "none"}, so they are the only ones whose
-                  pair gaps can be shown right now.
-                </p>
-                <div className="flex flex-wrap gap-1">
-                  {pairReadyIds.map((championId) => (
-                    <ShortcutButton
-                      key={championId}
-                      championId={championId}
-                      names={names}
-                      onSelect={setEnemyChampionId}
-                    />
-                  ))}
-                </div>
-              </>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                {shortcutsPatch === null ? (
-                  <>
-                    No patch is being served yet, so no matchup has reached the{" "}
-                    band-specific floors in all three bands and
-                    pair gaps are withheld. The champion gaps below are
-                    unaffected.
-                  </>
-                ) : (
-                  <>
-                    No matchup on patch {shortcutsPatch} has reached the{" "}
-                    band-specific floors in all three bands yet,
-                    so pair gaps are withheld. The champion gaps below are
-                    unaffected.
-                  </>
-                )}
-              </p>
-            )}
-          </div>
         </CardContent>
       </Card>
 
@@ -488,7 +454,9 @@ export default function CountersPage() {
                   ? `Nothing to serve against ${enemyName} yet`
                   : data.counters.length === 0
                     ? `No candidate cleared the floor against ${enemyName}`
-                    : `${data.counters.length} candidate${data.counters.length === 1 ? "" : "s"} against ${enemyName}`}
+                    : userChampionId !== null
+                      ? `${championName(names, userChampionId)} against ${enemyName}`
+                      : `${recommendationCandidates.length} recommended candidate${recommendationCandidates.length === 1 ? "" : "s"} against ${enemyName}`}
               </span>
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -524,13 +492,17 @@ export default function CountersPage() {
             <section aria-labelledby="pick-pool-heading" className="space-y-3">
               <div>
                 <h3 id="pick-pool-heading" className="text-base font-semibold">
-                  {pickPool === "META" ? `${roleLabel(data.role)} picks` : "Off-meta picks"}
+                  {userChampionId !== null
+                    ? `Your ${roleLabel(data.role).toLowerCase()} matchup`
+                    : pickPool === "META" ? `${roleLabel(data.role)} picks` : "Off-meta picks"}
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Results remain ordered by the selected skill band.
+                  {userChampionId !== null
+                    ? "Your selected champion stays available even when the matchup is hard or its direct win rate is below 51%."
+                    : "Recommendations exclude hard matchups and direct records below 51% for the selected skill band."}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2" aria-label="Champion pool">
+              {userChampionId === null ? <div className="flex flex-wrap gap-2" aria-label="Champion pool">
                 <Button
                   type="button"
                   size="sm"
@@ -547,17 +519,19 @@ export default function CountersPage() {
                 >
                   Off-meta picks ({offMetaCandidates.length})
                 </Button>
-              </div>
+              </div> : null}
               {visibleCandidates.length === 0 ? (
                 <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
-                  {pickPool === "META"
-                    ? `None of the selected ${roleLabel(data.role).toLowerCase()} picks cleared the sample floor yet.`
-                    : "No off-meta picks cleared the sample floor for this lane."}
+                  {userChampionId !== null
+                    ? `${championName(names, userChampionId)} does not have a served ${roleLabel(data.role).toLowerCase()} record yet.`
+                    : pickPool === "META"
+                      ? `No recommended ${roleLabel(data.role).toLowerCase()} picks are available for these filters yet.`
+                      : "No recommended off-meta picks are available for these filters."}
                 </p>
               ) : (
                 <ul className="space-y-4">
                   {visibleCandidates.map((candidate) => (
-                    <li key={candidate.champion_id}>
+                    <li key={`${data.role}-${data.enemy_champion_id}-${candidate.champion_id}`}>
                       <CounterCard
                         candidate={candidate}
                         enemyName={enemyName}
