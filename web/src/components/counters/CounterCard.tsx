@@ -211,7 +211,12 @@ export function CounterCard({
               </p>
             </div>
           )}
-          <MatchupGuide role={role} championId={candidate.champion_id} enemyChampionId={enemyChampionId} />
+          <MatchupGuide
+            role={role}
+            championId={candidate.champion_id}
+            enemyChampionId={enemyChampionId}
+            emphasis={emphasis}
+          />
         </section>
       </CardContent>
     </Card>

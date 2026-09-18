@@ -108,8 +108,14 @@ function formatMinute(minute: number): string {
 function describeStep(
   step: MatchupBuildStep,
   buildGames: number,
-  names: Record<string, string>
+  names: Record<string, string>,
+  showStats: boolean
 ): string {
+  if (!showStats) {
+    return `${itemName(names, step.item_id)}: median ${formatMinute(
+      step.median_minute
+    )}.`;
+  }
   return `${itemName(names, step.item_id)}: bought in ${formatSample(
     step.games
   )} of this build's ${formatGames(buildGames)} (${formatPercent(
@@ -185,73 +191,90 @@ function TimelineSkeleton() {
  * render smaller and dimmer, so the eye follows the build-defining items while
  * the potions and wards remain visible exactly where they were bought.
  */
-function StepView({
+function TimelineItem({
   step,
   buildGames,
   names,
+  showStats,
 }: {
   step: MatchupBuildStep;
   buildGames: number;
   names: Record<string, string>;
+  showStats: boolean;
 }) {
   const noise = step.kind === "consumable" || step.kind === "trinket";
   return (
-    <div className="flex flex-col items-center gap-0.5">
+    <div className="flex items-end gap-1">
       <ItemArt
         itemId={step.item_id}
-        label={describeStep(step, buildGames, names)}
+        label={describeStep(step, buildGames, names, showStats)}
         className={
           noise
             ? "h-6 w-6 rounded ring-1 ring-foreground/10 opacity-60"
             : "h-9 w-9 rounded-md ring-1 ring-foreground/15"
         }
       />
-      <span className="text-[10px] font-medium tabular-nums">
-        {formatPercent(step.share)}
-      </span>
-      <span className="text-[10px] tabular-nums text-muted-foreground">
-        {formatGames(step.games)}
-      </span>
     </div>
   );
 }
 
-/** One recall: several steps when they share a whole minute. */
-function BuildCellView({
+/**
+ * One timestamp in the build diagram. The diagram intentionally has no
+ * horizontal carousel: purchase moments wrap onto a new line on narrow cards,
+ * keeping the entire route visible without a separate interaction.
+ */
+function TimelineMoment({
   cell,
   buildGames,
   names,
+  showStats,
 }: {
   cell: BuildCell;
   buildGames: number;
   names: Record<string, string>;
+  showStats: boolean;
 }) {
   return (
-    <div className="flex flex-col items-center gap-1 rounded-lg border bg-background/40 px-2 py-1.5">
-      <div className="flex items-end gap-1.5">
+    <div className="flex min-w-11 flex-col items-center gap-1">
+      <div className="flex items-end gap-1">
         {cell.steps.map((step, index) => (
-          <StepView
+          <TimelineItem
             key={`${step.item_id}-${index}`}
             step={step}
             buildGames={buildGames}
             names={names}
+            showStats={showStats}
           />
         ))}
       </div>
-      <span className="text-xs font-semibold tabular-nums">{cell.minute}m</span>
+      <span className="text-[11px] font-semibold tabular-nums text-muted-foreground">
+        {cell.minute}m
+      </span>
     </div>
   );
 }
 
-/** A build's own median purchase order, minute by minute. */
+/**
+ * A build's own median purchase order, plotted as a wrapping sequence rather
+ * than a scrolling strip. One-off trinket/consumable purchases are left out;
+ * they obscure the build route while their small samples add no usable choice.
+ */
 function BuildStrip({
   build,
   names,
+  showStats,
 }: {
   build: MatchupBuild;
   names: Record<string, string>;
+  showStats: boolean;
 }) {
-  const cells = groupStepsByMinute(build.timeline);
+  const cells = groupStepsByMinute(
+    build.timeline.filter(
+      (step) =>
+        step.share >= 0.2 ||
+        (step.kind === "completed" && build.core.includes(step.item_id))
+    )
+  );
 
   if (cells.length === 0) {
     return (
@@ -262,58 +285,29 @@ function BuildStrip({
   }
 
   return (
-    <div className="mt-2 overflow-x-auto pb-1">
-      <ol className="flex w-max items-stretch gap-1">
+    <ol
+      aria-label="Median item purchase order"
+      className="mt-3 flex flex-wrap items-start gap-x-2 gap-y-3 rounded-lg border border-border/70 bg-muted/20 px-3 py-3"
+    >
         {cells.map((cell, index) => (
-          <li key={`${cell.minute}-${index}`} className="flex items-stretch gap-1">
+          <li key={`${cell.minute}-${index}`} className="flex items-center gap-2">
             {index > 0 ? (
               <span
                 aria-hidden="true"
-                className="self-center text-muted-foreground"
+                className="text-base leading-none text-muted-foreground/70"
               >
                 ›
               </span>
             ) : null}
-            <BuildCellView
+            <TimelineMoment
               cell={cell}
               buildGames={build.games}
               names={names}
+              showStats={showStats}
             />
           </li>
         ))}
-      </ol>
-    </div>
-  );
-}
-
-/** The build's identity: its first legendary items, first one largest. */
-const CORE_ICON_SIZES = ["h-11 w-11", "h-9 w-9", "h-8 w-8"] as const;
-
-function CoreIcons({
-  core,
-  names,
-}: {
-  core: readonly number[];
-  names: Record<string, string>;
-}) {
-  if (core.length === 0) {
-    return (
-      <span className="text-xs text-muted-foreground">Core not recorded</span>
-    );
-  }
-  return (
-    <div className="flex items-end gap-1">
-      {core.map((itemId, index) => (
-        <ItemArt
-          key={`${itemId}-${index}`}
-          itemId={itemId}
-          label={`Core item ${index + 1}: ${itemName(names, itemId)}`}
-          className={`${
-            CORE_ICON_SIZES[Math.min(index, CORE_ICON_SIZES.length - 1)]
-          } rounded-md ring-1 ring-foreground/15`}
-        />
-      ))}
-    </div>
+    </ol>
   );
 }
 
@@ -321,15 +315,22 @@ function CoreIcons({
 function BuildBlock({
   build,
   names,
+  showWinRates,
 }: {
   build: MatchupBuild;
   names: Record<string, string>;
+  showWinRates: boolean;
 }) {
   return (
     <div className="rounded-lg border bg-background/40 p-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-        <CoreIcons core={build.core} names={names} />
-        {build.preferred ? (
+        {!showWinRates ? (
+          <span className="text-xs font-medium tabular-nums text-muted-foreground">
+            {formatGames(build.games)} Master+ games · {formatPercent(build.share)}
+            {" "}of Master+ pair games
+          </span>
+        ) : null}
+        {showWinRates && build.preferred ? (
           <Badge
             variant="secondary"
             className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
@@ -337,26 +338,33 @@ function BuildBlock({
             Higher win rate
           </Badge>
         ) : null}
-        <span className="text-sm font-semibold tabular-nums">
-          {formatPercent(build.win_rate)}
-        </span>
-        <span className="text-xs tabular-nums text-muted-foreground">
-          {formatCi95(build.ci95)}
-        </span>
-        <span className="text-xs tabular-nums text-muted-foreground">
-          {formatGames(build.games)}
-        </span>
-        <span className="text-xs tabular-nums text-muted-foreground">
-          · {formatPercent(build.share)} of games
-        </span>
+        {showWinRates ? (
+          <>
+            <span className="text-sm font-semibold tabular-nums">
+              {formatPercent(build.win_rate)}
+            </span>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {formatCi95(build.ci95)}
+            </span>
+          </>
+        ) : null}
+        {showWinRates ? (
+          <>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {formatGames(build.games)}
+            </span>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              · {formatPercent(build.share)} of games
+            </span>
+          </>
+        ) : null}
         <InfoTooltip label="What one build block means">
           One build high-elo players took in this exact matchup: the games whose
           first legendary item was the same, measured only against each other.
-          The win rate carries its sample size, and the timeline is this
-          build&apos;s own median purchase order.
+          The diagram is this build&apos;s median purchase order.
         </InfoTooltip>
       </div>
-      <BuildStrip build={build} names={names} />
+      <BuildStrip build={build} names={names} showStats={showWinRates} />
     </div>
   );
 }
@@ -365,9 +373,11 @@ function BuildBlock({
 function BootsRow({
   boots,
   names,
+  showWinRates,
 }: {
   boots: readonly MatchupBootOption[];
   names: Record<string, string>;
+  showWinRates: boolean;
 }) {
   if (boots.length === 0) return null;
   return (
@@ -394,15 +404,19 @@ function BootsRow({
               <span className="text-muted-foreground">
                 {itemName(names, boot.item_id)}
               </span>
-              <span className="font-semibold">
-                {formatPercent(boot.win_rate)}{" "}
-                <span className="font-normal text-muted-foreground">
-                  {formatCi95(boot.ci95)}
+              {showWinRates ? (
+                <span className="font-semibold">
+                  {formatPercent(boot.win_rate)}{" "}
+                  <span className="font-normal text-muted-foreground">
+                    {formatCi95(boot.ci95)}
+                  </span>
                 </span>
-              </span>
-              <span className="text-muted-foreground">
-                {formatGames(boot.games)}
-              </span>
+              ) : null}
+              {showWinRates ? (
+                <span className="text-muted-foreground">
+                  {formatGames(boot.games)}
+                </span>
+              ) : null}
             </div>
           </li>
         ))}
@@ -411,15 +425,23 @@ function BootsRow({
   );
 }
 
-function TimelineBody({ data }: { data: MatchupItemsResponse }) {
+function TimelineBody({
+  data,
+  showWinRates,
+}: {
+  data: MatchupItemsResponse;
+  showWinRates: boolean;
+}) {
   // The patch is null before any is served; saying so beats printing the word
   // "null" into the scope line.
   const scope = data.patch
     ? `High elo (Master+), patch ${data.patch}, EUW + KR`
     : "High elo (Master+), EUW + KR";
-  const caption = `${scope} · ${formatSample(
-    data.games_with_items
-  )} of ${formatSample(data.pair_games)} games have item data`;
+  const caption = showWinRates
+    ? `${scope} · ${formatSample(data.games_with_items)} of ${formatSample(
+        data.pair_games
+      )} games have item data`
+    : `${scope} purchase route`;
 
   // A 200 with no games at all is not an error: the approved never-played line.
   if (data.pair_games === 0) {
@@ -450,16 +472,18 @@ function TimelineBody({ data }: { data: MatchupItemsResponse }) {
       {builds.length === 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">
           {belowFloor
-            ? `This pair has ${formatSample(
-                data.games_with_items
-              )} of the ${formatSample(
-                data.minimum_sample
-              )} games High needs before a build path is drawn. The win rates above are unaffected.`
+            ? showWinRates
+              ? `This pair has ${formatSample(
+                  data.games_with_items
+                )} of the ${formatSample(
+                  data.minimum_sample
+                )} games High needs before a build path is drawn. The pair win rates above are unaffected.`
+              : "This pair does not yet have enough high-elo item data for a build route."
             : "No build reached the threshold to be shown as a pattern for this pair on this patch."}
         </p>
       ) : (
         <div className="mt-3 space-y-3">
-          {!data.builds_differ_significantly && builds.length >= 2 ? (
+          {showWinRates && !data.builds_differ_significantly && builds.length >= 2 ? (
             <p className="text-xs text-muted-foreground">
               The win rates of these builds do not separate at this sample, so{" "}
               {builds.length === 2 ? "both are" : "all three are"} shown for
@@ -472,11 +496,12 @@ function TimelineBody({ data }: { data: MatchupItemsResponse }) {
               key={`${build.core.join("-")}-${index}`}
               build={build}
               names={data.names}
+              showWinRates={showWinRates}
             />
           ))}
         </div>
       )}
-      <BootsRow boots={boots} names={data.names} />
+      <BootsRow boots={boots} names={data.names} showWinRates={showWinRates} />
     </div>
   );
 }
@@ -490,10 +515,12 @@ export function ItemTimeline({
   role,
   championId,
   enemyChampionId,
+  emphasis,
 }: {
   role: CounterRole;
   championId: number;
   enemyChampionId: number;
+  emphasis: "LOW" | "MID" | "HIGH";
 }) {
   const [state, setState] = useState<TimelineState>({ status: "loading" });
 
@@ -533,7 +560,9 @@ export function ItemTimeline({
           The measured builds are not available right now.
         </p>
       ) : null}
-      {state.status === "ready" ? <TimelineBody data={state.data} /> : null}
+      {state.status === "ready" ? (
+        <TimelineBody data={state.data} showWinRates={emphasis === "HIGH"} />
+      ) : null}
     </div>
   );
 }

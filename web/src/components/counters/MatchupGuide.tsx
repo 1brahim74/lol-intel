@@ -6,6 +6,7 @@ import { ItemTimeline } from "@/components/counters/ItemTimeline";
 import { Button } from "@/components/ui/button";
 import {
   getMatchupGuide,
+  type CounterBand,
   type CounterRole,
   type MatchupGuide as Guide,
   type MatchupRuneAsset,
@@ -72,7 +73,17 @@ function sourceLabel(guide: Guide): string {
   return "Reviewed matchup spreadsheet";
 }
 
-export function MatchupGuide({ role, championId, enemyChampionId }: { role: CounterRole; championId: number; enemyChampionId: number }) {
+export function MatchupGuide({
+  role,
+  championId,
+  enemyChampionId,
+  emphasis,
+}: {
+  role: CounterRole;
+  championId: number;
+  enemyChampionId: number;
+  emphasis: CounterBand;
+}) {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -104,6 +115,7 @@ export function MatchupGuide({ role, championId, enemyChampionId }: { role: Coun
             role={role}
             championId={championId}
             enemyChampionId={enemyChampionId}
+            emphasis={emphasis}
           />
         </div>
       ) : null}
@@ -111,19 +123,6 @@ export function MatchupGuide({ role, championId, enemyChampionId }: { role: Coun
       {open && failed ? <p className="mt-3 text-xs text-muted-foreground">This matchup guide is not available yet.</p> : null}
       {open && guide ? (
         <div className="mt-4 space-y-5">
-          <div>
-            <p className="text-xs font-medium uppercase text-muted-foreground">Completed-item core</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">Reviewed guide items; the measured timeline above is a separate source.</p>
-            <div className="mt-2 flex flex-wrap items-start gap-3">
-              {guide.items.map((item, index) => (
-                <div key={`${item.id}-${item.name}`} className="flex items-start gap-3">
-                  <Item item={item} />
-                  {index < guide.items.length - 1 ? <span className="mt-3 text-muted-foreground">→</span> : null}
-                </div>
-              ))}
-            </div>
-          </div>
-
           <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-background/40 p-3">
             <Item item={guide.boots_item} />
             <div className="min-w-48 flex-1 text-xs text-muted-foreground">
