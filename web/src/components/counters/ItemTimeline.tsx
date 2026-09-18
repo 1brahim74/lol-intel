@@ -326,7 +326,7 @@ function BuildBlock({
       <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
         {!showWinRates ? (
           <span className="text-xs font-medium tabular-nums text-muted-foreground">
-            {formatGames(build.games)} Master+ games · {formatPercent(build.share)}
+            {build.games.toLocaleString()} Master+ games · {formatPercent(build.share)}
             {" "}of Master+ pair games
           </span>
         ) : null}
