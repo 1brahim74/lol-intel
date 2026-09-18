@@ -262,7 +262,14 @@ export default function CountersPage() {
     const selected = candidate.matchup?.[
       band === "LOW" ? "wr_low" : band === "MID" ? "wr_mid" : "wr_high"
     ];
-    return candidate.matchup_difficulty !== "Hard" && (selected === undefined || selected.win_rate >= 0.51);
+    if (candidate.matchup_difficulty === "Hard") return false;
+    if (selected === undefined) return true;
+    // Easy remains a useful recommendation slightly below 51%; the review
+    // label comes from the matchup guide, while the selected band decides the
+    // numerical cutoff. Skill/balanced picks keep the stricter 51% bar.
+    const minimumWinRate =
+      candidate.matchup_difficulty === "Easy" ? 0.475 : 0.51;
+    return selected.win_rate >= minimumWinRate;
   }) ?? [];
   const priorityCandidates = recommendationCandidates.filter((candidate) =>
     isPriorityLanePick(role, candidate.champion_id, names)
@@ -535,7 +542,7 @@ export default function CountersPage() {
                 <p className="text-sm text-muted-foreground">
                   {userChampionId !== null
                     ? "Your selected champion stays available even when the matchup is hard or its direct win rate is below 51%."
-                    : "Recommendations exclude hard matchups and direct records below 51% for the selected skill band."}
+                    : "Recommendations exclude hard matchups. Easy matchups stay visible from 47.5%; other direct records need at least 51% in the selected skill band."}
                 </p>
               </div>
               {userChampionId === null ? <div className="flex flex-wrap gap-2" aria-label="Champion pool">

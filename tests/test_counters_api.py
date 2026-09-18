@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from lol_intel.api.app import create_app
 from lol_intel.api.deps import ApiDeps, StoreSession, in_memory_store_provider
 from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
-from lol_intel.counters.models import AgreementCounts, BandRow, ChampionRow, MatchupRow, SourceBands
+from lol_intel.counters.models import AgreementCounts, BandRow, ChampionRow, MatchupRow, RawMatchupSampleRow, SourceBands
 from lol_intel.riot.clock import FakeClock
 from lol_intel.viewer.account import InMemoryPuuidCache
 from lol_intel.viewer.jobs import InlineJobRunner
@@ -29,13 +29,14 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None, pair_games=0, purchases=()):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), raw_samples=(), pair_ready=(54, 266), refreshed_at=None, pair_games=0, purchases=()):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
         self.agreement = agreement
         self.popular = popular
         self.samples = samples
+        self.raw_samples = raw_samples
         self.pair_ready = pair_ready
         self.refreshed_at = refreshed_at
         self.pair_games = pair_games
@@ -61,6 +62,9 @@ class FakeCounterStore:
 
     def matchup_sample_rows(self, patch, role, enemy_champion_id):
         return self.samples
+
+    def raw_matchup_sample_rows(self, patch, role, champion_id, opponent_id):
+        return self.raw_samples
 
     def pair_ready_opponent_ids(self, patch, role):
         return self.pair_ready
@@ -148,6 +152,27 @@ def test_counter_shortcuts_follow_the_requested_role_and_band():
         "champion_ids": [266, 58, 54],
         "pair_ready_champion_ids": [54, 266],
     }
+
+
+def test_provisional_matchup_endpoint_requires_an_explicit_request_and_returns_gap():
+    champion = ChampionRow(54, True, bands(0.50, 0.52, 0.55))
+    raw_samples = [
+        RawMatchupSampleRow(54, "euw1", "LOW", 40, 20),
+        RawMatchupSampleRow(54, "kr", "LOW", 20, 12),
+        RawMatchupSampleRow(54, "euw1", "HIGH", 10, 7),
+        RawMatchupSampleRow(54, "kr", "HIGH", 10, 5),
+    ]
+    with make_client(FakeCounterStore(champions=[champion], raw_samples=raw_samples)) as http:
+        response = http.get("/api/v1/counters/126/provisional?role=TOP&champion_id=54")
+
+    assert response.status_code == 200
+    assert response.json()["bands"]["low"] == {
+        "wins": 32,
+        "games": 60,
+        "win_rate": 0.533,
+        "floor": 150,
+    }
+    assert response.json()["gap"] == 0.067
 
 
 def test_no_qualifying_patch_is_a_successful_empty_state():

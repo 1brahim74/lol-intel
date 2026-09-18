@@ -373,6 +373,100 @@ def build_counters_response(
     }
 
 
+def build_provisional_matchup_response(
+    store: CounterStore,
+    *,
+    role: str,
+    champion_id: int,
+    enemy_champion_id: int,
+    patch: str | None = None,
+) -> dict[str, Any]:
+    """Return a thin pair's raw result after the viewer explicitly requests it.
+
+    The normal counter response deliberately carries only its game counts below
+    the floor. This separate response makes the opt-in visible in the API too:
+    raw rates and a provisional High-minus-Low gap cannot be accidentally used
+    to order or recommend a counter.
+    """
+    selected_patch = patch if patch is not None else store.serving_patch()
+    empty_bands = {
+        band.lower(): {
+            "wins": 0,
+            "games": 0,
+            "win_rate": None,
+            "floor": MIN_BAND_SAMPLES[band],
+        }
+        for band in BANDS
+    }
+    if selected_patch is None:
+        return {
+            "patch": None,
+            "role": role,
+            "champion_id": int(champion_id),
+            "enemy_champion_id": int(enemy_champion_id),
+            "available": False,
+            "bands": empty_bands,
+            "gap": None,
+        }
+
+    candidate = next(
+        (row for row in store.champion_rows(selected_patch, role)
+         if row.champion_id == champion_id and _clears_floor(row.served)),
+        None,
+    )
+    if candidate is None:
+        return {
+            "patch": selected_patch,
+            "role": role,
+            "champion_id": int(champion_id),
+            "enemy_champion_id": int(enemy_champion_id),
+            "available": False,
+            "bands": empty_bands,
+            "gap": None,
+        }
+
+    # POLICY and MAJOR rows are pooled; an EUW-served row must not borrow KR
+    # results simply because the viewer pressed a reveal button.
+    pooled = candidate.poolable is True
+    totals = {band: {"wins": 0, "games": 0} for band in BANDS}
+    for row in store.raw_matchup_sample_rows(
+        selected_patch, role, champion_id, enemy_champion_id
+    ):
+        if not pooled and row.platform != _EUW_PLATFORM:
+            continue
+        if row.band in totals:
+            totals[row.band]["wins"] += int(row.wins)
+            totals[row.band]["games"] += int(row.n)
+
+    bands: dict[str, dict[str, int | float | None]] = {}
+    for band in BANDS:
+        wins = totals[band]["wins"]
+        games = totals[band]["games"]
+        bands[band.lower()] = {
+            "wins": wins,
+            "games": games,
+            "win_rate": None if games == 0 else _round_half_up(wins / games),
+            "floor": MIN_BAND_SAMPLES[band],
+        }
+
+    low_rate = bands["low"]["win_rate"]
+    high_rate = bands["high"]["win_rate"]
+    gap = (
+        None
+        if low_rate is None or high_rate is None
+        else _round_half_up(float(high_rate) - float(low_rate))
+    )
+    return {
+        "patch": selected_patch,
+        "role": role,
+        "champion_id": int(champion_id),
+        "enemy_champion_id": int(enemy_champion_id),
+        "available": any(item["games"] for item in bands.values()),
+        "bands": bands,
+        "gap": gap,
+    }
+
+
 def _pass_rate(counts: AgreementCounts) -> float | None:
     """Section 5.3's published pass rate, or null when nobody sat the test.
 
@@ -388,7 +482,12 @@ def _pass_rate(counts: AgreementCounts) -> float | None:
 
 # Re-exported for the API's validation step so the endpoint and this module
 # cannot drift about which roles and bands exist.
-__all__ = ["build_counters_response", "BANDS", "ROLES"]
+__all__ = [
+    "build_counters_response",
+    "build_provisional_matchup_response",
+    "BANDS",
+    "ROLES",
+]
 
 
 # ------------------------------------------------- item purchase timeline --

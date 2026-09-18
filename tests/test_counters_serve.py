@@ -8,12 +8,14 @@ from lol_intel.counters.models import (
     ChampionRow,
     MatchupRow,
     MatchupSampleRow,
+    RawMatchupSampleRow,
     SourceBands,
 )
 from lol_intel.counters.serve import (
     _gap_lower_bound,
     build_counters_response,
     build_item_timeline_response,
+    build_provisional_matchup_response,
 )
 
 
@@ -27,6 +29,7 @@ class FakeStore:
         champions=(),
         matchups=(),
         samples=(),
+        raw_samples=(),
         pair_ready=(),
         purchases=(),
         pair_games=0,
@@ -36,6 +39,7 @@ class FakeStore:
         self.champions = list(champions)
         self.matchups = list(matchups)
         self.samples = list(samples)
+        self.raw_samples = list(raw_samples)
         self.pair_ready = list(pair_ready)
         self.purchases = list(purchases)
         self.pair_games = pair_games
@@ -55,6 +59,9 @@ class FakeStore:
 
     def matchup_sample_rows(self, patch, role, enemy_champion_id):
         return self.samples
+
+    def raw_matchup_sample_rows(self, patch, role, champion_id, opponent_id):
+        return self.raw_samples
 
     def pair_ready_opponent_ids(self, patch, role):
         return self.pair_ready
@@ -465,6 +472,35 @@ def test_a_missing_band_counts_as_zero_rather_than_dropping_the_object():
         "mid": 0,
         "high": 0,
     }
+
+
+def test_explicit_provisional_reveal_returns_raw_bands_and_the_pair_gap():
+    store = FakeStore(
+        champions=[champion(54, 0.50, 0.52, 0.55)],
+        raw_samples=[
+            RawMatchupSampleRow(54, "euw1", "LOW", 60, 33),
+            RawMatchupSampleRow(54, "kr", "LOW", 40, 20),
+            RawMatchupSampleRow(54, "euw1", "MID", 30, 18),
+            RawMatchupSampleRow(54, "kr", "MID", 20, 8),
+            RawMatchupSampleRow(54, "euw1", "HIGH", 12, 8),
+            RawMatchupSampleRow(54, "kr", "HIGH", 8, 4),
+        ],
+    )
+
+    body = build_provisional_matchup_response(
+        store, role="TOP", champion_id=54, enemy_champion_id=126
+    )
+
+    assert body["available"] is True
+    assert body["bands"]["low"] == {
+        "wins": 53,
+        "games": 100,
+        "win_rate": 0.53,
+        "floor": 150,
+    }
+    assert body["bands"]["mid"]["floor"] == 75
+    assert body["bands"]["high"]["win_rate"] == 0.6
+    assert body["gap"] == 0.07
 
 
 # ------------------------------------------- clustered builds (4.1) --

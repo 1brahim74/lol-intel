@@ -1,17 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { StatTable } from "@/components/counters/StatTable";
 import { MatchupGuide } from "@/components/counters/MatchupGuide";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import type {
   BaselineSource,
   CounterBand,
   CounterCandidate,
   CounterRole,
   GapProfile,
+  ProvisionalMatchupResponse,
 } from "@/lib/api";
+import { getProvisionalMatchup } from "@/lib/api";
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import {
@@ -148,6 +152,21 @@ export function CounterCard({
   const matchup = candidate.matchup;
   const hasPairResult = matchup !== null;
   const showPairGap = hasPairResult && candidate.baseline_source !== "POLICY";
+  const [provisional, setProvisional] = useState<
+    ProvisionalMatchupResponse | "loading" | "error" | null
+  >(null);
+
+  const revealProvisional = async () => {
+    setProvisional("loading");
+    try {
+      setProvisional(await getProvisionalMatchup(enemyChampionId, {
+        role,
+        championId: candidate.champion_id,
+      }));
+    } catch {
+      setProvisional("error");
+    }
+  };
 
   return (
     <Card>
@@ -204,11 +223,66 @@ export function CounterCard({
               )}
             </>
           ) : (
-            <div className="rounded-lg border border-dashed px-3 py-2">
+            <div className="rounded-lg border border-dashed px-3 py-3">
               <p className="text-sm font-medium">Direct pair gap is not available for this matchup window</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                The available Low, Mid, and High records use different collection windows, or this pair does not yet clear its sample floor. The guide below comes from the matchup spreadsheet.
+                This pair is below at least one sample floor. It is not used to rank recommendations, but you can inspect its raw record and provisional pair gap.
               </p>
+              {candidate.matchup_sample !== null ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  disabled={provisional === "loading"}
+                  onClick={() => void revealProvisional()}
+                >
+                  {provisional === "loading"
+                    ? "Loading match data..."
+                    : "Show match data and win rate anyway"}
+                </Button>
+              ) : null}
+              {provisional === "error" ? (
+                <p className="mt-2 text-xs text-destructive">
+                  The provisional matchup data could not be loaded. Please try again.
+                </p>
+              ) : null}
+              {provisional !== null &&
+              provisional !== "loading" &&
+              provisional !== "error" ? (
+                <div className="mt-3 rounded-md border bg-background/60 p-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-medium">Provisional pair data</p>
+                    {provisional.gap !== null ? (
+                      <span className="text-sm font-semibold tabular-nums">
+                        Pair gap {formatSignedPoints(provisional.gap)}
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Raw wins and games from this pair. It remains below the stated floor and does not affect the counter list.
+                  </p>
+                  <dl className="mt-3 grid gap-2 sm:grid-cols-3">
+                    {(["low", "mid", "high"] as const).map((key) => {
+                      const row = provisional.bands[key];
+                      const label = key[0].toUpperCase() + key.slice(1);
+                      return (
+                        <div key={key} className="rounded border px-2 py-2 text-xs">
+                          <dt className="font-medium">{label}</dt>
+                          <dd className="mt-1 tabular-nums">
+                            {row.games === 0 || row.win_rate === null
+                              ? "No recorded games"
+                              : `${row.wins} wins out of ${row.games} (${formatPercent(row.win_rate)})`}
+                          </dd>
+                          <dd className="mt-1 text-muted-foreground">
+                            Floor: {row.floor} games
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              ) : null}
             </div>
           )}
           <MatchupGuide

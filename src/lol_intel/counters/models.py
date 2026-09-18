@@ -230,6 +230,21 @@ class MatchupSampleRow:
 
 
 @dataclass(frozen=True, slots=True)
+class RawMatchupSampleRow:
+    """One under-floor pair result for an explicit viewer request.
+
+    These rows never enter the normal counter response. They are read only
+    after a viewer chooses to inspect a provisional matchup.
+    """
+
+    champion_id: int
+    platform: str
+    band: str
+    n: int
+    wins: int
+
+
+@dataclass(frozen=True, slots=True)
 class AgreementCounts:
     """The section 5.3 pass rate's numerator and denominator, for one patch and
     role.
@@ -310,6 +325,11 @@ class CounterStore(Protocol):
         Every platform is returned; which ones to sum is a policy decision that
         follows the candidate's own pooling verdict.
         """
+
+    def raw_matchup_sample_rows(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> Sequence[RawMatchupSampleRow]:
+        """Raw wins and games for an explicitly revealed provisional pair."""
 
     def pair_purchases(
         self, patch: str, role: str, champion_id: int, opponent_id: int

@@ -30,6 +30,7 @@ from lol_intel.counters.store import (
     SQL_MATCHUP_ROWS,
     SQL_PAIR_PURCHASES,
     SQL_MATCHUP_SAMPLE_ROWS,
+    SQL_RAW_MATCHUP_SAMPLE_ROWS,
     SQL_PAIR_BAND_GAMES,
     SQL_PAIR_READY_OPPONENT_IDS,
     SQL_SERVING_PATCH,
@@ -562,6 +563,13 @@ def test_the_sample_query_has_no_floor_and_selects_no_win_rate():
     assert "HAVING" not in SQL_MATCHUP_SAMPLE_ROWS.upper()
     assert "winrate" not in SQL_MATCHUP_SAMPLE_ROWS
     assert "ci95" not in SQL_MATCHUP_SAMPLE_ROWS
+
+
+def test_raw_sample_query_is_narrow_and_kept_separate_from_normal_page_counts():
+    assert SQL_RAW_MATCHUP_SAMPLE_ROWS.count("%s") == 4
+    assert "agg_counter_window_matchup_band" in SQL_RAW_MATCHUP_SAMPLE_ROWS
+    assert "wins" in SQL_RAW_MATCHUP_SAMPLE_ROWS
+    assert "HAVING" not in SQL_RAW_MATCHUP_SAMPLE_ROWS.upper()
 
 
 def test_pair_readiness_reuses_the_served_view_instead_of_rederiving_the_rule():

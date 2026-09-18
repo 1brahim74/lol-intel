@@ -35,6 +35,7 @@ from lol_intel.counters.models import (
     ChampionRow,
     MatchupRow,
     MatchupSampleRow,
+    RawMatchupSampleRow,
     SourceBands,
 )
 
@@ -127,6 +128,16 @@ ORDER BY champion_id, platform, band
 # bands. `agg_matchup_served` already enforces exactly that (its
 # `bands_on_basis = 3`), so readiness is simply "appears there"; re-deriving the
 # rule here would be a second place for it to drift.
+# Raw wins are intentionally absent from the normal counter response. This
+# query supports the explicit "show match data anyway" action for one pair.
+SQL_RAW_MATCHUP_SAMPLE_ROWS = """
+SELECT champion_id, platform, band::text, n, wins
+FROM agg_counter_window_matchup_band
+WHERE patch = %s AND role = %s AND champion_id = %s AND opponent_id = %s
+ORDER BY platform, band
+"""
+
+
 SQL_PAIR_READY_OPPONENT_IDS = """
 SELECT DISTINCT opponent_id
 FROM agg_counter_window_matchup_served
@@ -307,6 +318,27 @@ class PgCounterStore:
                 n=int(n),
             )
             for champion_id, platform, band, n in rows
+        ]
+
+    def raw_matchup_sample_rows(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> Sequence[RawMatchupSampleRow]:
+        with self._conn.cursor() as cur:
+            cur.execute(
+                SQL_RAW_MATCHUP_SAMPLE_ROWS,
+                (patch, role, champion_id, opponent_id),
+            )
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            RawMatchupSampleRow(
+                champion_id=int(champion_id),
+                platform=str(platform),
+                band=str(band),
+                n=int(n),
+                wins=int(wins),
+            )
+            for champion_id, platform, band, n, wins in rows
         ]
 
     def pair_ready_opponent_ids(self, patch: str, role: str) -> Sequence[int]:

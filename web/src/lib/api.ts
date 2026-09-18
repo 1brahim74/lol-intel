@@ -166,6 +166,30 @@ export interface MatchupSample {
   high: number;
 }
 
+export interface ProvisionalPairBand {
+  wins: number;
+  games: number;
+  /** Null when the pair has no games in this skill band. */
+  win_rate: number | null;
+  floor: number;
+}
+
+/** A viewer-requested under-floor result. It is never used to rank counters. */
+export interface ProvisionalMatchupResponse {
+  patch: string | null;
+  role: CounterRole;
+  champion_id: number;
+  enemy_champion_id: number;
+  available: boolean;
+  bands: {
+    low: ProvisionalPairBand;
+    mid: ProvisionalPairBand;
+    high: ProvisionalPairBand;
+  };
+  /** High minus Low when both bands have games; otherwise null. */
+  gap: number | null;
+}
+
 export interface CounterCandidate {
   champion_id: number;
   baseline_source: BaselineSource;
@@ -572,6 +596,31 @@ export async function getCounters(
   const query = new URLSearchParams({ role, band });
   return request<CountersResponse>(
     `/counters/${encodeURIComponent(String(enemyChampionId))}?${query.toString()}`,
+    undefined,
+    signal
+  );
+}
+
+/**
+ * GET /api/v1/counters/{enemy_champion_id}/provisional?role=...&champion_id=...
+ *
+ * Fetched only after a viewer chooses to inspect a pair that did not clear its
+ * display floor. Its raw rate and gap never affect ordering.
+ */
+export async function getProvisionalMatchup(
+  enemyChampionId: number,
+  { role, championId }: { role: CounterRole; championId: number },
+  signal?: AbortSignal
+): Promise<ProvisionalMatchupResponse> {
+  if (IS_MOCK) return mockGetProvisionalMatchup(enemyChampionId, role, championId);
+  const query = new URLSearchParams({
+    role,
+    champion_id: String(championId),
+  });
+  return request<ProvisionalMatchupResponse>(
+    `/counters/${encodeURIComponent(
+      String(enemyChampionId)
+    )}/provisional?${query.toString()}`,
     undefined,
     signal
   );
@@ -1380,6 +1429,37 @@ const MOCK_BOOTS_THREE: MatchupBootOption[] = [
   { item_id: 3111, games: 8, wins: 4, win_rate: 0.5, ci95: 0.35 },
   { item_id: 3006, games: 5, wins: 2, win_rate: 0.4, ci95: 0.43 },
 ];
+
+function mockGetProvisionalMatchup(
+  enemyChampionId: number,
+  role: CounterRole,
+  championId: number
+): ProvisionalMatchupResponse {
+  const games = 34 + (Math.abs(championId) % 19);
+  const lowGames = Math.max(1, Math.round(games * 0.55));
+  const lowWins = Math.round(lowGames * 0.53);
+  const highGames = Math.max(1, games - lowGames);
+  const highWins = Math.round(highGames * 0.58);
+  const makeBand = (bandGames: number, bandWins: number, floor: number): ProvisionalPairBand => ({
+    games: bandGames,
+    wins: bandWins,
+    win_rate: bandGames === 0 ? null : mockRound3(bandWins / bandGames),
+    floor,
+  });
+  return {
+    patch: MOCK_COUNTER_PATCH,
+    role,
+    champion_id: championId,
+    enemy_champion_id: enemyChampionId,
+    available: true,
+    bands: {
+      low: makeBand(lowGames, lowWins, 150),
+      mid: makeBand(0, 0, 75),
+      high: makeBand(highGames, highWins, 25),
+    },
+    gap: mockRound3(highWins / highGames - lowWins / lowGames),
+  };
+}
 
 function mockGetMatchupItems(
   enemyChampionId: number,
