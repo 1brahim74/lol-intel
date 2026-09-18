@@ -246,6 +246,38 @@ class ItemTimelineRow:
 
 
 @dataclass(frozen=True, slots=True)
+class BuildPurchase:
+    """One purchase in one game, in the order it happened."""
+
+    item_id: int
+    ts_ms: int
+
+
+@dataclass(frozen=True, slots=True)
+class BuildExemplar:
+    """The single game whose purchase order the page shows.
+
+    An average over games blends builds that never coexisted: some Darius games
+    build Youmuu's, others Stridebreaker, and the mean of the two interleaves
+    their components into a path nobody played. One real game cannot do that.
+
+    `tier` is the rank we know for that player from the ladder seed, and may be
+    None -- roughly half of High rows belong to players we never seeded, so
+    "Master+ and no finer" is an honest answer rather than a reason to drop the
+    game. `puuid` is deliberately absent from this type: the page shows a build,
+    not a person.
+    """
+
+    match_id: str
+    participant_id: int
+    tier: str | None
+    platform: str
+    win: bool
+    game_duration_s: int
+    game_start: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class AgreementCounts:
     """The section 5.3 pass rate's numerator and denominator, for one patch and
     role.
@@ -336,6 +368,21 @@ class CounterStore(Protocol):
         carries a hundred candidates, and a timeline for each would be a
         hundred times the payload for one card a viewer might open.
         """
+
+    def best_high_build(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> BuildExemplar | None:
+        """The highest-ranked High game for this pair, or None if it has none.
+
+        Ranked by tier first (Challenger, then Grandmaster, then Master, then
+        unknown), because that is the build worth copying; ties go to more LP,
+        then to a win, then to the most recent game.
+        """
+
+    def build_purchases(
+        self, match_id: str, participant_id: int
+    ) -> Sequence[BuildPurchase]:
+        """Every purchase that one player made in that one game, in order."""
 
     def pair_band_games(
         self, patch: str, role: str, champion_id: int, opponent_id: int, band: str

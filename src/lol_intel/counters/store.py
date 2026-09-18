@@ -33,6 +33,8 @@ from lol_intel.counters.models import (
     BandRow,
     ChampionRow,
     MatchupRow,
+    BuildExemplar,
+    BuildPurchase,
     ItemTimelineRow,
     MatchupSampleRow,
     SourceBands,
@@ -148,6 +150,52 @@ ORDER BY median_ms, games DESC, item_id
 # band's platforms. Read from the same window sample view the counters page
 # uses, so a pick rate is a share of exactly the games behind the win rates
 # rather than of some other slice that happens to be larger.
+# The one game whose build the page shows. Scope comes from
+# `counter_patch_window` for the High band, the same policy the aggregates use,
+# so the exemplar is drawn from exactly the slice the win rates describe.
+#
+# The ORDER BY is the whole decision: tier first, because a Challenger's build
+# is the one worth copying, then LP, then a win over a loss, then the most
+# recent game. `player.tier` is the rank from the ladder seed rather than at
+# game time, and about half of High rows have no player row at all -- those sort
+# last (rank 0) instead of being dropped, so a pair with games always has a
+# build to show.
+SQL_BEST_HIGH_BUILD = """
+SELECT lm.match_id, lm.participant_id, p.tier, lm.platform, lm.win,
+       m.game_duration_s, m.game_start
+FROM counter_patch_window w
+JOIN lane_matchup lm
+  ON lm.patch = ANY(w.member_patches)
+ AND lm.platform = ANY(w.platforms)
+ AND lm.band = 'HIGH'
+JOIN match m ON m.match_id = lm.match_id AND m.is_corpus
+LEFT JOIN player p ON p.puuid = lm.puuid
+WHERE w.band = 'HIGH' AND w.patch = %s
+  AND lm.role = %s AND lm.champion_id = %s AND lm.opponent_id = %s
+ORDER BY
+    CASE p.tier
+        WHEN 'CHALLENGER' THEN 3
+        WHEN 'GRANDMASTER' THEN 2
+        WHEN 'MASTER' THEN 1
+        ELSE 0
+    END DESC,
+    p.league_points DESC NULLS LAST,
+    lm.win DESC,
+    m.game_start DESC,
+    lm.match_id
+LIMIT 1
+"""
+
+# That player's purchases in that game, in the order they happened. The
+# item_event primary key leads with (match_id, participant_id), so this is an
+# index-only walk of a few dozen rows.
+SQL_BUILD_PURCHASES = """
+SELECT item_id, ts_ms
+FROM item_event
+WHERE match_id = %s AND participant_id = %s
+ORDER BY ts_ms, item_id
+"""
+
 SQL_PAIR_BAND_GAMES = """
 SELECT coalesce(sum(n), 0)::bigint
 FROM agg_counter_window_matchup_sample
@@ -334,6 +382,40 @@ class PgCounterStore:
             row = cur.fetchone()
         self._conn.commit()
         return 0 if row is None else int(row[0] or 0)
+
+    def best_high_build(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> BuildExemplar | None:
+        with self._conn.cursor() as cur:
+            cur.execute(
+                SQL_BEST_HIGH_BUILD, (patch, role, champion_id, opponent_id)
+            )
+            row = cur.fetchone()
+        self._conn.commit()
+        if row is None:
+            return None
+        match_id, participant_id, tier, platform, win, duration, start = row
+        return BuildExemplar(
+            match_id=str(match_id),
+            participant_id=int(participant_id),
+            tier=None if tier is None else str(tier),
+            platform=str(platform),
+            win=bool(win),
+            game_duration_s=int(duration),
+            game_start=start,
+        )
+
+    def build_purchases(
+        self, match_id: str, participant_id: int
+    ) -> Sequence[BuildPurchase]:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_BUILD_PURCHASES, (match_id, participant_id))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            BuildPurchase(item_id=int(item_id), ts_ms=int(ts_ms))
+            for item_id, ts_ms in rows
+        ]
 
     # ------------------------------------------------------------ internals --
     def _group(

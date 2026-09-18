@@ -444,6 +444,7 @@ def build_item_timeline_response(
         "pair_games": 0,
         "minimum_sample": floor,
         "steps": [],
+        "build": None,
     }
     if selected_patch is None:
         return body
@@ -452,6 +453,12 @@ def build_item_timeline_response(
         selected_patch, role, champion_id, enemy_champion_id, ITEM_TIMELINE_BAND
     )
     body["pair_games"] = int(pair_games)
+    # Before the floor check on purpose. The floor exists to keep a *rate* off a
+    # thin sample; one real game is an instance, not a rate, and for a rare
+    # matchup a single Challenger build is the most useful thing there is.
+    body["build"] = _exemplar_build(
+        store, selected_patch, role, champion_id, enemy_champion_id
+    )
     if pair_games < floor:
         # The floor that governs High win rates governs this too: a build path
         # drawn from a handful of games is the same mistake in a new shape.
@@ -491,3 +498,42 @@ def build_item_timeline_response(
     )
     body["steps"] = steps
     return body
+
+
+def _exemplar_build(
+    store: CounterStore,
+    patch: str,
+    role: str,
+    champion_id: int,
+    enemy_champion_id: int,
+) -> dict[str, Any] | None:
+    """One real high-rank game's purchase order, or None when there is none.
+
+    This is an instance, not a statistic, and the response says so by carrying
+    no rate on it: the aggregate `steps` answers "how often", while this answers
+    "what did one strong player actually do". Blending the two is what produced
+    a path interleaving Youmuu's and Stridebreaker components -- two builds that
+    never occurred in the same game.
+    """
+    exemplar = store.best_high_build(patch, role, champion_id, enemy_champion_id)
+    if exemplar is None:
+        return None
+    purchases = [
+        {
+            "item_id": int(purchase.item_id),
+            "minute": _timeline_minutes(purchase.ts_ms),
+            "kind": item_kind(purchase.item_id),
+            "recipe": list(item_recipe(purchase.item_id)),
+        }
+        for purchase in store.build_purchases(
+            exemplar.match_id, exemplar.participant_id
+        )
+    ]
+    return {
+        # No puuid and no name: the page shows a build, not a person.
+        "tier": exemplar.tier,
+        "platform": exemplar.platform,
+        "win": bool(exemplar.win),
+        "game_duration_s": int(exemplar.game_duration_s),
+        "purchases": purchases,
+    }

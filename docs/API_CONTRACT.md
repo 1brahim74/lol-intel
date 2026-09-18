@@ -357,6 +357,26 @@ Rules both sides rely on:
   every build.
 - `recipe` lists the component ids a `completed` or `boots` item is built from, so a cell can show
   its parts the way a build page does. It is `[]` for every other kind.
+- `build` is **one real game's purchase order**, and it is the primary thing this endpoint
+  answers. An average across games blends builds that never coexisted: some Darius-into-Sion games
+  build Youmuu's and others Stridebreaker, so aggregated "steps" interleaved the components of
+  both and produced a path nobody played — which is what `steps` alone looked like on the live
+  site. Shape:
+  `{tier, platform, win, game_duration_s, purchases: [{item_id, minute, kind, recipe}]}`, with
+  `purchases` in the order they happened.
+  - The game is chosen by **rank first** — Challenger, then Grandmaster, then Master, then unknown
+    — with ties going to more LP, then to a win over a loss, then to the most recent game.
+  - `tier` may be `null`: about half of High lane rows belong to players the crawler never seeded,
+    and "Master+ and no finer" is an honest label rather than a reason to hide the build.
+  - It carries **no puuid and no summoner name**, by construction: the page shows a build, not a
+    person. It also carries no win rate, because one game is an instance, not a statistic — that is
+    what `steps` is for, and the page keeps the two clearly apart.
+  - It is served **even when `pair_games` is under `minimum_sample`**, unlike `steps`. The floor
+    keeps a rate off a thin sample; one game is an instance rather than a rate, and on a rare
+    matchup it is the most useful thing the corpus holds.
+  - `null` when the pair has no High games at all on this patch.
+- `steps` remains the aggregate answer to "how often is each item bought, and when", and is the
+  secondary view: useful context beside one concrete build, misleading as a build path on its own.
 - `refreshed_at` is when the aggregates behind this response last finished refreshing, echoing §4.
 - Item ids map to names and artwork on the frontend, from its local Data Dragon cache — never from a
   Riot API call, exactly as champion ids do.

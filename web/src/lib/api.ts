@@ -243,10 +243,46 @@ export interface MatchupItemStep {
 }
 
 /**
+ * The rank tier of the player whose real game the build came from (contract
+ * §4.1). `null` means "Master+ and no finer": about half of High lane rows
+ * belong to players the crawler never seeded, and that is an honest label
+ * rather than a reason to hide the build.
+ */
+export type MatchupBuildTier = "CHALLENGER" | "GRANDMASTER" | "MASTER" | null;
+
+/**
+ * One purchase inside the single real game's build path (contract §4.1).
+ * `minute` is decimal minutes from game start, and `recipe` lists the component
+ * ids a `completed`/`boots` item is built from (`[]` for every other kind).
+ */
+export interface MatchupBuildPurchase {
+  item_id: number;
+  minute: number;
+  kind: MatchupItemKind;
+  recipe: number[];
+}
+
+/**
+ * One real game's purchase order — the primary answer of contract §4.1. It is
+ * an instance, not an average, so it carries no win rate; it also carries no
+ * puuid or summoner name, by construction. `purchases` is in the order they
+ * happened.
+ */
+export interface MatchupBuild {
+  tier: MatchupBuildTier;
+  /** Riot platform code, e.g. `"euw1"`. */
+  platform: string;
+  win: boolean;
+  game_duration_s: number;
+  purchases: MatchupBuildPurchase[];
+}
+
+/**
  * The high-elo item purchase timeline for one pair (contract §4.1). High is the
  * only band served here, deliberately: it is the single-patch, two-region band,
- * so the build path describes one patch's meta rather than a cross-patch
- * average.
+ * so the numbers describe one patch's meta rather than a cross-patch average.
+ * `build` is one real game's order; `steps` is the aggregate, demoted to
+ * context.
  */
 export interface MatchupItemsResponse {
   patch: string;
@@ -259,6 +295,8 @@ export interface MatchupItemsResponse {
   pair_games: number;
   minimum_sample: number;
   steps: MatchupItemStep[];
+  /** One real game for this pair, or `null` when none has been recorded. */
+  build: MatchupBuild | null;
 }
 
 export interface MatchupGuideItem {
@@ -1208,10 +1246,10 @@ function mockGetCounters(
 // High-elo item timeline fixtures (contract §4.1)
 //
 // `champion_id % 4` selects one of the four states, so a single counters
-// fixture whose candidates span the residues shows the healthy path, the
-// diverged path (steps exist but none is a completed item or boots), the
-// below-floor pair and the never-played pair with no backend. The timeline is
-// High only; `minimum_sample` is High's 25-game floor.
+// fixture whose candidates span the residues shows the primary answer (one real
+// Grandmaster build), a `tier: null` build, a below-floor pair whose build is
+// served while `steps` stays empty, and a never-played pair whose `build` is
+// null. The timeline is High only; `minimum_sample` is High's 25-game floor.
 // ---------------------------------------------------------------------------
 
 const MOCK_ITEM_MINIMUM_SAMPLE = 25;
@@ -1279,6 +1317,93 @@ const MOCK_DIVERGED_TIMELINE_STEPS: readonly MatchupItemStep[] = [
   { item_id: 3340, kind: "trinket", recipe: [], games: 11, pick_rate: 0.275, median_minute: 12.6, p25_minute: 9.7, p75_minute: 16.3 },
 ];
 
+/**
+ * The healthy primary answer: one real Grandmaster game, purchases in the order
+ * they happened. Components and consumables are interleaved with the completed
+ * items on purpose — a recall can buy several things, so whole minutes carry
+ * more than one icon, and the strip must render that order rather than a blended
+ * path. The game buys a piece of Youmuu's (3134) and then a piece of
+ * Stridebreaker (3077), which is exactly the divergence from the guide core the
+ * aggregate used to smear together.
+ */
+const MOCK_GRANDMASTER_BUILD: MatchupBuild = {
+  tier: "GRANDMASTER",
+  platform: "euw1",
+  win: true,
+  game_duration_s: 1834,
+  purchases: [
+    { item_id: 3340, minute: 0.1, kind: "trinket", recipe: [] },
+    { item_id: 2003, minute: 0.4, kind: "consumable", recipe: [] },
+    { item_id: 1036, minute: 1.2, kind: "component", recipe: [] },
+    { item_id: 3134, minute: 3.3, kind: "component", recipe: [] },
+    { item_id: 1001, minute: 4.2, kind: "boots", recipe: [] },
+    { item_id: 3142, minute: 6.1, kind: "completed", recipe: [3134, 6690, 1036] },
+    { item_id: 3077, minute: 7.1, kind: "component", recipe: [] },
+    { item_id: 2003, minute: 7.4, kind: "consumable", recipe: [] },
+    { item_id: 3044, minute: 9.0, kind: "component", recipe: [] },
+    { item_id: 1028, minute: 9.3, kind: "component", recipe: [] },
+    { item_id: 3047, minute: 10.8, kind: "boots", recipe: [1001, 1029] },
+    { item_id: 6631, minute: 11.6, kind: "completed", recipe: [3077, 3044, 1042] },
+    { item_id: 1037, minute: 13.1, kind: "component", recipe: [] },
+    { item_id: 2021, minute: 13.7, kind: "component", recipe: [] },
+    { item_id: 2031, minute: 14.4, kind: "consumable", recipe: [] },
+    { item_id: 3161, minute: 15.4, kind: "completed", recipe: [1037, 2021, 1028] },
+    { item_id: 3071, minute: 17.2, kind: "completed", recipe: [3044, 3067, 1037] },
+    { item_id: 3742, minute: 20.8, kind: "completed", recipe: [3066, 1028, 1031] },
+    { item_id: 3053, minute: 22.2, kind: "completed", recipe: [1037, 2021, 1028] },
+  ],
+};
+
+/**
+ * A build whose player the crawler never seeded: `tier` is `null`, so the page
+ * says "Master+ (rank not recorded)" rather than guessing a tier. Its steps
+ * only reach components and consumables, so the aggregate has no completed path
+ * while the real game still reads as a sequence.
+ */
+const MOCK_UNRANKED_BUILD: MatchupBuild = {
+  tier: null,
+  platform: "kr",
+  win: false,
+  game_duration_s: 1578,
+  purchases: [
+    { item_id: 3340, minute: 0.2, kind: "trinket", recipe: [] },
+    { item_id: 2003, minute: 0.6, kind: "consumable", recipe: [] },
+    { item_id: 1036, minute: 1.5, kind: "component", recipe: [] },
+    { item_id: 1028, minute: 3.2, kind: "component", recipe: [] },
+    { item_id: 1001, minute: 4.6, kind: "boots", recipe: [] },
+    { item_id: 2031, minute: 5.1, kind: "consumable", recipe: [] },
+    { item_id: 1037, minute: 7.3, kind: "component", recipe: [] },
+    { item_id: 3077, minute: 8.9, kind: "component", recipe: [] },
+    { item_id: 2055, minute: 11.4, kind: "consumable", recipe: [] },
+    { item_id: 2021, minute: 13.2, kind: "component", recipe: [] },
+    { item_id: 3044, minute: 16.1, kind: "component", recipe: [] },
+    { item_id: 3067, minute: 19.5, kind: "component", recipe: [] },
+    { item_id: 3340, minute: 24.8, kind: "trinket", recipe: [] },
+  ],
+};
+
+/**
+ * The below-floor case: High has too few games for the aggregate, so `steps` is
+ * empty and the page must not draw a rate — but one real game is an instance,
+ * so its build is still served and shown.
+ */
+const MOCK_BELOW_FLOOR_BUILD: MatchupBuild = {
+  tier: "MASTER",
+  platform: "na1",
+  win: true,
+  game_duration_s: 1211,
+  purchases: [
+    { item_id: 3340, minute: 0.1, kind: "trinket", recipe: [] },
+    { item_id: 2003, minute: 0.4, kind: "consumable", recipe: [] },
+    { item_id: 1036, minute: 1.3, kind: "component", recipe: [] },
+    { item_id: 1001, minute: 4.4, kind: "boots", recipe: [] },
+    { item_id: 3134, minute: 6.0, kind: "component", recipe: [] },
+    { item_id: 3142, minute: 6.4, kind: "completed", recipe: [3134, 6690, 1036] },
+    { item_id: 3077, minute: 9.8, kind: "component", recipe: [] },
+    { item_id: 6631, minute: 12.1, kind: "completed", recipe: [3077, 3044, 1042] },
+  ],
+};
+
 function mockGetMatchupItems(
   enemyChampionId: number,
   role: CounterRole,
@@ -1296,17 +1421,28 @@ function mockGetMatchupItems(
   };
 
   if (scenario === "never-played") {
-    return { ...base, pair_games: 0, steps: [] };
+    return { ...base, pair_games: 0, steps: [], build: null };
   }
   if (scenario === "below-floor") {
     return {
       ...base,
       pair_games: MOCK_ITEM_MINIMUM_SAMPLE - 7,
       steps: [],
+      build: MOCK_BELOW_FLOOR_BUILD,
     };
   }
   if (scenario === "diverged") {
-    return { ...base, pair_games: 40, steps: [...MOCK_DIVERGED_TIMELINE_STEPS] };
+    return {
+      ...base,
+      pair_games: 40,
+      steps: [...MOCK_DIVERGED_TIMELINE_STEPS],
+      build: MOCK_UNRANKED_BUILD,
+    };
   }
-  return { ...base, pair_games: 48, steps: [...MOCK_HEALTHY_TIMELINE_STEPS] };
+  return {
+    ...base,
+    pair_games: 48,
+    steps: [...MOCK_HEALTHY_TIMELINE_STEPS],
+    build: MOCK_GRANDMASTER_BUILD,
+  };
 }

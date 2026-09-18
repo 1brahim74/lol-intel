@@ -29,7 +29,7 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None, timeline=(), pair_games=0):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None, timeline=(), pair_games=0, build=None, purchases=()):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
@@ -40,6 +40,8 @@ class FakeCounterStore:
         self.refreshed_at = refreshed_at
         self.timeline = timeline
         self.pair_games = pair_games
+        self.build = build
+        self.purchases = purchases
 
     def serving_patch(self):
         return self.patch
@@ -70,6 +72,12 @@ class FakeCounterStore:
 
     def pair_band_games(self, patch, role, champion_id, opponent_id, band):
         return self.pair_games
+
+    def best_high_build(self, patch, role, champion_id, opponent_id):
+        return self.build
+
+    def build_purchases(self, match_id, participant_id):
+        return self.purchases
 
 
 class CountingCounterStore(FakeCounterStore):
@@ -307,6 +315,7 @@ def test_the_item_timeline_endpoint_has_the_documented_shape():
         "pair_games",
         "minimum_sample",
         "steps",
+        "build",
         "refreshed_at",
     }
     assert body["band"] == "HIGH"

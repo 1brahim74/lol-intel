@@ -28,6 +28,8 @@ from lol_intel.counters.store import (
     SQL_AGREEMENT_COUNTS,
     SQL_CHAMPION_ROWS,
     SQL_MATCHUP_ROWS,
+    SQL_BEST_HIGH_BUILD,
+    SQL_BUILD_PURCHASES,
     SQL_ITEM_TIMELINE_ROWS,
     SQL_MATCHUP_SAMPLE_ROWS,
     SQL_PAIR_BAND_GAMES,
@@ -648,3 +650,39 @@ def test_the_default_refresh_leaves_the_slow_views_alone():
     conn = RefreshConn(lock=True)
     refresh_counters(conn)
     assert not any("agg_matchup_item_timeline" in sql for sql in conn.refreshes())
+
+
+def test_the_exemplar_is_chosen_by_rank_then_lp_then_a_win_then_recency():
+    # Tier decides it: a Challenger's build is the one worth copying.
+    assert "WHEN 'CHALLENGER' THEN 3" in SQL_BEST_HIGH_BUILD
+    assert "WHEN 'GRANDMASTER' THEN 2" in SQL_BEST_HIGH_BUILD
+    assert "WHEN 'MASTER' THEN 1" in SQL_BEST_HIGH_BUILD
+    assert "p.league_points DESC NULLS LAST" in SQL_BEST_HIGH_BUILD
+    assert "lm.win DESC" in SQL_BEST_HIGH_BUILD
+    assert "m.game_start DESC" in SQL_BEST_HIGH_BUILD
+    assert "LIMIT 1" in SQL_BEST_HIGH_BUILD
+
+
+def test_a_player_we_never_seeded_still_yields_a_build():
+    # LEFT JOIN, and unknown tiers sort last rather than being filtered out:
+    # about half of High rows have no player row at all.
+    assert "LEFT JOIN player p" in SQL_BEST_HIGH_BUILD
+    assert "ELSE 0" in SQL_BEST_HIGH_BUILD
+
+
+def test_the_exemplar_uses_the_high_policy_scope_rather_than_its_own():
+    assert "counter_patch_window w" in SQL_BEST_HIGH_BUILD
+    assert "w.band = 'HIGH'" in SQL_BEST_HIGH_BUILD
+    assert "lm.band = 'HIGH'" in SQL_BEST_HIGH_BUILD
+    assert "m.is_corpus" in SQL_BEST_HIGH_BUILD
+
+
+def test_the_purchase_walk_is_one_player_in_one_game_in_order():
+    assert SQL_BUILD_PURCHASES.count("%s") == 2
+    assert "WHERE match_id = %s AND participant_id = %s" in SQL_BUILD_PURCHASES
+    assert "ORDER BY ts_ms" in SQL_BUILD_PURCHASES
+
+
+def test_no_exemplar_is_none_rather_than_an_empty_row():
+    conn = StoreConn(one=None)
+    assert PgCounterStore(conn).best_high_build("16.18", "TOP", 122, 14) is None
