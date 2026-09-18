@@ -52,12 +52,14 @@ ROLES: tuple[str, ...] = ("TOP", "MIDDLE")
 # defined once here rather than spelled out in three places.
 SOURCE_MAJOR = "MAJOR"
 SOURCE_EUW = "EUW"
+SOURCE_POLICY = "POLICY"
 
 # Section 5.2: below this, a band's winrate is not shown at all, and a champion
 # does not appear until *all three* bands clear it. Section 9.1 reuses the same
 # number as a patch's promotion threshold, expressed per band rather than as a
 # total -- which is why it lives here as a per-band floor and not a sum.
-MIN_BAND_SAMPLE = 150
+MIN_BAND_SAMPLES: dict[str, int] = {"LOW": 150, "MID": 100, "HIGH": 20}
+MIN_BAND_SAMPLE = MIN_BAND_SAMPLES["LOW"]
 
 # Section 5.2: the L2 pair-level threshold. A pair claim at n=150 is not
 # defensible, and section 5.1's own arithmetic says why (a standard error near

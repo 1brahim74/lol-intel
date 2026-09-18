@@ -43,8 +43,6 @@ import {
   BAND_ORDER,
   BAND_TIERS,
   CONTRACT_MINIMUM_SAMPLE,
-  EUW_KR_NOTE,
-  formatSample,
 } from "@/lib/counters";
 import { roleLabel } from "@/lib/format";
 
@@ -266,7 +264,11 @@ export default function CountersPage() {
   const showResults = data !== null && (phase === "done" || isStale);
   // The served floor comes from the API whenever a counters response has
   // arrived; the contract value only covers the controls card before that.
-  const pairFloor = data?.minimum_sample ?? CONTRACT_MINIMUM_SAMPLE;
+  const pairFloor = data?.minimum_samples ?? {
+    low: CONTRACT_MINIMUM_SAMPLE,
+    mid: CONTRACT_MINIMUM_SAMPLE,
+    high: CONTRACT_MINIMUM_SAMPLE,
+  };
   const priorityCandidates = data?.counters.filter((candidate) =>
     isPriorityLanePick(role, candidate.champion_id, names)
   ) ?? [];
@@ -294,8 +296,9 @@ export default function CountersPage() {
           has no other role. Every figure carries the patch it came from, the
           games behind it, and a 95% confidence interval.
           <InfoTooltip label="Where these numbers come from" className="ml-1">
-            Ranked games from the two patches named below, pooled across EUW and KR where the two
-            regions agree. {EUW_KR_NOTE}
+            Low uses up to five patches from EUW, KR, NA, EUNE, and Singapore.
+            Mid uses up to three EUW/KR patches. High uses the latest EUW/KR
+            patch, so it stays current but may have a wider interval.
           </InfoTooltip>
         </p>
       </header>
@@ -429,14 +432,14 @@ export default function CountersPage() {
                 {shortcutsPatch === null ? (
                   <>
                     No patch is being served yet, so no matchup has reached the{" "}
-                    {formatSample(pairFloor)}-game floor in all three bands and
+                    band-specific floors in all three bands and
                     pair gaps are withheld. The champion gaps below are
                     unaffected.
                   </>
                 ) : (
                   <>
                     No matchup on patch {shortcutsPatch} has reached the{" "}
-                    {formatSample(pairFloor)}-game floor in all three bands yet,
+                    band-specific floors in all three bands yet,
                     so pair gaps are withheld. The champion gaps below are
                     unaffected.
                   </>
@@ -499,7 +502,7 @@ export default function CountersPage() {
             <p className="text-sm text-muted-foreground">
               {roleLabel(data.role)} · patch {data.patch ?? "none"} · emphasis{" "}
               {BAND_LABELS[band]} ({BAND_TIERS[band]}) · floor{" "}
-              {formatSample(data.minimum_sample)} games per band
+              Low 150, Mid 100, and High 20 games
               {isStale ? (
                 <span className="ml-2 italic motion-reduce:not-italic">
                   {data.viewer_band === band
@@ -570,7 +573,7 @@ export default function CountersPage() {
                         emphasis={band}
                         names={names}
                         patch={data.patch ?? ""}
-                        minimumSample={data.minimum_sample}
+                        minimumSample={pairFloor}
                         reliableMatchupSample={data.reliable_matchup_sample}
                       />
                     </li>

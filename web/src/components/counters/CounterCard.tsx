@@ -12,6 +12,7 @@ import type {
   CounterCandidate,
   CounterRole,
   GapProfile,
+  MatchupSample,
 } from "@/lib/api";
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { championName, type ChampionNameMap } from "@/lib/champions";
@@ -59,6 +60,10 @@ function BaselineBadge({
         </InfoTooltip>
       </>
     );
+  }
+
+  if (source === "POLICY") {
+    return <Badge variant="outline">Policy regional pool</Badge>;
   }
 
   return (
@@ -143,13 +148,14 @@ export function CounterCard({
   emphasis: CounterBand;
   names: ChampionNameMap;
   patch: string;
-  minimumSample: number;
+  minimumSample: MatchupSample;
   reliableMatchupSample: number;
 }) {
   const name = championName(names, candidate.champion_id);
   const championSectionId = `champion-gap-${candidate.champion_id}`;
   const pairSectionId = `pair-gap-${candidate.champion_id}`;
   const matchup = candidate.matchup;
+  const windowsDiffer = candidate.baseline_source === "POLICY";
 
   return (
     <Card>
@@ -167,6 +173,9 @@ export function CounterCard({
             source={candidate.baseline_source}
             regionSensitive={candidate.region_sensitive}
           />
+          {candidate.matchup_difficulty ? (
+            <Badge variant="secondary">{candidate.matchup_difficulty}</Badge>
+          ) : null}
           {candidate.trap_badge ? (
             <>
               <Badge variant="secondary">Trap</Badge>
@@ -199,10 +208,18 @@ export function CounterCard({
             emphasis={emphasis}
             caption={`Champion-level bands for ${name} in ${roleLabel(role)}, patch ${patch}.`}
           />
-          <GapFigure
-            label="Executability gap (champion level)"
-            profile={candidate.champion}
-          />
+          {windowsDiffer ? (
+            <p className="text-xs text-muted-foreground">
+              Executability Gap is withheld here because Low, Mid, and High use
+              different patch windows. Their individual win rates remain shown
+              above with their own game counts and intervals.
+            </p>
+          ) : (
+            <GapFigure
+              label="Executability gap (champion level)"
+              profile={candidate.champion}
+            />
+          )}
         </section>
 
         <section aria-labelledby={pairSectionId} className="space-y-2">
@@ -214,8 +231,7 @@ export function CounterCard({
             <div className="rounded-lg border border-dashed px-3 py-2">
               <p className="text-sm font-medium">Direct matchup data is still limited</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                {name} cleared the {formatSample(minimumSample)}-game floor
-                lane-wide, but this pair&apos;s own games do not clear that floor
+                {name} cleared the lane-wide floor, but this pair&apos;s own games do not clear the relevant band floor
                 in all three bands, so direct win rates are withheld. The
                 champion-level lane performance below is the best available
                 fallback; it is not a head-to-head result.
@@ -224,7 +240,7 @@ export function CounterCard({
                 <p className="mt-1 text-xs text-muted-foreground">
                   This pair has no games at all on this patch. An empty pair
                   record is a different fact from a pair sitting under the{" "}
-                  {formatSample(minimumSample)}-game floor.
+                  listed below.
                 </p>
               ) : (
                 <>
@@ -267,10 +283,12 @@ export function CounterCard({
                 emphasis={emphasis}
                 caption={`Pair-level bands for ${name} against ${enemyName}, patch ${patch}.`}
               />
-              <GapFigure
-                label="Executability gap (this pair)"
-                profile={matchup}
-              />
+              {windowsDiffer ? null : (
+                <GapFigure
+                  label="Executability gap (this pair)"
+                  profile={matchup}
+                />
+              )}
               <p
                 className={cn(
                   "text-xs",

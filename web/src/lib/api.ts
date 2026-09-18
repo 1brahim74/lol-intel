@@ -122,7 +122,7 @@ export type CounterBand = "LOW" | "MID" | "HIGH";
 export type CounterRole = "TOP" | "MIDDLE";
 
 /** `MAJOR` is the pooled EUW + KR baseline; `EUW` is the fallback basis. */
-export type BaselineSource = "MAJOR" | "EUW";
+export type BaselineSource = "MAJOR" | "EUW" | "POLICY";
 
 /** One win rate. `ci95` is the half-width of the 95% interval, shown as a ±. */
 export interface BandStat {
@@ -179,6 +179,8 @@ export interface CounterCandidate {
    * when the pair has no games at all on the served patch.
    */
   matchup_sample: MatchupSample | null;
+  /** A direct-pair grouping used to make counter lists easier to scan. */
+  matchup_difficulty: "Easy" | "Skill / balanced" | "Hard" | null;
   trap_badge: boolean;
 }
 
@@ -201,6 +203,8 @@ export interface CountersResponse {
   viewer_band: CounterBand;
   agreement: CounterAgreement;
   minimum_sample: number;
+  /** The explicit display floor for each differently-sized band corpus. */
+  minimum_samples: MatchupSample;
   reliable_matchup_sample: number;
   counters: CounterCandidate[];
   suppressed_matchups: number;
@@ -753,6 +757,7 @@ function mockCandidate(spec: MockCandidateSpec): CounterCandidate {
     champion,
     matchup,
     matchup_sample: matchupSample,
+    matchup_difficulty: null,
     trap_badge: trapBadge,
   };
 }
@@ -982,6 +987,7 @@ function mockGetCounters(
         pass_rate: null,
       },
       minimum_sample: MOCK_MINIMUM_SAMPLE,
+      minimum_samples: { low: 150, mid: 100, high: 20 },
       reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
       counters: [],
       suppressed_matchups: 0,
@@ -1001,6 +1007,7 @@ function mockGetCounters(
     viewer_band: band,
     agreement: MOCK_SCENARIO_AGREEMENT[scenario],
     minimum_sample: MOCK_MINIMUM_SAMPLE,
+    minimum_samples: { low: 150, mid: 100, high: 20 },
     reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
     counters,
     suppressed_matchups: counters.filter(

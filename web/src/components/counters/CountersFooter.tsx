@@ -1,16 +1,7 @@
 "use client";
 
-import { InfoTooltip } from "@/components/InfoTooltip";
 import type { CountersResponse } from "@/lib/api";
-import {
-  EUW_KR_NOTE,
-  PERCENTAGE_POINT_NOTE,
-  formatSample,
-} from "@/lib/counters";
-
-function formatPassRate(passRate: number): string {
-  return `${(passRate * 100).toFixed(1)}%`;
-}
+import { PERCENTAGE_POINT_NOTE, formatSample } from "@/lib/counters";
 
 /**
  * The honest ledger under the table: which patch, which basis each row came
@@ -19,15 +10,7 @@ function formatPassRate(passRate: number): string {
  * champion under the floor has no number to show.
  */
 export function CountersFooter({ data }: { data: CountersResponse }) {
-  const { agreement, counters } = data;
-  const pooled = counters.filter(
-    (candidate) => candidate.baseline_source === "MAJOR"
-  ).length;
-  const euwOnly = counters.length - pooled;
-  const regionSensitive = counters.filter(
-    (candidate) => candidate.region_sensitive
-  ).length;
-  const noVerdict = euwOnly - regionSensitive;
+  const { counters } = data;
   const withheldPairs = counters.filter(
     (candidate) => candidate.matchup === null
   ).length;
@@ -46,41 +29,25 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
           <span className="font-medium text-foreground">
             Patch {data.patch}.
           </span>{" "}
-          Every figure on this page combines the two adjacent patches named
-          above. It does not combine older or non-adjacent patches.
+          Low uses up to five patches from EUW, KR, NA, EUNE, and Singapore.
+          Mid uses up to three patches from EUW and KR. High uses the newest
+          EUW/KR patch only.
         </p>
       ) : null}
 
       <p>
-        <span className="font-medium text-foreground">
-          EUW and KR agreement.
-        </span>{" "}
-        {agreement.pass_rate === null
-          ? "No champion had a full verdict on this patch yet, so there is no pass rate to report."
-          : `${formatPassRate(agreement.pass_rate)} of champions with a verdict: ${agreement.poolable_champions} of ${agreement.compared_champions} agree with each other in EUW and KR within the 5 pp practical margin, so their games can be pooled. Champions without enough ranked sample in both regions never sat this test, so they are not counted in the denominator.`}
-        <InfoTooltip label="What the agreement test is">
-          {EUW_KR_NOTE} The two regions are compared band by band, and their
-          games are pooled only when the whole 95% interval on the difference
-          sits inside a 5 percentage-point margin. Otherwise practical
-          equivalence was not established, so the champion is served from EUW
-          only and flagged.
-        </InfoTooltip>
-      </p>
-
-      <p>
-        <span className="font-medium text-foreground">Basis of each row.</span>{" "}
-        {pooled} pooled EUW + KR
-        {euwOnly > 0
-          ? `, ${euwOnly} served from EUW only — ${regionSensitive} without established practical equivalence, ${noVerdict} because there was no verdict at all`
-          : ""}
-        . A champion with no verdict is not presented as a regional finding.
+        <span className="font-medium text-foreground">Different windows.</span>{" "}
+        The page keeps each band on its own policy rather than mixing all
+        regions into High elo. Low and Mid gain coverage; High remains the
+        most current signal.
       </p>
 
       <p>
         <span className="font-medium text-foreground">What is withheld.</span>{" "}
         {data.suppressed_matchups} candidate
         {data.suppressed_matchups === 1 ? " has" : "s have"} pair data
-        below {formatSample(data.minimum_sample)} games in at least one band.
+        below their band floor: Low {formatSample(data.minimum_samples.low)},
+        Mid {formatSample(data.minimum_samples.mid)}, High {formatSample(data.minimum_samples.high)}.
         Those candidates remain listed with their champion-wide profile, while
         the specific matchup figures are withheld. Champions whose own profile
         misses the floor in any band do not appear. The response currently shows{" "}
@@ -89,9 +56,9 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
 
       <p>
         <span className="font-medium text-foreground">Order.</span> Candidates
-        with pair data come first, ordered by their matchup win rate in the
-        selected rank band, highest first. Candidates without pair data follow,
-        ordered by their champion-wide win rate in that same band.
+        with direct pair data come first: Easy, then Skill / balanced, then
+        Hard. Within each group, the selected-band matchup win rate decides the
+        order. Candidates without pair data follow.
       </p>
 
       <p>

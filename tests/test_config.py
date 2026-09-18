@@ -22,11 +22,14 @@ def make(**overrides) -> Settings:
 
 
 class TestCorpusRegions:
-    def test_default_is_euw_and_kr(self):
+    def test_default_includes_the_counter_corpus_regions(self):
         regions = make().corpus_regions
         assert regions == (
             CorpusRegion(platform="euw1", route="europe"),
             CorpusRegion(platform="kr", route="asia"),
+            CorpusRegion(platform="na1", route="americas"),
+            CorpusRegion(platform="eun1", route="europe"),
+            CorpusRegion(platform="sg2", route="sea"),
         )
 
     def test_platform_and_route_address_different_hosts(self):

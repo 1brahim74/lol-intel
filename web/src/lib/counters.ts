@@ -98,14 +98,13 @@ function sampleForBand(sample: MatchupSample, band: CounterBand): number {
  */
 export function formatMatchupSample(
   sample: MatchupSample,
-  minimumSample: number
+  minimumSample: MatchupSample
 ): string {
-  const floor = formatSample(minimumSample);
   return BAND_ORDER.map(
     (band) =>
       `${BAND_LABELS[band]} ${formatSample(
         sampleForBand(sample, band)
-      )} / ${floor}`
+      )} / ${formatSample(sampleForBand(minimumSample, band))}`
   ).join(" · ");
 }
 
@@ -117,11 +116,11 @@ export function formatMatchupSample(
  */
 export function describeMatchupShortfall(
   sample: MatchupSample,
-  minimumSample: number
+  minimumSample: MatchupSample
 ): string {
   const short = BAND_ORDER.map((band) => ({
     band,
-    missing: minimumSample - sampleForBand(sample, band),
+    missing: sampleForBand(minimumSample, band) - sampleForBand(sample, band),
   })).filter((entry) => entry.missing > 0);
 
   if (short.length === 0) {

@@ -37,6 +37,7 @@ from typing import Any, Iterable, Mapping
 from lol_intel.counters.models import (
     BANDS,
     MIN_BAND_SAMPLE,
+    MIN_BAND_SAMPLES,
     RELIABLE_MATCHUP_SAMPLE,
     ROLES,
     SOURCE_EUW,
@@ -119,7 +120,9 @@ def _clears_floor(served: SourceBands) -> bool:
     only after all three bands clear n >= 150"), and a promise that depends on a
     different module being right is not one this module can keep.
     """
-    return served.complete and served.n_min_band >= MIN_BAND_SAMPLE
+    return served.complete and all(
+        served.by_band[item].n >= MIN_BAND_SAMPLES[item] for item in BANDS
+    )
 
 
 def _profile(served: SourceBands) -> tuple[dict[str, Any], float, bool]:
@@ -245,7 +248,7 @@ def build_counters_response(
     # or HIGH sorting choice. Rows missing head-to-head data follow those
     # answers and use their champion-wide selected-band rate, never a gap, so
     # their fallback order stays useful and deterministic.
-    ranked: list[tuple[int, float, float, int, dict[str, Any]]] = []
+    ranked: list[tuple[int, int, float, float, int, dict[str, Any]]] = []
     suppressed = 0
 
     for row in champion_rows:
@@ -262,15 +265,15 @@ def build_counters_response(
         poolable = row.poolable
         entry: dict[str, Any] = {
             "champion_id": int(row.champion_id),
-            # The basis is the pooling verdict and nothing else: TRUE was
-            # served pooled, FALSE and None were served on EUW alone.
-            "baseline_source": SOURCE_MAJOR if poolable is True else SOURCE_EUW,
-            # Only an explicit verdict is a finding. A champion that never sat
-            # the test is an absence of evidence, and calling that
-            # region-sensitive would assert something the data never said.
-            "region_sensitive": poolable is False,
+            "baseline_source": (
+                row.served.source
+                if row.served.source == "POLICY"
+                else SOURCE_MAJOR if poolable is True else SOURCE_EUW
+            ),
+            "region_sensitive": False if row.served.source == "POLICY" else poolable is False,
             "champion": champion_profile,
             "matchup": None,
+            "matchup_difficulty": None,
             # Present even when the pair is withheld below: these counts are
             # what turn "withheld" into "52 games short in Mid", which is the
             # difference between a page that looks broken and one that looks
@@ -291,6 +294,12 @@ def build_counters_response(
             matchup_profile["reliable"] = reliable
             entry["matchup"] = matchup_profile
             selected_winrate = pair.served.by_band[band].win_rate
+            difficulty = (
+                "Easy" if selected_winrate >= 0.52 else
+                "Skill / balanced" if selected_winrate >= 0.48 else "Hard"
+            )
+            entry["matchup_difficulty"] = difficulty
+            difficulty_rank = {"Easy": 0, "Skill / balanced": 1, "Hard": 2}[difficulty]
             # Every condition, and two of them are what keep a pair-level claim
             # honest: the reliability gate keeps it off a thin sample (a badge at
             # n=180 is exactly what section 5.2's arithmetic warns against), and
@@ -299,17 +308,20 @@ def build_counters_response(
             # points, so it never earns a badge no matter how large it prints.
             gap_lower_bound = _gap_lower_bound(pair.served.by_band)
             entry["trap_badge"] = bool(
-                matchup_gap > TRAP_GAP_THRESHOLD
+                pair.served.source != "POLICY"
+                and matchup_gap > TRAP_GAP_THRESHOLD
                 and gap_lower_bound > TRAP_GAP_THRESHOLD
                 and matchup_monotonic
                 and reliable
             )
         else:
             suppressed += 1
+            difficulty_rank = 3
 
         ranked.append(
             (
                 0 if has_pair else 1,
+                difficulty_rank,
                 -selected_winrate,
                 -champion_gap,
                 int(row.champion_id),
@@ -317,7 +329,7 @@ def build_counters_response(
             )
         )
 
-    ranked.sort(key=lambda item: (item[0], item[1], item[2], item[3]))
+    ranked.sort(key=lambda item: (item[0], item[1], item[2], item[3], item[4]))
 
     counts = store.agreement_counts(selected_patch, role)
     pass_rate = _pass_rate(counts)
@@ -333,8 +345,9 @@ def build_counters_response(
             "pass_rate": pass_rate,
         },
         "minimum_sample": MIN_BAND_SAMPLE,
+        "minimum_samples": {item.lower(): value for item, value in MIN_BAND_SAMPLES.items()},
         "reliable_matchup_sample": RELIABLE_MATCHUP_SAMPLE,
-        "counters": [item[4] for item in ranked],
+        "counters": [item[5] for item in ranked],
         "suppressed_matchups": suppressed,
     }
 

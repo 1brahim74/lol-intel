@@ -46,7 +46,10 @@ class Settings(BaseSettings):
     # Corpus regions as "platform:route" pairs. Baselines come from these and
     # only these. Viewers may be from anywhere (Phase 3); their matches are
     # fetched from their own region and never enter an aggregate.
-    corpus_platforms_raw: str = Field("euw1:europe,kr:asia", alias="CORPUS_PLATFORMS")
+    corpus_platforms_raw: str = Field(
+        "euw1:europe,kr:asia,na1:americas,eun1:europe,sg2:sea",
+        alias="CORPUS_PLATFORMS",
+    )
 
     reference_patch: str = Field("26.17", alias="REFERENCE_PATCH")
 
