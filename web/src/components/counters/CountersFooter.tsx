@@ -48,17 +48,18 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
         {data.suppressed_matchups === 1 ? " has" : "s have"} pair data
         below their band floor: Low {formatSample(data.minimum_samples.low)},
         Mid {formatSample(data.minimum_samples.mid)}, High {formatSample(data.minimum_samples.high)}.
-        Those candidates remain listed with their champion-wide profile, while
-        the specific matchup figures are withheld. Champions whose own profile
-        misses the floor in any band do not appear. The response currently shows{" "}
+        Those candidates can still use their reviewed matchup guide, while the
+        specific pair figures stay withheld. Champions whose own data misses
+        the floor in any band do not appear. The response currently shows{" "}
         {withheldPairs} withheld pair{withheldPairs === 1 ? "" : "s"}.
       </p>
 
       <p>
-        <span className="font-medium text-foreground">Order.</span> Candidates
-        with direct pair data come first: Easy, then Skill / balanced, then
-        Hard. Within each group, the selected-band matchup win rate decides the
-        order. Candidates without pair data follow.
+        <span className="font-medium text-foreground">Order.</span> Available
+        pair gaps come first, from largest to smallest. When a pair gap is not
+        available, the selected-band win rate and reviewed matchup difficulty
+        are used. The normal recommendation list hides hard matchups and direct
+        win rates below 51%; choosing your champion shows its guide anyway.
       </p>
 
       <p>
