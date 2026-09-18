@@ -12,6 +12,7 @@ import {
   type MatchupBootOption,
   type MatchupBuild,
   type MatchupBuildStep,
+  type MatchupGuideItem,
   type MatchupItemsResponse,
 } from "@/lib/api";
 import { EUW_KR_NOTE, formatCi95, formatSample } from "@/lib/counters";
@@ -426,12 +427,57 @@ function BootsRow({
   );
 }
 
+/**
+ * The reviewed workbook route is the dependable baseline for a valid guide.
+ * It deliberately has no game count or win rate: those belong only to the
+ * separate High-elo measurement above.
+ */
+function ReviewedBuild({ items }: { items: readonly MatchupGuideItem[] }) {
+  if (items.length === 0) return null;
+
+  return (
+    <div className="mt-3 rounded-lg border bg-background/40 p-3">
+      <p className="text-xs font-medium uppercase text-muted-foreground">
+        Reviewed matchup build
+      </p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        This exact matchup has a reviewed build route. It is shown while the
+        live High-elo pair sample is still too small for a measured timeline.
+      </p>
+      <ol
+        aria-label="Reviewed matchup build order"
+        className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-3"
+      >
+        {items.map((item, index) => (
+          <li key={`${item.id ?? item.name}-${index}`} className="flex items-center gap-2">
+            {index > 0 ? (
+              <span aria-hidden="true" className="text-base leading-none text-muted-foreground/70">
+                ›
+              </span>
+            ) : null}
+            <div className="flex w-20 flex-col items-center gap-1 text-center text-[11px] text-muted-foreground">
+              {item.id ? (
+                <ItemArt itemId={item.id} label={item.name} />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-lg">?</div>
+              )}
+              <span>{item.name}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function TimelineBody({
   data,
   showWinRates,
+  reviewedItems,
 }: {
   data: MatchupItemsResponse;
   showWinRates: boolean;
+  reviewedItems: readonly MatchupGuideItem[];
 }) {
   // The patch is null before any is served; saying so beats printing the word
   // "null" into the scope line.
@@ -471,17 +517,20 @@ function TimelineBody({
     <div className="mt-2">
       <ScopeLine caption={caption} />
       {builds.length === 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          {belowFloor
-            ? showWinRates
-              ? `This pair has ${formatSample(
-                  data.games_with_items
-                )} of the ${formatSample(
-                  data.minimum_sample
-                )} games High needs before a build path is drawn. The pair win rates above are unaffected.`
-              : "This pair does not yet have enough high-elo item data for a build route."
-            : "No build reached the threshold to be shown as a pattern for this pair on this patch."}
-        </p>
+        <>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {belowFloor
+              ? showWinRates
+                ? `This pair has ${formatSample(
+                    data.games_with_items
+                  )} of the ${formatSample(
+                    data.minimum_sample
+                  )} games High needs before a measured build timeline is drawn. The pair win rates above are unaffected.`
+                : "This pair does not yet have enough high-elo item data for a measured build timeline."
+              : "No live build reached the threshold to be shown as a pattern for this pair on this patch."}
+          </p>
+          <ReviewedBuild items={reviewedItems} />
+        </>
       ) : (
         <div className="mt-3 space-y-3">
           {showWinRates && !data.builds_differ_significantly && builds.length >= 2 ? (
@@ -517,11 +566,13 @@ export function ItemTimeline({
   championId,
   enemyChampionId,
   emphasis,
+  reviewedItems = [],
 }: {
   role: CounterRole;
   championId: number;
   enemyChampionId: number;
   emphasis: "LOW" | "MID" | "HIGH";
+  reviewedItems?: readonly MatchupGuideItem[];
 }) {
   const [state, setState] = useState<TimelineState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -551,14 +602,13 @@ export function ItemTimeline({
     <div>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <p className="text-xs font-medium uppercase text-muted-foreground">
-          Measured builds
+          Build path
         </p>
         <InfoTooltip label="How the measured builds differ from the guide">
-          Each block is one build high-elo players actually took in this exact
-          matchup, grouped by their first legendary item and measured only
-          within that group. Win rates carry their sample size, and the timeline
-          is that build&apos;s own median purchase order. Nothing here is taken
-          from the reviewed guide below.
+          When there is enough High-elo pair data, each block is one build
+          players actually took in this exact matchup. If that sample is too
+          small, the reviewed matchup build is shown instead without live
+          statistics.
         </InfoTooltip>
       </div>
       {state.status === "loading" ? <TimelineSkeleton /> : null}
@@ -571,7 +621,11 @@ export function ItemTimeline({
         </div>
       ) : null}
       {state.status === "ready" ? (
-        <TimelineBody data={state.data} showWinRates={emphasis === "HIGH"} />
+        <TimelineBody
+          data={state.data}
+          showWinRates={emphasis === "HIGH"}
+          reviewedItems={reviewedItems}
+        />
       ) : null}
     </div>
   );

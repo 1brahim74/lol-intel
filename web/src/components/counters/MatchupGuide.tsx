@@ -136,6 +136,7 @@ export function MatchupGuide({
             championId={championId}
             enemyChampionId={enemyChampionId}
             emphasis={emphasis}
+            reviewedItems={guide?.items}
           />
         </div>
       ) : null}
