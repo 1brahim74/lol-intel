@@ -230,54 +230,6 @@ class MatchupSampleRow:
 
 
 @dataclass(frozen=True, slots=True)
-class ItemTimelineRow:
-    """One item's purchase timing for a pair, in the High band's own scope.
-
-    `games` counts games that bought the item at all; the percentiles are over
-    the FIRST purchase per game, computed in migration 0013 rather than here, so
-    a consumable bought five times cannot drag its own median earlier.
-    """
-
-    item_id: int
-    games: int
-    median_ms: int
-    p25_ms: int
-    p75_ms: int
-
-
-@dataclass(frozen=True, slots=True)
-class BuildPurchase:
-    """One purchase in one game, in the order it happened."""
-
-    item_id: int
-    ts_ms: int
-
-
-@dataclass(frozen=True, slots=True)
-class BuildExemplar:
-    """The single game whose purchase order the page shows.
-
-    An average over games blends builds that never coexisted: some Darius games
-    build Youmuu's, others Stridebreaker, and the mean of the two interleaves
-    their components into a path nobody played. One real game cannot do that.
-
-    `tier` is the rank we know for that player from the ladder seed, and may be
-    None -- roughly half of High rows belong to players we never seeded, so
-    "Master+ and no finer" is an honest answer rather than a reason to drop the
-    game. `puuid` is deliberately absent from this type: the page shows a build,
-    not a person.
-    """
-
-    match_id: str
-    participant_id: int
-    tier: str | None
-    platform: str
-    win: bool
-    game_duration_s: int
-    game_start: datetime
-
-
-@dataclass(frozen=True, slots=True)
 class AgreementCounts:
     """The section 5.3 pass rate's numerator and denominator, for one patch and
     role.
@@ -359,30 +311,16 @@ class CounterStore(Protocol):
         follows the candidate's own pooling verdict.
         """
 
-    def item_timeline_rows(
+    def pair_purchases(
         self, patch: str, role: str, champion_id: int, opponent_id: int
-    ) -> Sequence[ItemTimelineRow]:
-        """High-band item purchase timings for one pair, earliest median first.
+    ) -> Sequence[Any]:
+        """Every purchase in every High game of this pair, game by game.
 
-        Read per pair rather than per page: the counters response already
-        carries a hundred candidates, and a timeline for each would be a
-        hundred times the payload for one card a viewer might open.
+        The whole matchup rather than one game: builds are clustered and
+        measured in Python (`counters/builds.py`), because "which build did this
+        game take" is a policy question and belongs where it can be tested
+        against hand-written games rather than a database.
         """
-
-    def best_high_build(
-        self, patch: str, role: str, champion_id: int, opponent_id: int
-    ) -> BuildExemplar | None:
-        """The highest-ranked High game for this pair, or None if it has none.
-
-        Ranked by tier first (Challenger, then Grandmaster, then Master, then
-        unknown), because that is the build worth copying; ties go to more LP,
-        then to a win, then to the most recent game.
-        """
-
-    def build_purchases(
-        self, match_id: str, participant_id: int
-    ) -> Sequence[BuildPurchase]:
-        """Every purchase that one player made in that one game, in order."""
 
     def pair_band_games(
         self, patch: str, role: str, champion_id: int, opponent_id: int, band: str

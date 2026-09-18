@@ -1,21 +1,25 @@
 {
  "items": {
   "1001": {
+   "gold": 300,
    "kind": "boots",
    "name": "Boots",
    "recipe": []
   },
   "1004": {
+   "gold": 200,
    "kind": "component",
    "name": "Faerie Charm",
    "recipe": []
   },
   "1006": {
+   "gold": 300,
    "kind": "component",
    "name": "Rejuvenation Bead",
    "recipe": []
   },
   "1011": {
+   "gold": 900,
    "kind": "component",
    "name": "Giant's Belt",
    "recipe": [
@@ -23,31 +27,37 @@
    ]
   },
   "1018": {
+   "gold": 600,
    "kind": "component",
    "name": "Cloak of Agility",
    "recipe": []
   },
   "1026": {
+   "gold": 850,
    "kind": "component",
    "name": "Blasting Wand",
    "recipe": []
   },
   "1027": {
+   "gold": 300,
    "kind": "component",
    "name": "Sapphire Crystal",
    "recipe": []
   },
   "1028": {
+   "gold": 400,
    "kind": "component",
    "name": "Ruby Crystal",
    "recipe": []
   },
   "1029": {
+   "gold": 300,
    "kind": "component",
    "name": "Cloth Armor",
    "recipe": []
   },
   "1031": {
+   "gold": 800,
    "kind": "component",
    "name": "Chain Vest",
    "recipe": [
@@ -55,46 +65,55 @@
    ]
   },
   "1033": {
+   "gold": 400,
    "kind": "component",
    "name": "Null-Magic Mantle",
    "recipe": []
   },
   "1035": {
+   "gold": 350,
    "kind": "completed",
    "name": "Emberknife",
    "recipe": []
   },
   "1036": {
+   "gold": 350,
    "kind": "component",
    "name": "Long Sword",
    "recipe": []
   },
   "1037": {
+   "gold": 875,
    "kind": "component",
    "name": "Pickaxe",
    "recipe": []
   },
   "1038": {
+   "gold": 1300,
    "kind": "component",
    "name": "B. F. Sword",
    "recipe": []
   },
   "1039": {
+   "gold": 350,
    "kind": "completed",
    "name": "Hailblade",
    "recipe": []
   },
   "1040": {
+   "gold": 350,
    "kind": "completed",
    "name": "Obsidian Edge",
    "recipe": []
   },
   "1042": {
+   "gold": 250,
    "kind": "component",
    "name": "Dagger",
    "recipe": []
   },
   "1043": {
+   "gold": 700,
    "kind": "component",
    "name": "Recurve Bow",
    "recipe": [
@@ -102,11 +121,13 @@
    ]
   },
   "1052": {
+   "gold": 400,
    "kind": "component",
    "name": "Amplifying Tome",
    "recipe": []
   },
   "1053": {
+   "gold": 900,
    "kind": "component",
    "name": "Vampiric Scepter",
    "recipe": [
@@ -114,21 +135,25 @@
    ]
   },
   "1054": {
+   "gold": 450,
    "kind": "completed",
    "name": "Doran's Shield",
    "recipe": []
   },
   "1055": {
+   "gold": 450,
    "kind": "completed",
    "name": "Doran's Blade",
    "recipe": []
   },
   "1056": {
+   "gold": 400,
    "kind": "completed",
    "name": "Doran's Ring",
    "recipe": []
   },
   "1057": {
+   "gold": 850,
    "kind": "component",
    "name": "Negatron Cloak",
    "recipe": [
@@ -136,171 +161,205 @@
    ]
   },
   "1058": {
+   "gold": 1200,
    "kind": "component",
    "name": "Needlessly Large Rod",
    "recipe": []
   },
   "1082": {
+   "gold": 350,
    "kind": "component",
    "name": "Dark Seal",
    "recipe": []
   },
   "1083": {
+   "gold": 450,
    "kind": "completed",
    "name": "Cull",
    "recipe": []
   },
   "1086": {
+   "gold": 400,
    "kind": "completed",
    "name": "Doran's Bow",
    "recipe": []
   },
   "1090": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Quest: Top",
    "recipe": []
   },
   "1091": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Quest: Mid",
    "recipe": []
   },
   "1092": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Quest: Bot",
    "recipe": []
   },
   "1093": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Quest: Support",
    "recipe": []
   },
   "1094": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Quest: Jungle",
    "recipe": []
   },
   "1101": {
+   "gold": 450,
    "kind": "completed",
    "name": "Scorchclaw Pup",
    "recipe": []
   },
   "1102": {
+   "gold": 450,
    "kind": "completed",
    "name": "Gustwalker Hatchling",
    "recipe": []
   },
   "1103": {
+   "gold": 450,
    "kind": "completed",
    "name": "Mosstomper Seedling",
    "recipe": []
   },
   "1104": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Eye of the Herald",
    "recipe": []
   },
   "1105": {
+   "gold": 450,
    "kind": "completed",
    "name": "Mosstomper Seedling",
    "recipe": []
   },
   "1106": {
+   "gold": 450,
    "kind": "completed",
    "name": "Gustwalker Hatchling",
    "recipe": []
   },
   "1107": {
+   "gold": 450,
    "kind": "completed",
    "name": "Scorchclaw Pup",
    "recipe": []
   },
   "1111": {
+   "gold": 300,
    "kind": "boots",
    "name": "Jarvan I's",
    "recipe": []
   },
   "1120": {
+   "gold": 450,
    "kind": "completed",
    "name": "Doran's Helm",
    "recipe": []
   },
   "1200": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Top Lane Quest",
    "recipe": []
   },
   "1201": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Mid Lane Quest",
    "recipe": []
   },
   "1202": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Bot Lane Quest",
    "recipe": []
   },
   "1203": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Support Quest",
    "recipe": []
   },
   "1204": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Jungle Quest",
    "recipe": []
   },
   "1205": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Jungle Quest Reward",
    "recipe": []
   },
   "1206": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Mid Lane Quest Reward",
    "recipe": []
   },
   "1207": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Bot Lane Quest Reward",
    "recipe": []
   },
   "1208": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Support Quest Reward",
    "recipe": []
   },
   "1209": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Jungle Quest Reward",
    "recipe": []
   },
   "1210": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Jungle Quest Reward",
    "recipe": []
   },
   "1211": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Jungle Quest Reward",
    "recipe": []
   },
   "1220": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Unleashed Teleport (Top Lane Quest Reward)",
    "recipe": []
   },
   "1221": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Top Lane Quest Reward",
    "recipe": []
   },
   "1222": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Top Lane Quest",
    "recipe": []
   },
   "123430": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Rite of Ruin",
    "recipe": [
@@ -310,6 +369,7 @@
    ]
   },
   "124011": {
+   "gold": 2350,
    "kind": "completed",
    "name": "Sword of Blossoming Dawn",
    "recipe": [
@@ -319,6 +379,7 @@
    ]
   },
   "126697": {
+   "gold": 2950,
    "kind": "completed",
    "name": "Hubris",
    "recipe": [
@@ -327,151 +388,181 @@
    ]
   },
   "1500": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Penetrating Bullets",
    "recipe": []
   },
   "1501": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Fortification",
    "recipe": []
   },
   "1502": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Reinforced Armor",
    "recipe": []
   },
   "1503": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Warden's Eye",
    "recipe": []
   },
   "1504": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Vanguard",
    "recipe": []
   },
   "1505": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Reinforced Armor",
    "recipe": []
   },
   "1506": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Reinforced Armor",
    "recipe": []
   },
   "1507": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Overcharged",
    "recipe": []
   },
   "1508": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Anti-tower Socks",
    "recipe": []
   },
   "1509": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Gusto",
    "recipe": []
   },
   "1510": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Phreakish Gusto",
    "recipe": []
   },
   "1511": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Super Mech Armor",
    "recipe": []
   },
   "1512": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Super Mech Power Field",
    "recipe": []
   },
   "1515": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Turret Plating",
    "recipe": []
   },
   "1516": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Structure Bounty",
    "recipe": []
   },
   "1517": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Structure Bounty",
    "recipe": []
   },
   "1518": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Structure Bounty",
    "recipe": []
   },
   "1519": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Structure Bounty",
    "recipe": []
   },
   "1520": {
+   "gold": 0,
    "kind": "trinket",
    "name": "OvererchargedHA",
    "recipe": []
   },
   "1521": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Fortification",
    "recipe": []
   },
   "1522": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Tower Power-Up",
    "recipe": []
   },
   "1523": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Overcharged",
    "recipe": []
   },
   "1524": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Overgrowth",
    "recipe": []
   },
   "2001": {
+   "gold": 60,
    "kind": "completed",
    "name": "Recall",
    "recipe": []
   },
   "2002": {
+   "gold": 60,
    "kind": "completed",
    "name": "Enhanced Recall",
    "recipe": []
   },
   "2003": {
+   "gold": 50,
    "kind": "consumable",
    "name": "Health Potion",
    "recipe": []
   },
   "2007": {
+   "gold": 60,
    "kind": "completed",
    "name": "Disabled Recall",
    "recipe": []
   },
   "2008": {
+   "gold": 60,
    "kind": "completed",
    "name": "Item 2008",
    "recipe": []
   },
   "2010": {
+   "gold": 50,
    "kind": "consumable",
    "name": "Total Biscuit of Everlasting Will",
    "recipe": []
   },
   "2015": {
+   "gold": 700,
    "kind": "completed",
    "name": "Kircheis Shard",
    "recipe": [
@@ -479,6 +570,7 @@
    ]
   },
   "2019": {
+   "gold": 1100,
    "kind": "component",
    "name": "Steel Sigil",
    "recipe": [
@@ -488,6 +580,7 @@
    ]
   },
   "2020": {
+   "gold": 1337,
    "kind": "component",
    "name": "The Brutalizer",
    "recipe": [
@@ -496,6 +589,7 @@
    ]
   },
   "2021": {
+   "gold": 1150,
    "kind": "component",
    "name": "Tunneler",
    "recipe": [
@@ -504,16 +598,19 @@
    ]
   },
   "2022": {
+   "gold": 250,
    "kind": "component",
    "name": "Glowing Mote",
    "recipe": []
   },
   "2031": {
+   "gold": 150,
    "kind": "consumable",
    "name": "Refillable Potion",
    "recipe": []
   },
   "2033": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Corrupting Potion",
    "recipe": [
@@ -521,36 +618,43 @@
    ]
   },
   "2049": {
+   "gold": 500,
    "kind": "completed",
    "name": "Guardian's Amulet",
    "recipe": []
   },
   "2050": {
+   "gold": 500,
    "kind": "completed",
    "name": "Guardian's Shroud",
    "recipe": []
   },
   "2051": {
+   "gold": 950,
    "kind": "completed",
    "name": "Guardian's Horn",
    "recipe": []
   },
   "2052": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Poro-Snax",
    "recipe": []
   },
   "2055": {
+   "gold": 75,
    "kind": "consumable",
    "name": "Control Ward",
    "recipe": []
   },
   "2056": {
+   "gold": 40,
    "kind": "consumable",
    "name": "Stealth Ward",
    "recipe": []
   },
   "2065": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Shurelya's Battlesong",
    "recipe": [
@@ -559,316 +663,379 @@
    ]
   },
   "2138": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Elixir of Iron",
    "recipe": []
   },
   "2139": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Elixir of Sorcery",
    "recipe": []
   },
   "2140": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Elixir of Wrath",
    "recipe": []
   },
   "2141": {
+   "gold": 300,
    "kind": "consumable",
    "name": "Cappa Juice",
    "recipe": []
   },
   "2142": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Juice of Power",
    "recipe": []
   },
   "2143": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Juice of Vitality",
    "recipe": []
   },
   "2144": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Juice of Haste",
    "recipe": []
   },
   "2145": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Lucky Dice",
    "recipe": []
   },
   "2146": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Enhanced Lucky Dice",
    "recipe": []
   },
   "2147": {
+   "gold": 1250,
    "kind": "consumable",
    "name": "Augment Level",
    "recipe": []
   },
   "2150": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Elixir of Skill",
    "recipe": []
   },
   "2151": {
+   "gold": 50,
    "kind": "consumable",
    "name": "Elixir of Avarice",
    "recipe": []
   },
   "2152": {
+   "gold": 50,
    "kind": "consumable",
    "name": "Elixir of Force",
    "recipe": []
   },
   "2161": {
+   "gold": 1000,
    "kind": "consumable",
    "name": "Bandle Juice of Power",
    "recipe": []
   },
   "2162": {
+   "gold": 1000,
    "kind": "consumable",
    "name": "Bandle Juice of Vitality",
    "recipe": []
   },
   "2163": {
+   "gold": 1000,
    "kind": "consumable",
    "name": "Bandle Juice of Haste",
    "recipe": []
   },
   "220000": {
+   "gold": 750,
    "kind": "consumable",
    "name": "Stat Bonus",
    "recipe": []
   },
   "220001": {
+   "gold": 2250,
    "kind": "consumable",
    "name": "Legendary Fighter Item",
    "recipe": []
   },
   "220002": {
+   "gold": 2250,
    "kind": "consumable",
    "name": "Legendary Marksman Item",
    "recipe": []
   },
   "220003": {
+   "gold": 2250,
    "kind": "consumable",
    "name": "Legendary Assassin Item",
    "recipe": []
   },
   "220004": {
+   "gold": 2250,
    "kind": "consumable",
    "name": "Legendary Mage Item",
    "recipe": []
   },
   "220005": {
+   "gold": 2250,
    "kind": "consumable",
    "name": "Legendary Tank Item",
    "recipe": []
   },
   "220006": {
+   "gold": 2250,
    "kind": "consumable",
    "name": "Legendary Support Item",
    "recipe": []
   },
   "220007": {
+   "gold": 4000,
    "kind": "consumable",
    "name": "Prismatic Item",
    "recipe": []
   },
   "220008": {
+   "gold": 750,
    "kind": "consumable",
    "name": "Anvil Voucher",
    "recipe": []
   },
   "220009": {
+   "gold": 750,
    "kind": "consumable",
    "name": "Gold Stat Anvil Voucher",
    "recipe": []
   },
   "220010": {
+   "gold": 750,
    "kind": "consumable",
    "name": "Prismatic Stat Voucher",
    "recipe": []
   },
   "220011": {
+   "gold": 750,
    "kind": "consumable",
    "name": "Bravery Voucher",
    "recipe": []
   },
   "220012": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Shardblade",
    "recipe": []
   },
   "220013": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Poro-Snax",
    "recipe": []
   },
   "221011": {
+   "gold": 500,
    "kind": "completed",
    "name": "Giant's Belt",
    "recipe": []
   },
   "221026": {
+   "gold": 500,
    "kind": "completed",
    "name": "Blasting Wand",
    "recipe": []
   },
   "221031": {
+   "gold": 500,
    "kind": "completed",
    "name": "Chain Vest",
    "recipe": []
   },
   "221038": {
+   "gold": 1300,
    "kind": "completed",
    "name": "B. F. Sword",
    "recipe": []
   },
   "221043": {
+   "gold": 500,
    "kind": "completed",
    "name": "Recurve Bow",
    "recipe": []
   },
   "221053": {
+   "gold": 500,
    "kind": "completed",
    "name": "Vampiric Scepter",
    "recipe": []
   },
   "221057": {
+   "gold": 450,
    "kind": "completed",
    "name": "Negatron Cloak",
    "recipe": []
   },
   "221058": {
+   "gold": 500,
    "kind": "completed",
    "name": "Needlessly Large Rod",
    "recipe": []
   },
   "222022": {
+   "gold": 250,
    "kind": "completed",
    "name": "Glowing Mote",
    "recipe": []
   },
   "222051": {
+   "gold": 500,
    "kind": "completed",
    "name": "Guardian's Horn",
    "recipe": []
   },
   "222065": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Shurelya's Battlesong",
    "recipe": []
   },
   "222141": {
+   "gold": 500,
    "kind": "consumable",
    "name": "Cappa Juice",
    "recipe": []
   },
   "222502": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Unending Despair",
    "recipe": []
   },
   "222503": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Blackfire Torch",
    "recipe": []
   },
   "222504": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Kaenic Rookern",
    "recipe": []
   },
   "222510": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Dusk and Dawn",
    "recipe": []
   },
   "222512": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Fiendhunter Bolts",
    "recipe": []
   },
   "222517": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Endless Hunger",
    "recipe": []
   },
   "222522": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Actualizer",
    "recipe": []
   },
   "222523": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hexoptics C44",
    "recipe": []
   },
   "222524": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Bandlepipes",
    "recipe": []
   },
   "222525": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Protoplasm Harness",
    "recipe": []
   },
   "222526": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Whispering Circlet",
    "recipe": []
   },
   "222530": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Diadem of Songs",
    "recipe": []
   },
   "223001": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Evenshroud",
    "recipe": []
   },
   "223002": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Trailblazer",
    "recipe": []
   },
   "223003": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Archangel's Staff",
    "recipe": []
   },
   "223004": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Manamune",
    "recipe": []
   },
   "223005": {
+   "gold": 500,
    "kind": "boots",
    "name": "Ghostcrawlers",
    "recipe": []
   },
   "223006": {
+   "gold": 500,
    "kind": "boots",
    "name": "Berserker's Greaves",
    "recipe": []
   },
   "223008": {
+   "gold": 500,
    "kind": "boots",
    "name": "Gluttonous Greaves",
    "recipe": []
   },
   "223009": {
+   "gold": 500,
    "kind": "boots",
    "name": "Boots of Swiftness",
    "recipe": []
   },
   "223011": {
+   "gold": 1900,
    "kind": "completed",
    "name": "Chemtech Putrifier",
    "recipe": [
@@ -877,656 +1044,787 @@
    ]
   },
   "223020": {
+   "gold": 500,
    "kind": "boots",
    "name": "Sorcerer's Shoes",
    "recipe": []
   },
   "223026": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Guardian Angel",
    "recipe": []
   },
   "223031": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Infinity Edge",
    "recipe": []
   },
   "223032": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Yun Tal Wildarrows",
    "recipe": []
   },
   "223033": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Mortal Reminder",
    "recipe": []
   },
   "223036": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Lord Dominik's Regards",
    "recipe": []
   },
   "223039": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Atma's Reckoning",
    "recipe": []
   },
   "223040": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Seraph's Embrace",
    "recipe": []
   },
   "223042": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Muramana",
    "recipe": []
   },
   "223046": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Phantom Dancer",
    "recipe": []
   },
   "223047": {
+   "gold": 500,
    "kind": "boots",
    "name": "Plated Steelcaps",
    "recipe": []
   },
   "223050": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Zeke's Convergence",
    "recipe": []
   },
   "223053": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Sterak's Gage",
    "recipe": []
   },
   "223057": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Sheen",
    "recipe": []
   },
   "223065": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Spirit Visage",
    "recipe": []
   },
   "223067": {
+   "gold": 500,
    "kind": "completed",
    "name": "Kindlegem",
    "recipe": []
   },
   "223068": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Sunfire Aegis",
    "recipe": []
   },
   "223069": {
+   "gold": 6000,
    "kind": "completed",
    "name": "Void Immolation",
    "recipe": []
   },
   "223071": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Black Cleaver",
    "recipe": []
   },
   "223072": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Bloodthirster",
    "recipe": []
   },
   "223073": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Experimental Hexplate",
    "recipe": []
   },
   "223074": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Ravenous Hydra",
    "recipe": []
   },
   "223075": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Thornmail",
    "recipe": []
   },
   "223078": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Trinity Force",
    "recipe": []
   },
   "223084": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Heartsteel",
    "recipe": []
   },
   "223085": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Runaan's Hurricane",
    "recipe": []
   },
   "223087": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Statikk Shiv",
    "recipe": []
   },
   "223089": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Rabadon's Deathcap",
    "recipe": []
   },
   "223091": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Wit's End",
    "recipe": []
   },
   "223094": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Rapid Firecannon",
    "recipe": []
   },
   "223095": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Stormrazor",
    "recipe": []
   },
   "223100": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Lich Bane",
    "recipe": []
   },
   "223102": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Banshee's Veil",
    "recipe": []
   },
   "223105": {
+   "gold": 500,
    "kind": "completed",
    "name": "Aegis of the Legion",
    "recipe": []
   },
   "223107": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Redemption",
    "recipe": []
   },
   "223109": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Knight's Vow",
    "recipe": []
   },
   "223110": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Frozen Heart",
    "recipe": []
   },
   "223111": {
+   "gold": 500,
    "kind": "boots",
    "name": "Mercury's Treads",
    "recipe": []
   },
   "223112": {
+   "gold": 500,
    "kind": "completed",
    "name": "Guardian's Orb",
    "recipe": []
   },
   "223115": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Nashor's Tooth",
    "recipe": []
   },
   "223116": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Rylai's Crystal Scepter",
    "recipe": []
   },
   "223118": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Malignance",
    "recipe": []
   },
   "223119": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Winter's Approach",
    "recipe": []
   },
   "223121": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Fimbulwinter",
    "recipe": []
   },
   "223124": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Guinsoo's Rageblade",
    "recipe": []
   },
   "223135": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Void Staff",
    "recipe": []
   },
   "223137": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Cryptbloom",
    "recipe": []
   },
   "223139": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Mercurial Scimitar",
    "recipe": []
   },
   "223142": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Youmuu's Ghostblade",
    "recipe": []
   },
   "223143": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Randuin's Omen",
    "recipe": []
   },
   "223146": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hextech Gunblade",
    "recipe": []
   },
   "223152": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hextech Rocketbelt",
    "recipe": []
   },
   "223153": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Blade of The Ruined King",
    "recipe": []
   },
   "223156": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Maw of Malmortius",
    "recipe": []
   },
   "223157": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Zhonya's Hourglass",
    "recipe": []
   },
   "223158": {
+   "gold": 500,
    "kind": "boots",
    "name": "Ionian Boots of Lucidity",
    "recipe": []
   },
   "223161": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Spear of Shojin",
    "recipe": []
   },
   "223165": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Morellonomicon",
    "recipe": []
   },
   "223172": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Zephyr",
    "recipe": []
   },
   "223177": {
+   "gold": 500,
    "kind": "completed",
    "name": "Guardian's Blade",
    "recipe": []
   },
   "223181": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hullbreaker",
    "recipe": []
   },
   "223184": {
+   "gold": 500,
    "kind": "completed",
    "name": "Guardian's Hammer",
    "recipe": []
   },
   "223185": {
+   "gold": 500,
    "kind": "completed",
    "name": "Guardian's Dirk",
    "recipe": []
   },
   "223190": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Locket of the Iron Solari",
    "recipe": []
   },
   "223193": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Gargoyle Stoneplate",
    "recipe": []
   },
   "223222": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Mikael's Blessing",
    "recipe": []
   },
   "223302": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Terminus",
    "recipe": []
   },
   "223504": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Ardent Censer",
    "recipe": []
   },
   "223508": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Essence Reaver",
    "recipe": []
   },
   "223742": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Dead Man's Plate",
    "recipe": []
   },
   "223748": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Titanic Hydra",
    "recipe": []
   },
   "223814": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Edge of Night",
    "recipe": []
   },
   "224004": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Spectral Cutlass",
    "recipe": []
   },
   "224005": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Imperial Mandate",
    "recipe": []
   },
   "224401": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Force of Nature",
    "recipe": []
   },
   "224403": {
+   "gold": 2500,
    "kind": "completed",
    "name": "The Golden Spatula",
    "recipe": []
   },
   "224628": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Horizon Focus",
    "recipe": []
   },
   "224629": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Cosmic Drive",
    "recipe": []
   },
   "224633": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Riftmaker",
    "recipe": []
   },
   "224636": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Night Harvester",
    "recipe": []
   },
   "224637": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Demonic Embrace",
    "recipe": []
   },
   "224644": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Crown of the Shattered Queen",
    "recipe": []
   },
   "224645": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Shadowflame",
    "recipe": []
   },
   "224646": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Stormsurge",
    "recipe": []
   },
   "226035": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Silvermere Dawn",
    "recipe": []
   },
   "226333": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Death's Dance",
    "recipe": []
   },
   "226609": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Chempunk Chainsword",
    "recipe": []
   },
   "226610": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Sundered Sky",
    "recipe": []
   },
   "226616": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Staff of Flowing Water",
    "recipe": []
   },
   "226617": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Moonstone Renewer",
    "recipe": []
   },
   "226620": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Echoes of Helia",
    "recipe": []
   },
   "226621": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Dawncore",
    "recipe": []
   },
   "226630": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Goredrinker",
    "recipe": []
   },
   "226631": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Stridebreaker",
    "recipe": []
   },
   "226632": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Divine Sunderer",
    "recipe": []
   },
   "226653": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Liandry's Anguish",
    "recipe": []
   },
   "226655": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Luden's Echo",
    "recipe": []
   },
   "226656": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Everfrost",
    "recipe": []
   },
   "226657": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Rod of Ages",
    "recipe": []
   },
   "226660": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Item 226660",
    "recipe": []
   },
   "226662": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Iceborn Gauntlet",
    "recipe": []
   },
   "226664": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hollow Radiance",
    "recipe": []
   },
   "226665": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Jak'Sho, The Protean",
    "recipe": []
   },
   "226667": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Radiant Virtue",
    "recipe": []
   },
   "226668": {
+   "gold": 6000,
    "kind": "completed",
    "name": "Ultra Hydra",
    "recipe": []
   },
   "226671": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Galeforce",
    "recipe": []
   },
   "226672": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Kraken Slayer",
    "recipe": []
   },
   "226673": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Immortal Shieldbow",
    "recipe": []
   },
   "226675": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Navori Flickerblades",
    "recipe": []
   },
   "226676": {
+   "gold": 2500,
    "kind": "completed",
    "name": "The Collector",
    "recipe": []
   },
   "226691": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Duskblade of Draktharr",
    "recipe": []
   },
   "226692": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Eclipse",
    "recipe": []
   },
   "226693": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Prowler's Claw",
    "recipe": []
   },
   "226694": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Serylda's Grudge",
    "recipe": []
   },
   "226695": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Serpent's Fang",
    "recipe": []
   },
   "226696": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Axiom Arc",
    "recipe": []
   },
   "226697": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hubris",
    "recipe": []
   },
   "226698": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Profane Hydra",
    "recipe": []
   },
   "226699": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Voltaic Cyclosword",
    "recipe": []
   },
   "226701": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Opportunity",
    "recipe": []
   },
   "228001": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Anathema's Chains",
    "recipe": []
   },
   "228002": {
+   "gold": 6000,
    "kind": "completed",
    "name": "Wooglet's Witchcap",
    "recipe": []
   },
   "228003": {
+   "gold": 9000,
    "kind": "completed",
    "name": "Deathblade",
    "recipe": []
   },
   "228004": {
+   "gold": 6000,
    "kind": "completed",
    "name": "Adaptive Helm",
    "recipe": []
   },
   "228005": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Obsidian Cleaver",
    "recipe": []
   },
   "228006": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Sanguine Blade",
    "recipe": []
   },
   "228008": {
+   "gold": 9000,
    "kind": "completed",
    "name": "Runeglaive",
    "recipe": []
   },
   "228009": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Multitool",
    "recipe": []
   },
   "228020": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Abyssal Mask",
    "recipe": []
   },
   "2403": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Minion Dematerializer",
    "recipe": []
   },
   "2420": {
+   "gold": 1600,
    "kind": "component",
    "name": "Seeker's Armguard",
    "recipe": [
@@ -1536,6 +1834,7 @@
    ]
   },
   "2421": {
+   "gold": 1600,
    "kind": "component",
    "name": "Shattered Armguard",
    "recipe": [
@@ -1545,11 +1844,13 @@
    ]
   },
   "2422": {
+   "gold": 300,
    "kind": "boots",
    "name": "Slightly Magical Footwear",
    "recipe": []
   },
   "2501": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Overlord's Bloodmail",
    "recipe": [
@@ -1558,6 +1859,7 @@
    ]
   },
   "2502": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Unending Despair",
    "recipe": [
@@ -1567,6 +1869,7 @@
    ]
   },
   "2503": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Blackfire Torch",
    "recipe": [
@@ -1575,6 +1878,7 @@
    ]
   },
   "2504": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Kaenic Rookern",
    "recipe": [
@@ -1583,6 +1887,7 @@
    ]
   },
   "2508": {
+   "gold": 900,
    "kind": "component",
    "name": "Fated Ashes",
    "recipe": [
@@ -1590,6 +1895,7 @@
    ]
   },
   "2510": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Dusk and Dawn",
    "recipe": [
@@ -1600,6 +1906,7 @@
    ]
   },
   "2512": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Fiendhunter Bolts",
    "recipe": [
@@ -1608,6 +1915,7 @@
    ]
   },
   "2517": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Endless Hunger",
    "recipe": [
@@ -1617,6 +1925,7 @@
    ]
   },
   "2520": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Bastionbreaker",
    "recipe": [
@@ -1625,6 +1934,7 @@
    ]
   },
   "2522": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Actualizer",
    "recipe": [
@@ -1633,6 +1943,7 @@
    ]
   },
   "2523": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Hexoptics C44",
    "recipe": [
@@ -1642,6 +1953,7 @@
    ]
   },
   "2524": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Bandlepipes",
    "recipe": [
@@ -1651,6 +1963,7 @@
    ]
   },
   "2525": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Protoplasm Harness",
    "recipe": [
@@ -1659,6 +1972,7 @@
    ]
   },
   "2526": {
+   "gold": 2250,
    "kind": "component",
    "name": "Whispering Circlet",
    "recipe": [
@@ -1668,11 +1982,13 @@
    ]
   },
   "2530": {
+   "gold": 2250,
    "kind": "completed",
    "name": "Diadem of Songs",
    "recipe": []
   },
   "3001": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Evenshroud",
    "recipe": [
@@ -1681,6 +1997,7 @@
    ]
   },
   "3002": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Trailblazer",
    "recipe": [
@@ -1689,6 +2006,7 @@
    ]
   },
   "3003": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Archangel's Staff",
    "recipe": [
@@ -1698,6 +2016,7 @@
    ]
   },
   "3004": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Manamune",
    "recipe": [
@@ -1707,6 +2026,7 @@
    ]
   },
   "3005": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Ghostcrawlers",
    "recipe": [
@@ -1714,6 +2034,7 @@
    ]
   },
   "3006": {
+   "gold": 1100,
    "kind": "boots",
    "name": "Berserker's Greaves",
    "recipe": [
@@ -1723,6 +2044,7 @@
    ]
   },
   "3008": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Gluttonous Greaves",
    "recipe": [
@@ -1730,6 +2052,7 @@
    ]
   },
   "3009": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Boots of Swiftness",
    "recipe": [
@@ -1737,6 +2060,7 @@
    ]
   },
   "3010": {
+   "gold": 900,
    "kind": "boots",
    "name": "Symbiotic Soles",
    "recipe": [
@@ -1744,6 +2068,7 @@
    ]
   },
   "3011": {
+   "gold": 1900,
    "kind": "completed",
    "name": "Chemtech Putrifier",
    "recipe": [
@@ -1752,6 +2077,7 @@
    ]
   },
   "3012": {
+   "gold": 900,
    "kind": "completed",
    "name": "Chalice of Blessing",
    "recipe": [
@@ -1760,6 +2086,7 @@
    ]
   },
   "3013": {
+   "gold": 900,
    "kind": "boots",
    "name": "Synchronized Souls",
    "recipe": [
@@ -1767,6 +2094,7 @@
    ]
   },
   "3020": {
+   "gold": 1100,
    "kind": "boots",
    "name": "Sorcerer's Shoes",
    "recipe": [
@@ -1774,6 +2102,7 @@
    ]
   },
   "3023": {
+   "gold": 1050,
    "kind": "component",
    "name": "Lifewell Pendant",
    "recipe": [
@@ -1782,6 +2111,7 @@
    ]
   },
   "3024": {
+   "gold": 900,
    "kind": "component",
    "name": "Glacial Buckler",
    "recipe": [
@@ -1791,6 +2121,7 @@
    ]
   },
   "3026": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Guardian Angel",
    "recipe": [
@@ -1799,6 +2130,7 @@
    ]
   },
   "3031": {
+   "gold": 3500,
    "kind": "completed",
    "name": "Infinity Edge",
    "recipe": [
@@ -1808,6 +2140,7 @@
    ]
   },
   "3032": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Yun Tal Wildarrows",
    "recipe": [
@@ -1817,6 +2150,7 @@
    ]
   },
   "3033": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Mortal Reminder",
    "recipe": [
@@ -1826,6 +2160,7 @@
    ]
   },
   "3035": {
+   "gold": 1450,
    "kind": "component",
    "name": "Last Whisper",
    "recipe": [
@@ -1834,6 +2169,7 @@
    ]
   },
   "3036": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Lord Dominik's Regards",
    "recipe": [
@@ -1842,6 +2178,7 @@
    ]
   },
   "3039": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Atma's Reckoning",
    "recipe": [
@@ -1851,11 +2188,13 @@
    ]
   },
   "3040": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Seraph's Embrace",
    "recipe": []
   },
   "3041": {
+   "gold": 1500,
    "kind": "completed",
    "name": "Mejai's Soulstealer",
    "recipe": [
@@ -1863,11 +2202,13 @@
    ]
   },
   "3042": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Muramana",
    "recipe": []
   },
   "3044": {
+   "gold": 1100,
    "kind": "component",
    "name": "Phage",
    "recipe": [
@@ -1876,6 +2217,7 @@
    ]
   },
   "3046": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Phantom Dancer",
    "recipe": [
@@ -1885,6 +2227,7 @@
    ]
   },
   "3047": {
+   "gold": 1200,
    "kind": "boots",
    "name": "Plated Steelcaps",
    "recipe": [
@@ -1893,6 +2236,7 @@
    ]
   },
   "3050": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Zeke's Convergence",
    "recipe": [
@@ -1902,6 +2246,7 @@
    ]
   },
   "3051": {
+   "gold": 1200,
    "kind": "component",
    "name": "Hearthbound Axe",
    "recipe": [
@@ -1911,6 +2256,7 @@
    ]
   },
   "3053": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Sterak's Gage",
    "recipe": [
@@ -1920,6 +2266,7 @@
    ]
   },
   "3057": {
+   "gold": 900,
    "kind": "component",
    "name": "Sheen",
    "recipe": [
@@ -1927,6 +2274,7 @@
    ]
   },
   "3065": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Spirit Visage",
    "recipe": [
@@ -1935,6 +2283,7 @@
    ]
   },
   "3066": {
+   "gold": 800,
    "kind": "component",
    "name": "Winged Moonplate",
    "recipe": [
@@ -1942,6 +2291,7 @@
    ]
   },
   "3067": {
+   "gold": 800,
    "kind": "component",
    "name": "Kindlegem",
    "recipe": [
@@ -1950,6 +2300,7 @@
    ]
   },
   "3068": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Sunfire Aegis",
    "recipe": [
@@ -1959,11 +2310,13 @@
    ]
   },
   "3070": {
+   "gold": 400,
    "kind": "component",
    "name": "Tear of the Goddess",
    "recipe": []
   },
   "3071": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Black Cleaver",
    "recipe": [
@@ -1973,6 +2326,7 @@
    ]
   },
   "3072": {
+   "gold": 3400,
    "kind": "completed",
    "name": "Bloodthirster",
    "recipe": [
@@ -1982,6 +2336,7 @@
    ]
   },
   "3073": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Experimental Hexplate",
    "recipe": [
@@ -1991,6 +2346,7 @@
    ]
   },
   "3074": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Ravenous Hydra",
    "recipe": [
@@ -2000,6 +2356,7 @@
    ]
   },
   "3075": {
+   "gold": 2450,
    "kind": "completed",
    "name": "Thornmail",
    "recipe": [
@@ -2009,6 +2366,7 @@
    ]
   },
   "3076": {
+   "gold": 800,
    "kind": "component",
    "name": "Bramble Vest",
    "recipe": [
@@ -2017,6 +2375,7 @@
    ]
   },
   "3077": {
+   "gold": 1200,
    "kind": "component",
    "name": "Tiamat",
    "recipe": [
@@ -2025,6 +2384,7 @@
    ]
   },
   "3078": {
+   "gold": 3333,
    "kind": "completed",
    "name": "Trinity Force",
    "recipe": [
@@ -2034,6 +2394,7 @@
    ]
   },
   "3082": {
+   "gold": 1000,
    "kind": "component",
    "name": "Warden's Mail",
    "recipe": [
@@ -2042,6 +2403,7 @@
    ]
   },
   "3083": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Warmog's Armor",
    "recipe": [
@@ -2051,6 +2413,7 @@
    ]
   },
   "3084": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Heartsteel",
    "recipe": [
@@ -2060,6 +2423,7 @@
    ]
   },
   "3085": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Runaan's Hurricane",
    "recipe": [
@@ -2068,6 +2432,7 @@
    ]
   },
   "3086": {
+   "gold": 1200,
    "kind": "component",
    "name": "Zeal",
    "recipe": [
@@ -2076,6 +2441,7 @@
    ]
   },
   "3087": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Statikk Shiv",
    "recipe": [
@@ -2085,6 +2451,7 @@
    ]
   },
   "3089": {
+   "gold": 3500,
    "kind": "completed",
    "name": "Rabadon's Deathcap",
    "recipe": [
@@ -2093,6 +2460,7 @@
    ]
   },
   "3091": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Wit's End",
    "recipe": [
@@ -2102,6 +2470,7 @@
    ]
   },
   "3094": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Rapid Firecannon",
    "recipe": [
@@ -2110,6 +2479,7 @@
    ]
   },
   "3095": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Stormrazor",
    "recipe": [
@@ -2119,6 +2489,7 @@
    ]
   },
   "3100": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Lich Bane",
    "recipe": [
@@ -2128,6 +2499,7 @@
    ]
   },
   "3102": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Banshee's Veil",
    "recipe": [
@@ -2136,6 +2508,7 @@
    ]
   },
   "3105": {
+   "gold": 1100,
    "kind": "component",
    "name": "Aegis of the Legion",
    "recipe": [
@@ -2144,6 +2517,7 @@
    ]
   },
   "3107": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Redemption",
    "recipe": [
@@ -2152,6 +2526,7 @@
    ]
   },
   "3108": {
+   "gold": 850,
    "kind": "component",
    "name": "Fiendish Codex",
    "recipe": [
@@ -2160,6 +2535,7 @@
    ]
   },
   "3109": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Knight's Vow",
    "recipe": [
@@ -2169,6 +2545,7 @@
    ]
   },
   "3110": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Frozen Heart",
    "recipe": [
@@ -2177,6 +2554,7 @@
    ]
   },
   "3111": {
+   "gold": 1250,
    "kind": "boots",
    "name": "Mercury's Treads",
    "recipe": [
@@ -2185,11 +2563,13 @@
    ]
   },
   "3112": {
+   "gold": 950,
    "kind": "completed",
    "name": "Guardian's Orb",
    "recipe": []
   },
   "3113": {
+   "gold": 900,
    "kind": "component",
    "name": "Aether Wisp",
    "recipe": [
@@ -2197,6 +2577,7 @@
    ]
   },
   "3114": {
+   "gold": 600,
    "kind": "component",
    "name": "Forbidden Idol",
    "recipe": [
@@ -2204,6 +2585,7 @@
    ]
   },
   "3115": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Nashor's Tooth",
    "recipe": [
@@ -2213,6 +2595,7 @@
    ]
   },
   "3116": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Rylai's Crystal Scepter",
    "recipe": [
@@ -2222,6 +2605,7 @@
    ]
   },
   "3117": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Mobility Boots",
    "recipe": [
@@ -2229,6 +2613,7 @@
    ]
   },
   "3118": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Malignance",
    "recipe": [
@@ -2237,6 +2622,7 @@
    ]
   },
   "3119": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Winter's Approach",
    "recipe": [
@@ -2246,11 +2632,13 @@
    ]
   },
   "3121": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Fimbulwinter",
    "recipe": []
   },
   "3123": {
+   "gold": 800,
    "kind": "component",
    "name": "Executioner's Calling",
    "recipe": [
@@ -2258,6 +2646,7 @@
    ]
   },
   "3124": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Guinsoo's Rageblade",
    "recipe": [
@@ -2267,6 +2656,7 @@
    ]
   },
   "3128": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Deathfire Grasp",
    "recipe": [
@@ -2275,6 +2665,7 @@
    ]
   },
   "3131": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Sword of the Divine",
    "recipe": [
@@ -2284,6 +2675,7 @@
    ]
   },
   "3133": {
+   "gold": 1050,
    "kind": "component",
    "name": "Caulfield's Warhammer",
    "recipe": [
@@ -2293,6 +2685,7 @@
    ]
   },
   "3134": {
+   "gold": 1000,
    "kind": "component",
    "name": "Serrated Dirk",
    "recipe": [
@@ -2301,6 +2694,7 @@
    ]
   },
   "3135": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Void Staff",
    "recipe": [
@@ -2309,6 +2703,7 @@
    ]
   },
   "3137": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Cryptbloom",
    "recipe": [
@@ -2318,6 +2713,7 @@
    ]
   },
   "3139": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Mercurial Scimitar",
    "recipe": [
@@ -2327,6 +2723,7 @@
    ]
   },
   "3140": {
+   "gold": 1300,
    "kind": "component",
    "name": "Quicksilver Sash",
    "recipe": [
@@ -2334,6 +2731,7 @@
    ]
   },
   "3142": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Youmuu's Ghostblade",
    "recipe": [
@@ -2343,6 +2741,7 @@
    ]
   },
   "3143": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Randuin's Omen",
    "recipe": [
@@ -2351,6 +2750,7 @@
    ]
   },
   "3144": {
+   "gold": 600,
    "kind": "component",
    "name": "Scout's Slingshot",
    "recipe": [
@@ -2359,6 +2759,7 @@
    ]
   },
   "3145": {
+   "gold": 1100,
    "kind": "component",
    "name": "Hextech Alternator",
    "recipe": [
@@ -2367,6 +2768,7 @@
    ]
   },
   "3146": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Hextech Gunblade",
    "recipe": [
@@ -2376,6 +2778,7 @@
    ]
   },
   "3147": {
+   "gold": 1300,
    "kind": "component",
    "name": "Haunting Guise",
    "recipe": [
@@ -2384,6 +2787,7 @@
    ]
   },
   "3152": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Hextech Rocketbelt",
    "recipe": [
@@ -2393,6 +2797,7 @@
    ]
   },
   "3153": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Blade of The Ruined King",
    "recipe": [
@@ -2402,6 +2807,7 @@
    ]
   },
   "3155": {
+   "gold": 1300,
    "kind": "component",
    "name": "Hexdrinker",
    "recipe": [
@@ -2411,6 +2817,7 @@
    ]
   },
   "3156": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Maw of Malmortius",
    "recipe": [
@@ -2419,6 +2826,7 @@
    ]
   },
   "3157": {
+   "gold": 3250,
    "kind": "completed",
    "name": "Zhonya's Hourglass",
    "recipe": [
@@ -2427,6 +2835,7 @@
    ]
   },
   "3158": {
+   "gold": 900,
    "kind": "boots",
    "name": "Ionian Boots of Lucidity",
    "recipe": [
@@ -2435,6 +2844,7 @@
    ]
   },
   "3161": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Spear of Shojin",
    "recipe": [
@@ -2444,6 +2854,7 @@
    ]
   },
   "3165": {
+   "gold": 2850,
    "kind": "completed",
    "name": "Morellonomicon",
    "recipe": [
@@ -2453,6 +2864,7 @@
    ]
   },
   "3168": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Immortal Path",
    "recipe": [
@@ -2460,6 +2872,7 @@
    ]
   },
   "3170": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Swiftmarch",
    "recipe": [
@@ -2467,6 +2880,7 @@
    ]
   },
   "3171": {
+   "gold": 900,
    "kind": "boots",
    "name": "Crimson Lucidity",
    "recipe": [
@@ -2474,6 +2888,7 @@
    ]
   },
   "3172": {
+   "gold": 1100,
    "kind": "completed",
    "name": "Gunmetal Greaves",
    "recipe": [
@@ -2481,6 +2896,7 @@
    ]
   },
   "3173": {
+   "gold": 1250,
    "kind": "boots",
    "name": "Chainlaced Crushers",
    "recipe": [
@@ -2488,6 +2904,7 @@
    ]
   },
   "3174": {
+   "gold": 1200,
    "kind": "boots",
    "name": "Armored Advance",
    "recipe": [
@@ -2495,6 +2912,7 @@
    ]
   },
   "3175": {
+   "gold": 1100,
    "kind": "boots",
    "name": "Spellslinger's Shoes",
    "recipe": [
@@ -2502,6 +2920,7 @@
    ]
   },
   "3176": {
+   "gold": 900,
    "kind": "boots",
    "name": "Forever Forward",
    "recipe": [
@@ -2509,11 +2928,13 @@
    ]
   },
   "3177": {
+   "gold": 950,
    "kind": "completed",
    "name": "Guardian's Blade",
    "recipe": []
   },
   "3179": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Umbral Glaive",
    "recipe": [
@@ -2522,6 +2943,7 @@
    ]
   },
   "3181": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Hullbreaker",
    "recipe": [
@@ -2531,11 +2953,13 @@
    ]
   },
   "3184": {
+   "gold": 950,
    "kind": "completed",
    "name": "Guardian's Hammer",
    "recipe": []
   },
   "3190": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Locket of the Iron Solari",
    "recipe": [
@@ -2545,6 +2969,7 @@
    ]
   },
   "3193": {
+   "gold": 3150,
    "kind": "completed",
    "name": "Gargoyle Stoneplate",
    "recipe": [
@@ -2554,6 +2979,7 @@
    ]
   },
   "3211": {
+   "gold": 1250,
    "kind": "component",
    "name": "Spectre's Cowl",
    "recipe": [
@@ -2563,6 +2989,7 @@
    ]
   },
   "322065": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Shurelya's Battlesong",
    "recipe": [
@@ -2571,6 +2998,7 @@
    ]
   },
   "3222": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Mikael's Blessing",
    "recipe": [
@@ -2579,6 +3007,7 @@
    ]
   },
   "322526": {
+   "gold": 2250,
    "kind": "component",
    "name": "Whispering Circlet",
    "recipe": [
@@ -2588,11 +3017,13 @@
    ]
   },
   "322530": {
+   "gold": 2250,
    "kind": "completed",
    "name": "Diadem of Songs",
    "recipe": []
   },
   "323002": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Trailblazer",
    "recipe": [
@@ -2601,6 +3032,7 @@
    ]
   },
   "323003": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Archangel's Staff",
    "recipe": [
@@ -2610,6 +3042,7 @@
    ]
   },
   "323004": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Manamune",
    "recipe": [
@@ -2619,16 +3052,19 @@
    ]
   },
   "323040": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Seraph's Embrace",
    "recipe": []
   },
   "323042": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Muramana",
    "recipe": []
   },
   "323050": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Zeke's Convergence",
    "recipe": [
@@ -2638,11 +3074,13 @@
    ]
   },
   "323070": {
+   "gold": 400,
    "kind": "component",
    "name": "Tear of the Goddess",
    "recipe": []
   },
   "323075": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Thornmail",
    "recipe": [
@@ -2652,6 +3090,7 @@
    ]
   },
   "323107": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Redemption",
    "recipe": [
@@ -2661,6 +3100,7 @@
    ]
   },
   "323109": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Knight's Vow",
    "recipe": [
@@ -2670,6 +3110,7 @@
    ]
   },
   "323110": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Frozen Heart",
    "recipe": [
@@ -2678,6 +3119,7 @@
    ]
   },
   "323119": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Winter's Approach",
    "recipe": [
@@ -2687,11 +3129,13 @@
    ]
   },
   "323121": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Fimbulwinter",
    "recipe": []
   },
   "323190": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Locket of the Iron Solari",
    "recipe": [
@@ -2701,6 +3145,7 @@
    ]
   },
   "323222": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Mikael's Blessing",
    "recipe": [
@@ -2710,6 +3155,7 @@
    ]
   },
   "323504": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Ardent Censer",
    "recipe": [
@@ -2719,6 +3165,7 @@
    ]
   },
   "324005": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Imperial Mandate",
    "recipe": [
@@ -2727,6 +3174,7 @@
    ]
   },
   "326616": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Staff of Flowing Water",
    "recipe": [
@@ -2736,6 +3184,7 @@
    ]
   },
   "326617": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Moonstone Renewer",
    "recipe": [
@@ -2745,6 +3194,7 @@
    ]
   },
   "326620": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Echoes of Helia",
    "recipe": [
@@ -2753,6 +3203,7 @@
    ]
   },
   "326621": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Dawncore",
    "recipe": [
@@ -2762,6 +3213,7 @@
    ]
   },
   "326657": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Rod of Ages",
    "recipe": [
@@ -2770,6 +3222,7 @@
    ]
   },
   "328020": {
+   "gold": 2850,
    "kind": "completed",
    "name": "Abyssal Mask",
    "recipe": [
@@ -2778,6 +3231,7 @@
    ]
   },
   "3302": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Terminus",
    "recipe": [
@@ -2786,56 +3240,67 @@
    ]
   },
   "3330": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Scarecrow Effigy",
    "recipe": []
   },
   "3340": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Stealth Ward",
    "recipe": []
   },
   "3348": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Arcane Sweeper",
    "recipe": []
   },
   "3349": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Lucent Singularity",
    "recipe": []
   },
   "3363": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Farsight Alteration",
    "recipe": []
   },
   "3364": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Oracle Lens",
    "recipe": []
   },
   "3398": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Small Party Favor",
    "recipe": []
   },
   "3399": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Party Favor",
    "recipe": []
   },
   "3400": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Your Cut",
    "recipe": []
   },
   "3430": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Rite Of Ruin",
    "recipe": []
   },
   "3504": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Ardent Censer",
    "recipe": [
@@ -2844,6 +3309,7 @@
    ]
   },
   "3508": {
+   "gold": 3050,
    "kind": "completed",
    "name": "Essence Reaver",
    "recipe": [
@@ -2853,21 +3319,25 @@
    ]
   },
   "3513": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Eye of the Herald",
    "recipe": []
   },
   "3599": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Kalista's Black Spear",
    "recipe": []
   },
   "3600": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Kalista's Black Spear",
    "recipe": []
   },
   "3742": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Dead Man's Plate",
    "recipe": [
@@ -2877,6 +3347,7 @@
    ]
   },
   "3748": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Titanic Hydra",
    "recipe": [
@@ -2886,6 +3357,7 @@
    ]
   },
   "3801": {
+   "gold": 800,
    "kind": "component",
    "name": "Crystalline Bracer",
    "recipe": [
@@ -2894,6 +3366,7 @@
    ]
   },
   "3802": {
+   "gold": 1200,
    "kind": "component",
    "name": "Lost Chapter",
    "recipe": [
@@ -2903,6 +3376,7 @@
    ]
   },
   "3803": {
+   "gold": 1300,
    "kind": "component",
    "name": "Catalyst of Aeons",
    "recipe": [
@@ -2912,6 +3386,7 @@
    ]
   },
   "3814": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Edge of Night",
    "recipe": [
@@ -2920,81 +3395,97 @@
    ]
   },
   "3850": {
+   "gold": 400,
    "kind": "completed",
    "name": "Spellthief's Edge",
    "recipe": []
   },
   "3851": {
+   "gold": 400,
    "kind": "completed",
    "name": "Frostfang",
    "recipe": []
   },
   "3853": {
+   "gold": 400,
    "kind": "completed",
    "name": "Shard of True Ice",
    "recipe": []
   },
   "3854": {
+   "gold": 400,
    "kind": "completed",
    "name": "Steel Shoulderguards",
    "recipe": []
   },
   "3855": {
+   "gold": 400,
    "kind": "completed",
    "name": "Runesteel Spaulders",
    "recipe": []
   },
   "3857": {
+   "gold": 400,
    "kind": "completed",
    "name": "Pauldrons of Whiterock",
    "recipe": []
   },
   "3858": {
+   "gold": 400,
    "kind": "completed",
    "name": "Relic Shield",
    "recipe": []
   },
   "3859": {
+   "gold": 400,
    "kind": "completed",
    "name": "Targon's Buckler",
    "recipe": []
   },
   "3860": {
+   "gold": 400,
    "kind": "completed",
    "name": "Bulwark of the Mountain",
    "recipe": []
   },
   "3862": {
+   "gold": 400,
    "kind": "completed",
    "name": "Spectral Sickle",
    "recipe": []
   },
   "3863": {
+   "gold": 400,
    "kind": "completed",
    "name": "Harrowing Crescent",
    "recipe": []
   },
   "3864": {
+   "gold": 400,
    "kind": "completed",
    "name": "Black Mist Scythe",
    "recipe": []
   },
   "3865": {
+   "gold": 400,
    "kind": "completed",
    "name": "World Atlas",
    "recipe": []
   },
   "3866": {
+   "gold": 400,
    "kind": "completed",
    "name": "Runic Compass",
    "recipe": []
   },
   "3867": {
+   "gold": 400,
    "kind": "component",
    "name": "Bounty of Worlds",
    "recipe": []
   },
   "3869": {
+   "gold": 400,
    "kind": "completed",
    "name": "Celestial Opposition",
    "recipe": [
@@ -3002,6 +3493,7 @@
    ]
   },
   "3870": {
+   "gold": 400,
    "kind": "completed",
    "name": "Dream Maker",
    "recipe": [
@@ -3009,6 +3501,7 @@
    ]
   },
   "3871": {
+   "gold": 400,
    "kind": "completed",
    "name": "Zaz'Zak's Realmspike",
    "recipe": [
@@ -3016,6 +3509,7 @@
    ]
   },
   "3876": {
+   "gold": 400,
    "kind": "completed",
    "name": "Solstice Sleigh",
    "recipe": [
@@ -3023,6 +3517,7 @@
    ]
   },
   "3877": {
+   "gold": 400,
    "kind": "completed",
    "name": "Bloodsong",
    "recipe": [
@@ -3030,21 +3525,25 @@
    ]
   },
   "3901": {
+   "gold": 0,
    "kind": "consumable",
    "name": "<rarityLegendary>Fire at Will</rarityLegendary><br><subtitleLeft><silver>500 Silver Serpents</silver></subtitleLeft>",
    "recipe": []
   },
   "3902": {
+   "gold": 0,
    "kind": "consumable",
    "name": "<rarityLegendary>Death's Daughter</rarityLegendary><br><subtitleLeft><silver>500 Silver Serpents</silver></subtitleLeft>",
    "recipe": []
   },
   "3903": {
+   "gold": 0,
    "kind": "consumable",
    "name": "<rarityLegendary>Raise Morale</rarityLegendary><br><subtitleLeft><silver>500 Silver Serpents</silver></subtitleLeft>",
    "recipe": []
   },
   "3916": {
+   "gold": 800,
    "kind": "component",
    "name": "Oblivion Orb",
    "recipe": [
@@ -3052,6 +3551,7 @@
    ]
   },
   "4003": {
+   "gold": 1600,
    "kind": "component",
    "name": "Lifeline",
    "recipe": [
@@ -3060,6 +3560,7 @@
    ]
   },
   "4004": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Spectral Cutlass",
    "recipe": [
@@ -3068,6 +3569,7 @@
    ]
   },
   "4005": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Imperial Mandate",
    "recipe": [
@@ -3077,46 +3579,55 @@
    ]
   },
   "4010": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Bloodletter's Curse",
    "recipe": []
   },
   "4011": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Sword of Blossoming Dawn",
    "recipe": []
   },
   "4012": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Sin Eater",
    "recipe": []
   },
   "4013": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Lightning Braid",
    "recipe": []
   },
   "4014": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Frozen Mallet",
    "recipe": []
   },
   "4015": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Perplexity",
    "recipe": []
   },
   "4016": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Wordless Promise",
    "recipe": []
   },
   "4017": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hellfire Hatchet",
    "recipe": []
   },
   "4401": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Force of Nature",
    "recipe": [
@@ -3126,6 +3637,7 @@
    ]
   },
   "4402": {
+   "gold": 2950,
    "kind": "completed",
    "name": "Innervating Locket",
    "recipe": [
@@ -3134,6 +3646,7 @@
    ]
   },
   "4403": {
+   "gold": 7187,
    "kind": "completed",
    "name": "The Golden Spatula",
    "recipe": [
@@ -3146,251 +3659,301 @@
    ]
   },
   "443054": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Darksteel Talons",
    "recipe": []
   },
   "443055": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Fulmination",
    "recipe": []
   },
   "443056": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Demon King's Crown",
    "recipe": []
   },
   "443058": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Shield of Molten Stone",
    "recipe": []
   },
   "443059": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Cloak of Starry Night",
    "recipe": []
   },
   "443060": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Sword of the Divine",
    "recipe": []
   },
   "443061": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Force Of Entropy",
    "recipe": []
   },
   "443062": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Sanguine Gift",
    "recipe": []
   },
   "443063": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Eleisa's Miracle",
    "recipe": []
   },
   "443064": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Talisman Of Ascension",
    "recipe": []
   },
   "443069": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Hamstringer",
    "recipe": []
   },
   "443079": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Turbo Chemtank",
    "recipe": []
   },
   "443080": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Twin Mask",
    "recipe": []
   },
   "443081": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Hexbolt Companion",
    "recipe": []
   },
   "443083": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Warmog's Armor",
    "recipe": []
   },
   "443090": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Reaper's Toll",
    "recipe": []
   },
   "443193": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Gargoyle Stoneplate",
    "recipe": []
   },
   "444636": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Night Harvester",
    "recipe": []
   },
   "444637": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Demonic Embrace",
    "recipe": []
   },
   "444644": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Crown of the Shattered Queen",
    "recipe": []
   },
   "446632": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Divine Sunderer",
    "recipe": []
   },
   "446656": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Everfrost",
    "recipe": []
   },
   "446667": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Radiant Virtue",
    "recipe": []
   },
   "446671": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Galeforce",
    "recipe": []
   },
   "446691": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Duskblade of Draktharr",
    "recipe": []
   },
   "446693": {
+   "gold": 1000,
    "kind": "completed",
    "name": "Prowler's Claw",
    "recipe": []
   },
   "447100": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Mirage Blade",
    "recipe": []
   },
   "447101": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Gambler's Blade",
    "recipe": []
   },
   "447102": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Reality Fracture",
    "recipe": []
   },
   "447103": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Hemomancer's Helm",
    "recipe": []
   },
   "447104": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Innervating Locket",
    "recipe": []
   },
   "447105": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Empyrean Promise",
    "recipe": []
   },
   "447106": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Dragonheart",
    "recipe": []
   },
   "447107": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Decapitator",
    "recipe": []
   },
   "447108": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Runecarver",
    "recipe": []
   },
   "447109": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Cruelty",
    "recipe": []
   },
   "447110": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Moonflair Spellblade",
    "recipe": []
   },
   "447111": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Overlord's Bloodmail",
    "recipe": []
   },
   "447112": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Flesheater",
    "recipe": []
   },
   "447113": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Detonation Orb",
    "recipe": []
   },
   "447114": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Reverberation",
    "recipe": []
   },
   "447115": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Regicide",
    "recipe": []
   },
   "447116": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Kinkou Jitte",
    "recipe": []
   },
   "447118": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Pyromancer's Cloak",
    "recipe": []
   },
   "447119": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Lightning Rod",
    "recipe": []
   },
   "447120": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Diamond-Tipped Spear",
    "recipe": []
   },
   "447121": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Twilight's Edge",
    "recipe": []
   },
   "447122": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Black Hole Gauntlet",
    "recipe": []
   },
   "447123": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Puppeteer",
    "recipe": []
   },
   "4628": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Horizon Focus",
    "recipe": [
@@ -3400,6 +3963,7 @@
    ]
   },
   "4629": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Cosmic Drive",
    "recipe": [
@@ -3409,6 +3973,7 @@
    ]
   },
   "4630": {
+   "gold": 1100,
    "kind": "component",
    "name": "Blighting Jewel",
    "recipe": [
@@ -3416,6 +3981,7 @@
    ]
   },
   "4632": {
+   "gold": 1600,
    "kind": "component",
    "name": "Verdant Barrier",
    "recipe": [
@@ -3425,6 +3991,7 @@
    ]
   },
   "4633": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Riftmaker",
    "recipe": [
@@ -3433,6 +4000,7 @@
    ]
   },
   "4635": {
+   "gold": 1265,
    "kind": "completed",
    "name": "Leeching Leer",
    "recipe": [
@@ -3441,6 +4009,7 @@
    ]
   },
   "4636": {
+   "gold": 2765,
    "kind": "completed",
    "name": "Night Harvester",
    "recipe": [
@@ -3449,6 +4018,7 @@
    ]
   },
   "4637": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Demonic Embrace",
    "recipe": [
@@ -3458,16 +4028,19 @@
    ]
   },
   "4638": {
+   "gold": 1100,
    "kind": "consumable",
    "name": "Watchful Wardstone",
    "recipe": []
   },
   "4641": {
+   "gold": 350,
    "kind": "consumable",
    "name": "Stirring Wardstone",
    "recipe": []
   },
   "4642": {
+   "gold": 900,
    "kind": "component",
    "name": "Bandleglass Mirror",
    "recipe": [
@@ -3477,6 +4050,7 @@
    ]
   },
   "4643": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Vigilant Wardstone",
    "recipe": [
@@ -3484,6 +4058,7 @@
    ]
   },
   "4644": {
+   "gold": 2865,
    "kind": "completed",
    "name": "Crown of the Shattered Queen",
    "recipe": [
@@ -3493,6 +4068,7 @@
    ]
   },
   "4645": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Shadowflame",
    "recipe": [
@@ -3501,6 +4077,7 @@
    ]
   },
   "4646": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Stormsurge",
    "recipe": [
@@ -3509,41 +4086,49 @@
    ]
   },
   "550001": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Healthbar Splash: Blue",
    "recipe": []
   },
   "550002": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Healthbar Splash: Orange",
    "recipe": []
   },
   "550003": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Healthbar Splash: Green",
    "recipe": []
   },
   "550004": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Healthbar Splash: Pink",
    "recipe": []
   },
   "550005": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Healthbar Cleanup: Reset Color",
    "recipe": []
   },
   "550006": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Healthbar Splash: Rainbow",
    "recipe": []
   },
   "550007": {
+   "gold": 10,
    "kind": "consumable",
    "name": "Party Favor",
    "recipe": []
   },
   "6029": {
+   "gold": 1100,
    "kind": "component",
    "name": "Ironspike Whip",
    "recipe": [
@@ -3551,11 +4136,13 @@
    ]
   },
   "6032": {
+   "gold": 750,
    "kind": "consumable",
    "name": "Stat Bonus",
    "recipe": []
   },
   "6035": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Silvermere Dawn",
    "recipe": [
@@ -3565,6 +4152,7 @@
    ]
   },
   "6333": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Death's Dance",
    "recipe": [
@@ -3574,6 +4162,7 @@
    ]
   },
   "6609": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Chempunk Chainsword",
    "recipe": [
@@ -3583,6 +4172,7 @@
    ]
   },
   "6610": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Sundered Sky",
    "recipe": [
@@ -3591,6 +4181,7 @@
    ]
   },
   "6616": {
+   "gold": 2250,
    "kind": "completed",
    "name": "Staff of Flowing Water",
    "recipe": [
@@ -3599,6 +4190,7 @@
    ]
   },
   "6617": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Moonstone Renewer",
    "recipe": [
@@ -3607,6 +4199,7 @@
    ]
   },
   "6620": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Echoes of Helia",
    "recipe": [
@@ -3615,6 +4208,7 @@
    ]
   },
   "6621": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Dawncore",
    "recipe": [
@@ -3624,6 +4218,7 @@
    ]
   },
   "6630": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Goredrinker",
    "recipe": [
@@ -3633,36 +4228,43 @@
    ]
   },
   "663039": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Atma's Reckoning",
    "recipe": []
   },
   "663056": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Demon King's Crown",
    "recipe": []
   },
   "663058": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Shield of Molten Stone",
    "recipe": []
   },
   "663059": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Cloak of Starry Night",
    "recipe": []
   },
   "663060": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Sword of the Divine",
    "recipe": []
   },
   "663064": {
+   "gold": 900,
    "kind": "completed",
    "name": "Veigar's Talisman of Ascension",
    "recipe": []
   },
   "6631": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Stridebreaker",
    "recipe": [
@@ -3672,21 +4274,25 @@
    ]
   },
   "663146": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Hextech Gunblade",
    "recipe": []
   },
   "663172": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Zephyr",
    "recipe": []
   },
   "663193": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Gargoyle Stoneplate",
    "recipe": []
   },
   "6632": {
+   "gold": 3450,
    "kind": "completed",
    "name": "Divine Sunderer",
    "recipe": [
@@ -3696,21 +4302,25 @@
    ]
   },
   "664011": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Sword of Blossoming Dawn",
    "recipe": []
   },
   "664403": {
+   "gold": 2500,
    "kind": "completed",
    "name": "The Golden Spatula",
    "recipe": []
   },
   "664644": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Crown of the Shattered Queen",
    "recipe": []
   },
   "6653": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Liandry's Torment",
    "recipe": [
@@ -3719,6 +4329,7 @@
    ]
   },
   "6655": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Luden's Echo",
    "recipe": [
@@ -3727,6 +4338,7 @@
    ]
   },
   "6656": {
+   "gold": 2865,
    "kind": "completed",
    "name": "Everfrost",
    "recipe": [
@@ -3736,6 +4348,7 @@
    ]
   },
   "6657": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Rod of Ages",
    "recipe": [
@@ -3744,6 +4357,7 @@
    ]
   },
   "6660": {
+   "gold": 900,
    "kind": "component",
    "name": "Bami's Cinder",
    "recipe": [
@@ -3752,6 +4366,7 @@
    ]
   },
   "6662": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Iceborn Gauntlet",
    "recipe": [
@@ -3761,6 +4376,7 @@
    ]
   },
   "6664": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Hollow Radiance",
    "recipe": [
@@ -3769,6 +4385,7 @@
    ]
   },
   "6665": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Jak'Sho, The Protean",
    "recipe": [
@@ -3778,6 +4395,7 @@
    ]
   },
   "6667": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Radiant Virtue",
    "recipe": [
@@ -3786,6 +4404,7 @@
    ]
   },
   "6670": {
+   "gold": 1300,
    "kind": "component",
    "name": "Noonquiver",
    "recipe": [
@@ -3794,6 +4413,7 @@
    ]
   },
   "6671": {
+   "gold": 3500,
    "kind": "completed",
    "name": "Galeforce",
    "recipe": [
@@ -3803,21 +4423,25 @@
    ]
   },
   "667101": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Gambler's Blade",
    "recipe": []
   },
   "667109": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Cruelty",
    "recipe": []
   },
   "667112": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Flesheater",
    "recipe": []
   },
   "6672": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Kraken Slayer",
    "recipe": [
@@ -3827,6 +4451,7 @@
    ]
   },
   "6673": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Immortal Shieldbow",
    "recipe": [
@@ -3835,6 +4460,7 @@
    ]
   },
   "6675": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Navori Flickerblade",
    "recipe": [
@@ -3844,6 +4470,7 @@
    ]
   },
   "6676": {
+   "gold": 3000,
    "kind": "completed",
    "name": "The Collector",
    "recipe": [
@@ -3853,6 +4480,7 @@
    ]
   },
   "667666": {
+   "gold": 3000,
    "kind": "completed",
    "name": "The Collector",
    "recipe": [
@@ -3862,6 +4490,7 @@
    ]
   },
   "6677": {
+   "gold": 1100,
    "kind": "completed",
    "name": "Rageknife",
    "recipe": [
@@ -3870,6 +4499,7 @@
    ]
   },
   "6690": {
+   "gold": 775,
    "kind": "component",
    "name": "Rectrix",
    "recipe": [
@@ -3877,6 +4507,7 @@
    ]
   },
   "6691": {
+   "gold": 2950,
    "kind": "completed",
    "name": "Duskblade of Draktharr",
    "recipe": [
@@ -3885,6 +4516,7 @@
    ]
   },
   "6692": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Eclipse",
    "recipe": [
@@ -3894,6 +4526,7 @@
    ]
   },
   "6693": {
+   "gold": 2850,
    "kind": "completed",
    "name": "Prowler's Claw",
    "recipe": [
@@ -3902,6 +4535,7 @@
    ]
   },
   "6694": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Serylda's Grudge",
    "recipe": [
@@ -3910,6 +4544,7 @@
    ]
   },
   "6695": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Serpent's Fang",
    "recipe": [
@@ -3918,6 +4553,7 @@
    ]
   },
   "6696": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Axiom Arc",
    "recipe": [
@@ -3926,6 +4562,7 @@
    ]
   },
   "6697": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Hubris",
    "recipe": [
@@ -3934,6 +4571,7 @@
    ]
   },
   "6698": {
+   "gold": 2850,
    "kind": "completed",
    "name": "Profane Hydra",
    "recipe": [
@@ -3942,6 +4580,7 @@
    ]
   },
   "6699": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Voltaic Cyclosword",
    "recipe": [
@@ -3951,6 +4590,7 @@
    ]
   },
   "6700": {
+   "gold": 2675,
    "kind": "completed",
    "name": "Shield of the Rakkor",
    "recipe": [
@@ -3959,6 +4599,7 @@
    ]
   },
   "6701": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Opportunity",
    "recipe": [
@@ -3968,111 +4609,133 @@
    ]
   },
   "6702": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Scouting Ahead",
    "recipe": []
   },
   "7050": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Gangplank Placeholder",
    "recipe": []
   },
   "771001": {
+   "gold": 325,
    "kind": "boots",
    "name": "Boots of Speed",
    "recipe": []
   },
   "771004": {
+   "gold": 180,
    "kind": "component",
    "name": "Faerie Charm",
    "recipe": []
   },
   "771006": {
+   "gold": 180,
    "kind": "component",
    "name": "Rejuvenation Bead",
    "recipe": []
   },
   "771011": {
+   "gold": 1000,
    "kind": "component",
    "name": "Giant's Belt",
    "recipe": []
   },
   "771018": {
+   "gold": 730,
    "kind": "component",
    "name": "Cloak of Agility",
    "recipe": []
   },
   "771026": {
+   "gold": 860,
    "kind": "component",
    "name": "Blasting Wand",
    "recipe": []
   },
   "771027": {
+   "gold": 400,
    "kind": "component",
    "name": "Sapphire Crystal",
    "recipe": []
   },
   "771028": {
+   "gold": 475,
    "kind": "component",
    "name": "Ruby Crystal",
    "recipe": []
   },
   "771029": {
+   "gold": 300,
    "kind": "component",
    "name": "Cloth Armor",
    "recipe": []
   },
   "771031": {
+   "gold": 720,
    "kind": "component",
    "name": "Chain Vest",
    "recipe": []
   },
   "771033": {
+   "gold": 400,
    "kind": "component",
    "name": "Null-Magic Mantle",
    "recipe": []
   },
   "771036": {
+   "gold": 400,
    "kind": "component",
    "name": "Long Sword",
    "recipe": []
   },
   "771037": {
+   "gold": 875,
    "kind": "component",
    "name": "Pickaxe",
    "recipe": []
   },
   "771038": {
+   "gold": 1550,
    "kind": "component",
    "name": "B. F. Sword",
    "recipe": []
   },
   "771039": {
+   "gold": 300,
    "kind": "component",
    "name": "Hunter's Machete",
    "recipe": []
   },
   "771042": {
+   "gold": 400,
    "kind": "component",
    "name": "Dagger",
    "recipe": []
   },
   "771043": {
+   "gold": 900,
    "kind": "component",
    "name": "Recurve Bow",
    "recipe": []
   },
   "771051": {
+   "gold": 400,
    "kind": "component",
    "name": "Brawler's Gloves",
    "recipe": []
   },
   "771052": {
+   "gold": 435,
    "kind": "component",
    "name": "Amplifying Tome",
    "recipe": []
   },
   "771053": {
+   "gold": 800,
    "kind": "component",
    "name": "Vampiric Scepter",
    "recipe": [
@@ -4080,31 +4743,37 @@
    ]
   },
   "771054": {
+   "gold": 440,
    "kind": "completed",
    "name": "Doran's Shield",
    "recipe": []
   },
   "771055": {
+   "gold": 475,
    "kind": "completed",
    "name": "Doran's Blade",
    "recipe": []
   },
   "771056": {
+   "gold": 400,
    "kind": "completed",
    "name": "Doran's Ring",
    "recipe": []
   },
   "771057": {
+   "gold": 720,
    "kind": "component",
    "name": "Negatron Cloak",
    "recipe": []
   },
   "771058": {
+   "gold": 1600,
    "kind": "component",
    "name": "Needlessly Large Rod",
    "recipe": []
   },
   "771080": {
+   "gold": 700,
    "kind": "component",
    "name": "Spirit Stone",
    "recipe": [
@@ -4114,66 +4783,79 @@
    ]
   },
   "771500": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Penetrating Bullets",
    "recipe": []
   },
   "772001": {
+   "gold": 60,
    "kind": "completed",
    "name": "Recall",
    "recipe": []
   },
   "772003": {
+   "gold": 35,
    "kind": "consumable",
    "name": "Health Potion",
    "recipe": []
   },
   "772004": {
+   "gold": 35,
    "kind": "consumable",
    "name": "Mana Potion",
    "recipe": []
   },
   "772009": {
+   "gold": 35,
    "kind": "consumable",
    "name": "Total Biscuit of Rejuvenation",
    "recipe": []
   },
   "772037": {
+   "gold": 350,
    "kind": "consumable",
    "name": "Elixir of Fortitude",
    "recipe": []
   },
   "772038": {
+   "gold": 250,
    "kind": "consumable",
    "name": "Elixir of Agility",
    "recipe": []
   },
   "772039": {
+   "gold": 250,
    "kind": "consumable",
    "name": "Elixir of Brilliance",
    "recipe": []
   },
   "772041": {
+   "gold": 345,
    "kind": "consumable",
    "name": "Crystalline Flask",
    "recipe": []
   },
   "772042": {
+   "gold": 400,
    "kind": "consumable",
    "name": "Oracle's Elixir",
    "recipe": []
   },
   "772043": {
+   "gold": 125,
    "kind": "consumable",
    "name": "Vision Ward",
    "recipe": []
   },
   "772044": {
+   "gold": 75,
    "kind": "consumable",
    "name": "Sight Ward",
    "recipe": []
   },
   "772045": {
+   "gold": 1700,
    "kind": "consumable",
    "name": "Ruby Sightstone",
    "recipe": [
@@ -4182,6 +4864,7 @@
    ]
   },
   "772049": {
+   "gold": 800,
    "kind": "consumable",
    "name": "Sightstone",
    "recipe": [
@@ -4189,21 +4872,25 @@
    ]
   },
   "772050": {
+   "gold": 75,
    "kind": "consumable",
    "name": "Explorer's Ward",
    "recipe": []
   },
   "772139": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Item 772139",
    "recipe": []
   },
   "772140": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Item 772140",
    "recipe": []
   },
   "773001": {
+   "gold": 2560,
    "kind": "completed",
    "name": "Abyssal Scepter",
    "recipe": [
@@ -4212,6 +4899,7 @@
    ]
   },
   "773003": {
+   "gold": 2700,
    "kind": "component",
    "name": "Archangel's Staff",
    "recipe": [
@@ -4220,6 +4908,7 @@
    ]
   },
   "773004": {
+   "gold": 2100,
    "kind": "completed",
    "name": "Manamune",
    "recipe": [
@@ -4228,6 +4917,7 @@
    ]
   },
   "773005": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Atma's Impaler",
    "recipe": [
@@ -4236,6 +4926,7 @@
    ]
   },
   "773006": {
+   "gold": 900,
    "kind": "boots",
    "name": "Berserker's Greaves",
    "recipe": [
@@ -4244,6 +4935,7 @@
    ]
   },
   "773009": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Boots of Swiftness",
    "recipe": [
@@ -4251,6 +4943,7 @@
    ]
   },
   "773010": {
+   "gold": 1200,
    "kind": "component",
    "name": "Catalyst the Protector",
    "recipe": [
@@ -4259,6 +4952,7 @@
    ]
   },
   "773020": {
+   "gold": 1100,
    "kind": "boots",
    "name": "Sorcerer's Shoes",
    "recipe": [
@@ -4266,6 +4960,7 @@
    ]
   },
   "773022": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Frozen Mallet",
    "recipe": [
@@ -4275,6 +4970,7 @@
    ]
   },
   "773023": {
+   "gold": 1900,
    "kind": "completed",
    "name": "Twin Shadows",
    "recipe": [
@@ -4283,6 +4979,7 @@
    ]
   },
   "773024": {
+   "gold": 1350,
    "kind": "component",
    "name": "Glacial Shroud",
    "recipe": [
@@ -4291,6 +4988,7 @@
    ]
   },
   "773025": {
+   "gold": 3250,
    "kind": "completed",
    "name": "Iceborn Gauntlet",
    "recipe": [
@@ -4299,6 +4997,7 @@
    ]
   },
   "773026": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Guardian Angel",
    "recipe": [
@@ -4307,6 +5006,7 @@
    ]
   },
   "773027": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Rod of Ages",
    "recipe": [
@@ -4315,6 +5015,7 @@
    ]
   },
   "773028": {
+   "gold": 880,
    "kind": "component",
    "name": "Chalice of Harmony",
    "recipe": [
@@ -4324,6 +5025,7 @@
    ]
   },
   "773031": {
+   "gold": 3800,
    "kind": "completed",
    "name": "Infinity Edge",
    "recipe": [
@@ -4333,6 +5035,7 @@
    ]
   },
   "773035": {
+   "gold": 2300,
    "kind": "completed",
    "name": "Last Whisper",
    "recipe": [
@@ -4341,6 +5044,7 @@
    ]
   },
   "773037": {
+   "gold": 300,
    "kind": "component",
    "name": "Mana Manipulator",
    "recipe": [
@@ -4348,11 +5052,13 @@
    ]
   },
   "773040": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Seraph's Embrace",
    "recipe": []
   },
   "773041": {
+   "gold": 1235,
    "kind": "completed",
    "name": "Mejai's Soulstealer",
    "recipe": [
@@ -4360,11 +5066,13 @@
    ]
   },
   "773042": {
+   "gold": 2100,
    "kind": "completed",
    "name": "Muramana",
    "recipe": []
   },
   "773044": {
+   "gold": 1250,
    "kind": "component",
    "name": "Phage",
    "recipe": [
@@ -4373,6 +5081,7 @@
    ]
   },
   "773046": {
+   "gold": 2800,
    "kind": "completed",
    "name": "Phantom Dancer",
    "recipe": [
@@ -4382,6 +5091,7 @@
    ]
   },
   "773047": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Ninja Tabi",
    "recipe": [
@@ -4390,6 +5100,7 @@
    ]
   },
   "773050": {
+   "gold": 2550,
    "kind": "completed",
    "name": "Stark's Fervor",
    "recipe": [
@@ -4398,6 +5109,7 @@
    ]
   },
   "773052": {
+   "gold": 650,
    "kind": "component",
    "name": "Emblem of Valor",
    "recipe": [
@@ -4406,6 +5118,7 @@
    ]
   },
   "773056": {
+   "gold": 2835,
    "kind": "completed",
    "name": "Ohmwrecker",
    "recipe": [
@@ -4415,6 +5128,7 @@
    ]
   },
   "773057": {
+   "gold": 1200,
    "kind": "component",
    "name": "Sheen",
    "recipe": [
@@ -4423,6 +5137,7 @@
    ]
   },
   "773060": {
+   "gold": 2360,
    "kind": "completed",
    "name": "Banner of Command",
    "recipe": [
@@ -4431,6 +5146,7 @@
    ]
   },
   "773063": {
+   "gold": 2285,
    "kind": "completed",
    "name": "Soul Shroud",
    "recipe": [
@@ -4440,6 +5156,7 @@
    ]
   },
   "773064": {
+   "gold": 2610,
    "kind": "completed",
    "name": "Force of Nature",
    "recipe": [
@@ -4450,6 +5167,7 @@
    ]
   },
   "773065": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Spirit Visage",
    "recipe": [
@@ -4458,6 +5176,7 @@
    ]
   },
   "773067": {
+   "gold": 850,
    "kind": "component",
    "name": "Kindlegem",
    "recipe": [
@@ -4465,6 +5184,7 @@
    ]
   },
   "773068": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Sunfire Cape",
    "recipe": [
@@ -4473,6 +5193,7 @@
    ]
   },
   "773069": {
+   "gold": 2100,
    "kind": "completed",
    "name": "Shurelya's Reverie",
    "recipe": [
@@ -4481,6 +5202,7 @@
    ]
   },
   "773070": {
+   "gold": 700,
    "kind": "component",
    "name": "Tear of the Goddess",
    "recipe": [
@@ -4489,6 +5211,7 @@
    ]
   },
   "773071": {
+   "gold": 3000,
    "kind": "completed",
    "name": "The Black Cleaver",
    "recipe": [
@@ -4497,6 +5220,7 @@
    ]
   },
   "773072": {
+   "gold": 3200,
    "kind": "completed",
    "name": "The Bloodthirster",
    "recipe": [
@@ -4505,6 +5229,7 @@
    ]
   },
   "773073": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Stack of Sunfire Capes",
    "recipe": [
@@ -4513,6 +5238,7 @@
    ]
   },
   "773074": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Ravenous Hydra",
    "recipe": [
@@ -4521,6 +5247,7 @@
    ]
   },
   "773075": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Thornmail",
    "recipe": [
@@ -4529,6 +5256,7 @@
    ]
   },
   "773077": {
+   "gold": 1900,
    "kind": "component",
    "name": "Tiamat",
    "recipe": [
@@ -4539,6 +5267,7 @@
    ]
   },
   "773078": {
+   "gold": 3628,
    "kind": "completed",
    "name": "Trinity Force",
    "recipe": [
@@ -4548,6 +5277,7 @@
    ]
   },
   "773082": {
+   "gold": 1000,
    "kind": "component",
    "name": "Warden's Mail",
    "recipe": [
@@ -4556,6 +5286,7 @@
    ]
   },
   "773083": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Warmog's Armor",
    "recipe": [
@@ -4565,6 +5296,7 @@
    ]
   },
   "773084": {
+   "gold": 2250,
    "kind": "completed",
    "name": "Innervating Locket",
    "recipe": [
@@ -4573,6 +5305,7 @@
    ]
   },
   "773085": {
+   "gold": 2400,
    "kind": "completed",
    "name": "Runaan's Hurricane",
    "recipe": [
@@ -4582,6 +5315,7 @@
    ]
   },
   "773086": {
+   "gold": 1175,
    "kind": "component",
    "name": "Zeal",
    "recipe": [
@@ -4590,6 +5324,7 @@
    ]
   },
   "773087": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Statikk Shiv",
    "recipe": [
@@ -4598,6 +5333,7 @@
    ]
   },
   "773089": {
+   "gold": 3300,
    "kind": "completed",
    "name": "Rabadon's Deathcap",
    "recipe": [
@@ -4606,6 +5342,7 @@
    ]
   },
   "773091": {
+   "gold": 2150,
    "kind": "completed",
    "name": "Wit's End",
    "recipe": [
@@ -4614,6 +5351,7 @@
    ]
   },
   "773092": {
+   "gold": 1600,
    "kind": "completed",
    "name": "Shard of True Ice",
    "recipe": [
@@ -4622,6 +5360,7 @@
    ]
   },
   "773093": {
+   "gold": 800,
    "kind": "component",
    "name": "Avarice Blade",
    "recipe": [
@@ -4629,6 +5368,7 @@
    ]
   },
   "773096": {
+   "gold": 700,
    "kind": "component",
    "name": "Philosopher's Stone",
    "recipe": [
@@ -4637,6 +5377,7 @@
    ]
   },
   "773098": {
+   "gold": 765,
    "kind": "component",
    "name": "Lucky Pick",
    "recipe": [
@@ -4644,6 +5385,7 @@
    ]
   },
   "773100": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Lich Bane",
    "recipe": [
@@ -4652,6 +5394,7 @@
    ]
   },
   "773101": {
+   "gold": 1250,
    "kind": "component",
    "name": "Stinger",
    "recipe": [
@@ -4660,6 +5403,7 @@
    ]
   },
   "773102": {
+   "gold": 2750,
    "kind": "completed",
    "name": "Banshee's Veil",
    "recipe": [
@@ -4668,6 +5412,7 @@
    ]
   },
   "773105": {
+   "gold": 2150,
    "kind": "component",
    "name": "Aegis of the Legion",
    "recipe": [
@@ -4677,6 +5422,7 @@
    ]
   },
   "773106": {
+   "gold": 700,
    "kind": "component",
    "name": "Madred's Razors",
    "recipe": [
@@ -4685,6 +5431,7 @@
    ]
   },
   "773107": {
+   "gold": 2950,
    "kind": "completed",
    "name": "Runic Bulwark",
    "recipe": [
@@ -4693,6 +5440,7 @@
    ]
   },
   "773108": {
+   "gold": 820,
    "kind": "component",
    "name": "Fiendish Codex",
    "recipe": [
@@ -4700,6 +5448,7 @@
    ]
   },
   "773109": {
+   "gold": 3800,
    "kind": "completed",
    "name": "Madred's Bloodrazor",
    "recipe": [
@@ -4709,6 +5458,7 @@
    ]
   },
   "773110": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Frozen Heart",
    "recipe": [
@@ -4717,6 +5467,7 @@
    ]
   },
   "773111": {
+   "gold": 1200,
    "kind": "boots",
    "name": "Mercury's Treads",
    "recipe": [
@@ -4725,6 +5476,7 @@
    ]
   },
   "773114": {
+   "gold": 2035,
    "kind": "completed",
    "name": "Malady",
    "recipe": [
@@ -4734,6 +5486,7 @@
    ]
   },
   "773115": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Nashor's Tooth",
    "recipe": [
@@ -4742,6 +5495,7 @@
    ]
   },
   "773116": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Rylai's Crystal Scepter",
    "recipe": [
@@ -4751,6 +5505,7 @@
    ]
   },
   "773117": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Boots of Mobility",
    "recipe": [
@@ -4758,6 +5513,7 @@
    ]
   },
   "773123": {
+   "gold": 1900,
    "kind": "completed",
    "name": "Executioner's Calling",
    "recipe": [
@@ -4766,6 +5522,7 @@
    ]
   },
   "773124": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Guinsoo's Rageblade",
    "recipe": [
@@ -4774,6 +5531,7 @@
    ]
   },
   "773128": {
+   "gold": 3100,
    "kind": "completed",
    "name": "Deathfire Grasp",
    "recipe": [
@@ -4782,6 +5540,7 @@
    ]
   },
   "773131": {
+   "gold": 2150,
    "kind": "completed",
    "name": "Sword of the Divine",
    "recipe": [
@@ -4790,6 +5549,7 @@
    ]
   },
   "773132": {
+   "gold": 825,
    "kind": "component",
    "name": "Heart of Gold",
    "recipe": [
@@ -4797,6 +5557,7 @@
    ]
   },
   "773134": {
+   "gold": 1337,
    "kind": "component",
    "name": "The Brutalizer",
    "recipe": [
@@ -4805,6 +5566,7 @@
    ]
   },
   "773135": {
+   "gold": 2295,
    "kind": "completed",
    "name": "Void Staff",
    "recipe": [
@@ -4813,6 +5575,7 @@
    ]
   },
   "773136": {
+   "gold": 1485,
    "kind": "component",
    "name": "Haunting Guise",
    "recipe": [
@@ -4821,6 +5584,7 @@
    ]
   },
   "773138": {
+   "gold": 1275,
    "kind": "completed",
    "name": "Leviathan",
    "recipe": [
@@ -4828,6 +5592,7 @@
    ]
   },
   "773139": {
+   "gold": 3700,
    "kind": "completed",
    "name": "Mercurial Scimitar",
    "recipe": [
@@ -4836,6 +5601,7 @@
    ]
   },
   "773140": {
+   "gold": 1550,
    "kind": "component",
    "name": "Quicksilver Sash",
    "recipe": [
@@ -4843,6 +5609,7 @@
    ]
   },
   "773141": {
+   "gold": 1200,
    "kind": "completed",
    "name": "Sword of the Occult",
    "recipe": [
@@ -4850,6 +5617,7 @@
    ]
   },
   "773142": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Youmuu's Ghostblade",
    "recipe": [
@@ -4858,6 +5626,7 @@
    ]
   },
   "773143": {
+   "gold": 3125,
    "kind": "completed",
    "name": "Randuin's Omen",
    "recipe": [
@@ -4867,6 +5636,7 @@
    ]
   },
   "773144": {
+   "gold": 1400,
    "kind": "component",
    "name": "Bilgewater Cutlass",
    "recipe": [
@@ -4875,6 +5645,7 @@
    ]
   },
   "773145": {
+   "gold": 1200,
    "kind": "component",
    "name": "Hextech Revolver",
    "recipe": [
@@ -4883,6 +5654,7 @@
    ]
   },
   "773146": {
+   "gold": 3400,
    "kind": "completed",
    "name": "Hextech Gunblade",
    "recipe": [
@@ -4891,6 +5663,7 @@
    ]
   },
   "773151": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Liandry's Torment",
    "recipe": [
@@ -4899,6 +5672,7 @@
    ]
   },
   "773152": {
+   "gold": 2550,
    "kind": "completed",
    "name": "Will of the Ancients",
    "recipe": [
@@ -4907,6 +5681,7 @@
    ]
   },
   "773153": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Blade of The Ruined King",
    "recipe": [
@@ -4916,6 +5691,7 @@
    ]
   },
   "773154": {
+   "gold": 2000,
    "kind": "completed",
    "name": "Wriggle's Lantern",
    "recipe": [
@@ -4924,6 +5700,7 @@
    ]
   },
   "773155": {
+   "gold": 1350,
    "kind": "component",
    "name": "Hexdrinker",
    "recipe": [
@@ -4932,6 +5709,7 @@
    ]
   },
   "773156": {
+   "gold": 3200,
    "kind": "completed",
    "name": "Maw of Malmortius",
    "recipe": [
@@ -4940,6 +5718,7 @@
    ]
   },
   "773157": {
+   "gold": 3260,
    "kind": "completed",
    "name": "Zhonya's Hourglass",
    "recipe": [
@@ -4948,6 +5727,7 @@
    ]
   },
   "773158": {
+   "gold": 1000,
    "kind": "boots",
    "name": "Ionian Boots of Lucidity",
    "recipe": [
@@ -4955,11 +5735,13 @@
    ]
   },
   "773160": {
+   "gold": 2000,
    "kind": "completed",
    "name": "Feral Flare",
    "recipe": []
   },
   "773165": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Morellonomicon",
    "recipe": [
@@ -4969,6 +5751,7 @@
    ]
   },
   "773172": {
+   "gold": 2850,
    "kind": "completed",
    "name": "Zephyr",
    "recipe": [
@@ -4977,6 +5760,7 @@
    ]
   },
   "773173": {
+   "gold": 1100,
    "kind": "completed",
    "name": "Eleisa's Miracle",
    "recipe": [
@@ -4984,6 +5768,7 @@
    ]
   },
   "773174": {
+   "gold": 2600,
    "kind": "completed",
    "name": "Shushei's Mana Jug",
    "recipe": [
@@ -4992,6 +5777,7 @@
    ]
   },
   "773178": {
+   "gold": 1950,
    "kind": "completed",
    "name": "Ionic Spark",
    "recipe": [
@@ -5000,6 +5786,7 @@
    ]
   },
   "773190": {
+   "gold": 2225,
    "kind": "completed",
    "name": "Locket of the Iron Solari",
    "recipe": [
@@ -5008,6 +5795,7 @@
    ]
   },
   "773191": {
+   "gold": 1160,
    "kind": "component",
    "name": "Seeker's Armguard",
    "recipe": [
@@ -5017,6 +5805,7 @@
    ]
   },
   "773206": {
+   "gold": 2000,
    "kind": "completed",
    "name": "Spirit of the Spectral Wraith",
    "recipe": [
@@ -5025,6 +5814,7 @@
    ]
   },
   "773207": {
+   "gold": 2000,
    "kind": "completed",
    "name": "Spirit of the Ancient Golem",
    "recipe": [
@@ -5033,6 +5823,7 @@
    ]
   },
   "773209": {
+   "gold": 2000,
    "kind": "completed",
    "name": "Spirit of the Elder Lizard",
    "recipe": [
@@ -5042,6 +5833,7 @@
    ]
   },
   "773211": {
+   "gold": 1400,
    "kind": "component",
    "name": "Spectre's Cowl",
    "recipe": [
@@ -5050,6 +5842,7 @@
    ]
   },
   "773222": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Mikael's Crucible",
    "recipe": [
@@ -5058,16 +5851,19 @@
    ]
   },
   "773340": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Yellow Trinket",
    "recipe": []
   },
   "773348": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Red Trinket",
    "recipe": []
   },
   "773504": {
+   "gold": 2200,
    "kind": "completed",
    "name": "Ardent Censer",
    "recipe": [
@@ -5078,6 +5874,7 @@
    ]
   },
   "773512": {
+   "gold": 2700,
    "kind": "completed",
    "name": "Zz'Rot Portal",
    "recipe": [
@@ -5087,11 +5884,13 @@
    ]
   },
   "773513": {
+   "gold": 750,
    "kind": "component",
    "name": "Prototype Hex Core",
    "recipe": []
   },
   "773514": {
+   "gold": 1500,
    "kind": "component",
    "name": "Hex Core mk-1",
    "recipe": [
@@ -5099,6 +5898,7 @@
    ]
   },
   "773515": {
+   "gold": 2250,
    "kind": "component",
    "name": "Hex Core mk-2",
    "recipe": [
@@ -5106,6 +5906,7 @@
    ]
   },
   "773516": {
+   "gold": 3000,
    "kind": "completed",
    "name": "Perfect Hex Core",
    "recipe": [
@@ -5113,26 +5914,31 @@
    ]
   },
   "773517": {
+   "gold": 35,
    "kind": "consumable",
    "name": "Eggnog",
    "recipe": []
   },
   "773518": {
+   "gold": 35,
    "kind": "consumable",
    "name": "Bag of Tea",
    "recipe": []
   },
   "773519": {
+   "gold": 35,
    "kind": "consumable",
    "name": "Candy Corn",
    "recipe": []
   },
   "773521": {
+   "gold": 35,
    "kind": "consumable",
    "name": "Health Potion",
    "recipe": []
   },
   "8001": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Anathema's Chains",
    "recipe": [
@@ -5141,6 +5947,7 @@
    ]
   },
   "8010": {
+   "gold": 2900,
    "kind": "completed",
    "name": "Bloodletter's Curse",
    "recipe": [
@@ -5149,6 +5956,7 @@
    ]
   },
   "8020": {
+   "gold": 2650,
    "kind": "completed",
    "name": "Abyssal Mask",
    "recipe": [
@@ -5157,301 +5965,361 @@
    ]
   },
   "9168": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Locked Weapon Slot",
    "recipe": []
   },
   "9171": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Cyclonic Slicers",
    "recipe": []
   },
   "9172": {
+   "gold": 0,
    "kind": "trinket",
    "name": "YuumiBot",
    "recipe": []
   },
   "9173": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Radiant Field",
    "recipe": []
   },
   "9174": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Statikk Sword",
    "recipe": []
   },
   "9175": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Lioness's Lament",
    "recipe": []
   },
   "9176": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Gatling Bunny-Guns",
    "recipe": []
   },
   "9177": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Searing Shortbow",
    "recipe": []
   },
   "9178": {
+   "gold": 0,
    "kind": "trinket",
    "name": "The Annihilator",
    "recipe": []
   },
   "9179": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Battle Bunny Crossbow",
    "recipe": []
   },
   "9180": {
+   "gold": 0,
    "kind": "trinket",
    "name": "UwU Blaster",
    "recipe": []
   },
   "9181": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Vortex Glove",
    "recipe": []
   },
   "9183": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Blade-o-rang",
    "recipe": []
   },
   "9184": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Bunny Mega-Blast",
    "recipe": []
   },
   "9185": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Anti-Shark Sea Mine",
    "recipe": []
   },
   "9187": {
+   "gold": 0,
    "kind": "trinket",
    "name": "T.I.B.B.E.R.S",
    "recipe": []
   },
   "9188": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Ani-Mines",
    "recipe": []
   },
   "9189": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Final City Transit",
    "recipe": []
   },
   "9190": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Echoing Batblades",
    "recipe": []
   },
   "9192": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Paw Print Poisoner",
    "recipe": []
   },
   "9193": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Iceblast Armor",
    "recipe": []
   },
   "9271": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Unceasing Cyclone",
    "recipe": []
   },
   "9272": {
+   "gold": 0,
    "kind": "consumable",
    "name": "YuumiBot_Final_FINAL",
    "recipe": []
   },
   "9273": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Explosive Embrace",
    "recipe": []
   },
   "9274": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Prumbis's Electrocarver",
    "recipe": []
   },
   "9275": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Enveloping Light",
    "recipe": []
   },
   "9276": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Double Bun-Bun Barrage",
    "recipe": []
   },
   "9277": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Evolved Embershot",
    "recipe": []
   },
   "9278": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Animapocalypse",
    "recipe": []
   },
   "9279": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Bunny Prime Ballista",
    "recipe": []
   },
   "9280": {
+   "gold": 0,
    "kind": "consumable",
    "name": "OwO Blaster",
    "recipe": []
   },
   "9281": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Tempest's Gauntlet",
    "recipe": []
   },
   "9283": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Quad-o-rang",
    "recipe": []
   },
   "9284": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Rapid Rabbit Raindown",
    "recipe": []
   },
   "9285": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Neverending Mobstomper",
    "recipe": []
   },
   "9287": {
+   "gold": 0,
    "kind": "consumable",
    "name": "T.I.B.B.E.R.S (B.E.E.G Edition)",
    "recipe": []
   },
   "9288": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Jinx's Tri-Namite",
    "recipe": []
   },
   "9289": {
+   "gold": 0,
    "kind": "consumable",
    "name": "FC Limited Express",
    "recipe": []
   },
   "9290": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Vayne's Chromablades",
    "recipe": []
   },
   "9292": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Bearfoot Chem-Dispenser",
    "recipe": []
   },
   "9293": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Deep Freeze",
    "recipe": []
   },
   "9300": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Meow Meow",
    "recipe": []
   },
   "9301": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Shield Slam",
    "recipe": []
   },
   "9302": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Sound Wave",
    "recipe": []
   },
   "9303": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Pillory Swipe",
    "recipe": []
   },
   "9304": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Steel Tempest",
    "recipe": []
   },
   "9305": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Tentacle Slam",
    "recipe": []
   },
   "9306": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Winged Dagger",
    "recipe": []
   },
   "9307": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Guiding Hex",
    "recipe": []
   },
   "9308": {
+   "gold": 0,
    "kind": "trinket",
    "name": "Bunny Hop",
    "recipe": []
   },
   "9400": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Battle Cat Barrage",
    "recipe": []
   },
   "9401": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Light of the Lion",
    "recipe": []
   },
   "9402": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Anima Echo",
    "recipe": []
   },
   "9403": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Savage Slice",
    "recipe": []
   },
   "9404": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Wandering Storms",
    "recipe": []
   },
   "9405": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Grizzly Smash",
    "recipe": []
   },
   "9406": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Lover's Ricochet",
    "recipe": []
   },
   "9407": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Hopped-Up Hex",
    "recipe": []
   },
   "9408": {
+   "gold": 0,
    "kind": "consumable",
    "name": "Carrot Crash",
    "recipe": []
   },
   "994403": {
+   "gold": 2500,
    "kind": "completed",
    "name": "Golden Spatula",
    "recipe": []

@@ -28,10 +28,8 @@ class FakeStore:
         matchups=(),
         samples=(),
         pair_ready=(),
-        timeline=(),
-        pair_games=0,
-        build=None,
         purchases=(),
+        pair_games=0,
         agreement=AgreementCounts(16, 15),
     ):
         self.patch = patch
@@ -39,10 +37,8 @@ class FakeStore:
         self.matchups = list(matchups)
         self.samples = list(samples)
         self.pair_ready = list(pair_ready)
-        self.timeline = list(timeline)
-        self.pair_games = pair_games
-        self.build = build
         self.purchases = list(purchases)
+        self.pair_games = pair_games
         self.agreement = agreement
 
     def serving_patch(self):
@@ -63,16 +59,10 @@ class FakeStore:
     def pair_ready_opponent_ids(self, patch, role):
         return self.pair_ready
 
-    def item_timeline_rows(self, patch, role, champion_id, opponent_id):
-        return self.timeline
-
     def pair_band_games(self, patch, role, champion_id, opponent_id, band):
         return self.pair_games
 
-    def best_high_build(self, patch, role, champion_id, opponent_id):
-        return self.build
-
-    def build_purchases(self, match_id, participant_id):
+    def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
 
 
@@ -477,201 +467,66 @@ def test_a_missing_band_counts_as_zero_rather_than_dropping_the_object():
     }
 
 
-# ------------------------------------------ item purchase timeline (4.1) --
-def timeline_row(item_id, games, median_minute, *, p25=None, p75=None):
-    """An ItemTimelineRow in minutes, because that is how the test reads."""
-    from lol_intel.counters.models import ItemTimelineRow
+# ------------------------------------------- clustered builds (4.1) --
+def purchases_for(prefix, count, win_count, items):
+    from lol_intel.counters.builds import PurchaseRow
 
-    return ItemTimelineRow(
-        item_id=item_id,
-        games=games,
-        median_ms=int(median_minute * 60_000),
-        p25_ms=int((p25 if p25 is not None else median_minute) * 60_000),
-        p75_ms=int((p75 if p75 is not None else median_minute) * 60_000),
-    )
+    rows = []
+    for index in range(count):
+        for item_id, minute in items:
+            rows.append(
+                PurchaseRow(
+                    match_id=f"{prefix}{index}",
+                    win=index < win_count,
+                    item_id=item_id,
+                    ts_ms=int(minute * 60_000),
+                )
+            )
+    return rows
 
 
-def request_timeline(store, **kwargs):
+def request_builds(store, **kwargs):
     return build_item_timeline_response(
-        store, role="TOP", champion_id=54, enemy_champion_id=126, **kwargs
+        store, role="TOP", champion_id=122, enemy_champion_id=14, **kwargs
     )
 
 
-def test_the_timeline_is_ordered_by_timing_and_carries_its_samples():
+def test_the_response_groups_the_matchup_into_builds():
     store = FakeStore(
-        pair_games=48,
-        timeline=[
-            timeline_row(3078, 24, 19.4, p25=16.8, p75=22.1),
-            timeline_row(1055, 44, 1.4, p25=1.2, p75=2.0),
-        ],
+        pair_games=35,
+        purchases=(
+            purchases_for("t", 13, 7, [(1055, 0.2), (3078, 11.0)])
+            + purchases_for("s", 14, 7, [(1055, 0.2), (6631, 10.8)])
+        ),
     )
-    body = request_timeline(store)
-    assert [step["item_id"] for step in body["steps"]] == [1055, 3078]
-    first = body["steps"][0]
-    assert first["median_minute"] == 1.4
-    assert (first["p25_minute"], first["p75_minute"]) == (1.2, 2.0)
-    # Sample size travels with every statistic (master plan section 7).
-    assert first["games"] == 44
-    assert first["pick_rate"] == 0.917
+    body = request_builds(store)
     assert body["band"] == "HIGH"
-    assert body["pair_games"] == 48
+    assert body["games_with_items"] == 27
+    assert [build["core"][0] for build in body["builds"]] == [6631, 3078]
+    assert body["builds_differ_significantly"] is False
 
 
-def test_a_pair_under_highs_floor_gets_no_build_path():
-    # 24 games is under High's floor of 25. The floor that governs the win rates
-    # governs this too; the body still reports how short it is.
-    store = FakeStore(pair_games=24, timeline=[timeline_row(1055, 20, 1.4)])
-    body = request_timeline(store)
-    assert body["steps"] == []
-    assert body["pair_games"] == 24
+def test_both_game_counts_are_reported_because_rates_rest_on_one_of_them():
+    # pair_games counts the matchup; games_with_items counts the games whose
+    # timeline has actually been fetched, and every rate here divides by that.
+    store = FakeStore(
+        pair_games=35, purchases=purchases_for("g", 30, 15, [(3078, 11.0)])
+    )
+    body = request_builds(store)
+    assert (body["pair_games"], body["games_with_items"]) == (35, 30)
+
+
+def test_a_matchup_under_the_floor_reports_its_counts_and_withholds_the_builds():
+    store = FakeStore(
+        pair_games=20, purchases=purchases_for("g", 20, 10, [(3078, 11.0)])
+    )
+    body = request_builds(store)
+    assert body["games_with_items"] == 20
+    assert body["builds"] == [] and body["boots"] == []
     assert body["minimum_sample"] == 25
 
 
-def test_an_unplayed_pair_is_an_empty_answer_not_an_error():
-    body = request_timeline(FakeStore(pair_games=0, timeline=[]))
-    assert body["pair_games"] == 0
-    assert body["steps"] == []
-
-
-def test_rare_purchases_are_not_a_build_path():
-    store = FakeStore(
-        pair_games=100,
-        timeline=[
-            timeline_row(1055, 90, 1.4),   # 90% -> kept
-            timeline_row(2055, 14, 5.0),   # 14% -> under the share threshold
-            timeline_row(3006, 4, 8.0),    # 4 games -> under the games floor
-        ],
-    )
-    assert [step["item_id"] for step in request_timeline(store)["steps"]] == [1055]
-
-
-def test_no_served_patch_is_an_empty_body_rather_than_a_guess():
-    body = request_timeline(FakeStore(patch=None, pair_games=48))
+def test_no_served_patch_asks_the_store_for_nothing():
+    body = request_builds(FakeStore(patch=None))
     assert body["patch"] is None
-    assert body["steps"] == []
-
-
-def test_every_step_carries_its_item_classification():
-    # 1055 Doran's Blade is a finished item a lane opens with; 1036 Long Sword is
-    # a component; 2003 is a potion. The page groups on exactly this.
-    store = FakeStore(
-        pair_games=100,
-        timeline=[
-            timeline_row(1055, 80, 0.2),
-            timeline_row(1036, 83, 5.4),
-            timeline_row(2003, 88, 0.2),
-            timeline_row(3047, 31, 10.8),
-        ],
-    )
-    kinds = {
-        step["item_id"]: step["kind"] for step in request_timeline(store)["steps"]
-    }
-    assert kinds[1055] == "completed"
-    assert kinds[1036] == "component"
-    assert kinds[2003] == "consumable"
-    # Tier-2 boots upgrade further in this patch, so they carry an `into` and
-    # would be filed as components by a naive rule -- which would drop the boots
-    # step out of every build path.
-    assert kinds[3047] == "boots"
-
-
-def test_a_completed_item_carries_the_components_it_was_built_from():
-    store = FakeStore(pair_games=100, timeline=[timeline_row(3142, 31, 11.1)])
-    step = request_timeline(store)["steps"][0]
-    # Youmuu's Ghostblade: Serrated Dirk + Rectrix + Long Sword.
-    assert step["recipe"] == [3134, 6690, 1036]
-
-
-def test_an_item_the_classification_has_never_seen_is_not_an_error():
-    # A new patch can add an item before anyone regenerates item_meta.json. One
-    # unlabelled step beats a 500.
-    store = FakeStore(pair_games=100, timeline=[timeline_row(999999, 50, 7.0)])
-    step = request_timeline(store)["steps"][0]
-    assert step["kind"] == "other"
-    assert step["recipe"] == []
-
-
-# ---------------------------------- one real build, not a blended average --
-def exemplar(tier="GRANDMASTER", *, win=True):
-    from datetime import datetime, timezone
-
-    from lol_intel.counters.models import BuildExemplar
-
-    return BuildExemplar(
-        match_id="EUW1_1",
-        participant_id=1,
-        tier=tier,
-        platform="euw1",
-        win=win,
-        game_duration_s=1834,
-        game_start=datetime(2026, 9, 17, 12, 0, tzinfo=timezone.utc),
-    )
-
-
-def purchase(item_id, minute):
-    from lol_intel.counters.models import BuildPurchase
-
-    return BuildPurchase(item_id=item_id, ts_ms=int(minute * 60_000))
-
-
-def test_the_response_carries_one_real_build_in_purchase_order():
-    # The point of the exemplar: an average interleaved Youmuu's and
-    # Stridebreaker components, two builds that never occurred in one game.
-    store = FakeStore(
-        pair_games=35,
-        build=exemplar("GRANDMASTER"),
-        purchases=[
-            purchase(1055, 0.2),
-            purchase(1036, 5.4),
-            purchase(3134, 9.1),
-            purchase(3142, 11.1),
-        ],
-    )
-    build = request_timeline(store)["build"]
-    assert build["tier"] == "GRANDMASTER"
-    assert build["win"] is True
-    assert [p["item_id"] for p in build["purchases"]] == [1055, 1036, 3134, 3142]
-    assert [p["minute"] for p in build["purchases"]] == [0.2, 5.4, 9.1, 11.1]
-    # Each purchase is labelled, so the page can group parts under their item.
-    kinds = {p["item_id"]: p["kind"] for p in build["purchases"]}
-    assert kinds[3142] == "completed" and kinds[3134] == "component"
-
-
-def test_the_build_never_carries_the_player_behind_it():
-    # The page shows a build, not a person.
-    store = FakeStore(
-        pair_games=35, build=exemplar(), purchases=[purchase(1055, 0.2)]
-    )
-    build = request_timeline(store)["build"]
-    assert set(build) == {
-        "tier",
-        "platform",
-        "win",
-        "game_duration_s",
-        "purchases",
-    }
-
-
-def test_an_unknown_tier_is_reported_rather_than_hiding_the_build():
-    # About half of High rows belong to players we never seeded. "Master+ and no
-    # finer" is an honest answer; dropping the game is not.
-    store = FakeStore(
-        pair_games=35, build=exemplar(None), purchases=[purchase(1055, 0.2)]
-    )
-    assert request_timeline(store)["build"]["tier"] is None
-
-
-def test_a_pair_with_no_games_has_no_build():
-    assert request_timeline(FakeStore(pair_games=0))["build"] is None
-
-
-def test_a_pair_below_the_floor_still_shows_one_real_build():
-    # The floor keeps a RATE off a thin sample. One game is an instance, not a
-    # rate, and for a rare matchup it is the most useful thing available -- so
-    # `steps` stays withheld while `build` is served.
-    store = FakeStore(
-        pair_games=7, build=exemplar("CHALLENGER"), purchases=[purchase(1055, 0.2)]
-    )
-    body = request_timeline(store)
-    assert body["steps"] == []
-    assert body["build"]["tier"] == "CHALLENGER"
+    assert body["builds"] == []

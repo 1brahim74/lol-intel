@@ -3,60 +3,53 @@
 import { useEffect, useState } from "react";
 
 import { InfoTooltip } from "@/components/InfoTooltip";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   getMatchupItems,
   type CounterRole,
+  type MatchupBootOption,
   type MatchupBuild,
-  type MatchupBuildPurchase,
-  type MatchupBuildTier,
-  type MatchupItemStep,
+  type MatchupBuildStep,
   type MatchupItemsResponse,
 } from "@/lib/api";
-import { EUW_KR_NOTE, formatSample } from "@/lib/counters";
-import { formatPercent } from "@/lib/format";
+import { EUW_KR_NOTE, formatCi95, formatSample } from "@/lib/counters";
+import { formatGames, formatPercent } from "@/lib/format";
 
 /**
- * The measured high-elo purchase timeline for one pair (contract §4.1).
+ * The measured high-elo builds for one pair (contract §4.1).
  *
- * The primary answer is `build`: ONE real game's purchase order, picked by rank
- * (Challenger, then Grandmaster, then Master, then unknown). It is an instance,
- * not an average — an average across games blends builds that never coexisted,
- * which is what made the aggregate read as a path nobody played. The header line
- * names whose game it is, and every purchase keeps its place in the sequence,
- * including the potions and wards.
- *
- * `steps` is the aggregate answer to "how often is each item bought, and when".
- * It stays in the response but is demoted into a collapsed disclosure beside the
- * one concrete build: useful context, misleading as a build path on its own.
+ * The backend groups games by their first legendary item BEFORE averaging, so
+ * every block is internally coherent: it is the games that actually opened the
+ * same way, measured only against each other. Up to three builds are shown,
+ * most played first; `builds_differ_significantly` decides whether one may be
+ * led with, and no build is called the best just because it is the most played.
  *
  * Fetching is lazy — the parent only mounts this when the guide is opened — and
  * session-cached by (role, champion, opponent) so collapsing and reopening, or
  * returning to the same pair, never asks the API twice.
  */
 
-/** One or more purchases whose decimal minutes floor to the same game minute. */
+/** One or more steps whose median minute floors to the same game minute. */
 interface BuildCell {
   minute: number;
-  purchases: MatchupBuildPurchase[];
+  steps: MatchupBuildStep[];
 }
 
 /**
- * Group adjacent purchases into whole minutes. The game sends them in the order
- * they happened, so a recall that bought several things shares a cell and the
- * strip reads the way the reference build does.
+ * Group adjacent steps into whole minutes. The API sends them ordered by
+ * `median_minute`, so a recall that bought several things shares a cell and the
+ * strip reads the way the build does.
  */
-function groupPurchasesByMinute(
-  purchases: readonly MatchupBuildPurchase[]
-): BuildCell[] {
+function groupStepsByMinute(steps: readonly MatchupBuildStep[]): BuildCell[] {
   const cells: BuildCell[] = [];
-  for (const purchase of purchases) {
-    const minute = Math.floor(purchase.minute);
+  for (const step of steps) {
+    const minute = Math.floor(step.median_minute);
     const current = cells[cells.length - 1];
     if (current && current.minute === minute) {
-      current.purchases.push(purchase);
+      current.steps.push(step);
     } else {
-      cells.push({ minute, purchases: [purchase] });
+      cells.push({ minute, steps: [step] });
     }
   }
   return cells;
@@ -107,93 +100,30 @@ function formatMinute(minute: number): string {
   return `${minute.toFixed(1)}m`;
 }
 
-/** A step's 25–75% timing span, e.g. `12.0–15.9m`. */
-function formatMinuteRange(step: MatchupItemStep): string {
-  return `${step.p25_minute.toFixed(1)}–${step.p75_minute.toFixed(1)}m`;
-}
-
-/** The full measured sentence behind one aggregate step, used by its tooltip. */
-function describeStep(step: MatchupItemStep, pairGames: number): string {
-  const recipe =
-    step.recipe.length > 0
-      ? ` Built from ${step.recipe.length} component${
-          step.recipe.length === 1 ? "" : "s"
-        }.`
-      : "";
-  return `Item ${step.item_id}: first bought in ${formatSample(
+/**
+ * The full measured sentence behind one timeline step, used by its tooltip. The
+ * share and the games are shown as text too; this repeats them with the timing
+ * for anyone who hovers.
+ */
+function describeStep(
+  step: MatchupBuildStep,
+  buildGames: number,
+  names: Record<string, string>
+): string {
+  return `${itemName(names, step.item_id)}: bought in ${formatSample(
     step.games
-  )} of ${formatSample(pairGames)} pair games (${formatPercent(
-    step.pick_rate
-  )}); median ${formatMinute(step.median_minute)}, 25–75% ${formatMinuteRange(
-    step
-  )}.${recipe}`;
-}
-
-/** A `mm:ss` game length, e.g. `30:34`. */
-function formatDuration(seconds: number): string {
-  const total = Math.max(0, Math.round(seconds));
-  const minutes = Math.floor(total / 60);
-  const remainder = total % 60;
-  return `${minutes}:${String(remainder).padStart(2, "0")}`;
-}
-
-const BUILD_TIER_LABELS: Record<Exclude<MatchupBuildTier, null>, string> = {
-  CHALLENGER: "Challenger",
-  GRANDMASTER: "Grandmaster",
-  MASTER: "Master",
-};
-
-/**
- * The rank behind the build. `null` is not a missing value to hide: it means
- * Master+ with no finer rank recorded, which the contract treats as an honest
- * label.
- */
-function buildTierLabel(tier: MatchupBuildTier): string {
-  return tier === null ? "Master+ (rank not recorded)" : BUILD_TIER_LABELS[tier];
+  )} of this build's ${formatGames(buildGames)} (${formatPercent(
+    step.share
+  )}); median ${formatMinute(step.median_minute)}.`;
 }
 
 /**
- * Riot platform codes (e.g. `euw1`) to the region a reader knows. Unknown codes
- * fall back to the upper-cased code rather than being dropped.
+ * Names arrive with the response (contract 4.1), keyed by id as a string. A
+ * missing id falls back to its number rather than to an empty label: "Item
+ * 3078" is poor, but an unlabelled image is worse.
  */
-const PLATFORM_LABELS: Record<string, string> = {
-  euw1: "EUW",
-  eun1: "EUNE",
-  na1: "NA",
-  kr: "KR",
-  jp1: "JP",
-  br1: "BR",
-  la1: "LAN",
-  la2: "LAS",
-  oc1: "OCE",
-  tr1: "TR",
-  ru: "RU",
-};
-
-function platformLabel(platform: string): string {
-  const key = platform.trim().toLowerCase();
-  return PLATFORM_LABELS[key] ?? platform.toUpperCase();
-}
-
-/**
- * The noise a strip de-emphasises without hiding: potions and wards stay in the
- * exact minute they were bought, but smaller and dimmer than the items that
- * define the build.
- */
-function isNoise(purchase: MatchupBuildPurchase): boolean {
-  return purchase.kind === "consumable" || purchase.kind === "trinket";
-}
-
-function describePurchase(purchase: MatchupBuildPurchase): string {
-  const recipe =
-    purchase.recipe.length > 0
-      ? ` Built from ${purchase.recipe.length} component${
-          purchase.recipe.length === 1 ? "" : "s"
-        }.`
-      : "";
-  return `Item ${purchase.item_id} (${purchase.kind}) bought at ${purchase.minute.toFixed(
-    1
-  )}m.${recipe}`;
+function itemName(names: Record<string, string>, itemId: number): string {
+  return names[String(itemId)] ?? `Item ${itemId}`;
 }
 
 function ItemArt({
@@ -224,7 +154,7 @@ function ScopeLine({ caption }: { caption: string }) {
   return (
     <p className="flex flex-wrap items-center gap-1 text-xs tabular-nums text-muted-foreground">
       {caption}
-      <InfoTooltip label="What the timeline scope means">
+      <InfoTooltip label="What the build scope means">
         {EUW_KR_NOTE} High is the single-patch, two-region band; Low and Mid
         purchase paths are not served.
       </InfoTooltip>
@@ -236,13 +166,13 @@ function TimelineSkeleton() {
   return (
     <div className="mt-2">
       <p role="status" className="text-xs text-muted-foreground">
-        Loading measured timeline…
+        Loading measured builds…
       </p>
       <div aria-hidden="true" className="mt-2 flex gap-2 overflow-hidden">
         {[0, 1, 2, 3].map((index) => (
           <Skeleton
             key={index}
-            className="h-20 w-16 shrink-0 motion-reduce:animate-none"
+            className="h-24 w-20 shrink-0 motion-reduce:animate-none"
           />
         ))}
       </div>
@@ -250,21 +180,61 @@ function TimelineSkeleton() {
   );
 }
 
-/** One recall: several icons when the game bought several things that minute. */
-function BuildCellView({ cell }: { cell: BuildCell }) {
+/**
+ * One step of a build's timeline. Consumables and trinkets stay in place but
+ * render smaller and dimmer, so the eye follows the build-defining items while
+ * the potions and wards remain visible exactly where they were bought.
+ */
+function StepView({
+  step,
+  buildGames,
+  names,
+}: {
+  step: MatchupBuildStep;
+  buildGames: number;
+  names: Record<string, string>;
+}) {
+  const noise = step.kind === "consumable" || step.kind === "trinket";
+  return (
+    <div className="flex flex-col items-center gap-0.5">
+      <ItemArt
+        itemId={step.item_id}
+        label={describeStep(step, buildGames, names)}
+        className={
+          noise
+            ? "h-6 w-6 rounded ring-1 ring-foreground/10 opacity-60"
+            : "h-9 w-9 rounded-md ring-1 ring-foreground/15"
+        }
+      />
+      <span className="text-[10px] font-medium tabular-nums">
+        {formatPercent(step.share)}
+      </span>
+      <span className="text-[10px] tabular-nums text-muted-foreground">
+        {formatGames(step.games)}
+      </span>
+    </div>
+  );
+}
+
+/** One recall: several steps when they share a whole minute. */
+function BuildCellView({
+  cell,
+  buildGames,
+  names,
+}: {
+  cell: BuildCell;
+  buildGames: number;
+  names: Record<string, string>;
+}) {
   return (
     <div className="flex flex-col items-center gap-1 rounded-lg border bg-background/40 px-2 py-1.5">
-      <div className="flex items-center gap-1">
-        {cell.purchases.map((purchase, index) => (
-          <ItemArt
-            key={`${purchase.item_id}-${index}`}
-            itemId={purchase.item_id}
-            label={describePurchase(purchase)}
-            className={
-              isNoise(purchase)
-                ? "h-6 w-6 rounded ring-1 ring-foreground/10 opacity-60"
-                : "h-10 w-10 rounded-md ring-1 ring-foreground/15"
-            }
+      <div className="flex items-end gap-1.5">
+        {cell.steps.map((step, index) => (
+          <StepView
+            key={`${step.item_id}-${index}`}
+            step={step}
+            buildGames={buildGames}
+            names={names}
           />
         ))}
       </div>
@@ -273,144 +243,186 @@ function BuildCellView({ cell }: { cell: BuildCell }) {
   );
 }
 
-/**
- * The primary answer: one real game's purchase order, with a header that names
- * whose game it is. Never an average, and never a win rate — a single game is an
- * instance, not a statistic.
- */
-function BuildStrip({ build }: { build: MatchupBuild }) {
-  const cells = groupPurchasesByMinute(build.purchases);
+/** A build's own median purchase order, minute by minute. */
+function BuildStrip({
+  build,
+  names,
+}: {
+  build: MatchupBuild;
+  names: Record<string, string>;
+}) {
+  const cells = groupStepsByMinute(build.timeline);
+
+  if (cells.length === 0) {
+    return (
+      <p className="mt-2 text-xs text-muted-foreground">
+        This build recorded no item purchases.
+      </p>
+    );
+  }
 
   return (
-    <div className="mt-2">
-      <p className="flex flex-wrap items-center gap-x-1.5 text-xs tabular-nums">
-        <span className="font-semibold text-foreground">
-          {buildTierLabel(build.tier)}
-        </span>
-        <span aria-hidden="true" className="text-muted-foreground">
-          ·
-        </span>
-        <span className="text-muted-foreground">
-          {platformLabel(build.platform)}
-        </span>
-        <span aria-hidden="true" className="text-muted-foreground">
-          ·
-        </span>
-        <span
-          className={
-            build.win
-              ? "font-medium text-emerald-600 dark:text-emerald-400"
-              : "font-medium text-rose-600 dark:text-rose-400"
-          }
-        >
-          {build.win ? "win" : "loss"}
-        </span>
-        <span aria-hidden="true" className="text-muted-foreground">
-          ·
-        </span>
-        <span className="text-muted-foreground">
-          {formatDuration(build.game_duration_s)}
-        </span>
-        <InfoTooltip label="Where this build comes from">
-          One real high-elo game for this exact matchup — the highest-ranked
-          game on record for the pair, not an average across games. It carries
-          no win rate: a single game is an instance, not a statistic. Potions
-          and wards are shown smaller but stay in the minute they were bought.
-        </InfoTooltip>
-      </p>
-
-      {cells.length === 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          This game recorded no purchases.
-        </p>
-      ) : (
-        <div className="mt-2 overflow-x-auto pb-1">
-          <ol className="flex w-max items-stretch gap-1">
-            {cells.map((cell, index) => (
-              <li
-                key={`${cell.minute}-${index}`}
-                className="flex items-stretch gap-1"
+    <div className="mt-2 overflow-x-auto pb-1">
+      <ol className="flex w-max items-stretch gap-1">
+        {cells.map((cell, index) => (
+          <li key={`${cell.minute}-${index}`} className="flex items-stretch gap-1">
+            {index > 0 ? (
+              <span
+                aria-hidden="true"
+                className="self-center text-muted-foreground"
               >
-                {index > 0 ? (
-                  <span
-                    aria-hidden="true"
-                    className="self-center text-muted-foreground"
-                  >
-                    ›
-                  </span>
-                ) : null}
-                <BuildCellView cell={cell} />
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
+                ›
+              </span>
+            ) : null}
+            <BuildCellView
+              cell={cell}
+              buildGames={build.games}
+              names={names}
+            />
+          </li>
+        ))}
+      </ol>
     </div>
   );
 }
 
-/**
- * The aggregate, demoted to context: how often each item appears across the
- * pair's games, with pick rate, games and the 25–75% timing range. Collapsed by
- * default so it cannot be mistaken for the build, but every sample size stays
- * visible one interaction away.
- */
-function AggregateDisclosure({
-  steps,
-  pairGames,
-}: {
-  steps: readonly MatchupItemStep[];
-  pairGames: number;
-}) {
-  if (steps.length === 0) return null;
+/** The build's identity: its first legendary items, first one largest. */
+const CORE_ICON_SIZES = ["h-11 w-11", "h-9 w-9", "h-8 w-8"] as const;
 
+function CoreIcons({
+  core,
+  names,
+}: {
+  core: readonly number[];
+  names: Record<string, string>;
+}) {
+  if (core.length === 0) {
+    return (
+      <span className="text-xs text-muted-foreground">Core not recorded</span>
+    );
+  }
   return (
-    <details className="mt-3">
-      <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
-        Aggregate: how often each item was bought across the pair&apos;s{" "}
-        {formatSample(pairGames)} games ({steps.length} items)
-      </summary>
-      <ul className="mt-2 flex flex-wrap gap-1.5">
-        {steps.map((step) => (
+    <div className="flex items-end gap-1">
+      {core.map((itemId, index) => (
+        <ItemArt
+          key={`${itemId}-${index}`}
+          itemId={itemId}
+          label={`Core item ${index + 1}: ${itemName(names, itemId)}`}
+          className={`${
+            CORE_ICON_SIZES[Math.min(index, CORE_ICON_SIZES.length - 1)]
+          } rounded-md ring-1 ring-foreground/15`}
+        />
+      ))}
+    </div>
+  );
+}
+
+/** One clustered build: identity, its win rate with sample, and its timeline. */
+function BuildBlock({
+  build,
+  names,
+}: {
+  build: MatchupBuild;
+  names: Record<string, string>;
+}) {
+  return (
+    <div className="rounded-lg border bg-background/40 p-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+        <CoreIcons core={build.core} names={names} />
+        {build.preferred ? (
+          <Badge
+            variant="secondary"
+            className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+          >
+            Higher win rate
+          </Badge>
+        ) : null}
+        <span className="text-sm font-semibold tabular-nums">
+          {formatPercent(build.win_rate)}
+        </span>
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {formatCi95(build.ci95)}
+        </span>
+        <span className="text-xs tabular-nums text-muted-foreground">
+          {formatGames(build.games)}
+        </span>
+        <span className="text-xs tabular-nums text-muted-foreground">
+          · {formatPercent(build.share)} of games
+        </span>
+        <InfoTooltip label="What one build block means">
+          One build high-elo players took in this exact matchup: the games whose
+          first legendary item was the same, measured only against each other.
+          The win rate carries its sample size, and the timeline is this
+          build&apos;s own median purchase order.
+        </InfoTooltip>
+      </div>
+      <BuildStrip build={build} names={names} />
+    </div>
+  );
+}
+
+/** Boots are a separate decision from the item core, with their own sample. */
+function BootsRow({
+  boots,
+  names,
+}: {
+  boots: readonly MatchupBootOption[];
+  names: Record<string, string>;
+}) {
+  if (boots.length === 0) return null;
+  return (
+    <div className="mt-3">
+      <p className="flex flex-wrap items-center gap-1 text-xs font-medium uppercase text-muted-foreground">
+        Boots — separate from the item core
+        <InfoTooltip label="Why boots are a separate choice">
+          Boots are chosen independently of the item core, so their games and
+          win rates are counted on their own.
+        </InfoTooltip>
+      </p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {boots.map((boot) => (
           <li
-            key={step.item_id}
-            className="flex items-center gap-1.5 rounded-md border bg-background/40 px-2 py-1"
+            key={boot.item_id}
+            className="flex items-center gap-2 rounded-lg border bg-background/40 px-2 py-1.5"
           >
             <ItemArt
-              itemId={step.item_id}
-              label={`Item ${step.item_id} (${step.kind})`}
-              className="h-6 w-6 rounded ring-1 ring-foreground/15"
+              itemId={boot.item_id}
+              label={itemName(names, boot.item_id)}
+              className="h-9 w-9 rounded-md ring-1 ring-foreground/15"
             />
-            <span className="text-[11px] tabular-nums">
-              {formatPercent(step.pick_rate)}
-            </span>
-            <span className="text-[11px] tabular-nums text-muted-foreground">
-              {formatSample(step.games)} games
-            </span>
-            <span className="text-[11px] tabular-nums text-muted-foreground">
-              {formatMinuteRange(step)}
-            </span>
-            <InfoTooltip label={`Timing detail for item ${step.item_id}`}>
-              {describeStep(step, pairGames)}
-            </InfoTooltip>
+            <div className="flex flex-col text-[11px] tabular-nums">
+              <span className="text-muted-foreground">
+                {itemName(names, boot.item_id)}
+              </span>
+              <span className="font-semibold">
+                {formatPercent(boot.win_rate)}{" "}
+                <span className="font-normal text-muted-foreground">
+                  {formatCi95(boot.ci95)}
+                </span>
+              </span>
+              <span className="text-muted-foreground">
+                {formatGames(boot.games)}
+              </span>
+            </div>
           </li>
         ))}
       </ul>
-    </details>
+    </div>
   );
 }
 
 function TimelineBody({ data }: { data: MatchupItemsResponse }) {
-  const caption = `High elo (Master+), patch ${data.patch}, EUW + KR · ${formatSample(
-    data.pair_games
-  )} games`;
+  // The patch is null before any is served; saying so beats printing the word
+  // "null" into the scope line.
+  const scope = data.patch
+    ? `High elo (Master+), patch ${data.patch}, EUW + KR`
+    : "High elo (Master+), EUW + KR";
+  const caption = `${scope} · ${formatSample(
+    data.games_with_items
+  )} of ${formatSample(data.pair_games)} games have item data`;
 
-  const belowFloor =
-    data.pair_games > 0 && data.pair_games < data.minimum_sample;
-
-  // No High game at all on this patch: a 200, not an error. There is no build to
-  // name and no aggregate to qualify.
-  if (data.build === null) {
+  // A 200 with no games at all is not an error: the approved never-played line.
+  if (data.pair_games === 0) {
     return (
       <div className="mt-2">
         <ScopeLine caption={caption} />
@@ -421,29 +433,50 @@ function TimelineBody({ data }: { data: MatchupItemsResponse }) {
     );
   }
 
+  const belowFloor = data.games_with_items < data.minimum_sample;
+  // The same floor governs these win rates, so below it nothing with a rate is
+  // drawn, even if a response ever carried a build anyway.
+  const builds = belowFloor ? [] : data.builds;
+  const boots = belowFloor ? [] : data.boots;
+  // When the intervals separate, the build the API preferred leads the list;
+  // otherwise the API's most-played-first order is kept.
+  const orderedBuilds = data.builds_differ_significantly
+    ? [...builds].sort((a, b) => Number(b.preferred) - Number(a.preferred))
+    : builds;
+
   return (
     <div className="mt-2">
       <ScopeLine caption={caption} />
-      <BuildStrip build={data.build} />
-
-      {belowFloor ? (
+      {builds.length === 0 ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          The build above is one real game, not an average. This pair has{" "}
-          {formatSample(data.pair_games)} of the{" "}
-          {formatSample(data.minimum_sample)} games High needs before a build
-          path is drawn. The win rates above are unaffected. The item aggregate
-          is withheld until the pair reaches the floor.
+          {belowFloor
+            ? `This pair has ${formatSample(
+                data.games_with_items
+              )} of the ${formatSample(
+                data.minimum_sample
+              )} games High needs before a build path is drawn. The win rates above are unaffected.`
+            : "No build reached the threshold to be shown as a pattern for this pair on this patch."}
         </p>
-      ) : null}
-
-      {!belowFloor && data.steps.length === 0 ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          No item cleared the aggregate&apos;s purchase gate for this pair on
-          this patch yet.
-        </p>
-      ) : null}
-
-      <AggregateDisclosure steps={data.steps} pairGames={data.pair_games} />
+      ) : (
+        <div className="mt-3 space-y-3">
+          {!data.builds_differ_significantly && builds.length >= 2 ? (
+            <p className="text-xs text-muted-foreground">
+              The win rates of these builds do not separate at this sample, so{" "}
+              {builds.length === 2 ? "both are" : "all three are"} shown for
+              that reason. The most-played build is not necessarily the stronger
+              one.
+            </p>
+          ) : null}
+          {orderedBuilds.map((build, index) => (
+            <BuildBlock
+              key={`${build.core.join("-")}-${index}`}
+              build={build}
+              names={data.names}
+            />
+          ))}
+        </div>
+      )}
+      <BootsRow boots={boots} names={data.names} />
     </div>
   );
 }
@@ -484,19 +517,20 @@ export function ItemTimeline({
     <div>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <p className="text-xs font-medium uppercase text-muted-foreground">
-          Measured purchase timeline
+          Measured builds
         </p>
-        <InfoTooltip label="How the measured timeline differs from the guide">
-          One real high-elo game&apos;s purchase order for this exact matchup is
-          shown first, named by rank. The aggregate across the pair&apos;s games
-          is collapsed beneath it. Neither is taken from the reviewed guide
-          below.
+        <InfoTooltip label="How the measured builds differ from the guide">
+          Each block is one build high-elo players actually took in this exact
+          matchup, grouped by their first legendary item and measured only
+          within that group. Win rates carry their sample size, and the timeline
+          is that build&apos;s own median purchase order. Nothing here is taken
+          from the reviewed guide below.
         </InfoTooltip>
       </div>
       {state.status === "loading" ? <TimelineSkeleton /> : null}
       {state.status === "error" ? (
         <p className="mt-2 text-xs text-muted-foreground">
-          The measured purchase timeline is not available right now.
+          The measured builds are not available right now.
         </p>
       ) : null}
       {state.status === "ready" ? <TimelineBody data={state.data} /> : null}

@@ -27,15 +27,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, Iterable, Sequence
 
+from lol_intel.counters.builds import PurchaseRow
 from lol_intel.counters.models import (
     BANDS,
     AgreementCounts,
     BandRow,
     ChampionRow,
     MatchupRow,
-    BuildExemplar,
-    BuildPurchase,
-    ItemTimelineRow,
     MatchupSampleRow,
     SourceBands,
 )
@@ -136,64 +134,31 @@ WHERE patch = %s AND role = %s
 ORDER BY opponent_id
 """
 
-# One pair's item purchase timings (migration 0013). Ordered by median timing
-# because that is the order a build path is read in; the policy layer sorts
-# again, so this ORDER BY only makes the result set stable.
-SQL_ITEM_TIMELINE_ROWS = """
-SELECT item_id, games, median_ms, p25_ms, p75_ms
-FROM agg_matchup_item_timeline
-WHERE patch = %s AND role = %s AND champion_id = %s AND opponent_id = %s
-ORDER BY median_ms, games DESC, item_id
-"""
-
 # The timeline's denominator: one pair's games in one band, summed across that
 # band's platforms. Read from the same window sample view the counters page
 # uses, so a pick rate is a share of exactly the games behind the win rates
 # rather than of some other slice that happens to be larger.
-# The one game whose build the page shows. Scope comes from
-# `counter_patch_window` for the High band, the same policy the aggregates use,
-# so the exemplar is drawn from exactly the slice the win rates describe.
+# Every purchase in every High game of one pair, ordered so the clustering
+# layer can walk it game by game. Scope comes from `counter_patch_window` for
+# the High band, the same policy the aggregates use.
 #
-# The ORDER BY is the whole decision: tier first, because a Challenger's build
-# is the one worth copying, then LP, then a win over a loss, then the most
-# recent game. `player.tier` is the rank from the ladder seed rather than at
-# game time, and about half of High rows have no player row at all -- those sort
-# last (rank 0) instead of being dropped, so a pair with games always has a
-# build to show.
-SQL_BEST_HIGH_BUILD = """
-SELECT lm.match_id, lm.participant_id, p.tier, lm.platform, lm.win,
-       m.game_duration_s, m.game_start
+# Measured on the live corpus: 606 rows for a 31-game pair, 7,013 for the
+# busiest 339-game pair. Small enough to cluster per request, which keeps the
+# builds current instead of as stale as their last refresh.
+SQL_PAIR_PURCHASES = """
+SELECT lm.match_id, lm.win, ie.item_id, ie.ts_ms
 FROM counter_patch_window w
 JOIN lane_matchup lm
   ON lm.patch = ANY(w.member_patches)
  AND lm.platform = ANY(w.platforms)
  AND lm.band = 'HIGH'
 JOIN match m ON m.match_id = lm.match_id AND m.is_corpus
-LEFT JOIN player p ON p.puuid = lm.puuid
+JOIN item_event ie
+  ON ie.match_id = lm.match_id
+ AND ie.participant_id = lm.participant_id
 WHERE w.band = 'HIGH' AND w.patch = %s
   AND lm.role = %s AND lm.champion_id = %s AND lm.opponent_id = %s
-ORDER BY
-    CASE p.tier
-        WHEN 'CHALLENGER' THEN 3
-        WHEN 'GRANDMASTER' THEN 2
-        WHEN 'MASTER' THEN 1
-        ELSE 0
-    END DESC,
-    p.league_points DESC NULLS LAST,
-    lm.win DESC,
-    m.game_start DESC,
-    lm.match_id
-LIMIT 1
-"""
-
-# That player's purchases in that game, in the order they happened. The
-# item_event primary key leads with (match_id, participant_id), so this is an
-# index-only walk of a few dozen rows.
-SQL_BUILD_PURCHASES = """
-SELECT item_id, ts_ms
-FROM item_event
-WHERE match_id = %s AND participant_id = %s
-ORDER BY ts_ms, item_id
+ORDER BY lm.match_id, ie.ts_ms, ie.item_id
 """
 
 SQL_PAIR_BAND_GAMES = """
@@ -351,26 +316,6 @@ class PgCounterStore:
         self._conn.commit()
         return [int(row[0]) for row in rows]
 
-    def item_timeline_rows(
-        self, patch: str, role: str, champion_id: int, opponent_id: int
-    ) -> Sequence[ItemTimelineRow]:
-        with self._conn.cursor() as cur:
-            cur.execute(
-                SQL_ITEM_TIMELINE_ROWS, (patch, role, champion_id, opponent_id)
-            )
-            rows = cur.fetchall()
-        self._conn.commit()
-        return [
-            ItemTimelineRow(
-                item_id=int(item_id),
-                games=int(games),
-                median_ms=int(median_ms),
-                p25_ms=int(p25_ms),
-                p75_ms=int(p75_ms),
-            )
-            for item_id, games, median_ms, p25_ms, p75_ms in rows
-        ]
-
     def pair_band_games(
         self, patch: str, role: str, champion_id: int, opponent_id: int, band: str
     ) -> int:
@@ -383,38 +328,23 @@ class PgCounterStore:
         self._conn.commit()
         return 0 if row is None else int(row[0] or 0)
 
-    def best_high_build(
+    def pair_purchases(
         self, patch: str, role: str, champion_id: int, opponent_id: int
-    ) -> BuildExemplar | None:
+    ) -> Sequence[PurchaseRow]:
         with self._conn.cursor() as cur:
             cur.execute(
-                SQL_BEST_HIGH_BUILD, (patch, role, champion_id, opponent_id)
+                SQL_PAIR_PURCHASES, (patch, role, champion_id, opponent_id)
             )
-            row = cur.fetchone()
-        self._conn.commit()
-        if row is None:
-            return None
-        match_id, participant_id, tier, platform, win, duration, start = row
-        return BuildExemplar(
-            match_id=str(match_id),
-            participant_id=int(participant_id),
-            tier=None if tier is None else str(tier),
-            platform=str(platform),
-            win=bool(win),
-            game_duration_s=int(duration),
-            game_start=start,
-        )
-
-    def build_purchases(
-        self, match_id: str, participant_id: int
-    ) -> Sequence[BuildPurchase]:
-        with self._conn.cursor() as cur:
-            cur.execute(SQL_BUILD_PURCHASES, (match_id, participant_id))
             rows = cur.fetchall()
         self._conn.commit()
         return [
-            BuildPurchase(item_id=int(item_id), ts_ms=int(ts_ms))
-            for item_id, ts_ms in rows
+            PurchaseRow(
+                match_id=str(match_id),
+                win=bool(win),
+                item_id=int(item_id),
+                ts_ms=int(ts_ms),
+            )
+            for match_id, win, item_id, ts_ms in rows
         ]
 
     # ------------------------------------------------------------ internals --

@@ -47,13 +47,10 @@ MATERIALIZED_VIEWS: Sequence[str] = (
     "agg_counter_window_matchup_sample",
 )
 
-# Measured on the live corpus 2026-09-18: the six views above refresh in ~20s
-# together, while the item timeline alone takes ~45s -- it reads item_event
-# (17.6M rows) rather than the 1.5M-row lane_matchup. Riding the five-minute
-# cadence would make every win-rate refresh pay that, for medians that move on
-# the scale of a patch rather than a minute. So it gets its own list and its own
-# cron, and `include_slow` is opt-in rather than the default.
-SLOW_MATERIALIZED_VIEWS: Sequence[str] = ("agg_matchup_item_timeline",)
+# Nothing is on a slower cadence any more: the item purchase view this list was
+# created for (0013) is dropped in 0014, because builds are now clustered per
+# request from the live tables instead of read from a 45-second aggregate.
+SLOW_MATERIALIZED_VIEWS: Sequence[str] = ()
 
 SQL_TRY_LOCK = "SELECT pg_try_advisory_lock(%s)"
 SQL_UNLOCK = "SELECT pg_advisory_unlock(%s)"

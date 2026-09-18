@@ -29,7 +29,7 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None, timeline=(), pair_games=0, build=None, purchases=()):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None, pair_games=0, purchases=()):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
@@ -38,9 +38,7 @@ class FakeCounterStore:
         self.samples = samples
         self.pair_ready = pair_ready
         self.refreshed_at = refreshed_at
-        self.timeline = timeline
         self.pair_games = pair_games
-        self.build = build
         self.purchases = purchases
 
     def serving_patch(self):
@@ -67,16 +65,10 @@ class FakeCounterStore:
     def pair_ready_opponent_ids(self, patch, role):
         return self.pair_ready
 
-    def item_timeline_rows(self, patch, role, champion_id, opponent_id):
-        return self.timeline
-
     def pair_band_games(self, patch, role, champion_id, opponent_id, band):
         return self.pair_games
 
-    def best_high_build(self, patch, role, champion_id, opponent_id):
-        return self.build
-
-    def build_purchases(self, match_id, participant_id):
+    def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
 
 
@@ -294,15 +286,23 @@ def test_shortcuts_report_no_pair_ready_enemies_when_no_patch_is_served():
     assert body["pair_ready_champion_ids"] == []
 
 
-def test_the_item_timeline_endpoint_has_the_documented_shape():
-    from lol_intel.counters.models import ItemTimelineRow
+def test_the_builds_endpoint_has_the_documented_shape():
+    from lol_intel.counters.builds import PurchaseRow
 
-    rows = [
-        ItemTimelineRow(item_id=1055, games=44, median_ms=84_000, p25_ms=72_000, p75_ms=126_000)
-    ]
-    store = FakeCounterStore(timeline=rows, pair_games=48)
+    rows = []
+    for index in range(30):
+        for item_id, minute in ((1055, 0.2), (6631, 10.8), (3047, 10.0)):
+            rows.append(
+                PurchaseRow(
+                    match_id=f"EUW1_{index}",
+                    win=index % 2 == 0,
+                    item_id=item_id,
+                    ts_ms=int(minute * 60_000),
+                )
+            )
+    store = FakeCounterStore(purchases=rows, pair_games=35)
     with make_client(store) as http:
-        response = http.get("/api/v1/counters/126/items?role=TOP&champion_id=54")
+        response = http.get("/api/v1/counters/14/items?role=TOP&champion_id=122")
 
     assert response.status_code == 200
     body = response.json()
@@ -313,22 +313,29 @@ def test_the_item_timeline_endpoint_has_the_documented_shape():
         "enemy_champion_id",
         "band",
         "pair_games",
+        "games_with_items",
         "minimum_sample",
-        "steps",
-        "build",
+        "builds_differ_significantly",
+        "builds",
+        "boots",
+        "names",
         "refreshed_at",
     }
-    assert body["band"] == "HIGH"
-    assert set(body["steps"][0]) == {
-        "item_id",
-        "kind",
-        "recipe",
+    # Item art is served by id, so the names travel with the response or the
+    # page has nothing to label a purchase with.
+    assert body["names"]["6631"] == "Stridebreaker"
+    assert body["names"]["3047"] == "Plated Steelcaps"
+    assert set(body["builds"][0]) == {
+        "core",
         "games",
-        "pick_rate",
-        "median_minute",
-        "p25_minute",
-        "p75_minute",
+        "wins",
+        "win_rate",
+        "ci95",
+        "share",
+        "preferred",
+        "timeline",
     }
+    assert set(body["boots"][0]) == {"item_id", "games", "wins", "win_rate", "ci95"}
 
 
 def test_the_item_timeline_rejects_a_role_the_corpus_cannot_answer():

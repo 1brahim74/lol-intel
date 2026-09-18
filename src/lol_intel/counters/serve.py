@@ -32,9 +32,10 @@ from __future__ import annotations
 
 import math
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any, Iterable, Mapping
+from typing import Any, Iterable, Mapping, Sequence
 
-from lol_intel.counters.items import item_kind, item_recipe
+from lol_intel.counters.builds import cluster_builds
+from lol_intel.counters.items import item_kind, item_name, item_recipe
 from lol_intel.counters.models import (
     BANDS,
     MIN_BAND_SAMPLE,
@@ -426,12 +427,12 @@ def build_item_timeline_response(
     enemy_champion_id: int,
     patch: str | None = None,
 ) -> dict[str, Any]:
-    """Assemble contract section 4.1 for one pair.
+    """Assemble contract 4.1: the builds this pair actually takes.
 
-    An empty `steps` is a real answer in three different situations, and the
-    body carries enough to tell them apart: no patch is served yet, the pair has
-    fewer games than High's floor, or nothing it bought clears the timeline's own
-    thresholds.
+    Every game of the pair is read, grouped by its first completed item, and
+    measured inside its group. Clustering before averaging is the whole point --
+    a single mean over a matchup where some build Trinity and others
+    Stridebreaker describes a sequence nobody played.
     """
     selected_patch = patch if patch is not None else store.serving_patch()
     floor = MIN_BAND_SAMPLES[ITEM_TIMELINE_BAND]
@@ -442,98 +443,51 @@ def build_item_timeline_response(
         "enemy_champion_id": int(enemy_champion_id),
         "band": ITEM_TIMELINE_BAND,
         "pair_games": 0,
+        "games_with_items": 0,
         "minimum_sample": floor,
-        "steps": [],
-        "build": None,
+        "builds_differ_significantly": False,
+        "builds": [],
+        "boots": [],
+        "names": {},
     }
     if selected_patch is None:
         return body
 
-    pair_games = store.pair_band_games(
-        selected_patch, role, champion_id, enemy_champion_id, ITEM_TIMELINE_BAND
-    )
-    body["pair_games"] = int(pair_games)
-    # Before the floor check on purpose. The floor exists to keep a *rate* off a
-    # thin sample; one real game is an instance, not a rate, and for a rare
-    # matchup a single Challenger build is the most useful thing there is.
-    body["build"] = _exemplar_build(
-        store, selected_patch, role, champion_id, enemy_champion_id
-    )
-    if pair_games < floor:
-        # The floor that governs High win rates governs this too: a build path
-        # drawn from a handful of games is the same mistake in a new shape.
-        return body
-
-    steps: list[dict[str, Any]] = []
-    for row in store.item_timeline_rows(
-        selected_patch, role, champion_id, enemy_champion_id
-    ):
-        if row.games < MIN_ITEM_TIMELINE_GAMES:
-            continue
-        pick_rate = _timeline_share(row.games, pair_games)
-        if pick_rate < MIN_ITEM_TIMELINE_PICK_RATE:
-            continue
-        steps.append(
-            {
-                "item_id": int(row.item_id),
-                # Labels, so the page can show the build and demote the parts:
-                # a raw purchase log is honest and unreadable (Darius into Sion
-                # is 32 steps, 23 of them components, potions and wards).
-                "kind": item_kind(row.item_id),
-                "recipe": list(item_recipe(row.item_id)),
-                "games": int(row.games),
-                "pick_rate": pick_rate,
-                "median_minute": _timeline_minutes(row.median_ms),
-                "p25_minute": _timeline_minutes(row.p25_ms),
-                "p75_minute": _timeline_minutes(row.p75_ms),
-            }
-        )
-
-    steps.sort(
-        key=lambda step: (
-            step["median_minute"],
-            -step["pick_rate"],
-            step["item_id"],
+    body["pair_games"] = int(
+        store.pair_band_games(
+            selected_patch, role, champion_id, enemy_champion_id, ITEM_TIMELINE_BAND
         )
     )
-    body["steps"] = steps
+    clustered = cluster_builds(
+        store.pair_purchases(
+            selected_patch, role, champion_id, enemy_champion_id
+        )
+    )
+    # Reported even when it is under the floor: a reader comparing "31 of 35
+    # games have item data" against a withheld build knows which number is the
+    # reason, rather than guessing that the pair is unplayed.
+    body["games_with_items"] = int(clustered["games_with_items"])
+    if clustered["games_with_items"] >= floor:
+        body["builds"] = clustered["builds"]
+        body["boots"] = clustered["boots"]
+        body["builds_differ_significantly"] = bool(
+            clustered["builds_differ_significantly"]
+        )
+        body["names"] = _item_names(body["builds"], body["boots"])
     return body
 
 
-def _exemplar_build(
-    store: CounterStore,
-    patch: str,
-    role: str,
-    champion_id: int,
-    enemy_champion_id: int,
-) -> dict[str, Any] | None:
-    """One real high-rank game's purchase order, or None when there is none.
+def _item_names(
+    builds: Sequence[dict[str, Any]], boots: Sequence[dict[str, Any]]
+) -> dict[str, str]:
+    """Every id in this response, named once.
 
-    This is an instance, not a statistic, and the response says so by carrying
-    no rate on it: the aggregate `steps` answers "how often", while this answers
-    "what did one strong player actually do". Blending the two is what produced
-    a path interleaving Youmuu's and Stridebreaker components -- two builds that
-    never occurred in the same game.
+    Sent as a map rather than a `name` on each step because ids repeat across a
+    build's core, its timeline and the boots row; the page looks each one up
+    where it draws it.
     """
-    exemplar = store.best_high_build(patch, role, champion_id, enemy_champion_id)
-    if exemplar is None:
-        return None
-    purchases = [
-        {
-            "item_id": int(purchase.item_id),
-            "minute": _timeline_minutes(purchase.ts_ms),
-            "kind": item_kind(purchase.item_id),
-            "recipe": list(item_recipe(purchase.item_id)),
-        }
-        for purchase in store.build_purchases(
-            exemplar.match_id, exemplar.participant_id
-        )
-    ]
-    return {
-        # No puuid and no name: the page shows a build, not a person.
-        "tier": exemplar.tier,
-        "platform": exemplar.platform,
-        "win": bool(exemplar.win),
-        "game_duration_s": int(exemplar.game_duration_s),
-        "purchases": purchases,
-    }
+    ids: set[int] = {int(option["item_id"]) for option in boots}
+    for build in builds:
+        ids.update(int(item_id) for item_id in build["core"])
+        ids.update(int(step["item_id"]) for step in build["timeline"])
+    return {str(item_id): item_name(item_id) for item_id in sorted(ids)}

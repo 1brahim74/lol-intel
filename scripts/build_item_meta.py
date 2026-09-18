@@ -28,6 +28,14 @@ Classification, and the one rule that is not obvious:
 `recipe` is the item's own `from` list, so a completed item's cell can show the
 components that went into it the way a build page does.
 
+`gold` is the item's total cost, and it is there for one reason: `kind` cannot
+tell a starter from a legendary. Doran's Blade and Trinity Force are both
+finished items that build into nothing, so grouping a matchup's games by "first
+completed item" puts every top-lane game in one bucket. Cost separates them --
+starters and the ARAM Guardian's line stop at 950, build items start at 2200 --
+and it does so without excluding Muramana, Seraph's Embrace or Fimbulwinter,
+which are legendary items with no recipe at all.
+
 Usage:
 
     python scripts/build_item_meta.py                # fetch the latest patch
@@ -78,6 +86,7 @@ def build(payload: dict[str, Any]) -> dict[str, Any]:
         items[raw_id] = {
             "name": entry.get("name") or f"Item {raw_id}",
             "kind": classify(entry),
+            "gold": int((entry.get("gold") or {}).get("total") or 0),
             "recipe": [
                 int(part)
                 for part in (entry.get("from") or [])

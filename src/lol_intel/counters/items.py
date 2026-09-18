@@ -11,7 +11,8 @@ That knowledge is Riot static data, not corpus data, so it is generated once by
 arrangement as `matchup_guides.json`, and for the same reason: an endpoint must
 not make a network call to answer a request.
 
-Unknown ids resolve to `"other"` with an empty recipe rather than raising. A new
+Unknown ids resolve to `"other"` with an empty recipe and no cost rather than
+raising. A new
 patch can introduce an item before anyone regenerates the file, and a build path
 with one unlabelled step is a far better outcome than a 500.
 """
@@ -44,6 +45,34 @@ def item_kind(item_id: int) -> str:
     if not entry:
         return UNKNOWN_KIND
     return str(entry.get("kind") or UNKNOWN_KIND)
+
+
+def item_name(item_id: int) -> str:
+    """Riot's display name, or `Item <id>` for an id we do not know.
+
+    Item art is served by id, so the page has no other way to name a purchase:
+    without this every tooltip and every `alt` reads "Item 3078", which is not
+    a label a screen reader or a human can use.
+    """
+    entry = _meta().get("items", {}).get(str(int(item_id)))
+    name = (entry or {}).get("name")
+    return str(name) if name else f"Item {int(item_id)}"
+
+
+def item_gold(item_id: int) -> int:
+    """Total gold cost, 0 for an id we have no classification for.
+
+    Cost is what separates a starter from a legendary: `kind` calls Doran's
+    Blade and Trinity Force both `completed`, because both are finished items,
+    and only the price says which one a build is named after.
+    """
+    entry = _meta().get("items", {}).get(str(int(item_id)))
+    if not entry:
+        return 0
+    try:
+        return int(entry.get("gold") or 0)
+    except (TypeError, ValueError):
+        return 0
 
 
 def item_recipe(item_id: int) -> tuple[int, ...]:

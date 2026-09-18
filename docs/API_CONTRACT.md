@@ -286,100 +286,100 @@ role rows), `counters: []`, `suppressed_matchups: 0`, and
 `agreement: {"compared_champions": 0, "poolable_champions": 0, "pass_rate": null}`. This is
 an honest empty state while the corpus is collecting, rather than an API error.
 
-## 4.1 High-elo item purchase timeline for one pair
+## 4.1 High-elo builds for one pair
 
 `GET /api/v1/counters/{enemy_champion_id}/items?role=TOP&champion_id=54`
 
-When and in what order high-elo players actually buy items in this exact matchup, measured from
-`item_event` (Riot's `ITEM_PURCHASED` timeline events, with `ITEM_UNDO` already rolled back by the
-parser).
+What high-elo players actually build in this exact matchup, grouped by build and measured over every
+game we have, from `item_event` (Riot's `ITEM_PURCHASED` events, `ITEM_UNDO` already rolled back).
 
-**High band only, and `band` is always `"HIGH"`.** That is deliberate, not a limitation: High is the
-band whose policy is a single patch and the two core regions (`SPRINT_3_PLAN.md` §5, migration
-0011), so a build path served here describes one patch's meta rather than an average over five
-patches and five regions. A Low-band build timeline would be a different claim and is not served.
+**High band only, and `band` is always `"HIGH"`** — the band whose policy is a single patch and the
+two core regions (migration 0011), so a build describes one patch's meta rather than an average over
+five patches and five regions.
+
+**Games are grouped by their first legendary item before anything is averaged.** This is the whole
+design. Averaging across every game blends builds that never coexisted: in a 25-game matchup where
+12 build Trinity Force and 13 build Stridebreaker, a single mean interleaves the components of both
+into a sequence nobody played — which is exactly what an earlier version of this endpoint served.
+Cluster first, average inside the cluster, and each build is internally coherent while still being
+a statistic rather than one lucky game.
 
 **200 OK**
 
 ```json
 {
   "patch": "16.18",
-  "refreshed_at": "2026-09-18T08:01:49Z",
+  "refreshed_at": "2026-09-18T08:31:42Z",
   "role": "TOP",
-  "champion_id": 54,
-  "enemy_champion_id": 126,
+  "champion_id": 122,
+  "enemy_champion_id": 14,
   "band": "HIGH",
-  "pair_games": 48,
+  "pair_games": 35,
+  "games_with_items": 31,
   "minimum_sample": 25,
-  "steps": [
+  "builds_differ_significantly": false,
+  "builds": [
     {
-      "item_id": 1055,
-      "kind": "completed",
-      "recipe": [],
-      "games": 44,
-      "pick_rate": 0.917,
-      "median_minute": 1.4,
-      "p25_minute": 1.2,
-      "p75_minute": 2.1
+      "core": [6631, 3161, 3742],
+      "games": 13,
+      "wins": 7,
+      "win_rate": 0.538,
+      "ci95": 0.271,
+      "share": 0.419,
+      "preferred": false,
+      "timeline": [
+        {"item_id": 1055, "kind": "completed", "median_minute": 0.2, "share": 0.923, "games": 12}
+      ]
     }
-  ]
+  ],
+  "boots": [
+    {"item_id": 3047, "games": 11, "wins": 6, "win_rate": 0.545, "ci95": 0.294}
+  ],
+  "names": {"1055": "Doran's Blade", "3047": "Plated Steelcaps", "3161": "Spear of Shojin",
+            "3742": "Dead Man's Plate", "6631": "Stridebreaker"}
 }
 ```
 
 Rules both sides rely on:
 
-- `steps` is ordered by `median_minute` ascending, ties by `pick_rate` descending then `item_id`
-  ascending. The frontend renders that order as the timeline and may group adjacent steps that share
-  a minute.
-- **Timing is the FIRST purchase of that item within a game.** A player who buys five potions
-  contributes one timing, not five, so a consumable cannot drag a step earlier than the build
-  actually is. `games` counts games that bought the item at all; `purchases` is deliberately not
-  served, because it answers no question the page asks.
-- A step appears only when `games >= 5` **and** `pick_rate >= 0.15`. Two players buying something
-  is not a build path, and an unfiltered list is a log rather than a timeline.
-- `pick_rate` is `games / pair_games`, rounded to 3 decimals half-up — the same rounding as every
-  other proportion in this contract.
-- When `pair_games < minimum_sample` (High's floor, 25 games), `steps` is `[]`. The floor that
-  governs High win rates governs this too; the page says how short the pair is rather than drawing a
-  build path from a handful of games.
-- An unknown or never-played pair is a **200** with `pair_games: 0` and `steps: []`. It is not an
-  error, for the same reason "no ranked games" is not an error.
-- `median_minute`, `p25_minute` and `p75_minute` are decimal minutes from game start, rounded to one
-  decimal. The quartiles are what make a step honest: "third item at 19.4 min (25–75%: 16.8–22.1)"
-  is a distribution, while a bare median reads as a schedule.
-- `kind` is one of `completed`, `boots`, `component`, `consumable`, `trinket`, classified from Riot
-  static data (`scripts/build_item_meta.py`). **The build path a reader recognises is `completed`
-  plus `boots`**; the rest is what a real game also buys on the way there. Measured case: Darius into
-  Sion returns 32 steps, 23 of them components, potions, wards and trinkets — an honest log that
-  reads as noise beside the reviewed guide's three-item core, which is why the kinds exist. One rule
-  is not obvious: tier-2 boots (Plated Steelcaps, Swifties) upgrade further in this patch, so they
-  carry an `into` and must be classified by their `Boots` tag, or the boots step disappears from
-  every build.
-- `recipe` lists the component ids a `completed` or `boots` item is built from, so a cell can show
-  its parts the way a build page does. It is `[]` for every other kind.
-- `build` is **one real game's purchase order**, and it is the primary thing this endpoint
-  answers. An average across games blends builds that never coexisted: some Darius-into-Sion games
-  build Youmuu's and others Stridebreaker, so aggregated "steps" interleaved the components of
-  both and produced a path nobody played — which is what `steps` alone looked like on the live
-  site. Shape:
-  `{tier, platform, win, game_duration_s, purchases: [{item_id, minute, kind, recipe}]}`, with
-  `purchases` in the order they happened.
-  - The game is chosen by **rank first** — Challenger, then Grandmaster, then Master, then unknown
-    — with ties going to more LP, then to a win over a loss, then to the most recent game.
-  - `tier` may be `null`: about half of High lane rows belong to players the crawler never seeded,
-    and "Master+ and no finer" is an honest label rather than a reason to hide the build.
-  - It carries **no puuid and no summoner name**, by construction: the page shows a build, not a
-    person. It also carries no win rate, because one game is an instance, not a statistic — that is
-    what `steps` is for, and the page keeps the two clearly apart.
-  - It is served **even when `pair_games` is under `minimum_sample`**, unlike `steps`. The floor
-    keeps a rate off a thin sample; one game is an instance rather than a rate, and on a rare
-    matchup it is the most useful thing the corpus holds.
-  - `null` when the pair has no High games at all on this patch.
-- `steps` remains the aggregate answer to "how often is each item bought, and when", and is the
-  secondary view: useful context beside one concrete build, misleading as a build path on its own.
-- `refreshed_at` is when the aggregates behind this response last finished refreshing, echoing §4.
-- Item ids map to names and artwork on the frontend, from its local Data Dragon cache — never from a
-  Riot API call, exactly as champion ids do.
+- A game's **build identity is its first legendary non-boots item** — the Trinity-or-Stridebreaker
+  decision. `core` then reports that cluster's first three legendary items in the order most of its
+  games bought them, so the card can name the build rather than only its opener.
+- **Legendary means cost, not recipe.** Doran's Blade is a finished item that builds into nothing,
+  exactly like Trinity Force, so "first completed item" is the same value in nearly every top-lane
+  game and would put a whole matchup in one cluster. The line is 2000 gold: starters and the ARAM
+  Guardian's line stop at 950 and real build items start at 2200. Cost rather than "has components"
+  because Muramana, Seraph's Embrace and Fimbulwinter are legendary items with empty recipes, and a
+  recipe rule would silently drop the build of everyone who buys a Tear.
+- `builds` is ordered by `games` descending and holds **at most three**. A cluster appears only with
+  at least 5 games and at least 10% of `games_with_items`: below that it is one player's experiment,
+  not a build.
+- **`builds_differ_significantly` decides how many to read as advice.** It is `true` only when the
+  95% interval on the difference between the top two builds' win rates excludes zero — then the
+  higher one carries `preferred: true` and the page may lead with it. When `false`, no build is
+  preferred and both are shown side by side, because the data does not separate them.
+  **Expect `false` almost always at these samples**: two builds of ~13 games each carry roughly ±27
+  points apiece, so the difference carries ±40 — nothing short of a landslide clears that. Saying so
+  is the point; picking the higher number anyway would be inventing a finding.
+- Each build's `timeline` holds the items that cluster bought, ordered by `median_minute`, each with
+  the `share` of that cluster's games that bought it and the `games` behind it. Timing is the FIRST
+  purchase of an item within a game, so five potions are one timing.
+- `boots` lists **up to three** boot choices for the pair with their own games and win rates, since
+  boots are a separate decision from the item core and a matchup often has two defensible answers.
+- `games_with_items` is the games that actually have timeline data, and is what every `share` and
+  win rate here divides by. It is lower than `pair_games` whenever the timeline backfill is behind;
+  the page shows both so the reader knows which number a rate rests on.
+- When `games_with_items` is under `minimum_sample` (High's floor, 25), `builds` and `boots` are
+  `[]`. The floor that governs High win rates governs these too.
+- An unknown or never-played pair is a **200** with zeroes and empty lists, not an error.
+- `win_rate` is `wins / games` rounded to 3 decimals half-up, and `ci95` is the half-width of its
+  95% interval — the same conventions as §4.
+- `names` maps every item id in the response to its display name, keyed by id as a string. Item
+  artwork is served by id, so without it the page can only write "Item 3078" into a tooltip or an
+  `alt`. It is sent as one map rather than a `name` per step because ids repeat across `core`,
+  `timeline` and `boots`. An id absent from it is one the shipped classification cannot name; the
+  page falls back to the number. Artwork still comes from the frontend's local Data Dragon cache,
+  never from a Riot API call.
 - `role` must be `TOP` or `MIDDLE` and `champion_id` a positive integer; anything else is
   `invalid_request` with HTTP 400.
 
