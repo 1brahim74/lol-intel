@@ -9,6 +9,7 @@ import {
   type CounterBand,
   type CounterRole,
   type MatchupGuide as Guide,
+  type MatchupLaningPlanEntry,
   type MatchupRuneAsset,
 } from "@/lib/api";
 
@@ -71,6 +72,19 @@ function sourceLabel(guide: Guide): string {
     return `Common complete high-rank champion page used because the spreadsheet page was incomplete or incompatible${guide.runes.sample_n ? ` · ${guide.runes.sample_n} games` : ""}`;
   }
   return "Reviewed matchup spreadsheet";
+}
+
+function PlanEntries({ entries }: { entries: MatchupLaningPlanEntry[] }) {
+  return (
+    <div className="grid gap-2">
+      {entries.map((entry) => (
+        <div key={entry.label} className="rounded-md border bg-background/40 p-2.5">
+          <p className="text-xs font-medium text-foreground">{entry.label}</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">{entry.detail}</p>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function MatchupGuide({
@@ -166,7 +180,28 @@ export function MatchupGuide({
 
           <div>
             <p className="text-xs font-medium uppercase text-muted-foreground">Laning plan</p>
-            <p className="mt-1 text-sm leading-6">{guide.tip}</p>
+            {guide.laning_plan ? (
+              <div className="mt-2 space-y-4">
+                <p className="text-sm leading-6">{guide.laning_plan.summary}</p>
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <div>
+                    <p className="mb-2 text-xs font-medium text-muted-foreground">Trade windows</p>
+                    <PlanEntries entries={guide.laning_plan.windows} />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-xs font-medium text-muted-foreground">Power spikes</p>
+                    <PlanEntries entries={guide.laning_plan.spikes} />
+                  </div>
+                </div>
+                <div className="rounded-md border border-amber-500/25 bg-amber-500/5 p-3">
+                  <p className="text-xs font-medium text-foreground">Enemy answer to play around</p>
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">{guide.laning_plan.enemy_answer}</p>
+                </div>
+                <p className="text-[11px] text-muted-foreground">{guide.laning_plan.source}</p>
+              </div>
+            ) : (
+              <p className="mt-1 text-sm leading-6">{guide.tip}</p>
+            )}
           </div>
         </div>
       ) : null}

@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 import openpyxl
@@ -8,6 +9,17 @@ ROOT = Path(__file__).resolve().parents[1]
 champions = json.loads((ROOT / "ddragon-champions.json").read_text(encoding="utf-8"))["data"]
 items = json.loads((ROOT / "ddragon-items.json").read_text(encoding="utf-8"))["data"]
 rune_styles = json.loads((ROOT / "ddragon-runes.json").read_text(encoding="utf-8"))
+laning_facts = json.loads(
+    (ROOT / "src" / "lol_intel" / "counters" / "champion_laning_facts.json").read_text(encoding="utf-8")
+)
+
+# Three historical workbook rows were blank. These were researched against the
+# current kits before export so the page never presents an empty opponent plan.
+MISSING_REVIEWED_NOTES = {
+    (31, 517): "Against Sylas, hold Rupture until he commits with Abscond / Abduct; if it misses, do not let him finish his two-cast engage. At six, respect Hijack: he can steal Feast, so do not fight at his execute threshold.",
+    (31, 48): "Against Trundle, keep trades short and never stand inside Frozen Domain after he lands Chomp. Save Rupture to stop his run-down. At six, do not all-in while Subjugate can drain your tank stats.",
+    (31, 23): "Against Tryndamere, do not spend Rupture before he commits Spinning Slash. Back off while his Fury is high and never try to Feast through Undying Rage; farm with Q and punish after his dash or ultimate is down.",
+}
 
 
 def key(value: str) -> str:
@@ -147,6 +159,132 @@ high_pair_difficulties = pair_difficulty_rows()
 def text(row, columns, name):
     index = columns.get(name)
     return "" if index is None or row[index] is None else str(row[index])
+
+
+def first_sentence(value: str, *, limit: int = 220) -> str:
+    """A compact, display-safe explanation from Riot's static text."""
+    value = re.sub(r"<[^>]+>", "", value)
+    value = re.sub(r"\{\{[^}]+\}\}", "", value)
+    value = re.sub(r"\s+", " ", value).strip()
+    sentence = re.split(r"(?<=[.!?])\s+", value, maxsplit=1)[0]
+    return sentence[:limit].rstrip(" ,;") + ("…" if len(sentence) > limit else "")
+
+
+STAT_LABELS = {
+    "FlatPhysicalDamageMod": "attack damage",
+    "FlatMagicDamageMod": "ability power",
+    "FlatHPPoolMod": "health",
+    "FlatMPPoolMod": "mana",
+    "FlatArmorMod": "armor",
+    "FlatSpellBlockMod": "magic resistance",
+    "PercentAttackSpeedMod": "attack speed",
+    "FlatCritChanceMod": "critical strike chance",
+    "PercentLifeStealMod": "life steal",
+}
+
+
+def item_stat_summary(item_id: int | None) -> str:
+    data = items.get(str(item_id), {}) if item_id else {}
+    stats = []
+    for field, label in STAT_LABELS.items():
+        value = data.get("stats", {}).get(field, 0)
+        if not value:
+            continue
+        shown = f"{value * 100:g}%" if field.startswith("Percent") or field == "FlatCritChanceMod" else f"{value:g}"
+        stats.append(f"{shown} {label}")
+    # Data Dragon's plaintext is deliberately short, but includes item passives
+    # where a naked stat list would not explain the spike.
+    passive = first_sentence(data.get("plaintext", ""), limit=130)
+    parts = []
+    if stats:
+        parts.append("It adds " + ", ".join(stats) + ".")
+    if passive:
+        parts.append(passive.rstrip(".") + ".")
+    return " ".join(parts) or "It is a completed-item stat and passive spike."
+
+
+def champion_laning_plan(
+    *,
+    owner_id: int,
+    opponent: str,
+    difficulty: str | None,
+    guide_items: list[dict],
+    boots: str,
+    boots_timing: dict | None,
+    enemy_note: str,
+) -> dict:
+    """Create a structured lane plan from current kit facts and reviewed notes.
+
+    Difficulty says how the pair tends to begin, not that a player wins every
+    fight. The exact ability/cooldown interaction remains in `enemy_note`, which
+    is reviewed per pair in the workbooks.
+    """
+    fact = laning_facts["champions"].get(str(owner_id), {})
+    owner = fact.get("name", "Your champion")
+    basic = fact.get("basic", [])
+    first_tool = basic[0] if basic else {"name": "first basic ability", "detail": ""}
+    all_basics = ", ".join(ability["name"] for ability in basic) or "your basic abilities"
+    ultimate = fact.get("ultimate", {"name": "ultimate", "detail": ""})
+
+    if difficulty == "Easy":
+        early = (
+            f"You are favored, so contest the level-2 race when the wave lets you get there first. "
+            f"Use {first_tool['name']} for one clean trade, then reset before {opponent} can turn it into a long fight. "
+            "Favored does not mean every all-in is free: keep the minion wave and major cooldowns even."
+        )
+        mid = (
+            f"Levels 3–5: you have {all_basics}. Look for repeatable short trades after {opponent}'s answer is spent; "
+            "do not chase a low-value hit through a large enemy wave."
+        )
+    elif difficulty == "Hard":
+        early = (
+            f"Levels 1–2: do not take an equal-health all-in just because {first_tool['name']} is available. "
+            f"Last-hit safely, use it to take a short return trade, and give up space rather than letting {opponent} start a full combo."
+        )
+        mid = (
+            f"Levels 3–5: {all_basics} give you a complete pattern, but this is still a defensive lane at neutral health. "
+            "Trade only after the enemy's key answer is down, after they use it on the wave, or when you have a clear wave, health, or jungle advantage."
+        )
+    else:
+        early = (
+            f"Levels 1–2: the lane is even. Fight for level 2 only if you reach it first, then use {first_tool['name']} for a short trade. "
+            f"If {opponent} reaches the level first, back up until the experience is even."
+        )
+        mid = (
+            f"Levels 3–5: {all_basics} give you your full basic pattern. "
+            "Neither side wins every equal trade, so start only after the enemy's key cooldown is spent or when they must last-hit."
+        )
+
+    level_six = (
+        f"Level 6+: {ultimate['name']} is your new all-in tool. {first_sentence(ultimate.get('detail', ''), limit=175)} "
+        "Use the level-6 window when your ultimate is ready and the enemy cannot answer with their major cooldown; otherwise keep playing the earlier trade rule."
+    )
+    spikes = [
+        {"label": "Level 3", "detail": f"This is your first complete basic-ability window: {all_basics}. It gives you a full trade pattern instead of a single-spell exchange."},
+        {"label": "Level 6", "detail": level_six},
+    ]
+    first_item = next((item for item in guide_items if item.get("id")), None)
+    if first_item:
+        spikes.append({
+            "label": f"First item: {first_item['name']}",
+            "detail": f"This is the first reliable item power spike. {item_stat_summary(first_item['id'])} Buy it before forcing the longer trades this matchup asks for.",
+        })
+    if boots_timing:
+        spikes.append({
+            "label": f"Boots: {boots}",
+            "detail": f"High-rank players usually complete these {boots_timing['priority']} (median {boots_timing['median_minute']:.1f} minutes). This timing matters because movement and the boot's defensive or offensive stat change how reliably you can enter and leave trades.",
+        })
+    return {
+        "summary": f"{owner} into {opponent}: {difficulty or 'unrated'} lane. The reviewed opponent interaction below decides the exact trigger; the level windows tell you when to look for it.",
+        "windows": [
+            {"label": "Levels 1–2", "detail": early},
+            {"label": "Levels 3–5", "detail": mid},
+            {"label": "Level 6+", "detail": level_six},
+        ],
+        "spikes": spikes,
+        "enemy_answer": enemy_note,
+        "source": f"Reviewed matchup note plus Riot Data Dragon {laning_facts['version']}",
+    }
 
 
 def anti_heal_recommendation(owner: str, opponent: str, note: str, core: str):
@@ -460,8 +598,14 @@ for folder, role in ((ROOT / "matchup toplane", "TOP"), (ROOT / "matchup midlane
             boots, boots_item, boots_timing = boot_plan(role, owner_id, opponent_id, spreadsheet_boots)
             anti_heal = text(row, columns, "Anti-Heal Timing") or text(row, columns, "Sustain/Defensive Item Note")
             anti_heal, anti_heal_item = anti_heal_recommendation(owner, str(row[0]), anti_heal, core)
+            difficulty = guide_difficulty(role, owner_id, opponent_id, text(row, columns, "Matchup Difficulty"))
+            tip = (
+                text(row, columns, "Detailed Laning Plan")
+                or text(row, columns, "Key Laning Tip")
+                or MISSING_REVIEWED_NOTES.get((owner_id, opponent_id), "")
+            )
             guides[f"{role}:{owner_id}:{opponent_id}"] = {
-                "difficulty": guide_difficulty(role, owner_id, opponent_id, text(row, columns, "Matchup Difficulty")),
+                "difficulty": difficulty,
                 "keystone": keystone,
                 "secondary": secondary,
                 "runes": high_pair_rune_plan(role, owner_id, opponent_id) or spreadsheet_or_thin_rune_plan(role, owner_id, opponent_id, keystone, secondary),
@@ -473,7 +617,16 @@ for folder, role in ((ROOT / "matchup toplane", "TOP"), (ROOT / "matchup midlane
                 "anti_heal": anti_heal,
                 "anti_heal_item": anti_heal_item,
                 "component_path": component_path(guide_items, boots_item, anti_heal_item, item_source),
-                "tip": text(row, columns, "Detailed Laning Plan") or text(row, columns, "Key Laning Tip"),
+                "tip": tip,
+                "laning_plan": champion_laning_plan(
+                    owner_id=owner_id,
+                    opponent=str(row[0]),
+                    difficulty=difficulty,
+                    guide_items=guide_items,
+                    boots=boots,
+                    boots_timing=boots_timing,
+                    enemy_note=tip,
+                ),
             }
 
 target = ROOT / "src" / "lol_intel" / "counters" / "matchup_guides.json"

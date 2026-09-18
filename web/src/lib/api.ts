@@ -341,6 +341,19 @@ export interface MatchupComponentPath {
   groups: MatchupComponentPathGroup[];
 }
 
+export interface MatchupLaningPlanEntry {
+  label: string;
+  detail: string;
+}
+
+export interface MatchupLaningPlan {
+  summary: string;
+  windows: MatchupLaningPlanEntry[];
+  spikes: MatchupLaningPlanEntry[];
+  enemy_answer: string;
+  source: string;
+}
+
 export interface GuideItemGallery {
   items: MatchupGuideItem[];
 }
@@ -365,6 +378,7 @@ export interface MatchupGuide {
   anti_heal_item: MatchupGuideItem | null;
   component_path: MatchupComponentPath;
   tip: string;
+  laning_plan: MatchupLaningPlan;
 }
 
 /** Most-played shortcut choices for the currently selected lane and skill band. */
