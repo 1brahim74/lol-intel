@@ -215,6 +215,18 @@ export interface MatchupGuideItem {
   id: number | null;
 }
 
+export interface MatchupRuneAsset {
+  id: number;
+  name: string;
+  icon: string;
+}
+
+export interface MatchupRunePlan {
+  primary: MatchupRuneAsset | null;
+  secondary_style: MatchupRuneAsset | null;
+  secondary: MatchupRuneAsset[];
+}
+
 export interface GuideItemGallery {
   items: MatchupGuideItem[];
 }
@@ -222,7 +234,9 @@ export interface GuideItemGallery {
 export interface MatchupGuide {
   keystone: string;
   secondary: string;
+  runes: MatchupRunePlan;
   boots: string;
+  boots_item: MatchupGuideItem;
   core: string;
   items: MatchupGuideItem[];
   anti_heal: string;
