@@ -1,7 +1,5 @@
 "use client";
 
-import { cn } from "cn";
-
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { StatTable } from "@/components/counters/StatTable";
 import { MatchupGuide } from "@/components/counters/MatchupGuide";
@@ -13,19 +11,16 @@ import type {
   CounterCandidate,
   CounterRole,
   GapProfile,
-  MatchupSample,
 } from "@/lib/api";
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import {
-  describeMatchupShortfall,
   formatCi95,
-  formatMatchupSample,
   formatSample,
   formatSignedPoints,
   gapCi95,
 } from "@/lib/counters";
-import { formatPercent, roleLabel } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 
 /** The basis a row is served on, said in the viewer's words. */
 function BaselineBadge({
@@ -140,9 +135,6 @@ export function CounterCard({
   role,
   emphasis,
   names,
-  patch,
-  minimumSample,
-  reliableMatchupSample,
 }: {
   candidate: CounterCandidate;
   enemyName: string;
@@ -150,15 +142,11 @@ export function CounterCard({
   role: CounterRole;
   emphasis: CounterBand;
   names: ChampionNameMap;
-  patch: string;
-  minimumSample: MatchupSample;
-  reliableMatchupSample: number;
 }) {
   const name = championName(names, candidate.champion_id);
-  const championSectionId = `champion-gap-${candidate.champion_id}`;
   const pairSectionId = `pair-gap-${candidate.champion_id}`;
   const matchup = candidate.matchup;
-  const windowsDiffer = candidate.baseline_source === "POLICY";
+  const showPairGap = matchup !== null && candidate.baseline_source !== "POLICY";
 
   return (
     <Card>
@@ -194,123 +182,29 @@ export function CounterCard({
       </CardHeader>
 
       <CardContent className="space-y-6">
-        <section aria-labelledby={championSectionId} className="space-y-2">
-          <h3
-            id={championSectionId}
-            className="text-sm font-medium tracking-tight"
-          >
-            Champion gap — lane-wide in {roleLabel(role)}
-          </h3>
-          <p className="text-xs text-muted-foreground">
-            How {name} performs in {roleLabel(role)} against everyone on this
-            patch. This is not the matchup number; the pair record is the
-            section below.
-          </p>
-          <StatTable
-            profile={candidate.champion}
-            emphasis={emphasis}
-            caption={`Champion-level bands for ${name} in ${roleLabel(role)}, patch ${patch}.`}
-          />
-          {windowsDiffer ? (
-            <p className="text-xs text-muted-foreground">
-              Executability Gap is withheld here because Low, Mid, and High use
-              different patch windows. Their individual win rates remain shown
-              above with their own game counts and intervals.
-            </p>
-          ) : (
-            <GapFigure
-              label="Executability gap (champion level)"
-              profile={candidate.champion}
-            />
-          )}
-        </section>
-
         <section aria-labelledby={pairSectionId} className="space-y-2">
           <h3 id={pairSectionId} className="text-sm font-medium tracking-tight">
-            Pair gap — against {enemyName}
+            {showPairGap ? `Pair gap — against ${enemyName}` : `Matchup guide — against ${enemyName}`}
           </h3>
 
-          {matchup === null ? (
-            <div className="rounded-lg border border-dashed px-3 py-2">
-              <p className="text-sm font-medium">Direct matchup data is still limited</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {name} cleared the lane-wide floor, but this pair&apos;s own games do not clear the relevant band floor
-                in all three bands, so direct win rates are withheld. The
-                champion-level lane performance below is the best available
-                fallback; it is not a head-to-head result.
-              </p>
-              {candidate.matchup_sample === null ? (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  This pair has no games at all on this patch. An empty pair
-                  record is a different fact from a pair sitting under the{" "}
-                  listed below.
-                </p>
-              ) : (
-                <>
-                  <p className="mt-1 font-mono text-xs tabular-nums text-muted-foreground">
-                    {formatMatchupSample(
-                      candidate.matchup_sample,
-                      minimumSample
-                    )}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    This pair{" "}
-                    {describeMatchupShortfall(
-                      candidate.matchup_sample,
-                      minimumSample
-                    )}
-                  </p>
-                </>
-              )}
-              <p className="mt-1 text-xs text-muted-foreground">
-                A withheld matchup is not evidence that {name} is weak here,
-                and it is not the same as a pair we can show.
-              </p>
-            </div>
-          ) : (
+          {showPairGap ? (
             <>
               <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <span>
-                  How {name} performs when laning directly against{" "}
-                  {enemyName} on this patch. A different question from the
-                  champion gap above.
-                </span>
-                {matchup.reliable ? (
-                  <Badge variant="outline">Pair sample: reliable</Badge>
-                ) : (
-                  <Badge variant="secondary">Pair sample: thin</Badge>
-                )}
+                <span>How {name} performs when laning directly against {enemyName}.</span>
+                {matchup!.reliable ? <Badge variant="outline">Pair sample: reliable</Badge> : <Badge variant="secondary">Pair sample: thin</Badge>}
               </p>
-              <StatTable
-                profile={matchup}
-                emphasis={emphasis}
-                caption={`Pair-level bands for ${name} against ${enemyName}, patch ${patch}.`}
-              />
-              {windowsDiffer ? null : (
-                <GapFigure
-                  label="Executability gap (this pair)"
-                  profile={matchup}
-                />
-              )}
-              <p
-                className={cn(
-                  "text-xs",
-                  matchup.reliable
-                    ? "text-muted-foreground"
-                    : "text-destructive"
-                )}
-              >
-                {matchup.reliable
-                  ? `Every pair band has at least ${formatSample(reliableMatchupSample)} games, so these numbers can carry a claim.`
-                  : `Not reliable yet: the thinnest pair band has ${formatSample(matchup.n_min_band)} games, under the ${formatSample(reliableMatchupSample)}-game bar. The figures above are what the corpus has, and nothing on this screen is claimed from them — which is also why no trap badge can appear.`}
-              </p>
-              <MatchupGuide
-                role={role}
-                championId={candidate.champion_id}
-                enemyChampionId={enemyChampionId}
-              />
+              <StatTable profile={matchup!} emphasis={emphasis} caption={`Pair-level bands for ${name} against ${enemyName}.`} />
+              <GapFigure label="Executability gap (this pair)" profile={matchup!} />
             </>
+          ) : (
+            <div className="rounded-lg border border-dashed px-3 py-2">
+              <p className="text-sm font-medium">Direct pair gap is not available for this matchup window</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                The available Low, Mid, and High records use different collection windows, or this pair does not yet clear its sample floor. The guide below comes from the matchup spreadsheet.
+              </p>
+            </div>
           )}
+          <MatchupGuide role={role} championId={candidate.champion_id} enemyChampionId={enemyChampionId} />
         </section>
       </CardContent>
     </Card>

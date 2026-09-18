@@ -5,12 +5,13 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getMatchupGuide, type CounterRole, type MatchupGuide as Guide } from "@/lib/api";
 
-// DDragon item art is remote and versioned with the guide data.
-// eslint-disable-next-line @next/next/no-img-element
 function Item({ item }: { item: { name: string; id: number | null } }) {
   return (
     <div className="flex min-w-18 flex-col items-center gap-1 text-center text-[11px] text-muted-foreground">
-      {item.id ? <img className="h-10 w-10 rounded-md ring-1 ring-foreground/15" src={`https://ddragon.leagueoflegends.com/cdn/16.18.1/img/item/${item.id}.png`} alt={item.name} /> : <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-lg">?</div>}
+      {item.id ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="h-10 w-10 rounded-md ring-1 ring-foreground/15" src={`https://ddragon.leagueoflegends.com/cdn/16.18.1/img/item/${item.id}.png`} alt={item.name} />
+      ) : <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-lg">?</div>}
       <span>{item.name}</span>
     </div>
   );

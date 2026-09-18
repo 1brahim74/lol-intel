@@ -42,7 +42,6 @@ import {
   BAND_LABELS,
   BAND_ORDER,
   BAND_TIERS,
-  CONTRACT_MINIMUM_SAMPLE,
 } from "@/lib/counters";
 import { roleLabel } from "@/lib/format";
 
@@ -262,13 +261,6 @@ export default function CountersPage() {
 
   const isStale = phase === "loading" && data !== null;
   const showResults = data !== null && (phase === "done" || isStale);
-  // The served floor comes from the API whenever a counters response has
-  // arrived; the contract value only covers the controls card before that.
-  const pairFloor = data?.minimum_samples ?? {
-    low: CONTRACT_MINIMUM_SAMPLE,
-    mid: CONTRACT_MINIMUM_SAMPLE,
-    high: CONTRACT_MINIMUM_SAMPLE,
-  };
   const priorityCandidates = data?.counters.filter((candidate) =>
     isPriorityLanePick(role, candidate.champion_id, names)
   ) ?? [];
@@ -573,9 +565,6 @@ export default function CountersPage() {
                         role={data.role}
                         emphasis={band}
                         names={names}
-                        patch={data.patch ?? ""}
-                        minimumSample={pairFloor}
-                        reliableMatchupSample={data.reliable_matchup_sample}
                       />
                     </li>
                   ))}
