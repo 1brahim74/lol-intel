@@ -32,7 +32,7 @@ from lol_intel.counters.models import (
     ROLES,
 )
 from lol_intel.counters.serve import build_counters_response
-from lol_intel.counters.guides import matchup_guide
+from lol_intel.counters.guides import guide_items, matchup_guide
 
 _LOG = logging.getLogger(__name__)
 
@@ -265,6 +265,10 @@ def create_app(
             "champion_ids": champion_ids,
             "pair_ready_champion_ids": list(pair_ready),
         }
+
+    @app.get("/api/v1/counters/guides/items")
+    def get_guide_items() -> dict[str, list[dict[str, Any]]]:
+        return {"items": guide_items()}
 
     @app.get("/api/v1/counters/guides/{champion_id}/{enemy_champion_id}")
     def get_matchup_guide(

@@ -215,6 +215,10 @@ export interface MatchupGuideItem {
   id: number | null;
 }
 
+export interface GuideItemGallery {
+  items: MatchupGuideItem[];
+}
+
 export interface MatchupGuide {
   keystone: string;
   secondary: string;
@@ -434,6 +438,11 @@ export async function getMatchupGuide(
     undefined,
     signal
   );
+}
+
+export async function getGuideItems(signal?: AbortSignal): Promise<GuideItemGallery> {
+  if (IS_MOCK) return { items: [] };
+  return request<GuideItemGallery>("/counters/guides/items", undefined, signal);
 }
 
 /** GET /api/v1/counters/shortcuts?role=…&band=… */
