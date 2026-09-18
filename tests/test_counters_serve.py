@@ -292,11 +292,11 @@ def test_ordering_uses_the_selected_band_and_does_not_depend_on_input_order():
         champion(2, 0.40, 0.50, 0.60),
     ]
     pairs = [matchup(4, 0.40, 0.65, 0.70), matchup(2, 0.50, 0.55, 0.70)]
-    # Pairs first, sorted by the selected matchup band in descending win rate;
-    # then the rest by champion gap descending and, all else equal, id ascending.
+    # Direct pair gaps rank first when available. The selected matchup band
+    # breaks the tie, then rows without a pair gap use their selected-band rate.
     low = build(rows, pairs, viewer_band="LOW")
     mid = build(rows, pairs, viewer_band="MID")
-    assert [row["champion_id"] for row in low["counters"]] == [2, 4, 1, 3]
+    assert [row["champion_id"] for row in low["counters"]] == [4, 2, 1, 3]
     assert [row["champion_id"] for row in mid["counters"]] == [4, 2, 1, 3]
 
 
