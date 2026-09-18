@@ -1,13 +1,10 @@
 "use client";
 
-import { useState } from "react";
-
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { StatTable } from "@/components/counters/StatTable";
 import { MatchupGuide } from "@/components/counters/MatchupGuide";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import type {
   BaselineSource,
   CounterBand,
@@ -146,16 +143,11 @@ export function CounterCard({
   emphasis: CounterBand;
   names: ChampionNameMap;
 }) {
-  const [showLimitedData, setShowLimitedData] = useState(false);
   const name = championName(names, candidate.champion_id);
   const pairSectionId = `pair-gap-${candidate.champion_id}`;
   const matchup = candidate.matchup;
   const hasPairResult = matchup !== null;
   const showPairGap = hasPairResult && candidate.baseline_source !== "POLICY";
-  const selectedStat = matchup?.[
-    emphasis === "LOW" ? "wr_low" : emphasis === "MID" ? "wr_mid" : "wr_high"
-  ];
-  const showPairDetails = Boolean(matchup?.reliable || showLimitedData);
 
   return (
     <Card>
@@ -202,29 +194,14 @@ export function CounterCard({
 
           {hasPairResult ? (
             <>
-              {!matchup!.reliable && !showLimitedData ? (
-                <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-3">
-                  <p className="text-sm font-medium">Limited direct matchup sample</p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    About {selectedStat ? Math.round(selectedStat.win_rate * selectedStat.n) : 0} wins in {selectedStat?.n ?? 0} {emphasis === "MID" ? "Emerald–Diamond" : emphasis === "LOW" ? "Gold–Platinum" : "Master+"} games. The stored band combines its listed tiers, so a separate Emerald and Diamond count is not available yet.
-                  </p>
-                  <Button className="mt-2" type="button" size="xs" variant="outline" onClick={() => setShowLimitedData(true)}>
-                    Show limited data anyway
-                  </Button>
-                </div>
-              ) : null}
-              {showPairDetails ? (
-                <>
-                  <StatTable profile={matchup!} emphasis={emphasis} caption={`Pair-level bands for ${name} against ${enemyName}.`} />
-                  {showPairGap ? (
-                    <GapFigure label="Executability gap (this pair)" profile={matchup!} />
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      Pair win rates are shown, but the gap is withheld because its Low, Mid, and High inputs use different data windows.
-                    </p>
-                  )}
-                </>
-              ) : null}
+              <StatTable profile={matchup!} emphasis={emphasis} caption={`Pair-level bands for ${name} against ${enemyName}.`} />
+              {showPairGap ? (
+                <GapFigure label="Executability gap (this pair)" profile={matchup!} />
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Pair win rates are shown, but the gap is withheld because its Low, Mid, and High inputs use different data windows.
+                </p>
+              )}
             </>
           ) : (
             <div className="rounded-lg border border-dashed px-3 py-2">

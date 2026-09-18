@@ -462,7 +462,7 @@ export default function CountersPage() {
             <p className="text-sm text-muted-foreground">
               {roleLabel(data.role)} · patch {data.patch ?? "none"} · emphasis{" "}
               {BAND_LABELS[band]} ({BAND_TIERS[band]}) · floor{" "}
-              Low 150, Mid 100, and High 20 games
+              Low 150, Mid 75, and High 25 games
               {isStale ? (
                 <span className="ml-2 italic motion-reduce:not-italic">
                   {data.viewer_band === band

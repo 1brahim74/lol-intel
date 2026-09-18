@@ -39,8 +39,8 @@ def upgrade() -> None:
             FROM match m WHERE m.is_corpus GROUP BY m.patch
         ), policy AS (
             SELECT 'LOW'::tier_band AS band, 5 AS patch_count, 150 AS min_sample, ARRAY[{LOW_REGIONS}]::text[] AS platforms
-            UNION ALL SELECT 'MID'::tier_band, 3, 100, ARRAY[{CORE_REGIONS}]::text[]
-            UNION ALL SELECT 'HIGH'::tier_band, 1, 20, ARRAY[{CORE_REGIONS}]::text[]
+            UNION ALL SELECT 'MID'::tier_band, 3, 75, ARRAY[{CORE_REGIONS}]::text[]
+            UNION ALL SELECT 'HIGH'::tier_band, 1, 25, ARRAY[{CORE_REGIONS}]::text[]
         )
         SELECT current.patch, current.last_game_start, policy.band, policy.min_sample,
                policy.platforms, array_agg(member.patch ORDER BY member.minor) AS member_patches

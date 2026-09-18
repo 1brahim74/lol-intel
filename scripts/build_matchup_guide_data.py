@@ -19,9 +19,14 @@ item_ids = {}
 for item_id, item in items.items():
     normalized = key(item["name"])
     numeric_id = int(item_id)
-    # Data Dragon includes Arena/ARAM duplicates with the same display name.
-    # Prefer the normal Summoner's Rift id so cached art and builds stay current.
-    if normalized not in item_ids or numeric_id < item_ids[normalized]:
+    candidate_is_rift = bool(item.get("maps", {}).get("11"))
+    existing_id = item_ids.get(normalized)
+    existing_is_rift = bool(items.get(str(existing_id), {}).get("maps", {}).get("11"))
+    # Data Dragon includes Arena duplicates with the same display name. Prefer
+    # the normal Summoner's Rift version even when its numeric id is larger.
+    if existing_id is None or (candidate_is_rift and not existing_is_rift) or (
+        candidate_is_rift == existing_is_rift and numeric_id < existing_id
+    ):
         item_ids[normalized] = numeric_id
 runes = {
     rune["name"]: {"id": int(rune["id"]), "name": rune["name"], "icon": rune["icon"]}
@@ -322,7 +327,7 @@ def completed_items_from_rows(rows):
     for count, item_id in sorted(rows, reverse=True):
         data = items.get(str(item_id), {})
         gold = int(data.get("gold", {}).get("total", 0))
-        if item_id in BOOT_IDS or gold < 2000 or data.get("into"):
+        if item_id in BOOT_IDS or gold < 2000 or data.get("into") or not data.get("maps", {}).get("11"):
             continue
         name = data.get("name")
         if name and all(choice["id"] != item_id for choice in choices):

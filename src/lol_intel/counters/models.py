@@ -58,7 +58,7 @@ SOURCE_POLICY = "POLICY"
 # does not appear until *all three* bands clear it. Section 9.1 reuses the same
 # number as a patch's promotion threshold, expressed per band rather than as a
 # total -- which is why it lives here as a per-band floor and not a sum.
-MIN_BAND_SAMPLES: dict[str, int] = {"LOW": 150, "MID": 100, "HIGH": 20}
+MIN_BAND_SAMPLES: dict[str, int] = {"LOW": 150, "MID": 75, "HIGH": 25}
 MIN_BAND_SAMPLE = MIN_BAND_SAMPLES["LOW"]
 
 # Section 5.2: the L2 pair-level threshold. A pair claim at n=150 is not

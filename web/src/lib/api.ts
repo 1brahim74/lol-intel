@@ -1052,7 +1052,7 @@ function mockGetCounters(
         pass_rate: null,
       },
       minimum_sample: MOCK_MINIMUM_SAMPLE,
-      minimum_samples: { low: 150, mid: 100, high: 20 },
+      minimum_samples: { low: 150, mid: 75, high: 25 },
       reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
       counters: [],
       suppressed_matchups: 0,
@@ -1072,7 +1072,7 @@ function mockGetCounters(
     viewer_band: band,
     agreement: MOCK_SCENARIO_AGREEMENT[scenario],
     minimum_sample: MOCK_MINIMUM_SAMPLE,
-    minimum_samples: { low: 150, mid: 100, high: 20 },
+    minimum_samples: { low: 150, mid: 75, high: 25 },
     reliable_matchup_sample: MOCK_RELIABLE_MATCHUP_SAMPLE,
     counters,
     suppressed_matchups: counters.filter(

@@ -20,7 +20,7 @@ def matchup_guide(role: str, champion_id: int, opponent_id: int) -> dict[str, An
 
 def guide_items() -> list[dict[str, Any]]:
     """Every distinct named item used by a reviewed matchup guide."""
-    items: dict[tuple[str, int], dict[str, Any]] = {}
+    items: dict[str, dict[str, Any]] = {}
     for guide in _guides().values():
         for item in [
             *guide.get("items", ()),
@@ -28,5 +28,5 @@ def guide_items() -> list[dict[str, Any]]:
             guide.get("anti_heal_item"),
         ]:
             if item and item.get("id"):
-                items[(str(item["name"]), int(item["id"]))] = item
+                items[str(item["name"]).casefold()] = item
     return sorted(items.values(), key=lambda item: str(item["name"]).casefold())
