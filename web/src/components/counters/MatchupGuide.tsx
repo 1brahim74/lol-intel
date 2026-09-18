@@ -5,10 +5,6 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getMatchupGuide, type CounterRole, type MatchupGuide as Guide } from "@/lib/api";
 
-function hdItemArt(name: string) {
-  return `https://wiki.leagueoflegends.com/en-us/Special:Redirect/file/${encodeURIComponent(name.replaceAll(" ", "_"))}_item_HD.png?width=64`;
-}
-
 function Item({ item }: { item: { name: string; id: number | null } }) {
   return (
     <div className="flex min-w-18 flex-col items-center gap-1 text-center text-[11px] text-muted-foreground">
@@ -16,11 +12,11 @@ function Item({ item }: { item: { name: string; id: number | null } }) {
         // eslint-disable-next-line @next/next/no-img-element
         <img
           className="h-10 w-10 rounded-md ring-1 ring-foreground/15"
-          src={hdItemArt(item.name)}
+          src={`/item-art/${item.id}.png`}
           alt={item.name}
           onError={(event) => {
             event.currentTarget.onerror = null;
-            event.currentTarget.src = `https://ddragon.leagueoflegends.com/cdn/16.18.1/img/item/${item.id}.png`;
+            event.currentTarget.src = "/item-art/missing.svg";
           }}
         />
       ) : <div className="flex h-10 w-10 items-center justify-center rounded-md bg-muted text-lg">?</div>}

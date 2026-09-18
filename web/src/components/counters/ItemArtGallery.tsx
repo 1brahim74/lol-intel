@@ -4,10 +4,6 @@ import { useEffect, useState } from "react";
 
 import { getGuideItems, type MatchupGuideItem } from "@/lib/api";
 
-function hdItemArt(name: string) {
-  return `https://wiki.leagueoflegends.com/en-us/Special:Redirect/file/${encodeURIComponent(name.replaceAll(" ", "_"))}_item_HD.png?width=64`;
-}
-
 export function ItemArtGallery() {
   const [items, setItems] = useState<MatchupGuideItem[] | null>(null);
 
@@ -26,7 +22,7 @@ export function ItemArtGallery() {
           {items.map((item) => <div key={`${item.id}-${item.name}`} className="flex min-w-0 flex-col items-center gap-1 text-center text-[10px] text-muted-foreground">
             {item.id ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img className="h-10 w-10 rounded-md ring-1 ring-foreground/15" src={hdItemArt(item.name)} alt={item.name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = `https://ddragon.leagueoflegends.com/cdn/16.18.1/img/item/${item.id}.png`; }} />
+              <img className="h-10 w-10 rounded-md ring-1 ring-foreground/15" src={`/item-art/${item.id}.png`} alt={item.name} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/item-art/missing.svg"; }} />
             ) : null}
             <span className="w-full truncate" title={item.name}>{item.name}</span>
           </div>)}
