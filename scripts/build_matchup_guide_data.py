@@ -15,10 +15,12 @@ laning_facts = json.loads(
 
 # Three historical workbook rows were blank. These were researched against the
 # current kits before export so the page never presents an empty opponent plan.
+# Written in the same plain lane-talk as the workbook tips, and checked against
+# the Data Dragon kit text rather than copied from a third-party source.
 MISSING_REVIEWED_NOTES = {
-    (31, 517): "Against Sylas, hold Rupture until he commits with Abscond / Abduct; if it misses, do not let him finish his two-cast engage. At six, respect Hijack: he can steal Feast, so do not fight at his execute threshold.",
-    (31, 48): "Against Trundle, keep trades short and never stand inside Frozen Domain after he lands Chomp. Save Rupture to stop his run-down. At six, do not all-in while Subjugate can drain your tank stats.",
-    (31, 23): "Against Tryndamere, do not spend Rupture before he commits Spinning Slash. Back off while his Fury is high and never try to Feast through Undying Rage; farm with Q and punish after his dash or ultimate is down.",
+    (31, 517): "Hold Rupture until he commits with Abscond or Abduct (his E). If it misses, don't let him finish the two-cast engage. At 6 remember Hijack lets him steal Feast, so don't fight at low HP.",
+    (31, 48): "Keep trades short and never stand inside Frozen Domain after he lands Chomp. Save Rupture to stop him running you down. At 6 don't all-in while Subjugate can steal your tank stats.",
+    (31, 23): "Don't spend Rupture before he commits his Spinning Slash. Back off while his fury is high, and never try to Feast through Undying Rage. Farm with Q and punish once his dash or ult is down.",
 }
 
 
