@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   getMatchupGuide,
   type CounterBand,
+  type CounterCandidate,
   type CounterRole,
   type MatchupGuide as Guide,
   type MatchupLaningPlanEntry,
@@ -87,16 +88,30 @@ function PlanEntries({ entries }: { entries: MatchupLaningPlanEntry[] }) {
   );
 }
 
+function currentDifficultySummary(
+  summary: string,
+  matchupDifficulty: CounterCandidate["matchup_difficulty"],
+): string {
+  if (!matchupDifficulty) return summary;
+
+  return summary.replace(
+    /^(.*?: )(?:Easy|Skill \/ balanced|Hard)( lane\.)/,
+    `$1${matchupDifficulty}$2`,
+  );
+}
+
 export function MatchupGuide({
   role,
   championId,
   enemyChampionId,
   emphasis,
+  matchupDifficulty,
 }: {
   role: CounterRole;
   championId: number;
   enemyChampionId: number;
   emphasis: CounterBand;
+  matchupDifficulty: CounterCandidate["matchup_difficulty"];
 }) {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [open, setOpen] = useState(false);
@@ -197,7 +212,9 @@ export function MatchupGuide({
             <p className="text-xs font-medium uppercase text-muted-foreground">Laning plan</p>
             {guide.laning_plan ? (
               <div className="mt-2 space-y-4">
-                <p className="text-sm leading-6">{guide.laning_plan.summary}</p>
+                <p className="text-sm leading-6">
+                  {currentDifficultySummary(guide.laning_plan.summary, matchupDifficulty)}
+                </p>
                 <div className="grid gap-4 lg:grid-cols-2">
                   <div>
                     <p className="mb-2 text-xs font-medium text-muted-foreground">Trade windows</p>
