@@ -88,18 +88,37 @@ def test_each_build_is_measured_only_inside_its_own_games():
     assert trinity_steps[TRINITY]["share"] == 1.0
 
 
-def test_a_consumable_bought_five_times_contributes_one_timing():
+def test_the_strip_holds_only_core_items_and_one_pair_of_boots():
+    # A real game buys dozens of potions, wards, components and starters on the
+    # way to its build; drawing them all gave 7-8 icons for six slots.
     rows = games(
         "g",
-        6,
-        3,
-        [(POTION, 0.2), (POTION, 4.0), (POTION, 8.0), (TRINITY, 11.0)],
+        8,
+        4,
+        [
+            (DORANS, 0.2),
+            (POTION, 0.2),
+            (POTION, 4.0),
+            (LONG_SWORD, 3.0),
+            (1001, 4.0),
+            (STEELCAPS, 9.0),
+            (TRINITY, 11.0),
+            (SHOJIN, 19.0),
+            (DEADMANS, 24.0),
+            (3143, 30.0),
+        ],
     )
-    steps = {s["item_id"]: s for s in cluster_builds(rows)["builds"][0]["timeline"]}
-    # First purchase only: six games, six timings, not eighteen.
-    assert steps[POTION]["games"] == 6
-    assert steps[POTION]["median_minute"] == 0.2
-    assert steps[POTION]["kind"] == "consumable"
+    timeline = cluster_builds(rows)["builds"][0]["timeline"]
+    ids = [step["item_id"] for step in timeline]
+    assert ids == [STEELCAPS, TRINITY, SHOJIN, DEADMANS]
+    assert len(ids) <= 4
+
+
+def test_only_the_most_bought_boots_appear_in_a_build_strip():
+    rows = games("a", 6, 3, [(TRINITY, 11.0), (STEELCAPS, 9.0)])
+    rows += games("b", 3, 1, [(TRINITY, 11.0), (MERCS, 9.0)])
+    strip = [s["item_id"] for s in cluster_builds(rows)["builds"][0]["timeline"]]
+    assert STEELCAPS in strip and MERCS not in strip
 
 
 def test_a_build_too_rare_to_be_a_pattern_is_not_shown():
@@ -188,10 +207,10 @@ def test_the_opener_is_not_the_fork():
 
     assert len(result["builds"]) == 2
     assert all(DORANS not in build["core"] for build in result["builds"])
-    # The opener still shows in the timeline -- it is part of the game, just not
-    # the decision the build is named after.
+    # And the opener is not drawn in the strip either: it is not a slot anyone
+    # is building towards.
     steps = {s["item_id"] for s in result["builds"][0]["timeline"]}
-    assert DORANS in steps
+    assert DORANS not in steps
 
 
 def test_a_legendary_with_no_recipe_still_names_its_build():

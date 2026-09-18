@@ -192,16 +192,42 @@ def _modal_core(orders: Sequence[Sequence[int]]) -> list[int]:
 
 def _cluster_timeline(
     cluster_games: Sequence[tuple[bool, list[PurchaseRow]]],
+    core: Sequence[int],
 ) -> list[dict[str, Any]]:
-    """Per-item timing and share, measured only inside this build."""
+    """Per-item timing and share, measured only inside this build.
+
+    Only what a player would put in their six slots is kept: the build's core
+    items (at most CORE_ITEMS) and the one pair of tier-2 boots most of its games
+    bought. Starters, potions, wards and unfinished components are left out --
+    a real game buys 30 of them on the way to those four items, and drawing
+    them all produced strips of seven or eight icons for a six-slot inventory.
+    Alternative boots are answered by the separate `boots` list.
+    """
     games = len(cluster_games)
     timings: dict[int, list[int]] = defaultdict(list)
     for _, purchases in cluster_games:
         for item_id, ts_ms in _first_purchase_ms(purchases).items():
             timings[item_id].append(ts_ms)
 
+    boots_bought = {
+        item_id: len(stamps)
+        for item_id, stamps in timings.items()
+        if item_kind(item_id) == "boots" and item_id != BASE_BOOTS_ID
+    }
+    # Most bought wins; ties go to the lower id so the same data renders the same.
+    chosen_boots = (
+        min(boots_bought.items(), key=lambda pair: (-pair[1], pair[0]))[0]
+        if boots_bought
+        else None
+    )
+    kept = {int(item_id) for item_id in core}
+    if chosen_boots is not None:
+        kept.add(int(chosen_boots))
+
     steps: list[dict[str, Any]] = []
     for item_id, stamps in timings.items():
+        if int(item_id) not in kept:
+            continue
         stamps.sort()
         middle = len(stamps) // 2
         median_ms = (
@@ -264,16 +290,17 @@ def cluster_builds(rows: Iterable[PurchaseRow]) -> dict[str, Any]:
         if count < MIN_BUILD_GAMES or share < MIN_BUILD_SHARE:
             continue
         wins = sum(1 for win, _ in cluster_games if win)
+        core = _modal_core(orders[key])
         builds.append(
             {
-                "core": _modal_core(orders[key]),
+                "core": core,
                 "games": count,
                 "wins": wins,
                 "win_rate": _win_rate(wins, count),
                 "ci95": _ci95(wins, count),
                 "share": _round3(share),
                 "preferred": False,
-                "timeline": _cluster_timeline(cluster_games),
+                "timeline": _cluster_timeline(cluster_games, core),
             }
         )
 

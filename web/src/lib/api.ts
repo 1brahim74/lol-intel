@@ -1363,9 +1363,8 @@ function mockBuildScenarioFor(championId: number): MockBuildScenario {
 /**
  * One build's measured timeline, ordered by `median_minute`. `share` is the
  * fraction of that build's games that bought the item and `games` is the count
- * behind it. Consumables and trinkets are interleaved on purpose so the page's
- * de-emphasis rule is visible offline, and two steps share a whole minute so
- * the grouping rule is too.
+ * behind it. Like the API, each build holds only its core items (at most
+ * three) and one pair of boots, the things that fit in six slots.
  */
 /**
  * The names the API ships beside the ids (contract 4.1). Held here too so the
@@ -1394,10 +1393,6 @@ const MOCK_ITEM_NAMES: Record<string, string> = {
 };
 
 const MOCK_STRIDEBREAKER_BUILD_TIMELINE: MatchupBuildStep[] = [
-  { item_id: 3340, kind: "trinket", median_minute: 0.2, share: 0.923, games: 12 },
-  { item_id: 2003, kind: "consumable", median_minute: 0.5, share: 0.846, games: 11 },
-  { item_id: 1055, kind: "completed", median_minute: 0.9, share: 0.923, games: 12 },
-  { item_id: 1001, kind: "boots", median_minute: 4.2, share: 0.769, games: 10 },
   { item_id: 3047, kind: "boots", median_minute: 10.8, share: 0.692, games: 9 },
   { item_id: 6631, kind: "completed", median_minute: 11.6, share: 1, games: 13 },
   { item_id: 3161, kind: "completed", median_minute: 15.4, share: 0.615, games: 8 },
@@ -1405,9 +1400,6 @@ const MOCK_STRIDEBREAKER_BUILD_TIMELINE: MatchupBuildStep[] = [
 ];
 
 const MOCK_CLEAVER_BUILD_TIMELINE: MatchupBuildStep[] = [
-  { item_id: 3340, kind: "trinket", median_minute: 0.3, share: 0.917, games: 11 },
-  { item_id: 2003, kind: "consumable", median_minute: 0.6, share: 0.833, games: 10 },
-  { item_id: 1001, kind: "boots", median_minute: 4.5, share: 0.75, games: 9 },
   { item_id: 3111, kind: "boots", median_minute: 10.2, share: 0.667, games: 8 },
   { item_id: 3071, kind: "completed", median_minute: 11.4, share: 1, games: 12 },
   { item_id: 3053, kind: "completed", median_minute: 15.9, share: 0.583, games: 7 },
@@ -1415,8 +1407,6 @@ const MOCK_CLEAVER_BUILD_TIMELINE: MatchupBuildStep[] = [
 ];
 
 const MOCK_KRAKEN_BUILD_TIMELINE: MatchupBuildStep[] = [
-  { item_id: 2031, kind: "consumable", median_minute: 1.8, share: 0.875, games: 7 },
-  { item_id: 1001, kind: "boots", median_minute: 4.1, share: 0.75, games: 6 },
   { item_id: 3006, kind: "boots", median_minute: 9.8, share: 0.625, games: 5 },
   { item_id: 6672, kind: "completed", median_minute: 12.3, share: 1, games: 8 },
   { item_id: 3031, kind: "completed", median_minute: 16.7, share: 0.625, games: 5 },
