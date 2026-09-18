@@ -68,6 +68,14 @@ MIN_BAND_SAMPLE = MIN_BAND_SAMPLES["LOW"]
 # facts, and the response carries both: `matchup != null` and `matchup.reliable`.
 RELIABLE_MATCHUP_SAMPLE = 1000
 
+# A step on the item timeline has to clear both of these. The games floor keeps
+# a purchase two players made out of a "build path"; the share keeps the list
+# from becoming a purchase log of every ward and potion anyone ever bought.
+# Neither is a claim about win rate -- a timing is a distribution, not an
+# advantage -- which is why they are looser than MIN_BAND_SAMPLES.
+MIN_ITEM_TIMELINE_GAMES = 5
+MIN_ITEM_TIMELINE_PICK_RATE = 0.15
+
 # Section 9.1: a patch is promoted INCOMING -> ACTIVE at 25k matches in every
 # band. The bootstrap fallback in the store uses the same bar, so the patch the
 # endpoint serves is the patch the rollover policy would have promoted.
@@ -222,6 +230,22 @@ class MatchupSampleRow:
 
 
 @dataclass(frozen=True, slots=True)
+class ItemTimelineRow:
+    """One item's purchase timing for a pair, in the High band's own scope.
+
+    `games` counts games that bought the item at all; the percentiles are over
+    the FIRST purchase per game, computed in migration 0013 rather than here, so
+    a consumable bought five times cannot drag its own median earlier.
+    """
+
+    item_id: int
+    games: int
+    median_ms: int
+    p25_ms: int
+    p75_ms: int
+
+
+@dataclass(frozen=True, slots=True)
 class AgreementCounts:
     """The section 5.3 pass rate's numerator and denominator, for one patch and
     role.
@@ -301,6 +325,25 @@ class CounterStore(Protocol):
         matchup_rows says what can be shown, this says why the rest cannot.
         Every platform is returned; which ones to sum is a policy decision that
         follows the candidate's own pooling verdict.
+        """
+
+    def item_timeline_rows(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> Sequence[ItemTimelineRow]:
+        """High-band item purchase timings for one pair, earliest median first.
+
+        Read per pair rather than per page: the counters response already
+        carries a hundred candidates, and a timeline for each would be a
+        hundred times the payload for one card a viewer might open.
+        """
+
+    def pair_band_games(
+        self, patch: str, role: str, champion_id: int, opponent_id: int, band: str
+    ) -> int:
+        """Games behind one pair in one band -- the timeline's denominator.
+
+        Summed across the band's platforms, so a pick rate is a share of the
+        same games the band's win rates are drawn from.
         """
 
     def pair_ready_opponent_ids(self, patch: str, role: str) -> Sequence[int]:

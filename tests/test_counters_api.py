@@ -29,7 +29,7 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), pair_ready=(54, 266), refreshed_at=None, timeline=(), pair_games=0):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
@@ -38,6 +38,8 @@ class FakeCounterStore:
         self.samples = samples
         self.pair_ready = pair_ready
         self.refreshed_at = refreshed_at
+        self.timeline = timeline
+        self.pair_games = pair_games
 
     def serving_patch(self):
         return self.patch
@@ -62,6 +64,12 @@ class FakeCounterStore:
 
     def pair_ready_opponent_ids(self, patch, role):
         return self.pair_ready
+
+    def item_timeline_rows(self, patch, role, champion_id, opponent_id):
+        return self.timeline
+
+    def pair_band_games(self, patch, role, champion_id, opponent_id, band):
+        return self.pair_games
 
 
 class CountingCounterStore(FakeCounterStore):
@@ -276,3 +284,51 @@ def test_shortcuts_report_no_pair_ready_enemies_when_no_patch_is_served():
     assert body["patch"] is None
     assert body["champion_ids"] == []
     assert body["pair_ready_champion_ids"] == []
+
+
+def test_the_item_timeline_endpoint_has_the_documented_shape():
+    from lol_intel.counters.models import ItemTimelineRow
+
+    rows = [
+        ItemTimelineRow(item_id=1055, games=44, median_ms=84_000, p25_ms=72_000, p75_ms=126_000)
+    ]
+    store = FakeCounterStore(timeline=rows, pair_games=48)
+    with make_client(store) as http:
+        response = http.get("/api/v1/counters/126/items?role=TOP&champion_id=54")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {
+        "patch",
+        "role",
+        "champion_id",
+        "enemy_champion_id",
+        "band",
+        "pair_games",
+        "minimum_sample",
+        "steps",
+        "refreshed_at",
+    }
+    assert body["band"] == "HIGH"
+    assert set(body["steps"][0]) == {
+        "item_id",
+        "games",
+        "pick_rate",
+        "median_minute",
+        "p25_minute",
+        "p75_minute",
+    }
+
+
+def test_the_item_timeline_rejects_a_role_the_corpus_cannot_answer():
+    with make_client(FakeCounterStore()) as http:
+        response = http.get("/api/v1/counters/126/items?role=JUNGLE&champion_id=54")
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_request"
+
+
+def test_the_item_timeline_rejects_a_non_positive_champion_id():
+    with make_client(FakeCounterStore()) as http:
+        response = http.get("/api/v1/counters/126/items?role=TOP&champion_id=0")
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_request"

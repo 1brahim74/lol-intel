@@ -20,6 +20,7 @@ from pathlib import Path
 from lol_intel.counters.models import BANDS
 from lol_intel.counters.refresh import (
     MATERIALIZED_VIEWS,
+    SLOW_MATERIALIZED_VIEWS,
     REFRESH_LOCK_KEY,
     refresh_counters,
 )
@@ -27,7 +28,9 @@ from lol_intel.counters.store import (
     SQL_AGREEMENT_COUNTS,
     SQL_CHAMPION_ROWS,
     SQL_MATCHUP_ROWS,
+    SQL_ITEM_TIMELINE_ROWS,
     SQL_MATCHUP_SAMPLE_ROWS,
+    SQL_PAIR_BAND_GAMES,
     SQL_PAIR_READY_OPPONENT_IDS,
     SQL_SERVING_PATCH,
     PgCounterStore,
@@ -483,14 +486,11 @@ def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
         f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view}"
         for view in MATERIALIZED_VIEWS
     ]
-    assert [step["concurrently"] for step in result["refreshed"]] == [
-        True,
-        True,
-        True,
-        True,
-        True,
-        True,
-    ]
+    # One per view, however many there are: spelling the count out again is a
+    # second place for it to drift.
+    assert [step["concurrently"] for step in result["refreshed"]] == [True] * len(
+        MATERIALIZED_VIEWS
+    )
     # The champion view feeds the agreement view that gates pooling, so it is
     # refreshed first. The window views follow their single-patch sources.
     assert list(MATERIALIZED_VIEWS) == [
@@ -592,3 +592,59 @@ def test_pair_ready_opponent_ids_are_plain_ints():
     conn = StoreConn(all_rows=[(54,), (266,)])
     assert PgCounterStore(conn).pair_ready_opponent_ids("16.18", "TOP") == [54, 266]
     assert conn.last_params == ("16.18", "TOP")
+
+
+# --------------------------------------- item purchase timeline reads (0013) --
+def test_the_timeline_query_reads_the_pair_from_the_timeline_view():
+    assert SQL_ITEM_TIMELINE_ROWS.count("%s") == 4
+    assert "agg_matchup_item_timeline" in SQL_ITEM_TIMELINE_ROWS
+    # Timing columns only. A win rate has no business in a build path, and the
+    # view does not carry one.
+    assert "winrate" not in SQL_ITEM_TIMELINE_ROWS
+    for column in ("median_ms", "p25_ms", "p75_ms", "games"):
+        assert column in SQL_ITEM_TIMELINE_ROWS
+
+
+def test_the_denominator_comes_from_the_same_window_sample_the_page_uses():
+    # A pick rate has to be a share of the games behind the win rates, not of
+    # some larger slice that happens to be easier to query.
+    assert SQL_PAIR_BAND_GAMES.count("%s") == 5
+    assert "agg_counter_window_matchup_sample" in SQL_PAIR_BAND_GAMES
+    assert "sum(n)" in SQL_PAIR_BAND_GAMES
+
+
+def test_timeline_rows_are_mapped_with_their_percentiles():
+    conn = StoreConn(all_rows=[(1055, 44, 84_000, 72_000, 126_000)])
+    rows = PgCounterStore(conn).item_timeline_rows("16.18", "TOP", 54, 126)
+    assert [(r.item_id, r.games, r.median_ms, r.p25_ms, r.p75_ms) for r in rows] == [
+        (1055, 44, 84_000, 72_000, 126_000)
+    ]
+    assert conn.last_params == ("16.18", "TOP", 54, 126)
+    assert conn.commits == 1
+
+
+def test_pair_band_games_is_zero_rather_than_none_when_the_pair_is_unknown():
+    conn = StoreConn(one=(None,))
+    assert PgCounterStore(conn).pair_band_games("16.18", "TOP", 54, 126, "HIGH") == 0
+
+
+def test_the_item_timeline_is_not_on_the_five_minute_cadence():
+    # ~45s against ~20s for all six others, for medians that move with a patch.
+    assert "agg_matchup_item_timeline" not in MATERIALIZED_VIEWS
+    assert list(SLOW_MATERIALIZED_VIEWS) == ["agg_matchup_item_timeline"]
+
+
+def test_include_slow_appends_the_slow_views_after_the_fast_ones():
+    conn = RefreshConn(lock=True)
+    result = refresh_counters(conn, include_slow=True)
+    assert result["skipped"] is False
+    assert conn.refreshes() == [
+        f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view}"
+        for view in (*MATERIALIZED_VIEWS, *SLOW_MATERIALIZED_VIEWS)
+    ]
+
+
+def test_the_default_refresh_leaves_the_slow_views_alone():
+    conn = RefreshConn(lock=True)
+    refresh_counters(conn)
+    assert not any("agg_matchup_item_timeline" in sql for sql in conn.refreshes())

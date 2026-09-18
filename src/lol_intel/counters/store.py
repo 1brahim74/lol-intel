@@ -33,6 +33,7 @@ from lol_intel.counters.models import (
     BandRow,
     ChampionRow,
     MatchupRow,
+    ItemTimelineRow,
     MatchupSampleRow,
     SourceBands,
 )
@@ -131,6 +132,27 @@ SELECT DISTINCT opponent_id
 FROM agg_counter_window_matchup_served
 WHERE patch = %s AND role = %s
 ORDER BY opponent_id
+"""
+
+# One pair's item purchase timings (migration 0013). Ordered by median timing
+# because that is the order a build path is read in; the policy layer sorts
+# again, so this ORDER BY only makes the result set stable.
+SQL_ITEM_TIMELINE_ROWS = """
+SELECT item_id, games, median_ms, p25_ms, p75_ms
+FROM agg_matchup_item_timeline
+WHERE patch = %s AND role = %s AND champion_id = %s AND opponent_id = %s
+ORDER BY median_ms, games DESC, item_id
+"""
+
+# The timeline's denominator: one pair's games in one band, summed across that
+# band's platforms. Read from the same window sample view the counters page
+# uses, so a pick rate is a share of exactly the games behind the win rates
+# rather than of some other slice that happens to be larger.
+SQL_PAIR_BAND_GAMES = """
+SELECT coalesce(sum(n), 0)::bigint
+FROM agg_counter_window_matchup_sample
+WHERE patch = %s AND role = %s AND champion_id = %s AND opponent_id = %s
+  AND band::text = %s
 """
 
 
@@ -280,6 +302,38 @@ class PgCounterStore:
             rows = cur.fetchall()
         self._conn.commit()
         return [int(row[0]) for row in rows]
+
+    def item_timeline_rows(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> Sequence[ItemTimelineRow]:
+        with self._conn.cursor() as cur:
+            cur.execute(
+                SQL_ITEM_TIMELINE_ROWS, (patch, role, champion_id, opponent_id)
+            )
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            ItemTimelineRow(
+                item_id=int(item_id),
+                games=int(games),
+                median_ms=int(median_ms),
+                p25_ms=int(p25_ms),
+                p75_ms=int(p75_ms),
+            )
+            for item_id, games, median_ms, p25_ms, p75_ms in rows
+        ]
+
+    def pair_band_games(
+        self, patch: str, role: str, champion_id: int, opponent_id: int, band: str
+    ) -> int:
+        with self._conn.cursor() as cur:
+            cur.execute(
+                SQL_PAIR_BAND_GAMES,
+                (patch, role, champion_id, opponent_id, band),
+            )
+            row = cur.fetchone()
+        self._conn.commit()
+        return 0 if row is None else int(row[0] or 0)
 
     # ------------------------------------------------------------ internals --
     def _group(

@@ -9,10 +9,14 @@ and its env already holds `DATABASE_URL`):
 
     docker compose exec -T api python /app/scripts/refresh_counters.py
 
-Every five minutes, from the host's crontab:
+Two crons, because the views do not cost the same. Win rates every five
+minutes; the item purchase timeline every thirty, since it reads item_event and
+its medians move with a patch rather than a minute:
 
     */5 * * * * cd /opt/lol-intel && docker compose exec -T api \
         python /app/scripts/refresh_counters.py >> /var/log/lol-intel-refresh.log 2>&1
+    */30 * * * * cd /opt/lol-intel && docker compose exec -T api \
+        python /app/scripts/refresh_counters.py --include-slow >> /var/log/lol-intel-refresh.log 2>&1
 
 Exit codes are deliberate. 0 means "refreshed" *and* "someone else was already
 refreshing" -- the second is a correct outcome for an overlapping cron, not a
@@ -38,6 +42,14 @@ from lol_intel.db.stores import normalise_dsn
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--include-slow",
+        action="store_true",
+        help=(
+            "also refresh the item purchase timeline (~45s). Runs on its own, "
+            "slower cron: build-path medians move with a patch, not a minute."
+        ),
+    )
+    parser.add_argument(
         "--database-url",
         default=os.environ.get("DATABASE_URL"),
         help="PostgreSQL URL; defaults to DATABASE_URL",
@@ -54,7 +66,7 @@ def main() -> int:
     # (postgresql+psycopg://) and psycopg rejects that form outright. Same trap
     # the ingest-rate report documents; this is the third place it would bite.
     with psycopg.connect(normalise_dsn(args.database_url)) as connection:
-        result = refresh_counters(connection)
+        result = refresh_counters(connection, include_slow=args.include_slow)
 
     if result["skipped"]:
         print(f"skipped: {result['reason']}")

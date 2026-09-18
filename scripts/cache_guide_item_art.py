@@ -1,7 +1,17 @@
-"""Cache the HD artwork for every item used by the matchup guides."""
+"""Cache the artwork for items the matchup pages render.
+
+Two sources, because they name items differently. The guides carry item names,
+so they can ask the wiki for HD art and fall back to Data Dragon. `--ids` takes
+bare item ids from the measured timeline (contract 4.1), where no name is
+available without shipping Data Dragon's item.json, so those go straight to the
+Data Dragon icon. Starter items, potions and trinkets live only in that second
+set -- they are the first cells of every build path, and without this they
+rendered as the missing-art placeholder.
+"""
 
 from __future__ import annotations
 
+import argparse
 import json
 from base64 import b64decode
 from pathlib import Path
@@ -27,7 +37,35 @@ def download(url: str) -> bytes:
     return payload
 
 
+def cache_ids(item_ids: list[int]) -> None:
+    """Cache Data Dragon icons for bare ids, skipping what is already there."""
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    cached = unavailable = 0
+    for item_id in sorted(set(item_ids)):
+        destination = OUTPUT / f"{item_id}.png"
+        if destination.exists():
+            continue
+        try:
+            destination.write_bytes(download(DDRAGON.format(item_id=item_id)))
+            cached += 1
+        except Exception as error:
+            print(f"Data Dragon icon unavailable for {item_id}: {error}")
+            destination.write_bytes(PLACEHOLDER)
+            unavailable += 1
+    print(f"Cached {cached} icons by id ({unavailable} placeholders).")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--ids",
+        help="comma-separated item ids to cache from Data Dragon instead of the guides",
+    )
+    args = parser.parse_args()
+    if args.ids:
+        cache_ids([int(part) for part in args.ids.split(",") if part.strip()])
+        return
+
     guides = json.loads(GUIDES.read_text(encoding="utf-8"))
     items: dict[int, str] = {}
     for guide in guides.values():

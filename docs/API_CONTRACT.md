@@ -286,6 +286,71 @@ role rows), `counters: []`, `suppressed_matchups: 0`, and
 `agreement: {"compared_champions": 0, "poolable_champions": 0, "pass_rate": null}`. This is
 an honest empty state while the corpus is collecting, rather than an API error.
 
+## 4.1 High-elo item purchase timeline for one pair
+
+`GET /api/v1/counters/{enemy_champion_id}/items?role=TOP&champion_id=54`
+
+When and in what order high-elo players actually buy items in this exact matchup, measured from
+`item_event` (Riot's `ITEM_PURCHASED` timeline events, with `ITEM_UNDO` already rolled back by the
+parser).
+
+**High band only, and `band` is always `"HIGH"`.** That is deliberate, not a limitation: High is the
+band whose policy is a single patch and the two core regions (`SPRINT_3_PLAN.md` §5, migration
+0011), so a build path served here describes one patch's meta rather than an average over five
+patches and five regions. A Low-band build timeline would be a different claim and is not served.
+
+**200 OK**
+
+```json
+{
+  "patch": "16.18",
+  "refreshed_at": "2026-09-18T08:01:49Z",
+  "role": "TOP",
+  "champion_id": 54,
+  "enemy_champion_id": 126,
+  "band": "HIGH",
+  "pair_games": 48,
+  "minimum_sample": 25,
+  "steps": [
+    {
+      "item_id": 1055,
+      "games": 44,
+      "pick_rate": 0.917,
+      "median_minute": 1.4,
+      "p25_minute": 1.2,
+      "p75_minute": 2.1
+    }
+  ]
+}
+```
+
+Rules both sides rely on:
+
+- `steps` is ordered by `median_minute` ascending, ties by `pick_rate` descending then `item_id`
+  ascending. The frontend renders that order as the timeline and may group adjacent steps that share
+  a minute.
+- **Timing is the FIRST purchase of that item within a game.** A player who buys five potions
+  contributes one timing, not five, so a consumable cannot drag a step earlier than the build
+  actually is. `games` counts games that bought the item at all; `purchases` is deliberately not
+  served, because it answers no question the page asks.
+- A step appears only when `games >= 5` **and** `pick_rate >= 0.15`. Two players buying something
+  is not a build path, and an unfiltered list is a log rather than a timeline.
+- `pick_rate` is `games / pair_games`, rounded to 3 decimals half-up — the same rounding as every
+  other proportion in this contract.
+- When `pair_games < minimum_sample` (High's floor, 25 games), `steps` is `[]`. The floor that
+  governs High win rates governs this too; the page says how short the pair is rather than drawing a
+  build path from a handful of games.
+- An unknown or never-played pair is a **200** with `pair_games: 0` and `steps: []`. It is not an
+  error, for the same reason "no ranked games" is not an error.
+- `median_minute`, `p25_minute` and `p75_minute` are decimal minutes from game start, rounded to one
+  decimal. The quartiles are what make a step honest: "third item at 19.4 min (25–75%: 16.8–22.1)"
+  is a distribution, while a bare median reads as a schedule.
+- `refreshed_at` is when the aggregates behind this response last finished refreshing, echoing §4.
+- Item ids map to names and artwork on the frontend, from its local Data Dragon cache — never from a
+  Riot API call, exactly as champion ids do.
+- `role` must be `TOP` or `MIDDLE` and `champion_id` a positive integer; anything else is
+  `invalid_request` with HTTP 400.
+
 ## What is deliberately not here
 
 - No rank, region, role, or match-ID inputs anywhere (master plan §10: the user types exactly a

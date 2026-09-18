@@ -47,6 +47,14 @@ MATERIALIZED_VIEWS: Sequence[str] = (
     "agg_counter_window_matchup_sample",
 )
 
+# Measured on the live corpus 2026-09-18: the six views above refresh in ~20s
+# together, while the item timeline alone takes ~45s -- it reads item_event
+# (17.6M rows) rather than the 1.5M-row lane_matchup. Riding the five-minute
+# cadence would make every win-rate refresh pay that, for medians that move on
+# the scale of a patch rather than a minute. So it gets its own list and its own
+# cron, and `include_slow` is opt-in rather than the default.
+SLOW_MATERIALIZED_VIEWS: Sequence[str] = ("agg_matchup_item_timeline",)
+
 SQL_TRY_LOCK = "SELECT pg_try_advisory_lock(%s)"
 SQL_UNLOCK = "SELECT pg_advisory_unlock(%s)"
 SQL_RECORD_REFRESH = """
@@ -72,7 +80,7 @@ def _is_populated(conn: Any, view: str) -> bool:
     return bool(row[0])
 
 
-def refresh_counters(conn: Any) -> dict[str, Any]:
+def refresh_counters(conn: Any, *, include_slow: bool = False) -> dict[str, Any]:
     """Refresh the counter views, or decline if another refresh is running.
 
     Returns a summary dict rather than raising on contention: a cron job that
@@ -96,7 +104,10 @@ def refresh_counters(conn: Any) -> dict[str, Any]:
 
     refreshed: list[dict[str, Any]] = []
     try:
-        for view in MATERIALIZED_VIEWS:
+        views = tuple(MATERIALIZED_VIEWS)
+        if include_slow:
+            views += tuple(SLOW_MATERIALIZED_VIEWS)
+        for view in views:
             concurrently = _is_populated(conn, view)
             statement = "REFRESH MATERIALIZED VIEW "
             if concurrently:

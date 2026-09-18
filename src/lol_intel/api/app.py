@@ -31,7 +31,10 @@ from lol_intel.counters.models import (
     BANDS,
     ROLES,
 )
-from lol_intel.counters.serve import build_counters_response
+from lol_intel.counters.serve import (
+    build_counters_response,
+    build_item_timeline_response,
+)
 from lol_intel.counters.guides import guide_items, matchup_guide
 
 _LOG = logging.getLogger(__name__)
@@ -301,6 +304,34 @@ def create_app(
         if guide is None:
             raise ApiError(404, "invalid_request", "No guide is available for this matchup.")
         return guide
+
+    @app.get("/api/v1/counters/{enemy_champion_id}/items")
+    def get_counter_items(
+        enemy_champion_id: int = Path(..., ge=1),
+        role: str = Query(...),
+        champion_id: int = Query(..., ge=1),
+    ) -> dict[str, Any]:
+        """Contract 4.1: when high elo buys what, in this exact matchup.
+
+        Neither folded into the counters response nor cached: it is one indexed
+        read for a single pair, asked for only when a viewer opens that card,
+        where the counters body is a hundred candidates every visitor pays for.
+        """
+        if role not in ROLES:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        with deps.stores() as session:
+            if session.counter_store is None:
+                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+            body = build_item_timeline_response(
+                session.counter_store,
+                role=role,
+                champion_id=champion_id,
+                enemy_champion_id=enemy_champion_id,
+            )
+            body["refreshed_at"] = _utc_timestamp(
+                session.counter_store.last_refresh_at()
+            )
+        return body
 
     @app.get("/api/v1/counters/{enemy_champion_id}")
     def get_counters(

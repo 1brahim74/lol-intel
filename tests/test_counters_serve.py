@@ -10,7 +10,11 @@ from lol_intel.counters.models import (
     MatchupSampleRow,
     SourceBands,
 )
-from lol_intel.counters.serve import _gap_lower_bound, build_counters_response
+from lol_intel.counters.serve import (
+    _gap_lower_bound,
+    build_counters_response,
+    build_item_timeline_response,
+)
 
 
 class FakeStore:
@@ -24,6 +28,8 @@ class FakeStore:
         matchups=(),
         samples=(),
         pair_ready=(),
+        timeline=(),
+        pair_games=0,
         agreement=AgreementCounts(16, 15),
     ):
         self.patch = patch
@@ -31,6 +37,8 @@ class FakeStore:
         self.matchups = list(matchups)
         self.samples = list(samples)
         self.pair_ready = list(pair_ready)
+        self.timeline = list(timeline)
+        self.pair_games = pair_games
         self.agreement = agreement
 
     def serving_patch(self):
@@ -50,6 +58,12 @@ class FakeStore:
 
     def pair_ready_opponent_ids(self, patch, role):
         return self.pair_ready
+
+    def item_timeline_rows(self, patch, role, champion_id, opponent_id):
+        return self.timeline
+
+    def pair_band_games(self, patch, role, champion_id, opponent_id, band):
+        return self.pair_games
 
 
 def bands(low, mid, high, *, n=2_000, ci95=0.02, source="MAJOR"):
@@ -451,3 +465,77 @@ def test_a_missing_band_counts_as_zero_rather_than_dropping_the_object():
         "mid": 0,
         "high": 0,
     }
+
+
+# ------------------------------------------ item purchase timeline (4.1) --
+def timeline_row(item_id, games, median_minute, *, p25=None, p75=None):
+    """An ItemTimelineRow in minutes, because that is how the test reads."""
+    from lol_intel.counters.models import ItemTimelineRow
+
+    return ItemTimelineRow(
+        item_id=item_id,
+        games=games,
+        median_ms=int(median_minute * 60_000),
+        p25_ms=int((p25 if p25 is not None else median_minute) * 60_000),
+        p75_ms=int((p75 if p75 is not None else median_minute) * 60_000),
+    )
+
+
+def request_timeline(store, **kwargs):
+    return build_item_timeline_response(
+        store, role="TOP", champion_id=54, enemy_champion_id=126, **kwargs
+    )
+
+
+def test_the_timeline_is_ordered_by_timing_and_carries_its_samples():
+    store = FakeStore(
+        pair_games=48,
+        timeline=[
+            timeline_row(3078, 24, 19.4, p25=16.8, p75=22.1),
+            timeline_row(1055, 44, 1.4, p25=1.2, p75=2.0),
+        ],
+    )
+    body = request_timeline(store)
+    assert [step["item_id"] for step in body["steps"]] == [1055, 3078]
+    first = body["steps"][0]
+    assert first["median_minute"] == 1.4
+    assert (first["p25_minute"], first["p75_minute"]) == (1.2, 2.0)
+    # Sample size travels with every statistic (master plan section 7).
+    assert first["games"] == 44
+    assert first["pick_rate"] == 0.917
+    assert body["band"] == "HIGH"
+    assert body["pair_games"] == 48
+
+
+def test_a_pair_under_highs_floor_gets_no_build_path():
+    # 24 games is under High's floor of 25. The floor that governs the win rates
+    # governs this too; the body still reports how short it is.
+    store = FakeStore(pair_games=24, timeline=[timeline_row(1055, 20, 1.4)])
+    body = request_timeline(store)
+    assert body["steps"] == []
+    assert body["pair_games"] == 24
+    assert body["minimum_sample"] == 25
+
+
+def test_an_unplayed_pair_is_an_empty_answer_not_an_error():
+    body = request_timeline(FakeStore(pair_games=0, timeline=[]))
+    assert body["pair_games"] == 0
+    assert body["steps"] == []
+
+
+def test_rare_purchases_are_not_a_build_path():
+    store = FakeStore(
+        pair_games=100,
+        timeline=[
+            timeline_row(1055, 90, 1.4),   # 90% -> kept
+            timeline_row(2055, 14, 5.0),   # 14% -> under the share threshold
+            timeline_row(3006, 4, 8.0),    # 4 games -> under the games floor
+        ],
+    )
+    assert [step["item_id"] for step in request_timeline(store)["steps"]] == [1055]
+
+
+def test_no_served_patch_is_an_empty_body_rather_than_a_guess():
+    body = request_timeline(FakeStore(patch=None, pair_games=48))
+    assert body["patch"] is None
+    assert body["steps"] == []

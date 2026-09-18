@@ -38,6 +38,8 @@ from lol_intel.counters.models import (
     BANDS,
     MIN_BAND_SAMPLE,
     MIN_BAND_SAMPLES,
+    MIN_ITEM_TIMELINE_GAMES,
+    MIN_ITEM_TIMELINE_PICK_RATE,
     RELIABLE_MATCHUP_SAMPLE,
     ROLES,
     SOURCE_EUW,
@@ -385,3 +387,101 @@ def _pass_rate(counts: AgreementCounts) -> float | None:
 # Re-exported for the API's validation step so the endpoint and this module
 # cannot drift about which roles and bands exist.
 __all__ = ["build_counters_response", "BANDS", "ROLES"]
+
+
+# ------------------------------------------------- item purchase timeline --
+# High only, and that is a scope decision rather than a shortcut: High is the
+# band served from a single patch and the two core regions (migration 0011), so
+# a build path here describes one patch's meta instead of an average across
+# five patches and five regions.
+ITEM_TIMELINE_BAND = "HIGH"
+
+
+def _timeline_share(part: int, whole: int) -> float:
+    """A share, rounded to 3 decimals half-up like every proportion here."""
+    if whole <= 0:
+        return 0.0
+    return float(
+        (Decimal(int(part)) / Decimal(int(whole))).quantize(
+            Decimal("0.001"), rounding=ROUND_HALF_UP
+        )
+    )
+
+
+def _timeline_minutes(ms: int) -> float:
+    """Milliseconds as decimal minutes, one decimal, half-up."""
+    return float(
+        (Decimal(int(ms)) / Decimal(60_000)).quantize(
+            Decimal("0.1"), rounding=ROUND_HALF_UP
+        )
+    )
+
+
+def build_item_timeline_response(
+    store: CounterStore,
+    *,
+    role: str,
+    champion_id: int,
+    enemy_champion_id: int,
+    patch: str | None = None,
+) -> dict[str, Any]:
+    """Assemble contract section 4.1 for one pair.
+
+    An empty `steps` is a real answer in three different situations, and the
+    body carries enough to tell them apart: no patch is served yet, the pair has
+    fewer games than High's floor, or nothing it bought clears the timeline's own
+    thresholds.
+    """
+    selected_patch = patch if patch is not None else store.serving_patch()
+    floor = MIN_BAND_SAMPLES[ITEM_TIMELINE_BAND]
+    body: dict[str, Any] = {
+        "patch": selected_patch,
+        "role": role,
+        "champion_id": int(champion_id),
+        "enemy_champion_id": int(enemy_champion_id),
+        "band": ITEM_TIMELINE_BAND,
+        "pair_games": 0,
+        "minimum_sample": floor,
+        "steps": [],
+    }
+    if selected_patch is None:
+        return body
+
+    pair_games = store.pair_band_games(
+        selected_patch, role, champion_id, enemy_champion_id, ITEM_TIMELINE_BAND
+    )
+    body["pair_games"] = int(pair_games)
+    if pair_games < floor:
+        # The floor that governs High win rates governs this too: a build path
+        # drawn from a handful of games is the same mistake in a new shape.
+        return body
+
+    steps: list[dict[str, Any]] = []
+    for row in store.item_timeline_rows(
+        selected_patch, role, champion_id, enemy_champion_id
+    ):
+        if row.games < MIN_ITEM_TIMELINE_GAMES:
+            continue
+        pick_rate = _timeline_share(row.games, pair_games)
+        if pick_rate < MIN_ITEM_TIMELINE_PICK_RATE:
+            continue
+        steps.append(
+            {
+                "item_id": int(row.item_id),
+                "games": int(row.games),
+                "pick_rate": pick_rate,
+                "median_minute": _timeline_minutes(row.median_ms),
+                "p25_minute": _timeline_minutes(row.p25_ms),
+                "p75_minute": _timeline_minutes(row.p75_ms),
+            }
+        )
+
+    steps.sort(
+        key=lambda step: (
+            step["median_minute"],
+            -step["pick_rate"],
+            step["item_id"],
+        )
+    )
+    body["steps"] = steps
+    return body

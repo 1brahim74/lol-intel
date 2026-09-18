@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { ItemTimeline } from "@/components/counters/ItemTimeline";
 import { Button } from "@/components/ui/button";
 import {
   getMatchupGuide,
@@ -132,12 +133,22 @@ export function MatchupGuide({ role, championId, enemyChampionId }: { role: Coun
         </Button>
       </div>
 
+      {open ? (
+        <div className="mt-4">
+          <ItemTimeline
+            role={role}
+            championId={championId}
+            enemyChampionId={enemyChampionId}
+          />
+        </div>
+      ) : null}
       {open && !guide && !failed ? <p className="mt-3 text-xs text-muted-foreground">Loading guide…</p> : null}
       {open && failed ? <p className="mt-3 text-xs text-muted-foreground">This matchup guide is not available yet.</p> : null}
       {open && guide ? (
         <div className="mt-4 space-y-5">
           <div>
             <p className="text-xs font-medium uppercase text-muted-foreground">Completed-item core</p>
+            <p className="mt-1 text-[11px] text-muted-foreground">Reviewed guide items; the measured timeline above is a separate source.</p>
             <div className="mt-2 flex flex-wrap items-start gap-3">
               {guide.items.map((item, index) => (
                 <div key={`${item.id}-${item.name}`} className="flex items-start gap-3">

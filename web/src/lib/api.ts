@@ -210,6 +210,39 @@ export interface CountersResponse {
   suppressed_matchups: number;
 }
 
+/**
+ * One step on the measured high-elo purchase timeline (contract §4.1). Timing
+ * is the FIRST purchase of that item within a game, in decimal minutes from
+ * game start; `games` counts games that bought the item at all.
+ */
+export interface MatchupItemStep {
+  item_id: number;
+  games: number;
+  pick_rate: number;
+  median_minute: number;
+  p25_minute: number;
+  p75_minute: number;
+}
+
+/**
+ * The high-elo item purchase timeline for one pair (contract §4.1). High is the
+ * only band served here, deliberately: it is the single-patch, two-region band,
+ * so the build path describes one patch's meta rather than a cross-patch
+ * average.
+ */
+export interface MatchupItemsResponse {
+  patch: string;
+  refreshed_at: string | null;
+  role: CounterRole;
+  champion_id: number;
+  enemy_champion_id: number;
+  /** Contract §4.1: always `"HIGH"`. Low and Mid build paths are not served. */
+  band: "HIGH";
+  pair_games: number;
+  minimum_sample: number;
+  steps: MatchupItemStep[];
+}
+
 export interface MatchupGuideItem {
   name: string;
   id: number | null;
@@ -466,6 +499,32 @@ export async function getCounters(
   const query = new URLSearchParams({ role, band });
   return request<CountersResponse>(
     `/counters/${encodeURIComponent(String(enemyChampionId))}?${query.toString()}`,
+    undefined,
+    signal
+  );
+}
+
+/**
+ * GET /api/v1/counters/{enemy_champion_id}/items?role=…&champion_id=…
+ *
+ * Kept separate from `getCounters` on purpose: the counters response already
+ * carries 101 candidates, and a timeline per candidate would bloat it. This is
+ * fetched lazily, only for a guide the viewer actually opened.
+ */
+export async function getMatchupItems(
+  enemyChampionId: number,
+  { role, championId }: { role: CounterRole; championId: number },
+  signal?: AbortSignal
+): Promise<MatchupItemsResponse> {
+  if (IS_MOCK) return mockGetMatchupItems(enemyChampionId, role, championId);
+  const query = new URLSearchParams({
+    role,
+    champion_id: String(championId),
+  });
+  return request<MatchupItemsResponse>(
+    `/counters/${encodeURIComponent(
+      String(enemyChampionId)
+    )}/items?${query.toString()}`,
     undefined,
     signal
   );
@@ -1116,4 +1175,75 @@ function mockGetCounters(
       (candidate) => candidate.matchup === null
     ).length,
   };
+}
+
+// ---------------------------------------------------------------------------
+// High-elo item timeline fixtures (contract §4.1)
+//
+// `champion_id % 3` selects one of the three states, so a single counters
+// fixture whose candidates span the residues shows the healthy path, the
+// below-floor pair and the never-played pair with no backend. The timeline is
+// High only; `minimum_sample` is High's 25-game floor.
+// ---------------------------------------------------------------------------
+
+const MOCK_ITEM_MINIMUM_SAMPLE = 25;
+
+/** The three timeline states the UI has to render. */
+type MockTimelineScenario = "healthy" | "below-floor" | "never-played";
+
+/**
+ * One state per remainder of `champion_id % 3`. The pooled counters fixture
+ * (enemy champion 7) holds all three at once: 84 is healthy, 103 is below the
+ * floor, and 266 has never been recorded.
+ */
+function mockTimelineScenarioFor(championId: number): MockTimelineScenario {
+  const residue = Math.abs(Math.trunc(championId)) % 3;
+  if (residue === 0) return "healthy";
+  if (residue === 1) return "below-floor";
+  return "never-played";
+}
+
+/**
+ * Eight plausible steps, ordered by `median_minute`. The medians at 1.3/1.6
+ * and 11.4/11.8 share a whole minute on purpose, so the grouping rule is
+ * visible offline.
+ */
+const MOCK_HEALTHY_TIMELINE_STEPS: readonly MatchupItemStep[] = [
+  { item_id: 1036, games: 45, pick_rate: 0.938, median_minute: 1.3, p25_minute: 1.1, p75_minute: 1.9 },
+  { item_id: 1028, games: 38, pick_rate: 0.792, median_minute: 1.6, p25_minute: 1.2, p75_minute: 2.4 },
+  { item_id: 1001, games: 40, pick_rate: 0.833, median_minute: 5.7, p25_minute: 4.8, p75_minute: 6.9 },
+  { item_id: 3134, games: 33, pick_rate: 0.688, median_minute: 6.3, p25_minute: 5.5, p75_minute: 7.4 },
+  { item_id: 3153, games: 30, pick_rate: 0.625, median_minute: 11.4, p25_minute: 9.9, p75_minute: 13.1 },
+  { item_id: 3006, games: 28, pick_rate: 0.583, median_minute: 11.8, p25_minute: 10.6, p75_minute: 13.4 },
+  { item_id: 6672, games: 22, pick_rate: 0.458, median_minute: 15.9, p25_minute: 14.2, p75_minute: 17.8 },
+  { item_id: 3031, games: 14, pick_rate: 0.292, median_minute: 19.6, p25_minute: 17.4, p75_minute: 22.3 },
+];
+
+function mockGetMatchupItems(
+  enemyChampionId: number,
+  role: CounterRole,
+  championId: number
+): MatchupItemsResponse {
+  const scenario = mockTimelineScenarioFor(championId);
+  const base = {
+    patch: MOCK_COUNTER_PATCH,
+    refreshed_at: "2026-01-01T00:00:00Z",
+    role,
+    champion_id: championId,
+    enemy_champion_id: enemyChampionId,
+    band: "HIGH" as const,
+    minimum_sample: MOCK_ITEM_MINIMUM_SAMPLE,
+  };
+
+  if (scenario === "never-played") {
+    return { ...base, pair_games: 0, steps: [] };
+  }
+  if (scenario === "below-floor") {
+    return {
+      ...base,
+      pair_games: MOCK_ITEM_MINIMUM_SAMPLE - 7,
+      steps: [],
+    };
+  }
+  return { ...base, pair_games: 48, steps: [...MOCK_HEALTHY_TIMELINE_STEPS] };
 }
