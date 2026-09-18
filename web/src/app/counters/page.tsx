@@ -259,7 +259,7 @@ export default function CountersPage() {
   const showResults = data !== null && (phase === "done" || isStale);
   const recommendationCandidates = data?.counters.filter((candidate) => {
     if (userChampionId !== null) return candidate.champion_id === userChampionId;
-    const selected = candidate.matchup?.[
+    const selected = candidate.selected_matchup ?? candidate.matchup?.[
       band === "LOW" ? "wr_low" : band === "MID" ? "wr_mid" : "wr_high"
     ];
     if (candidate.matchup_difficulty === "Hard") return false;

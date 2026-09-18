@@ -123,7 +123,7 @@ def test_counters_api_has_the_documented_shape_and_key_order():
     assert body["refreshed_at"] is None
     assert body["viewer_band"] == "MID"
     assert list(body["agreement"]) == ["compared_champions", "poolable_champions", "pass_rate"]
-    assert set(body["counters"][0]) == {"champion_id", "baseline_source", "region_sensitive", "champion", "matchup", "matchup_difficulty", "matchup_sample", "trap_badge"}
+    assert set(body["counters"][0]) == {"champion_id", "baseline_source", "region_sensitive", "champion", "matchup", "selected_matchup", "matchup_difficulty", "matchup_sample", "trap_badge"}
     assert set(body["counters"][0]["champion"]) == {"wr_low", "wr_mid", "wr_high", "gap", "monotonic", "n_min_band"}
     assert set(body["counters"][0]["matchup"]) == {"wr_low", "wr_mid", "wr_high", "gap", "monotonic", "n_min_band", "reliable"}
 

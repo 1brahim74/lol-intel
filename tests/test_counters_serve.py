@@ -145,7 +145,7 @@ def test_thin_pair_is_present_as_null_and_counted_as_suppressed():
     assert response["suppressed_matchups"] == 2
 
 
-def test_a_pair_missing_one_band_is_suppressed_not_zero_filled():
+def test_a_pair_missing_one_band_keeps_its_selected_band_result():
     pair = MatchupRow(
         1,
         True,
@@ -156,7 +156,51 @@ def test_a_pair_missing_one_band_is_suppressed_not_zero_filled():
     )
     response = build([champion(1, 0.40, 0.50, 0.60)], [pair])
     assert response["counters"][0]["matchup"] is None
-    assert response["suppressed_matchups"] == 1
+    assert response["counters"][0]["selected_matchup"]["n"] == 2_000
+    assert response["suppressed_matchups"] == 0
+
+
+def test_selected_band_pair_result_is_shown_without_waiting_for_other_bands():
+    pair = MatchupRow(
+        1,
+        True,
+        SourceBands(
+            "POLICY",
+            (
+                BandRow("LOW", 391, 0.465, 0.049),
+                BandRow("MID", 141, 0.511, 0.082),
+                BandRow("HIGH", 15, 0.2, 0.202),
+            ),
+        ),
+    )
+    low = build([champion(1, 0.40, 0.50, 0.60)], [pair], viewer_band="LOW")
+    mid = build([champion(1, 0.40, 0.50, 0.60)], [pair], viewer_band="MID")
+    high = build([champion(1, 0.40, 0.50, 0.60)], [pair], viewer_band="HIGH")
+
+    assert low["counters"][0]["matchup"] is None
+    assert low["counters"][0]["selected_matchup"] == {
+        "win_rate": 0.465,
+        "n": 391,
+        "ci95": 0.049,
+        "floor": 150,
+    }
+    assert mid["counters"][0]["selected_matchup"]["n"] == 141
+    assert mid["counters"][0]["selected_matchup"]["floor"] == 75
+    assert high["counters"][0]["selected_matchup"] is None
+
+
+def test_selected_band_pair_results_sort_ahead_of_champion_wide_fallbacks():
+    partial_pair = MatchupRow(
+        1,
+        True,
+        SourceBands("MAJOR", (BandRow("LOW", 200, 0.53, 0.05),)),
+    )
+    response = build(
+        [champion(1, 0.40, 0.50, 0.60), champion(2, 0.60, 0.50, 0.60)],
+        [partial_pair],
+        viewer_band="LOW",
+    )
+    assert [row["champion_id"] for row in response["counters"]] == [1, 2]
 
 
 def test_enemy_champion_is_never_listed_as_its_own_counter():

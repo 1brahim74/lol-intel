@@ -166,6 +166,11 @@ export interface MatchupSample {
   high: number;
 }
 
+/** The requested band's earned direct result when the other bands are still filling. */
+export interface SelectedMatchupStat extends BandStat {
+  floor: number;
+}
+
 export interface ProvisionalPairBand {
   wins: number;
   games: number;
@@ -198,6 +203,12 @@ export interface CounterCandidate {
   champion: GapProfile;
   /** null means pair data was suppressed, not that the champion is weak. */
   matchup: MatchupProfile | null;
+  /**
+   * A verified result for the currently selected band. It is present once that
+   * band's own floor clears, even if the remaining bands cannot yet form an
+   * Executability Gap.
+   */
+  selected_matchup: SelectedMatchupStat | null;
   /**
    * Per-band pair game counts. Present even when `matchup` is null; `null` only
    * when the pair has no games at all on the served patch.
@@ -1039,6 +1050,7 @@ function mockCandidate(spec: MockCandidateSpec): CounterCandidate {
     region_sensitive: spec.poolable === false,
     champion,
     matchup,
+    selected_matchup: null,
     matchup_sample: matchupSample,
     matchup_difficulty: null,
     trap_badge: trapBadge,

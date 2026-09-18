@@ -12,7 +12,7 @@ import { PERCENTAGE_POINT_NOTE, formatSample } from "@/lib/counters";
 export function CountersFooter({ data }: { data: CountersResponse }) {
   const { counters } = data;
   const withheldPairs = counters.filter(
-    (candidate) => candidate.matchup === null
+    (candidate) => candidate.selected_matchup === null
   ).length;
 
   return (
@@ -46,12 +46,12 @@ export function CountersFooter({ data }: { data: CountersResponse }) {
         <span className="font-medium text-foreground">What is withheld.</span>{" "}
         {data.suppressed_matchups} candidate
         {data.suppressed_matchups === 1 ? " has" : "s have"} pair data
-        below their band floor: Low {formatSample(data.minimum_samples.low)},
+        below the selected band floor: Low {formatSample(data.minimum_samples.low)},
         Mid {formatSample(data.minimum_samples.mid)}, High {formatSample(data.minimum_samples.high)}.
         Those candidates can still use their reviewed matchup guide, while the
-        specific pair figures stay withheld. Champions whose own data misses
+        specific pair figure stays withheld. Champions whose own data misses
         the floor in any band do not appear. The response currently shows{" "}
-        {withheldPairs} withheld pair{withheldPairs === 1 ? "" : "s"}.
+        {withheldPairs} pair{withheldPairs === 1 ? "" : "s"} without a selected-band result.
       </p>
 
       <p>

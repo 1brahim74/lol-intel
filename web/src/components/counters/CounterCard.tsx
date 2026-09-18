@@ -150,7 +150,9 @@ export function CounterCard({
   const name = championName(names, candidate.champion_id);
   const pairSectionId = `pair-gap-${candidate.champion_id}`;
   const matchup = candidate.matchup;
+  const selectedMatchup = candidate.selected_matchup;
   const hasPairResult = matchup !== null;
+  const hasSelectedResult = selectedMatchup !== null;
   const showPairGap = hasPairResult && candidate.baseline_source !== "POLICY";
   const [provisional, setProvisional] = useState<
     ProvisionalMatchupResponse | "loading" | "error" | null
@@ -208,6 +210,8 @@ export function CounterCard({
               ? `Pair gap — against ${enemyName}`
               : hasPairResult
                 ? `Pair result — against ${enemyName}`
+                : hasSelectedResult
+                  ? `Pair result — against ${enemyName}`
                 : `Matchup guide — against ${enemyName}`}
           </h3>
 
@@ -222,6 +226,73 @@ export function CounterCard({
                 </p>
               )}
             </>
+          ) : hasSelectedResult ? (
+            <div className="rounded-lg border bg-muted/20 px-3 py-3">
+              <p className="text-xs font-medium uppercase text-muted-foreground">
+                {emphasis[0] + emphasis.slice(1).toLowerCase()} direct matchup result
+              </p>
+              <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-lg font-semibold tabular-nums">
+                  {formatPercent(selectedMatchup.win_rate)}
+                </span>
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {formatSample(selectedMatchup.n)} games · {formatCi95(selectedMatchup.ci95)}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                This {emphasis.toLowerCase()} result clears its {selectedMatchup.floor}-game floor. The High-minus-Low Executability Gap will appear once every band clears its own floor.
+              </p>
+              {candidate.matchup_sample !== null ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3"
+                  disabled={provisional === "loading"}
+                  onClick={() => void revealProvisional()}
+                >
+                  {provisional === "loading"
+                    ? "Loading match data..."
+                    : "Show other band data and provisional gap"}
+                </Button>
+              ) : null}
+              {provisional === "error" ? (
+                <p className="mt-2 text-xs text-destructive">
+                  The other band data could not be loaded. Please try again.
+                </p>
+              ) : null}
+              {provisional !== null &&
+              provisional !== "loading" &&
+              provisional !== "error" ? (
+                <div className="mt-3 rounded-md border bg-background/60 p-3">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <p className="text-sm font-medium">All-band raw pair data</p>
+                    {provisional.gap !== null ? (
+                      <span className="text-sm font-semibold tabular-nums">
+                        Provisional High-minus-Low gap {formatSignedPoints(provisional.gap)}
+                      </span>
+                    ) : null}
+                  </div>
+                  <dl className="mt-3 grid gap-2 sm:grid-cols-3">
+                    {(["low", "mid", "high"] as const).map((key) => {
+                      const row = provisional.bands[key];
+                      const label = key[0].toUpperCase() + key.slice(1);
+                      return (
+                        <div key={key} className="rounded border px-2 py-2 text-xs">
+                          <dt className="font-medium">{label}</dt>
+                          <dd className="mt-1 tabular-nums">
+                            {row.games === 0 || row.win_rate === null
+                              ? "No recorded games"
+                              : `${row.wins} wins out of ${row.games} (${formatPercent(row.win_rate)})`}
+                          </dd>
+                          <dd className="mt-1 text-muted-foreground">Floor: {row.floor} games</dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </div>
+              ) : null}
+            </div>
           ) : (
             <div className="rounded-lg border border-dashed px-3 py-3">
               <p className="text-sm font-medium">Direct pair gap is not available for this matchup window</p>

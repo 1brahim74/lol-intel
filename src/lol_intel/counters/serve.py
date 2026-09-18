@@ -130,6 +130,23 @@ def _clears_floor(served: SourceBands) -> bool:
     )
 
 
+def _selected_pair_stat(served: SourceBands, band: str) -> dict[str, float | int] | None:
+    """Return one displayable direct result for the viewer's requested band.
+
+    A High-minus-Low gap needs every band, but a viewer asking the Low question
+    should not lose an earned Low pair result just because High is still filling.
+    """
+    row = served.by_band.get(band)
+    if row is None or row.n < MIN_BAND_SAMPLES[band]:
+        return None
+    return {
+        "win_rate": row.win_rate,
+        "n": row.n,
+        "ci95": row.ci95,
+        "floor": MIN_BAND_SAMPLES[band],
+    }
+
+
 def _profile(served: SourceBands) -> tuple[dict[str, Any], float, bool]:
     """Build one champion-or-pair profile, plus the raw values the badge and the
     ranking need.
@@ -279,6 +296,7 @@ def build_counters_response(
             "region_sensitive": False if row.served.source == "POLICY" else poolable is False,
             "champion": champion_profile,
             "matchup": None,
+            "selected_matchup": None,
             "matchup_difficulty": None,
             # Present even when the pair is withheld below: these counts are
             # what turn "withheld" into "52 games short in Mid", which is the
@@ -295,6 +313,17 @@ def build_counters_response(
             entry["matchup_difficulty"] = reviewed_guide.get("difficulty")
 
         pair = matchup_by_champion.get(row.champion_id)
+        selected_pair = (
+            _selected_pair_stat(pair.served, band) if pair is not None else None
+        )
+        if selected_pair is not None:
+            entry["selected_matchup"] = selected_pair
+            selected_winrate = float(selected_pair["win_rate"])
+            difficulty = (
+                "Easy" if selected_winrate >= 0.52 else
+                "Skill / balanced" if selected_winrate >= 0.48 else "Hard"
+            )
+            entry["matchup_difficulty"] = difficulty
         has_pair = pair is not None and _clears_floor(pair.served)
         if has_pair:
             assert pair is not None  # for type checkers; implied by has_pair
@@ -326,6 +355,17 @@ def build_counters_response(
                 and matchup_monotonic
                 and reliable
             )
+        elif selected_pair is not None:
+            # This is a direct answer to the selected Low, Mid, or High
+            # question. It has no all-band Executability Gap yet, so it ranks
+            # after complete pair profiles and before champion-wide fallbacks.
+            difficulty_rank = {
+                "Easy": 0,
+                "Skill / balanced": 1,
+                "Hard": 2,
+            }[entry["matchup_difficulty"]]
+            pair_gap_rank = 2
+            pair_gap_value = 0.0
         else:
             suppressed += 1
             fallback_difficulty = entry.get("matchup_difficulty")
@@ -339,7 +379,7 @@ def build_counters_response(
 
         ranked.append(
             (
-                0 if has_pair else 1,
+                0 if has_pair else 1 if selected_pair is not None else 2,
                 pair_gap_rank,
                 pair_gap_value,
                 -selected_winrate,

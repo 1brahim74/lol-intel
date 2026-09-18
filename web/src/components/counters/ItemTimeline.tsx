@@ -248,11 +248,10 @@ function TimelineMoment({
 }
 
 /**
- * A build's own median purchase order, capped to its three finished core items
- * and one tier-two boot. A reviewed anti-heal purchase is the single component
- * exception: when players bought it in this build, it stays at its measured
- * point in the route. Other components, starters, wards and alternate boots
- * make a raw event stream look busy without helping someone decide what to buy.
+ * A build's own median purchase order. The API has already reduced it to the
+ * starter, one tier-two boot, three completed core items, and the components
+ * that lead into them. Keeping those components is essential: the order tells
+ * a player what to buy on each recall, not merely the eventual inventory.
  */
 function BuildStrip({
   build,
@@ -265,27 +264,11 @@ function BuildStrip({
   showStats: boolean;
   antiHealItemId: number | null;
 }) {
-  const coreIds = new Set(build.core.slice(0, 3));
-  const coreSteps = build.timeline.filter(
-    (step) => step.kind === "completed" && coreIds.has(step.item_id)
-  );
-  // Boots of Speed is a component. Pick the most common tier-two choice made
-  // inside this build cluster so exactly one boot belongs on the route.
-  const tierTwoBoot = build.timeline
-    .filter((step) => step.kind === "boots" && step.item_id !== 1001)
-    .sort(
-      (left, right) =>
-        right.share - left.share ||
-        right.games - left.games ||
-        left.median_minute - right.median_minute ||
-        left.item_id - right.item_id
-    )[0];
   const antiHealStep = antiHealItemId
     ? build.timeline.find((step) => step.item_id === antiHealItemId)
     : undefined;
   const route = [
-    ...coreSteps,
-    ...(tierTwoBoot ? [tierTwoBoot] : []),
+    ...build.timeline,
     ...(antiHealStep ? [antiHealStep] : []),
   ]
     .filter(
