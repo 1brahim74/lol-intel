@@ -105,7 +105,9 @@ services:
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped
-    ports: ["80:80"]
+    ports: ["80:80", "443:443"]
+    environment:
+      PUBLIC_SITE_HOST: "${PUBLIC_SITE_HOST:-localhost}"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
