@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   getMatchupItems,
@@ -523,6 +524,7 @@ export function ItemTimeline({
   emphasis: "LOW" | "MID" | "HIGH";
 }) {
   const [state, setState] = useState<TimelineState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   // A card is keyed by (role, champion, opponent) upstream, so these props are
   // stable for this component's life; the deps still name every value used.
@@ -538,7 +540,12 @@ export function ItemTimeline({
     return () => {
       active = false;
     };
-  }, [role, championId, enemyChampionId]);
+  }, [role, championId, enemyChampionId, attempt]);
+
+  const retry = () => {
+    setState({ status: "loading" });
+    setAttempt((value) => value + 1);
+  };
 
   return (
     <div>
@@ -556,9 +563,12 @@ export function ItemTimeline({
       </div>
       {state.status === "loading" ? <TimelineSkeleton /> : null}
       {state.status === "error" ? (
-        <p className="mt-2 text-xs text-muted-foreground">
-          The measured builds are not available right now.
-        </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            The measured builds could not be loaded right now.
+          </p>
+          <Button size="xs" variant="outline" onClick={retry}>Retry builds</Button>
+        </div>
       ) : null}
       {state.status === "ready" ? (
         <TimelineBody data={state.data} showWinRates={emphasis === "HIGH"} />

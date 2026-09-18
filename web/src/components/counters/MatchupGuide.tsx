@@ -101,6 +101,7 @@ export function MatchupGuide({
   const [guide, setGuide] = useState<Guide | null>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!open || guide || failed) return;
@@ -109,7 +110,12 @@ export function MatchupGuide({
       .then(setGuide)
       .catch(() => setFailed(true));
     return () => controller.abort();
-  }, [open, guide, failed, championId, enemyChampionId, role]);
+  }, [open, guide, failed, attempt, championId, enemyChampionId, role]);
+
+  const retry = () => {
+    setFailed(false);
+    setAttempt((value) => value + 1);
+  };
 
   return (
     <section className="rounded-xl border bg-muted/20 p-3">
@@ -134,7 +140,14 @@ export function MatchupGuide({
         </div>
       ) : null}
       {open && !guide && !failed ? <p className="mt-3 text-xs text-muted-foreground">Loading guide…</p> : null}
-      {open && failed ? <p className="mt-3 text-xs text-muted-foreground">This matchup guide is not available yet.</p> : null}
+      {open && failed ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <p className="text-xs text-muted-foreground">
+            This guide could not be loaded right now. The reviewed matchup may still be available after a retry.
+          </p>
+          <Button size="xs" variant="outline" onClick={retry}>Retry guide</Button>
+        </div>
+      ) : null}
       {open && guide ? (
         <div className="mt-4 space-y-5">
           <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-background/40 p-3">
