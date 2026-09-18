@@ -1,0 +1,5461 @@
+{
+ "items": {
+  "1001": {
+   "kind": "boots",
+   "name": "Boots",
+   "recipe": []
+  },
+  "1004": {
+   "kind": "component",
+   "name": "Faerie Charm",
+   "recipe": []
+  },
+  "1006": {
+   "kind": "component",
+   "name": "Rejuvenation Bead",
+   "recipe": []
+  },
+  "1011": {
+   "kind": "component",
+   "name": "Giant's Belt",
+   "recipe": [
+    1028
+   ]
+  },
+  "1018": {
+   "kind": "component",
+   "name": "Cloak of Agility",
+   "recipe": []
+  },
+  "1026": {
+   "kind": "component",
+   "name": "Blasting Wand",
+   "recipe": []
+  },
+  "1027": {
+   "kind": "component",
+   "name": "Sapphire Crystal",
+   "recipe": []
+  },
+  "1028": {
+   "kind": "component",
+   "name": "Ruby Crystal",
+   "recipe": []
+  },
+  "1029": {
+   "kind": "component",
+   "name": "Cloth Armor",
+   "recipe": []
+  },
+  "1031": {
+   "kind": "component",
+   "name": "Chain Vest",
+   "recipe": [
+    1029
+   ]
+  },
+  "1033": {
+   "kind": "component",
+   "name": "Null-Magic Mantle",
+   "recipe": []
+  },
+  "1035": {
+   "kind": "completed",
+   "name": "Emberknife",
+   "recipe": []
+  },
+  "1036": {
+   "kind": "component",
+   "name": "Long Sword",
+   "recipe": []
+  },
+  "1037": {
+   "kind": "component",
+   "name": "Pickaxe",
+   "recipe": []
+  },
+  "1038": {
+   "kind": "component",
+   "name": "B. F. Sword",
+   "recipe": []
+  },
+  "1039": {
+   "kind": "completed",
+   "name": "Hailblade",
+   "recipe": []
+  },
+  "1040": {
+   "kind": "completed",
+   "name": "Obsidian Edge",
+   "recipe": []
+  },
+  "1042": {
+   "kind": "component",
+   "name": "Dagger",
+   "recipe": []
+  },
+  "1043": {
+   "kind": "component",
+   "name": "Recurve Bow",
+   "recipe": [
+    1042
+   ]
+  },
+  "1052": {
+   "kind": "component",
+   "name": "Amplifying Tome",
+   "recipe": []
+  },
+  "1053": {
+   "kind": "component",
+   "name": "Vampiric Scepter",
+   "recipe": [
+    1036
+   ]
+  },
+  "1054": {
+   "kind": "completed",
+   "name": "Doran's Shield",
+   "recipe": []
+  },
+  "1055": {
+   "kind": "completed",
+   "name": "Doran's Blade",
+   "recipe": []
+  },
+  "1056": {
+   "kind": "completed",
+   "name": "Doran's Ring",
+   "recipe": []
+  },
+  "1057": {
+   "kind": "component",
+   "name": "Negatron Cloak",
+   "recipe": [
+    1033
+   ]
+  },
+  "1058": {
+   "kind": "component",
+   "name": "Needlessly Large Rod",
+   "recipe": []
+  },
+  "1082": {
+   "kind": "component",
+   "name": "Dark Seal",
+   "recipe": []
+  },
+  "1083": {
+   "kind": "completed",
+   "name": "Cull",
+   "recipe": []
+  },
+  "1086": {
+   "kind": "completed",
+   "name": "Doran's Bow",
+   "recipe": []
+  },
+  "1090": {
+   "kind": "trinket",
+   "name": "Quest: Top",
+   "recipe": []
+  },
+  "1091": {
+   "kind": "trinket",
+   "name": "Quest: Mid",
+   "recipe": []
+  },
+  "1092": {
+   "kind": "trinket",
+   "name": "Quest: Bot",
+   "recipe": []
+  },
+  "1093": {
+   "kind": "trinket",
+   "name": "Quest: Support",
+   "recipe": []
+  },
+  "1094": {
+   "kind": "trinket",
+   "name": "Quest: Jungle",
+   "recipe": []
+  },
+  "1101": {
+   "kind": "completed",
+   "name": "Scorchclaw Pup",
+   "recipe": []
+  },
+  "1102": {
+   "kind": "completed",
+   "name": "Gustwalker Hatchling",
+   "recipe": []
+  },
+  "1103": {
+   "kind": "completed",
+   "name": "Mosstomper Seedling",
+   "recipe": []
+  },
+  "1104": {
+   "kind": "consumable",
+   "name": "Eye of the Herald",
+   "recipe": []
+  },
+  "1105": {
+   "kind": "completed",
+   "name": "Mosstomper Seedling",
+   "recipe": []
+  },
+  "1106": {
+   "kind": "completed",
+   "name": "Gustwalker Hatchling",
+   "recipe": []
+  },
+  "1107": {
+   "kind": "completed",
+   "name": "Scorchclaw Pup",
+   "recipe": []
+  },
+  "1111": {
+   "kind": "boots",
+   "name": "Jarvan I's",
+   "recipe": []
+  },
+  "1120": {
+   "kind": "completed",
+   "name": "Doran's Helm",
+   "recipe": []
+  },
+  "1200": {
+   "kind": "trinket",
+   "name": "Top Lane Quest",
+   "recipe": []
+  },
+  "1201": {
+   "kind": "trinket",
+   "name": "Mid Lane Quest",
+   "recipe": []
+  },
+  "1202": {
+   "kind": "trinket",
+   "name": "Bot Lane Quest",
+   "recipe": []
+  },
+  "1203": {
+   "kind": "trinket",
+   "name": "Support Quest",
+   "recipe": []
+  },
+  "1204": {
+   "kind": "trinket",
+   "name": "Jungle Quest",
+   "recipe": []
+  },
+  "1205": {
+   "kind": "trinket",
+   "name": "Jungle Quest Reward",
+   "recipe": []
+  },
+  "1206": {
+   "kind": "trinket",
+   "name": "Mid Lane Quest Reward",
+   "recipe": []
+  },
+  "1207": {
+   "kind": "trinket",
+   "name": "Bot Lane Quest Reward",
+   "recipe": []
+  },
+  "1208": {
+   "kind": "trinket",
+   "name": "Support Quest Reward",
+   "recipe": []
+  },
+  "1209": {
+   "kind": "trinket",
+   "name": "Jungle Quest Reward",
+   "recipe": []
+  },
+  "1210": {
+   "kind": "trinket",
+   "name": "Jungle Quest Reward",
+   "recipe": []
+  },
+  "1211": {
+   "kind": "trinket",
+   "name": "Jungle Quest Reward",
+   "recipe": []
+  },
+  "1220": {
+   "kind": "trinket",
+   "name": "Unleashed Teleport (Top Lane Quest Reward)",
+   "recipe": []
+  },
+  "1221": {
+   "kind": "trinket",
+   "name": "Top Lane Quest Reward",
+   "recipe": []
+  },
+  "1222": {
+   "kind": "trinket",
+   "name": "Top Lane Quest",
+   "recipe": []
+  },
+  "123430": {
+   "kind": "completed",
+   "name": "Rite of Ruin",
+   "recipe": [
+    1018,
+    3113,
+    3108
+   ]
+  },
+  "124011": {
+   "kind": "completed",
+   "name": "Sword of Blossoming Dawn",
+   "recipe": [
+    3114,
+    1052,
+    3067
+   ]
+  },
+  "126697": {
+   "kind": "completed",
+   "name": "Hubris",
+   "recipe": [
+    3134,
+    3133
+   ]
+  },
+  "1500": {
+   "kind": "trinket",
+   "name": "Penetrating Bullets",
+   "recipe": []
+  },
+  "1501": {
+   "kind": "trinket",
+   "name": "Fortification",
+   "recipe": []
+  },
+  "1502": {
+   "kind": "trinket",
+   "name": "Reinforced Armor",
+   "recipe": []
+  },
+  "1503": {
+   "kind": "trinket",
+   "name": "Warden's Eye",
+   "recipe": []
+  },
+  "1504": {
+   "kind": "trinket",
+   "name": "Vanguard",
+   "recipe": []
+  },
+  "1505": {
+   "kind": "trinket",
+   "name": "Reinforced Armor",
+   "recipe": []
+  },
+  "1506": {
+   "kind": "trinket",
+   "name": "Reinforced Armor",
+   "recipe": []
+  },
+  "1507": {
+   "kind": "trinket",
+   "name": "Overcharged",
+   "recipe": []
+  },
+  "1508": {
+   "kind": "trinket",
+   "name": "Anti-tower Socks",
+   "recipe": []
+  },
+  "1509": {
+   "kind": "trinket",
+   "name": "Gusto",
+   "recipe": []
+  },
+  "1510": {
+   "kind": "trinket",
+   "name": "Phreakish Gusto",
+   "recipe": []
+  },
+  "1511": {
+   "kind": "trinket",
+   "name": "Super Mech Armor",
+   "recipe": []
+  },
+  "1512": {
+   "kind": "trinket",
+   "name": "Super Mech Power Field",
+   "recipe": []
+  },
+  "1515": {
+   "kind": "trinket",
+   "name": "Turret Plating",
+   "recipe": []
+  },
+  "1516": {
+   "kind": "trinket",
+   "name": "Structure Bounty",
+   "recipe": []
+  },
+  "1517": {
+   "kind": "trinket",
+   "name": "Structure Bounty",
+   "recipe": []
+  },
+  "1518": {
+   "kind": "trinket",
+   "name": "Structure Bounty",
+   "recipe": []
+  },
+  "1519": {
+   "kind": "trinket",
+   "name": "Structure Bounty",
+   "recipe": []
+  },
+  "1520": {
+   "kind": "trinket",
+   "name": "OvererchargedHA",
+   "recipe": []
+  },
+  "1521": {
+   "kind": "trinket",
+   "name": "Fortification",
+   "recipe": []
+  },
+  "1522": {
+   "kind": "trinket",
+   "name": "Tower Power-Up",
+   "recipe": []
+  },
+  "1523": {
+   "kind": "trinket",
+   "name": "Overcharged",
+   "recipe": []
+  },
+  "1524": {
+   "kind": "trinket",
+   "name": "Overgrowth",
+   "recipe": []
+  },
+  "2001": {
+   "kind": "completed",
+   "name": "Recall",
+   "recipe": []
+  },
+  "2002": {
+   "kind": "completed",
+   "name": "Enhanced Recall",
+   "recipe": []
+  },
+  "2003": {
+   "kind": "consumable",
+   "name": "Health Potion",
+   "recipe": []
+  },
+  "2007": {
+   "kind": "completed",
+   "name": "Disabled Recall",
+   "recipe": []
+  },
+  "2008": {
+   "kind": "completed",
+   "name": "Item 2008",
+   "recipe": []
+  },
+  "2010": {
+   "kind": "consumable",
+   "name": "Total Biscuit of Everlasting Will",
+   "recipe": []
+  },
+  "2015": {
+   "kind": "completed",
+   "name": "Kircheis Shard",
+   "recipe": [
+    1036
+   ]
+  },
+  "2019": {
+   "kind": "component",
+   "name": "Steel Sigil",
+   "recipe": [
+    1029,
+    1036,
+    1029
+   ]
+  },
+  "2020": {
+   "kind": "component",
+   "name": "The Brutalizer",
+   "recipe": [
+    2022,
+    1037
+   ]
+  },
+  "2021": {
+   "kind": "component",
+   "name": "Tunneler",
+   "recipe": [
+    1036,
+    1028
+   ]
+  },
+  "2022": {
+   "kind": "component",
+   "name": "Glowing Mote",
+   "recipe": []
+  },
+  "2031": {
+   "kind": "consumable",
+   "name": "Refillable Potion",
+   "recipe": []
+  },
+  "2033": {
+   "kind": "consumable",
+   "name": "Corrupting Potion",
+   "recipe": [
+    2031
+   ]
+  },
+  "2049": {
+   "kind": "completed",
+   "name": "Guardian's Amulet",
+   "recipe": []
+  },
+  "2050": {
+   "kind": "completed",
+   "name": "Guardian's Shroud",
+   "recipe": []
+  },
+  "2051": {
+   "kind": "completed",
+   "name": "Guardian's Horn",
+   "recipe": []
+  },
+  "2052": {
+   "kind": "consumable",
+   "name": "Poro-Snax",
+   "recipe": []
+  },
+  "2055": {
+   "kind": "consumable",
+   "name": "Control Ward",
+   "recipe": []
+  },
+  "2056": {
+   "kind": "consumable",
+   "name": "Stealth Ward",
+   "recipe": []
+  },
+  "2065": {
+   "kind": "completed",
+   "name": "Shurelya's Battlesong",
+   "recipe": [
+    3113,
+    4642
+   ]
+  },
+  "2138": {
+   "kind": "consumable",
+   "name": "Elixir of Iron",
+   "recipe": []
+  },
+  "2139": {
+   "kind": "consumable",
+   "name": "Elixir of Sorcery",
+   "recipe": []
+  },
+  "2140": {
+   "kind": "consumable",
+   "name": "Elixir of Wrath",
+   "recipe": []
+  },
+  "2141": {
+   "kind": "consumable",
+   "name": "Cappa Juice",
+   "recipe": []
+  },
+  "2142": {
+   "kind": "consumable",
+   "name": "Juice of Power",
+   "recipe": []
+  },
+  "2143": {
+   "kind": "consumable",
+   "name": "Juice of Vitality",
+   "recipe": []
+  },
+  "2144": {
+   "kind": "consumable",
+   "name": "Juice of Haste",
+   "recipe": []
+  },
+  "2145": {
+   "kind": "consumable",
+   "name": "Lucky Dice",
+   "recipe": []
+  },
+  "2146": {
+   "kind": "consumable",
+   "name": "Enhanced Lucky Dice",
+   "recipe": []
+  },
+  "2147": {
+   "kind": "consumable",
+   "name": "Augment Level",
+   "recipe": []
+  },
+  "2150": {
+   "kind": "consumable",
+   "name": "Elixir of Skill",
+   "recipe": []
+  },
+  "2151": {
+   "kind": "consumable",
+   "name": "Elixir of Avarice",
+   "recipe": []
+  },
+  "2152": {
+   "kind": "consumable",
+   "name": "Elixir of Force",
+   "recipe": []
+  },
+  "2161": {
+   "kind": "consumable",
+   "name": "Bandle Juice of Power",
+   "recipe": []
+  },
+  "2162": {
+   "kind": "consumable",
+   "name": "Bandle Juice of Vitality",
+   "recipe": []
+  },
+  "2163": {
+   "kind": "consumable",
+   "name": "Bandle Juice of Haste",
+   "recipe": []
+  },
+  "220000": {
+   "kind": "consumable",
+   "name": "Stat Bonus",
+   "recipe": []
+  },
+  "220001": {
+   "kind": "consumable",
+   "name": "Legendary Fighter Item",
+   "recipe": []
+  },
+  "220002": {
+   "kind": "consumable",
+   "name": "Legendary Marksman Item",
+   "recipe": []
+  },
+  "220003": {
+   "kind": "consumable",
+   "name": "Legendary Assassin Item",
+   "recipe": []
+  },
+  "220004": {
+   "kind": "consumable",
+   "name": "Legendary Mage Item",
+   "recipe": []
+  },
+  "220005": {
+   "kind": "consumable",
+   "name": "Legendary Tank Item",
+   "recipe": []
+  },
+  "220006": {
+   "kind": "consumable",
+   "name": "Legendary Support Item",
+   "recipe": []
+  },
+  "220007": {
+   "kind": "consumable",
+   "name": "Prismatic Item",
+   "recipe": []
+  },
+  "220008": {
+   "kind": "consumable",
+   "name": "Anvil Voucher",
+   "recipe": []
+  },
+  "220009": {
+   "kind": "consumable",
+   "name": "Gold Stat Anvil Voucher",
+   "recipe": []
+  },
+  "220010": {
+   "kind": "consumable",
+   "name": "Prismatic Stat Voucher",
+   "recipe": []
+  },
+  "220011": {
+   "kind": "consumable",
+   "name": "Bravery Voucher",
+   "recipe": []
+  },
+  "220012": {
+   "kind": "completed",
+   "name": "Shardblade",
+   "recipe": []
+  },
+  "220013": {
+   "kind": "consumable",
+   "name": "Poro-Snax",
+   "recipe": []
+  },
+  "221011": {
+   "kind": "completed",
+   "name": "Giant's Belt",
+   "recipe": []
+  },
+  "221026": {
+   "kind": "completed",
+   "name": "Blasting Wand",
+   "recipe": []
+  },
+  "221031": {
+   "kind": "completed",
+   "name": "Chain Vest",
+   "recipe": []
+  },
+  "221038": {
+   "kind": "completed",
+   "name": "B. F. Sword",
+   "recipe": []
+  },
+  "221043": {
+   "kind": "completed",
+   "name": "Recurve Bow",
+   "recipe": []
+  },
+  "221053": {
+   "kind": "completed",
+   "name": "Vampiric Scepter",
+   "recipe": []
+  },
+  "221057": {
+   "kind": "completed",
+   "name": "Negatron Cloak",
+   "recipe": []
+  },
+  "221058": {
+   "kind": "completed",
+   "name": "Needlessly Large Rod",
+   "recipe": []
+  },
+  "222022": {
+   "kind": "completed",
+   "name": "Glowing Mote",
+   "recipe": []
+  },
+  "222051": {
+   "kind": "completed",
+   "name": "Guardian's Horn",
+   "recipe": []
+  },
+  "222065": {
+   "kind": "completed",
+   "name": "Shurelya's Battlesong",
+   "recipe": []
+  },
+  "222141": {
+   "kind": "consumable",
+   "name": "Cappa Juice",
+   "recipe": []
+  },
+  "222502": {
+   "kind": "completed",
+   "name": "Unending Despair",
+   "recipe": []
+  },
+  "222503": {
+   "kind": "completed",
+   "name": "Blackfire Torch",
+   "recipe": []
+  },
+  "222504": {
+   "kind": "completed",
+   "name": "Kaenic Rookern",
+   "recipe": []
+  },
+  "222510": {
+   "kind": "completed",
+   "name": "Dusk and Dawn",
+   "recipe": []
+  },
+  "222512": {
+   "kind": "completed",
+   "name": "Fiendhunter Bolts",
+   "recipe": []
+  },
+  "222517": {
+   "kind": "completed",
+   "name": "Endless Hunger",
+   "recipe": []
+  },
+  "222522": {
+   "kind": "completed",
+   "name": "Actualizer",
+   "recipe": []
+  },
+  "222523": {
+   "kind": "completed",
+   "name": "Hexoptics C44",
+   "recipe": []
+  },
+  "222524": {
+   "kind": "completed",
+   "name": "Bandlepipes",
+   "recipe": []
+  },
+  "222525": {
+   "kind": "completed",
+   "name": "Protoplasm Harness",
+   "recipe": []
+  },
+  "222526": {
+   "kind": "completed",
+   "name": "Whispering Circlet",
+   "recipe": []
+  },
+  "222530": {
+   "kind": "completed",
+   "name": "Diadem of Songs",
+   "recipe": []
+  },
+  "223001": {
+   "kind": "completed",
+   "name": "Evenshroud",
+   "recipe": []
+  },
+  "223002": {
+   "kind": "completed",
+   "name": "Trailblazer",
+   "recipe": []
+  },
+  "223003": {
+   "kind": "completed",
+   "name": "Archangel's Staff",
+   "recipe": []
+  },
+  "223004": {
+   "kind": "completed",
+   "name": "Manamune",
+   "recipe": []
+  },
+  "223005": {
+   "kind": "boots",
+   "name": "Ghostcrawlers",
+   "recipe": []
+  },
+  "223006": {
+   "kind": "boots",
+   "name": "Berserker's Greaves",
+   "recipe": []
+  },
+  "223008": {
+   "kind": "boots",
+   "name": "Gluttonous Greaves",
+   "recipe": []
+  },
+  "223009": {
+   "kind": "boots",
+   "name": "Boots of Swiftness",
+   "recipe": []
+  },
+  "223011": {
+   "kind": "completed",
+   "name": "Chemtech Putrifier",
+   "recipe": [
+    3916,
+    3114
+   ]
+  },
+  "223020": {
+   "kind": "boots",
+   "name": "Sorcerer's Shoes",
+   "recipe": []
+  },
+  "223026": {
+   "kind": "completed",
+   "name": "Guardian Angel",
+   "recipe": []
+  },
+  "223031": {
+   "kind": "completed",
+   "name": "Infinity Edge",
+   "recipe": []
+  },
+  "223032": {
+   "kind": "completed",
+   "name": "Yun Tal Wildarrows",
+   "recipe": []
+  },
+  "223033": {
+   "kind": "completed",
+   "name": "Mortal Reminder",
+   "recipe": []
+  },
+  "223036": {
+   "kind": "completed",
+   "name": "Lord Dominik's Regards",
+   "recipe": []
+  },
+  "223039": {
+   "kind": "completed",
+   "name": "Atma's Reckoning",
+   "recipe": []
+  },
+  "223040": {
+   "kind": "completed",
+   "name": "Seraph's Embrace",
+   "recipe": []
+  },
+  "223042": {
+   "kind": "completed",
+   "name": "Muramana",
+   "recipe": []
+  },
+  "223046": {
+   "kind": "completed",
+   "name": "Phantom Dancer",
+   "recipe": []
+  },
+  "223047": {
+   "kind": "boots",
+   "name": "Plated Steelcaps",
+   "recipe": []
+  },
+  "223050": {
+   "kind": "completed",
+   "name": "Zeke's Convergence",
+   "recipe": []
+  },
+  "223053": {
+   "kind": "completed",
+   "name": "Sterak's Gage",
+   "recipe": []
+  },
+  "223057": {
+   "kind": "completed",
+   "name": "Sheen",
+   "recipe": []
+  },
+  "223065": {
+   "kind": "completed",
+   "name": "Spirit Visage",
+   "recipe": []
+  },
+  "223067": {
+   "kind": "completed",
+   "name": "Kindlegem",
+   "recipe": []
+  },
+  "223068": {
+   "kind": "completed",
+   "name": "Sunfire Aegis",
+   "recipe": []
+  },
+  "223069": {
+   "kind": "completed",
+   "name": "Void Immolation",
+   "recipe": []
+  },
+  "223071": {
+   "kind": "completed",
+   "name": "Black Cleaver",
+   "recipe": []
+  },
+  "223072": {
+   "kind": "completed",
+   "name": "Bloodthirster",
+   "recipe": []
+  },
+  "223073": {
+   "kind": "completed",
+   "name": "Experimental Hexplate",
+   "recipe": []
+  },
+  "223074": {
+   "kind": "completed",
+   "name": "Ravenous Hydra",
+   "recipe": []
+  },
+  "223075": {
+   "kind": "completed",
+   "name": "Thornmail",
+   "recipe": []
+  },
+  "223078": {
+   "kind": "completed",
+   "name": "Trinity Force",
+   "recipe": []
+  },
+  "223084": {
+   "kind": "completed",
+   "name": "Heartsteel",
+   "recipe": []
+  },
+  "223085": {
+   "kind": "completed",
+   "name": "Runaan's Hurricane",
+   "recipe": []
+  },
+  "223087": {
+   "kind": "completed",
+   "name": "Statikk Shiv",
+   "recipe": []
+  },
+  "223089": {
+   "kind": "completed",
+   "name": "Rabadon's Deathcap",
+   "recipe": []
+  },
+  "223091": {
+   "kind": "completed",
+   "name": "Wit's End",
+   "recipe": []
+  },
+  "223094": {
+   "kind": "completed",
+   "name": "Rapid Firecannon",
+   "recipe": []
+  },
+  "223095": {
+   "kind": "completed",
+   "name": "Stormrazor",
+   "recipe": []
+  },
+  "223100": {
+   "kind": "completed",
+   "name": "Lich Bane",
+   "recipe": []
+  },
+  "223102": {
+   "kind": "completed",
+   "name": "Banshee's Veil",
+   "recipe": []
+  },
+  "223105": {
+   "kind": "completed",
+   "name": "Aegis of the Legion",
+   "recipe": []
+  },
+  "223107": {
+   "kind": "completed",
+   "name": "Redemption",
+   "recipe": []
+  },
+  "223109": {
+   "kind": "completed",
+   "name": "Knight's Vow",
+   "recipe": []
+  },
+  "223110": {
+   "kind": "completed",
+   "name": "Frozen Heart",
+   "recipe": []
+  },
+  "223111": {
+   "kind": "boots",
+   "name": "Mercury's Treads",
+   "recipe": []
+  },
+  "223112": {
+   "kind": "completed",
+   "name": "Guardian's Orb",
+   "recipe": []
+  },
+  "223115": {
+   "kind": "completed",
+   "name": "Nashor's Tooth",
+   "recipe": []
+  },
+  "223116": {
+   "kind": "completed",
+   "name": "Rylai's Crystal Scepter",
+   "recipe": []
+  },
+  "223118": {
+   "kind": "completed",
+   "name": "Malignance",
+   "recipe": []
+  },
+  "223119": {
+   "kind": "completed",
+   "name": "Winter's Approach",
+   "recipe": []
+  },
+  "223121": {
+   "kind": "completed",
+   "name": "Fimbulwinter",
+   "recipe": []
+  },
+  "223124": {
+   "kind": "completed",
+   "name": "Guinsoo's Rageblade",
+   "recipe": []
+  },
+  "223135": {
+   "kind": "completed",
+   "name": "Void Staff",
+   "recipe": []
+  },
+  "223137": {
+   "kind": "completed",
+   "name": "Cryptbloom",
+   "recipe": []
+  },
+  "223139": {
+   "kind": "completed",
+   "name": "Mercurial Scimitar",
+   "recipe": []
+  },
+  "223142": {
+   "kind": "completed",
+   "name": "Youmuu's Ghostblade",
+   "recipe": []
+  },
+  "223143": {
+   "kind": "completed",
+   "name": "Randuin's Omen",
+   "recipe": []
+  },
+  "223146": {
+   "kind": "completed",
+   "name": "Hextech Gunblade",
+   "recipe": []
+  },
+  "223152": {
+   "kind": "completed",
+   "name": "Hextech Rocketbelt",
+   "recipe": []
+  },
+  "223153": {
+   "kind": "completed",
+   "name": "Blade of The Ruined King",
+   "recipe": []
+  },
+  "223156": {
+   "kind": "completed",
+   "name": "Maw of Malmortius",
+   "recipe": []
+  },
+  "223157": {
+   "kind": "completed",
+   "name": "Zhonya's Hourglass",
+   "recipe": []
+  },
+  "223158": {
+   "kind": "boots",
+   "name": "Ionian Boots of Lucidity",
+   "recipe": []
+  },
+  "223161": {
+   "kind": "completed",
+   "name": "Spear of Shojin",
+   "recipe": []
+  },
+  "223165": {
+   "kind": "completed",
+   "name": "Morellonomicon",
+   "recipe": []
+  },
+  "223172": {
+   "kind": "completed",
+   "name": "Zephyr",
+   "recipe": []
+  },
+  "223177": {
+   "kind": "completed",
+   "name": "Guardian's Blade",
+   "recipe": []
+  },
+  "223181": {
+   "kind": "completed",
+   "name": "Hullbreaker",
+   "recipe": []
+  },
+  "223184": {
+   "kind": "completed",
+   "name": "Guardian's Hammer",
+   "recipe": []
+  },
+  "223185": {
+   "kind": "completed",
+   "name": "Guardian's Dirk",
+   "recipe": []
+  },
+  "223190": {
+   "kind": "completed",
+   "name": "Locket of the Iron Solari",
+   "recipe": []
+  },
+  "223193": {
+   "kind": "completed",
+   "name": "Gargoyle Stoneplate",
+   "recipe": []
+  },
+  "223222": {
+   "kind": "completed",
+   "name": "Mikael's Blessing",
+   "recipe": []
+  },
+  "223302": {
+   "kind": "completed",
+   "name": "Terminus",
+   "recipe": []
+  },
+  "223504": {
+   "kind": "completed",
+   "name": "Ardent Censer",
+   "recipe": []
+  },
+  "223508": {
+   "kind": "completed",
+   "name": "Essence Reaver",
+   "recipe": []
+  },
+  "223742": {
+   "kind": "completed",
+   "name": "Dead Man's Plate",
+   "recipe": []
+  },
+  "223748": {
+   "kind": "completed",
+   "name": "Titanic Hydra",
+   "recipe": []
+  },
+  "223814": {
+   "kind": "completed",
+   "name": "Edge of Night",
+   "recipe": []
+  },
+  "224004": {
+   "kind": "completed",
+   "name": "Spectral Cutlass",
+   "recipe": []
+  },
+  "224005": {
+   "kind": "completed",
+   "name": "Imperial Mandate",
+   "recipe": []
+  },
+  "224401": {
+   "kind": "completed",
+   "name": "Force of Nature",
+   "recipe": []
+  },
+  "224403": {
+   "kind": "completed",
+   "name": "The Golden Spatula",
+   "recipe": []
+  },
+  "224628": {
+   "kind": "completed",
+   "name": "Horizon Focus",
+   "recipe": []
+  },
+  "224629": {
+   "kind": "completed",
+   "name": "Cosmic Drive",
+   "recipe": []
+  },
+  "224633": {
+   "kind": "completed",
+   "name": "Riftmaker",
+   "recipe": []
+  },
+  "224636": {
+   "kind": "completed",
+   "name": "Night Harvester",
+   "recipe": []
+  },
+  "224637": {
+   "kind": "completed",
+   "name": "Demonic Embrace",
+   "recipe": []
+  },
+  "224644": {
+   "kind": "completed",
+   "name": "Crown of the Shattered Queen",
+   "recipe": []
+  },
+  "224645": {
+   "kind": "completed",
+   "name": "Shadowflame",
+   "recipe": []
+  },
+  "224646": {
+   "kind": "completed",
+   "name": "Stormsurge",
+   "recipe": []
+  },
+  "226035": {
+   "kind": "completed",
+   "name": "Silvermere Dawn",
+   "recipe": []
+  },
+  "226333": {
+   "kind": "completed",
+   "name": "Death's Dance",
+   "recipe": []
+  },
+  "226609": {
+   "kind": "completed",
+   "name": "Chempunk Chainsword",
+   "recipe": []
+  },
+  "226610": {
+   "kind": "completed",
+   "name": "Sundered Sky",
+   "recipe": []
+  },
+  "226616": {
+   "kind": "completed",
+   "name": "Staff of Flowing Water",
+   "recipe": []
+  },
+  "226617": {
+   "kind": "completed",
+   "name": "Moonstone Renewer",
+   "recipe": []
+  },
+  "226620": {
+   "kind": "completed",
+   "name": "Echoes of Helia",
+   "recipe": []
+  },
+  "226621": {
+   "kind": "completed",
+   "name": "Dawncore",
+   "recipe": []
+  },
+  "226630": {
+   "kind": "completed",
+   "name": "Goredrinker",
+   "recipe": []
+  },
+  "226631": {
+   "kind": "completed",
+   "name": "Stridebreaker",
+   "recipe": []
+  },
+  "226632": {
+   "kind": "completed",
+   "name": "Divine Sunderer",
+   "recipe": []
+  },
+  "226653": {
+   "kind": "completed",
+   "name": "Liandry's Anguish",
+   "recipe": []
+  },
+  "226655": {
+   "kind": "completed",
+   "name": "Luden's Echo",
+   "recipe": []
+  },
+  "226656": {
+   "kind": "completed",
+   "name": "Everfrost",
+   "recipe": []
+  },
+  "226657": {
+   "kind": "completed",
+   "name": "Rod of Ages",
+   "recipe": []
+  },
+  "226660": {
+   "kind": "trinket",
+   "name": "Item 226660",
+   "recipe": []
+  },
+  "226662": {
+   "kind": "completed",
+   "name": "Iceborn Gauntlet",
+   "recipe": []
+  },
+  "226664": {
+   "kind": "completed",
+   "name": "Hollow Radiance",
+   "recipe": []
+  },
+  "226665": {
+   "kind": "completed",
+   "name": "Jak'Sho, The Protean",
+   "recipe": []
+  },
+  "226667": {
+   "kind": "completed",
+   "name": "Radiant Virtue",
+   "recipe": []
+  },
+  "226668": {
+   "kind": "completed",
+   "name": "Ultra Hydra",
+   "recipe": []
+  },
+  "226671": {
+   "kind": "completed",
+   "name": "Galeforce",
+   "recipe": []
+  },
+  "226672": {
+   "kind": "completed",
+   "name": "Kraken Slayer",
+   "recipe": []
+  },
+  "226673": {
+   "kind": "completed",
+   "name": "Immortal Shieldbow",
+   "recipe": []
+  },
+  "226675": {
+   "kind": "completed",
+   "name": "Navori Flickerblades",
+   "recipe": []
+  },
+  "226676": {
+   "kind": "completed",
+   "name": "The Collector",
+   "recipe": []
+  },
+  "226691": {
+   "kind": "completed",
+   "name": "Duskblade of Draktharr",
+   "recipe": []
+  },
+  "226692": {
+   "kind": "completed",
+   "name": "Eclipse",
+   "recipe": []
+  },
+  "226693": {
+   "kind": "completed",
+   "name": "Prowler's Claw",
+   "recipe": []
+  },
+  "226694": {
+   "kind": "completed",
+   "name": "Serylda's Grudge",
+   "recipe": []
+  },
+  "226695": {
+   "kind": "completed",
+   "name": "Serpent's Fang",
+   "recipe": []
+  },
+  "226696": {
+   "kind": "completed",
+   "name": "Axiom Arc",
+   "recipe": []
+  },
+  "226697": {
+   "kind": "completed",
+   "name": "Hubris",
+   "recipe": []
+  },
+  "226698": {
+   "kind": "completed",
+   "name": "Profane Hydra",
+   "recipe": []
+  },
+  "226699": {
+   "kind": "completed",
+   "name": "Voltaic Cyclosword",
+   "recipe": []
+  },
+  "226701": {
+   "kind": "completed",
+   "name": "Opportunity",
+   "recipe": []
+  },
+  "228001": {
+   "kind": "completed",
+   "name": "Anathema's Chains",
+   "recipe": []
+  },
+  "228002": {
+   "kind": "completed",
+   "name": "Wooglet's Witchcap",
+   "recipe": []
+  },
+  "228003": {
+   "kind": "completed",
+   "name": "Deathblade",
+   "recipe": []
+  },
+  "228004": {
+   "kind": "completed",
+   "name": "Adaptive Helm",
+   "recipe": []
+  },
+  "228005": {
+   "kind": "completed",
+   "name": "Obsidian Cleaver",
+   "recipe": []
+  },
+  "228006": {
+   "kind": "completed",
+   "name": "Sanguine Blade",
+   "recipe": []
+  },
+  "228008": {
+   "kind": "completed",
+   "name": "Runeglaive",
+   "recipe": []
+  },
+  "228009": {
+   "kind": "completed",
+   "name": "Multitool",
+   "recipe": []
+  },
+  "228020": {
+   "kind": "completed",
+   "name": "Abyssal Mask",
+   "recipe": []
+  },
+  "2403": {
+   "kind": "consumable",
+   "name": "Minion Dematerializer",
+   "recipe": []
+  },
+  "2420": {
+   "kind": "component",
+   "name": "Seeker's Armguard",
+   "recipe": [
+    1052,
+    1029,
+    1052
+   ]
+  },
+  "2421": {
+   "kind": "component",
+   "name": "Shattered Armguard",
+   "recipe": [
+    1052,
+    1029,
+    1052
+   ]
+  },
+  "2422": {
+   "kind": "boots",
+   "name": "Slightly Magical Footwear",
+   "recipe": []
+  },
+  "2501": {
+   "kind": "completed",
+   "name": "Overlord's Bloodmail",
+   "recipe": [
+    2021,
+    2021
+   ]
+  },
+  "2502": {
+   "kind": "completed",
+   "name": "Unending Despair",
+   "recipe": [
+    1031,
+    3067,
+    1028
+   ]
+  },
+  "2503": {
+   "kind": "completed",
+   "name": "Blackfire Torch",
+   "recipe": [
+    3802,
+    2508
+   ]
+  },
+  "2504": {
+   "kind": "completed",
+   "name": "Kaenic Rookern",
+   "recipe": [
+    3211,
+    1057
+   ]
+  },
+  "2508": {
+   "kind": "component",
+   "name": "Fated Ashes",
+   "recipe": [
+    1052
+   ]
+  },
+  "2510": {
+   "kind": "completed",
+   "name": "Dusk and Dawn",
+   "recipe": [
+    3057,
+    1026,
+    3067,
+    1042
+   ]
+  },
+  "2512": {
+   "kind": "completed",
+   "name": "Fiendhunter Bolts",
+   "recipe": [
+    3086,
+    3144
+   ]
+  },
+  "2517": {
+   "kind": "completed",
+   "name": "Endless Hunger",
+   "recipe": [
+    3133,
+    1037,
+    1036
+   ]
+  },
+  "2520": {
+   "kind": "completed",
+   "name": "Bastionbreaker",
+   "recipe": [
+    2020,
+    3134
+   ]
+  },
+  "2522": {
+   "kind": "completed",
+   "name": "Actualizer",
+   "recipe": [
+    3802,
+    1026
+   ]
+  },
+  "2523": {
+   "kind": "completed",
+   "name": "Hexoptics C44",
+   "recipe": [
+    1037,
+    6670,
+    1036
+   ]
+  },
+  "2524": {
+   "kind": "completed",
+   "name": "Bandlepipes",
+   "recipe": [
+    3067,
+    1029,
+    1033
+   ]
+  },
+  "2525": {
+   "kind": "completed",
+   "name": "Protoplasm Harness",
+   "recipe": [
+    3067,
+    1011
+   ]
+  },
+  "2526": {
+   "kind": "component",
+   "name": "Whispering Circlet",
+   "recipe": [
+    3114,
+    1028,
+    3070
+   ]
+  },
+  "2530": {
+   "kind": "completed",
+   "name": "Diadem of Songs",
+   "recipe": []
+  },
+  "3001": {
+   "kind": "completed",
+   "name": "Evenshroud",
+   "recipe": [
+    3023,
+    1033
+   ]
+  },
+  "3002": {
+   "kind": "completed",
+   "name": "Trailblazer",
+   "recipe": [
+    3066,
+    1031
+   ]
+  },
+  "3003": {
+   "kind": "completed",
+   "name": "Archangel's Staff",
+   "recipe": [
+    3070,
+    3802,
+    3108
+   ]
+  },
+  "3004": {
+   "kind": "completed",
+   "name": "Manamune",
+   "recipe": [
+    3070,
+    3133,
+    1036
+   ]
+  },
+  "3005": {
+   "kind": "boots",
+   "name": "Ghostcrawlers",
+   "recipe": [
+    1001
+   ]
+  },
+  "3006": {
+   "kind": "boots",
+   "name": "Berserker's Greaves",
+   "recipe": [
+    1001,
+    1042,
+    1042
+   ]
+  },
+  "3008": {
+   "kind": "boots",
+   "name": "Gluttonous Greaves",
+   "recipe": [
+    1001
+   ]
+  },
+  "3009": {
+   "kind": "boots",
+   "name": "Boots of Swiftness",
+   "recipe": [
+    1001
+   ]
+  },
+  "3010": {
+   "kind": "boots",
+   "name": "Symbiotic Soles",
+   "recipe": [
+    1001
+   ]
+  },
+  "3011": {
+   "kind": "completed",
+   "name": "Chemtech Putrifier",
+   "recipe": [
+    3916,
+    3114
+   ]
+  },
+  "3012": {
+   "kind": "completed",
+   "name": "Chalice of Blessing",
+   "recipe": [
+    1028,
+    1004
+   ]
+  },
+  "3013": {
+   "kind": "boots",
+   "name": "Synchronized Souls",
+   "recipe": [
+    3010
+   ]
+  },
+  "3020": {
+   "kind": "boots",
+   "name": "Sorcerer's Shoes",
+   "recipe": [
+    1001
+   ]
+  },
+  "3023": {
+   "kind": "component",
+   "name": "Lifewell Pendant",
+   "recipe": [
+    1028,
+    1029
+   ]
+  },
+  "3024": {
+   "kind": "component",
+   "name": "Glacial Buckler",
+   "recipe": [
+    1029,
+    1027,
+    2022
+   ]
+  },
+  "3026": {
+   "kind": "completed",
+   "name": "Guardian Angel",
+   "recipe": [
+    2019,
+    1038
+   ]
+  },
+  "3031": {
+   "kind": "completed",
+   "name": "Infinity Edge",
+   "recipe": [
+    1038,
+    1037,
+    1018
+   ]
+  },
+  "3032": {
+   "kind": "completed",
+   "name": "Yun Tal Wildarrows",
+   "recipe": [
+    1038,
+    3144,
+    1036
+   ]
+  },
+  "3033": {
+   "kind": "completed",
+   "name": "Mortal Reminder",
+   "recipe": [
+    3123,
+    3035,
+    1018
+   ]
+  },
+  "3035": {
+   "kind": "component",
+   "name": "Last Whisper",
+   "recipe": [
+    1036,
+    1036
+   ]
+  },
+  "3036": {
+   "kind": "completed",
+   "name": "Lord Dominik's Regards",
+   "recipe": [
+    3035,
+    6670
+   ]
+  },
+  "3039": {
+   "kind": "completed",
+   "name": "Atma's Reckoning",
+   "recipe": [
+    1011,
+    1018,
+    1011
+   ]
+  },
+  "3040": {
+   "kind": "completed",
+   "name": "Seraph's Embrace",
+   "recipe": []
+  },
+  "3041": {
+   "kind": "completed",
+   "name": "Mejai's Soulstealer",
+   "recipe": [
+    1082
+   ]
+  },
+  "3042": {
+   "kind": "completed",
+   "name": "Muramana",
+   "recipe": []
+  },
+  "3044": {
+   "kind": "component",
+   "name": "Phage",
+   "recipe": [
+    1028,
+    1036
+   ]
+  },
+  "3046": {
+   "kind": "completed",
+   "name": "Phantom Dancer",
+   "recipe": [
+    1042,
+    3086,
+    1042
+   ]
+  },
+  "3047": {
+   "kind": "boots",
+   "name": "Plated Steelcaps",
+   "recipe": [
+    1001,
+    1029
+   ]
+  },
+  "3050": {
+   "kind": "completed",
+   "name": "Zeke's Convergence",
+   "recipe": [
+    3067,
+    1029,
+    1033
+   ]
+  },
+  "3051": {
+   "kind": "component",
+   "name": "Hearthbound Axe",
+   "recipe": [
+    1036,
+    1042,
+    1036
+   ]
+  },
+  "3053": {
+   "kind": "completed",
+   "name": "Sterak's Gage",
+   "recipe": [
+    1037,
+    2021,
+    1028
+   ]
+  },
+  "3057": {
+   "kind": "component",
+   "name": "Sheen",
+   "recipe": [
+    2022
+   ]
+  },
+  "3065": {
+   "kind": "completed",
+   "name": "Spirit Visage",
+   "recipe": [
+    3211,
+    3067
+   ]
+  },
+  "3066": {
+   "kind": "component",
+   "name": "Winged Moonplate",
+   "recipe": [
+    1028
+   ]
+  },
+  "3067": {
+   "kind": "component",
+   "name": "Kindlegem",
+   "recipe": [
+    1028,
+    2022
+   ]
+  },
+  "3068": {
+   "kind": "completed",
+   "name": "Sunfire Aegis",
+   "recipe": [
+    6660,
+    1031,
+    1028
+   ]
+  },
+  "3070": {
+   "kind": "component",
+   "name": "Tear of the Goddess",
+   "recipe": []
+  },
+  "3071": {
+   "kind": "completed",
+   "name": "Black Cleaver",
+   "recipe": [
+    3044,
+    3067,
+    1037
+   ]
+  },
+  "3072": {
+   "kind": "completed",
+   "name": "Bloodthirster",
+   "recipe": [
+    1038,
+    1037,
+    1053
+   ]
+  },
+  "3073": {
+   "kind": "completed",
+   "name": "Experimental Hexplate",
+   "recipe": [
+    2021,
+    1042,
+    3044
+   ]
+  },
+  "3074": {
+   "kind": "completed",
+   "name": "Ravenous Hydra",
+   "recipe": [
+    3077,
+    1053,
+    3133
+   ]
+  },
+  "3075": {
+   "kind": "completed",
+   "name": "Thornmail",
+   "recipe": [
+    3076,
+    1031,
+    1028
+   ]
+  },
+  "3076": {
+   "kind": "component",
+   "name": "Bramble Vest",
+   "recipe": [
+    1029,
+    1029
+   ]
+  },
+  "3077": {
+   "kind": "component",
+   "name": "Tiamat",
+   "recipe": [
+    1036,
+    1036
+   ]
+  },
+  "3078": {
+   "kind": "completed",
+   "name": "Trinity Force",
+   "recipe": [
+    3057,
+    3044,
+    3051
+   ]
+  },
+  "3082": {
+   "kind": "component",
+   "name": "Warden's Mail",
+   "recipe": [
+    1029,
+    1029
+   ]
+  },
+  "3083": {
+   "kind": "completed",
+   "name": "Warmog's Armor",
+   "recipe": [
+    1011,
+    1011,
+    3801
+   ]
+  },
+  "3084": {
+   "kind": "completed",
+   "name": "Heartsteel",
+   "recipe": [
+    1011,
+    3801,
+    1011
+   ]
+  },
+  "3085": {
+   "kind": "completed",
+   "name": "Runaan's Hurricane",
+   "recipe": [
+    3086,
+    3144
+   ]
+  },
+  "3086": {
+   "kind": "component",
+   "name": "Zeal",
+   "recipe": [
+    1018,
+    1042
+   ]
+  },
+  "3087": {
+   "kind": "completed",
+   "name": "Statikk Shiv",
+   "recipe": [
+    3144,
+    3113,
+    1037
+   ]
+  },
+  "3089": {
+   "kind": "completed",
+   "name": "Rabadon's Deathcap",
+   "recipe": [
+    1058,
+    1058
+   ]
+  },
+  "3091": {
+   "kind": "completed",
+   "name": "Wit's End",
+   "recipe": [
+    1043,
+    1057,
+    1043
+   ]
+  },
+  "3094": {
+   "kind": "completed",
+   "name": "Rapid Firecannon",
+   "recipe": [
+    3086,
+    3144
+   ]
+  },
+  "3095": {
+   "kind": "completed",
+   "name": "Stormrazor",
+   "recipe": [
+    1038,
+    1018,
+    3144
+   ]
+  },
+  "3100": {
+   "kind": "completed",
+   "name": "Lich Bane",
+   "recipe": [
+    3057,
+    3113,
+    1026
+   ]
+  },
+  "3102": {
+   "kind": "completed",
+   "name": "Banshee's Veil",
+   "recipe": [
+    1058,
+    4632
+   ]
+  },
+  "3105": {
+   "kind": "component",
+   "name": "Aegis of the Legion",
+   "recipe": [
+    1033,
+    1029
+   ]
+  },
+  "3107": {
+   "kind": "completed",
+   "name": "Redemption",
+   "recipe": [
+    3108,
+    3114
+   ]
+  },
+  "3108": {
+   "kind": "component",
+   "name": "Fiendish Codex",
+   "recipe": [
+    1052,
+    2022
+   ]
+  },
+  "3109": {
+   "kind": "completed",
+   "name": "Knight's Vow",
+   "recipe": [
+    3067,
+    1031,
+    1006
+   ]
+  },
+  "3110": {
+   "kind": "completed",
+   "name": "Frozen Heart",
+   "recipe": [
+    3082,
+    3024
+   ]
+  },
+  "3111": {
+   "kind": "boots",
+   "name": "Mercury's Treads",
+   "recipe": [
+    1001,
+    1033
+   ]
+  },
+  "3112": {
+   "kind": "completed",
+   "name": "Guardian's Orb",
+   "recipe": []
+  },
+  "3113": {
+   "kind": "component",
+   "name": "Aether Wisp",
+   "recipe": [
+    1052
+   ]
+  },
+  "3114": {
+   "kind": "component",
+   "name": "Forbidden Idol",
+   "recipe": [
+    1004
+   ]
+  },
+  "3115": {
+   "kind": "completed",
+   "name": "Nashor's Tooth",
+   "recipe": [
+    1043,
+    1026,
+    3108
+   ]
+  },
+  "3116": {
+   "kind": "completed",
+   "name": "Rylai's Crystal Scepter",
+   "recipe": [
+    1026,
+    1011,
+    1052
+   ]
+  },
+  "3117": {
+   "kind": "boots",
+   "name": "Mobility Boots",
+   "recipe": [
+    1001
+   ]
+  },
+  "3118": {
+   "kind": "completed",
+   "name": "Malignance",
+   "recipe": [
+    3802,
+    1026
+   ]
+  },
+  "3119": {
+   "kind": "completed",
+   "name": "Winter's Approach",
+   "recipe": [
+    3070,
+    1011,
+    3067
+   ]
+  },
+  "3121": {
+   "kind": "completed",
+   "name": "Fimbulwinter",
+   "recipe": []
+  },
+  "3123": {
+   "kind": "component",
+   "name": "Executioner's Calling",
+   "recipe": [
+    1036
+   ]
+  },
+  "3124": {
+   "kind": "completed",
+   "name": "Guinsoo's Rageblade",
+   "recipe": [
+    1052,
+    1043,
+    1037
+   ]
+  },
+  "3128": {
+   "kind": "completed",
+   "name": "Deathfire Grasp",
+   "recipe": [
+    1058,
+    3108
+   ]
+  },
+  "3131": {
+   "kind": "completed",
+   "name": "Sword of the Divine",
+   "recipe": [
+    3134,
+    1042,
+    1042
+   ]
+  },
+  "3133": {
+   "kind": "component",
+   "name": "Caulfield's Warhammer",
+   "recipe": [
+    1036,
+    2022,
+    1036
+   ]
+  },
+  "3134": {
+   "kind": "component",
+   "name": "Serrated Dirk",
+   "recipe": [
+    1036,
+    1036
+   ]
+  },
+  "3135": {
+   "kind": "completed",
+   "name": "Void Staff",
+   "recipe": [
+    4630,
+    1026
+   ]
+  },
+  "3137": {
+   "kind": "completed",
+   "name": "Cryptbloom",
+   "recipe": [
+    4630,
+    3108,
+    3108
+   ]
+  },
+  "3139": {
+   "kind": "completed",
+   "name": "Mercurial Scimitar",
+   "recipe": [
+    3140,
+    1037,
+    1053
+   ]
+  },
+  "3140": {
+   "kind": "component",
+   "name": "Quicksilver Sash",
+   "recipe": [
+    1033
+   ]
+  },
+  "3142": {
+   "kind": "completed",
+   "name": "Youmuu's Ghostblade",
+   "recipe": [
+    3134,
+    6690,
+    1036
+   ]
+  },
+  "3143": {
+   "kind": "completed",
+   "name": "Randuin's Omen",
+   "recipe": [
+    3082,
+    1011
+   ]
+  },
+  "3144": {
+   "kind": "component",
+   "name": "Scout's Slingshot",
+   "recipe": [
+    1042,
+    1042
+   ]
+  },
+  "3145": {
+   "kind": "component",
+   "name": "Hextech Alternator",
+   "recipe": [
+    1052,
+    1052
+   ]
+  },
+  "3146": {
+   "kind": "completed",
+   "name": "Hextech Gunblade",
+   "recipe": [
+    1053,
+    3145,
+    1052
+   ]
+  },
+  "3147": {
+   "kind": "component",
+   "name": "Haunting Guise",
+   "recipe": [
+    1052,
+    1028
+   ]
+  },
+  "3152": {
+   "kind": "completed",
+   "name": "Hextech Rocketbelt",
+   "recipe": [
+    3145,
+    3067,
+    1028
+   ]
+  },
+  "3153": {
+   "kind": "completed",
+   "name": "Blade of The Ruined King",
+   "recipe": [
+    1053,
+    1043,
+    1037
+   ]
+  },
+  "3155": {
+   "kind": "component",
+   "name": "Hexdrinker",
+   "recipe": [
+    1036,
+    1033,
+    1036
+   ]
+  },
+  "3156": {
+   "kind": "completed",
+   "name": "Maw of Malmortius",
+   "recipe": [
+    3155,
+    3133
+   ]
+  },
+  "3157": {
+   "kind": "completed",
+   "name": "Zhonya's Hourglass",
+   "recipe": [
+    1058,
+    2420
+   ]
+  },
+  "3158": {
+   "kind": "boots",
+   "name": "Ionian Boots of Lucidity",
+   "recipe": [
+    1001,
+    2022
+   ]
+  },
+  "3161": {
+   "kind": "completed",
+   "name": "Spear of Shojin",
+   "recipe": [
+    1037,
+    2021,
+    1028
+   ]
+  },
+  "3165": {
+   "kind": "completed",
+   "name": "Morellonomicon",
+   "recipe": [
+    3916,
+    1026,
+    3067
+   ]
+  },
+  "3168": {
+   "kind": "boots",
+   "name": "Immortal Path",
+   "recipe": [
+    3008
+   ]
+  },
+  "3170": {
+   "kind": "boots",
+   "name": "Swiftmarch",
+   "recipe": [
+    3009
+   ]
+  },
+  "3171": {
+   "kind": "boots",
+   "name": "Crimson Lucidity",
+   "recipe": [
+    3158
+   ]
+  },
+  "3172": {
+   "kind": "completed",
+   "name": "Gunmetal Greaves",
+   "recipe": [
+    3006
+   ]
+  },
+  "3173": {
+   "kind": "boots",
+   "name": "Chainlaced Crushers",
+   "recipe": [
+    3111
+   ]
+  },
+  "3174": {
+   "kind": "boots",
+   "name": "Armored Advance",
+   "recipe": [
+    3047
+   ]
+  },
+  "3175": {
+   "kind": "boots",
+   "name": "Spellslinger's Shoes",
+   "recipe": [
+    3020
+   ]
+  },
+  "3176": {
+   "kind": "boots",
+   "name": "Forever Forward",
+   "recipe": [
+    3013
+   ]
+  },
+  "3177": {
+   "kind": "completed",
+   "name": "Guardian's Blade",
+   "recipe": []
+  },
+  "3179": {
+   "kind": "completed",
+   "name": "Umbral Glaive",
+   "recipe": [
+    3134,
+    3133
+   ]
+  },
+  "3181": {
+   "kind": "completed",
+   "name": "Hullbreaker",
+   "recipe": [
+    2021,
+    3066,
+    1037
+   ]
+  },
+  "3184": {
+   "kind": "completed",
+   "name": "Guardian's Hammer",
+   "recipe": []
+  },
+  "3190": {
+   "kind": "completed",
+   "name": "Locket of the Iron Solari",
+   "recipe": [
+    3067,
+    1029,
+    1033
+   ]
+  },
+  "3193": {
+   "kind": "completed",
+   "name": "Gargoyle Stoneplate",
+   "recipe": [
+    1029,
+    3105,
+    1033
+   ]
+  },
+  "3211": {
+   "kind": "component",
+   "name": "Spectre's Cowl",
+   "recipe": [
+    1028,
+    1033,
+    1006
+   ]
+  },
+  "322065": {
+   "kind": "completed",
+   "name": "Shurelya's Battlesong",
+   "recipe": [
+    3113,
+    4642
+   ]
+  },
+  "3222": {
+   "kind": "completed",
+   "name": "Mikael's Blessing",
+   "recipe": [
+    3067,
+    3114
+   ]
+  },
+  "322526": {
+   "kind": "component",
+   "name": "Whispering Circlet",
+   "recipe": [
+    3114,
+    1028,
+    323070
+   ]
+  },
+  "322530": {
+   "kind": "completed",
+   "name": "Diadem of Songs",
+   "recipe": []
+  },
+  "323002": {
+   "kind": "completed",
+   "name": "Trailblazer",
+   "recipe": [
+    3066,
+    1031
+   ]
+  },
+  "323003": {
+   "kind": "completed",
+   "name": "Archangel's Staff",
+   "recipe": [
+    323070,
+    3802,
+    3108
+   ]
+  },
+  "323004": {
+   "kind": "completed",
+   "name": "Manamune",
+   "recipe": [
+    323070,
+    3133,
+    1036
+   ]
+  },
+  "323040": {
+   "kind": "completed",
+   "name": "Seraph's Embrace",
+   "recipe": []
+  },
+  "323042": {
+   "kind": "completed",
+   "name": "Muramana",
+   "recipe": []
+  },
+  "323050": {
+   "kind": "completed",
+   "name": "Zeke's Convergence",
+   "recipe": [
+    1029,
+    3067,
+    1033
+   ]
+  },
+  "323070": {
+   "kind": "component",
+   "name": "Tear of the Goddess",
+   "recipe": []
+  },
+  "323075": {
+   "kind": "completed",
+   "name": "Thornmail",
+   "recipe": [
+    3076,
+    1031,
+    1028
+   ]
+  },
+  "323107": {
+   "kind": "completed",
+   "name": "Redemption",
+   "recipe": [
+    3067,
+    1028,
+    3114
+   ]
+  },
+  "323109": {
+   "kind": "completed",
+   "name": "Knight's Vow",
+   "recipe": [
+    3067,
+    1031,
+    1006
+   ]
+  },
+  "323110": {
+   "kind": "completed",
+   "name": "Frozen Heart",
+   "recipe": [
+    3082,
+    3024
+   ]
+  },
+  "323119": {
+   "kind": "completed",
+   "name": "Winter's Approach",
+   "recipe": [
+    323070,
+    1011,
+    3067
+   ]
+  },
+  "323121": {
+   "kind": "completed",
+   "name": "Fimbulwinter",
+   "recipe": []
+  },
+  "323190": {
+   "kind": "completed",
+   "name": "Locket of the Iron Solari",
+   "recipe": [
+    3067,
+    1029,
+    1033
+   ]
+  },
+  "323222": {
+   "kind": "completed",
+   "name": "Mikael's Blessing",
+   "recipe": [
+    3067,
+    1028,
+    3114
+   ]
+  },
+  "323504": {
+   "kind": "completed",
+   "name": "Ardent Censer",
+   "recipe": [
+    3113,
+    1052,
+    3114
+   ]
+  },
+  "324005": {
+   "kind": "completed",
+   "name": "Imperial Mandate",
+   "recipe": [
+    1026,
+    4642
+   ]
+  },
+  "326616": {
+   "kind": "completed",
+   "name": "Staff of Flowing Water",
+   "recipe": [
+    3108,
+    1052,
+    3114
+   ]
+  },
+  "326617": {
+   "kind": "completed",
+   "name": "Moonstone Renewer",
+   "recipe": [
+    3067,
+    1028,
+    4642
+   ]
+  },
+  "326620": {
+   "kind": "completed",
+   "name": "Echoes of Helia",
+   "recipe": [
+    3067,
+    4642
+   ]
+  },
+  "326621": {
+   "kind": "completed",
+   "name": "Dawncore",
+   "recipe": [
+    1026,
+    3114,
+    3114
+   ]
+  },
+  "326657": {
+   "kind": "completed",
+   "name": "Rod of Ages",
+   "recipe": [
+    1026,
+    3803
+   ]
+  },
+  "328020": {
+   "kind": "completed",
+   "name": "Abyssal Mask",
+   "recipe": [
+    3067,
+    1057
+   ]
+  },
+  "3302": {
+   "kind": "completed",
+   "name": "Terminus",
+   "recipe": [
+    3051,
+    1043
+   ]
+  },
+  "3330": {
+   "kind": "trinket",
+   "name": "Scarecrow Effigy",
+   "recipe": []
+  },
+  "3340": {
+   "kind": "trinket",
+   "name": "Stealth Ward",
+   "recipe": []
+  },
+  "3348": {
+   "kind": "trinket",
+   "name": "Arcane Sweeper",
+   "recipe": []
+  },
+  "3349": {
+   "kind": "trinket",
+   "name": "Lucent Singularity",
+   "recipe": []
+  },
+  "3363": {
+   "kind": "trinket",
+   "name": "Farsight Alteration",
+   "recipe": []
+  },
+  "3364": {
+   "kind": "trinket",
+   "name": "Oracle Lens",
+   "recipe": []
+  },
+  "3398": {
+   "kind": "consumable",
+   "name": "Small Party Favor",
+   "recipe": []
+  },
+  "3399": {
+   "kind": "consumable",
+   "name": "Party Favor",
+   "recipe": []
+  },
+  "3400": {
+   "kind": "consumable",
+   "name": "Your Cut",
+   "recipe": []
+  },
+  "3430": {
+   "kind": "completed",
+   "name": "Rite Of Ruin",
+   "recipe": []
+  },
+  "3504": {
+   "kind": "completed",
+   "name": "Ardent Censer",
+   "recipe": [
+    3113,
+    3114
+   ]
+  },
+  "3508": {
+   "kind": "completed",
+   "name": "Essence Reaver",
+   "recipe": [
+    3057,
+    3133,
+    1018
+   ]
+  },
+  "3513": {
+   "kind": "consumable",
+   "name": "Eye of the Herald",
+   "recipe": []
+  },
+  "3599": {
+   "kind": "consumable",
+   "name": "Kalista's Black Spear",
+   "recipe": []
+  },
+  "3600": {
+   "kind": "consumable",
+   "name": "Kalista's Black Spear",
+   "recipe": []
+  },
+  "3742": {
+   "kind": "completed",
+   "name": "Dead Man's Plate",
+   "recipe": [
+    3066,
+    1028,
+    1031
+   ]
+  },
+  "3748": {
+   "kind": "completed",
+   "name": "Titanic Hydra",
+   "recipe": [
+    3077,
+    2021,
+    1011
+   ]
+  },
+  "3801": {
+   "kind": "component",
+   "name": "Crystalline Bracer",
+   "recipe": [
+    1028,
+    1006
+   ]
+  },
+  "3802": {
+   "kind": "component",
+   "name": "Lost Chapter",
+   "recipe": [
+    1052,
+    1027,
+    2022
+   ]
+  },
+  "3803": {
+   "kind": "component",
+   "name": "Catalyst of Aeons",
+   "recipe": [
+    1028,
+    1028,
+    1027
+   ]
+  },
+  "3814": {
+   "kind": "completed",
+   "name": "Edge of Night",
+   "recipe": [
+    3134,
+    2021
+   ]
+  },
+  "3850": {
+   "kind": "completed",
+   "name": "Spellthief's Edge",
+   "recipe": []
+  },
+  "3851": {
+   "kind": "completed",
+   "name": "Frostfang",
+   "recipe": []
+  },
+  "3853": {
+   "kind": "completed",
+   "name": "Shard of True Ice",
+   "recipe": []
+  },
+  "3854": {
+   "kind": "completed",
+   "name": "Steel Shoulderguards",
+   "recipe": []
+  },
+  "3855": {
+   "kind": "completed",
+   "name": "Runesteel Spaulders",
+   "recipe": []
+  },
+  "3857": {
+   "kind": "completed",
+   "name": "Pauldrons of Whiterock",
+   "recipe": []
+  },
+  "3858": {
+   "kind": "completed",
+   "name": "Relic Shield",
+   "recipe": []
+  },
+  "3859": {
+   "kind": "completed",
+   "name": "Targon's Buckler",
+   "recipe": []
+  },
+  "3860": {
+   "kind": "completed",
+   "name": "Bulwark of the Mountain",
+   "recipe": []
+  },
+  "3862": {
+   "kind": "completed",
+   "name": "Spectral Sickle",
+   "recipe": []
+  },
+  "3863": {
+   "kind": "completed",
+   "name": "Harrowing Crescent",
+   "recipe": []
+  },
+  "3864": {
+   "kind": "completed",
+   "name": "Black Mist Scythe",
+   "recipe": []
+  },
+  "3865": {
+   "kind": "completed",
+   "name": "World Atlas",
+   "recipe": []
+  },
+  "3866": {
+   "kind": "completed",
+   "name": "Runic Compass",
+   "recipe": []
+  },
+  "3867": {
+   "kind": "component",
+   "name": "Bounty of Worlds",
+   "recipe": []
+  },
+  "3869": {
+   "kind": "completed",
+   "name": "Celestial Opposition",
+   "recipe": [
+    3867
+   ]
+  },
+  "3870": {
+   "kind": "completed",
+   "name": "Dream Maker",
+   "recipe": [
+    3867
+   ]
+  },
+  "3871": {
+   "kind": "completed",
+   "name": "Zaz'Zak's Realmspike",
+   "recipe": [
+    3867
+   ]
+  },
+  "3876": {
+   "kind": "completed",
+   "name": "Solstice Sleigh",
+   "recipe": [
+    3867
+   ]
+  },
+  "3877": {
+   "kind": "completed",
+   "name": "Bloodsong",
+   "recipe": [
+    3867
+   ]
+  },
+  "3901": {
+   "kind": "consumable",
+   "name": "<rarityLegendary>Fire at Will</rarityLegendary><br><subtitleLeft><silver>500 Silver Serpents</silver></subtitleLeft>",
+   "recipe": []
+  },
+  "3902": {
+   "kind": "consumable",
+   "name": "<rarityLegendary>Death's Daughter</rarityLegendary><br><subtitleLeft><silver>500 Silver Serpents</silver></subtitleLeft>",
+   "recipe": []
+  },
+  "3903": {
+   "kind": "consumable",
+   "name": "<rarityLegendary>Raise Morale</rarityLegendary><br><subtitleLeft><silver>500 Silver Serpents</silver></subtitleLeft>",
+   "recipe": []
+  },
+  "3916": {
+   "kind": "component",
+   "name": "Oblivion Orb",
+   "recipe": [
+    1052
+   ]
+  },
+  "4003": {
+   "kind": "component",
+   "name": "Lifeline",
+   "recipe": [
+    6690,
+    1036
+   ]
+  },
+  "4004": {
+   "kind": "completed",
+   "name": "Spectral Cutlass",
+   "recipe": [
+    4003,
+    3134
+   ]
+  },
+  "4005": {
+   "kind": "completed",
+   "name": "Imperial Mandate",
+   "recipe": [
+    1052,
+    4642,
+    1052
+   ]
+  },
+  "4010": {
+   "kind": "completed",
+   "name": "Bloodletter's Curse",
+   "recipe": []
+  },
+  "4011": {
+   "kind": "completed",
+   "name": "Sword of Blossoming Dawn",
+   "recipe": []
+  },
+  "4012": {
+   "kind": "completed",
+   "name": "Sin Eater",
+   "recipe": []
+  },
+  "4013": {
+   "kind": "completed",
+   "name": "Lightning Braid",
+   "recipe": []
+  },
+  "4014": {
+   "kind": "completed",
+   "name": "Frozen Mallet",
+   "recipe": []
+  },
+  "4015": {
+   "kind": "completed",
+   "name": "Perplexity",
+   "recipe": []
+  },
+  "4016": {
+   "kind": "completed",
+   "name": "Wordless Promise",
+   "recipe": []
+  },
+  "4017": {
+   "kind": "completed",
+   "name": "Hellfire Hatchet",
+   "recipe": []
+  },
+  "4401": {
+   "kind": "completed",
+   "name": "Force of Nature",
+   "recipe": [
+    1057,
+    1028,
+    3066
+   ]
+  },
+  "4402": {
+   "kind": "completed",
+   "name": "Innervating Locket",
+   "recipe": [
+    3803,
+    3133
+   ]
+  },
+  "4403": {
+   "kind": "completed",
+   "name": "The Golden Spatula",
+   "recipe": [
+    3086,
+    1038,
+    1053,
+    3067,
+    1058,
+    3105
+   ]
+  },
+  "443054": {
+   "kind": "completed",
+   "name": "Darksteel Talons",
+   "recipe": []
+  },
+  "443055": {
+   "kind": "completed",
+   "name": "Fulmination",
+   "recipe": []
+  },
+  "443056": {
+   "kind": "completed",
+   "name": "Demon King's Crown",
+   "recipe": []
+  },
+  "443058": {
+   "kind": "completed",
+   "name": "Shield of Molten Stone",
+   "recipe": []
+  },
+  "443059": {
+   "kind": "completed",
+   "name": "Cloak of Starry Night",
+   "recipe": []
+  },
+  "443060": {
+   "kind": "completed",
+   "name": "Sword of the Divine",
+   "recipe": []
+  },
+  "443061": {
+   "kind": "completed",
+   "name": "Force Of Entropy",
+   "recipe": []
+  },
+  "443062": {
+   "kind": "completed",
+   "name": "Sanguine Gift",
+   "recipe": []
+  },
+  "443063": {
+   "kind": "completed",
+   "name": "Eleisa's Miracle",
+   "recipe": []
+  },
+  "443064": {
+   "kind": "completed",
+   "name": "Talisman Of Ascension",
+   "recipe": []
+  },
+  "443069": {
+   "kind": "completed",
+   "name": "Hamstringer",
+   "recipe": []
+  },
+  "443079": {
+   "kind": "completed",
+   "name": "Turbo Chemtank",
+   "recipe": []
+  },
+  "443080": {
+   "kind": "completed",
+   "name": "Twin Mask",
+   "recipe": []
+  },
+  "443081": {
+   "kind": "completed",
+   "name": "Hexbolt Companion",
+   "recipe": []
+  },
+  "443083": {
+   "kind": "completed",
+   "name": "Warmog's Armor",
+   "recipe": []
+  },
+  "443090": {
+   "kind": "completed",
+   "name": "Reaper's Toll",
+   "recipe": []
+  },
+  "443193": {
+   "kind": "completed",
+   "name": "Gargoyle Stoneplate",
+   "recipe": []
+  },
+  "444636": {
+   "kind": "completed",
+   "name": "Night Harvester",
+   "recipe": []
+  },
+  "444637": {
+   "kind": "completed",
+   "name": "Demonic Embrace",
+   "recipe": []
+  },
+  "444644": {
+   "kind": "completed",
+   "name": "Crown of the Shattered Queen",
+   "recipe": []
+  },
+  "446632": {
+   "kind": "completed",
+   "name": "Divine Sunderer",
+   "recipe": []
+  },
+  "446656": {
+   "kind": "completed",
+   "name": "Everfrost",
+   "recipe": []
+  },
+  "446667": {
+   "kind": "completed",
+   "name": "Radiant Virtue",
+   "recipe": []
+  },
+  "446671": {
+   "kind": "completed",
+   "name": "Galeforce",
+   "recipe": []
+  },
+  "446691": {
+   "kind": "completed",
+   "name": "Duskblade of Draktharr",
+   "recipe": []
+  },
+  "446693": {
+   "kind": "completed",
+   "name": "Prowler's Claw",
+   "recipe": []
+  },
+  "447100": {
+   "kind": "completed",
+   "name": "Mirage Blade",
+   "recipe": []
+  },
+  "447101": {
+   "kind": "completed",
+   "name": "Gambler's Blade",
+   "recipe": []
+  },
+  "447102": {
+   "kind": "completed",
+   "name": "Reality Fracture",
+   "recipe": []
+  },
+  "447103": {
+   "kind": "completed",
+   "name": "Hemomancer's Helm",
+   "recipe": []
+  },
+  "447104": {
+   "kind": "completed",
+   "name": "Innervating Locket",
+   "recipe": []
+  },
+  "447105": {
+   "kind": "completed",
+   "name": "Empyrean Promise",
+   "recipe": []
+  },
+  "447106": {
+   "kind": "completed",
+   "name": "Dragonheart",
+   "recipe": []
+  },
+  "447107": {
+   "kind": "completed",
+   "name": "Decapitator",
+   "recipe": []
+  },
+  "447108": {
+   "kind": "completed",
+   "name": "Runecarver",
+   "recipe": []
+  },
+  "447109": {
+   "kind": "completed",
+   "name": "Cruelty",
+   "recipe": []
+  },
+  "447110": {
+   "kind": "completed",
+   "name": "Moonflair Spellblade",
+   "recipe": []
+  },
+  "447111": {
+   "kind": "completed",
+   "name": "Overlord's Bloodmail",
+   "recipe": []
+  },
+  "447112": {
+   "kind": "completed",
+   "name": "Flesheater",
+   "recipe": []
+  },
+  "447113": {
+   "kind": "completed",
+   "name": "Detonation Orb",
+   "recipe": []
+  },
+  "447114": {
+   "kind": "completed",
+   "name": "Reverberation",
+   "recipe": []
+  },
+  "447115": {
+   "kind": "completed",
+   "name": "Regicide",
+   "recipe": []
+  },
+  "447116": {
+   "kind": "completed",
+   "name": "Kinkou Jitte",
+   "recipe": []
+  },
+  "447118": {
+   "kind": "completed",
+   "name": "Pyromancer's Cloak",
+   "recipe": []
+  },
+  "447119": {
+   "kind": "completed",
+   "name": "Lightning Rod",
+   "recipe": []
+  },
+  "447120": {
+   "kind": "completed",
+   "name": "Diamond-Tipped Spear",
+   "recipe": []
+  },
+  "447121": {
+   "kind": "completed",
+   "name": "Twilight's Edge",
+   "recipe": []
+  },
+  "447122": {
+   "kind": "completed",
+   "name": "Black Hole Gauntlet",
+   "recipe": []
+  },
+  "447123": {
+   "kind": "completed",
+   "name": "Puppeteer",
+   "recipe": []
+  },
+  "4628": {
+   "kind": "completed",
+   "name": "Horizon Focus",
+   "recipe": [
+    3108,
+    3108,
+    1052
+   ]
+  },
+  "4629": {
+   "kind": "completed",
+   "name": "Cosmic Drive",
+   "recipe": [
+    3067,
+    3113,
+    3108
+   ]
+  },
+  "4630": {
+   "kind": "component",
+   "name": "Blighting Jewel",
+   "recipe": [
+    1052
+   ]
+  },
+  "4632": {
+   "kind": "component",
+   "name": "Verdant Barrier",
+   "recipe": [
+    1052,
+    1033,
+    1052
+   ]
+  },
+  "4633": {
+   "kind": "completed",
+   "name": "Riftmaker",
+   "recipe": [
+    3147,
+    3108
+   ]
+  },
+  "4635": {
+   "kind": "completed",
+   "name": "Leeching Leer",
+   "recipe": [
+    1028,
+    1052
+   ]
+  },
+  "4636": {
+   "kind": "completed",
+   "name": "Night Harvester",
+   "recipe": [
+    3145,
+    3108
+   ]
+  },
+  "4637": {
+   "kind": "completed",
+   "name": "Demonic Embrace",
+   "recipe": [
+    1026,
+    1011,
+    1052
+   ]
+  },
+  "4638": {
+   "kind": "consumable",
+   "name": "Watchful Wardstone",
+   "recipe": []
+  },
+  "4641": {
+   "kind": "consumable",
+   "name": "Stirring Wardstone",
+   "recipe": []
+  },
+  "4642": {
+   "kind": "component",
+   "name": "Bandleglass Mirror",
+   "recipe": [
+    1004,
+    1052,
+    2022
+   ]
+  },
+  "4643": {
+   "kind": "completed",
+   "name": "Vigilant Wardstone",
+   "recipe": [
+    4638
+   ]
+  },
+  "4644": {
+   "kind": "completed",
+   "name": "Crown of the Shattered Queen",
+   "recipe": [
+    3067,
+    3802,
+    1052
+   ]
+  },
+  "4645": {
+   "kind": "completed",
+   "name": "Shadowflame",
+   "recipe": [
+    3145,
+    1058
+   ]
+  },
+  "4646": {
+   "kind": "completed",
+   "name": "Stormsurge",
+   "recipe": [
+    3145,
+    3113
+   ]
+  },
+  "550001": {
+   "kind": "consumable",
+   "name": "Healthbar Splash: Blue",
+   "recipe": []
+  },
+  "550002": {
+   "kind": "consumable",
+   "name": "Healthbar Splash: Orange",
+   "recipe": []
+  },
+  "550003": {
+   "kind": "consumable",
+   "name": "Healthbar Splash: Green",
+   "recipe": []
+  },
+  "550004": {
+   "kind": "consumable",
+   "name": "Healthbar Splash: Pink",
+   "recipe": []
+  },
+  "550005": {
+   "kind": "consumable",
+   "name": "Healthbar Cleanup: Reset Color",
+   "recipe": []
+  },
+  "550006": {
+   "kind": "consumable",
+   "name": "Healthbar Splash: Rainbow",
+   "recipe": []
+  },
+  "550007": {
+   "kind": "consumable",
+   "name": "Party Favor",
+   "recipe": []
+  },
+  "6029": {
+   "kind": "component",
+   "name": "Ironspike Whip",
+   "recipe": [
+    1037
+   ]
+  },
+  "6032": {
+   "kind": "consumable",
+   "name": "Stat Bonus",
+   "recipe": []
+  },
+  "6035": {
+   "kind": "completed",
+   "name": "Silvermere Dawn",
+   "recipe": [
+    3140,
+    1037,
+    1028
+   ]
+  },
+  "6333": {
+   "kind": "completed",
+   "name": "Death's Dance",
+   "recipe": [
+    2019,
+    1037,
+    3133
+   ]
+  },
+  "6609": {
+   "kind": "completed",
+   "name": "Chempunk Chainsword",
+   "recipe": [
+    3123,
+    1011,
+    3133
+   ]
+  },
+  "6610": {
+   "kind": "completed",
+   "name": "Sundered Sky",
+   "recipe": [
+    2021,
+    3133
+   ]
+  },
+  "6616": {
+   "kind": "completed",
+   "name": "Staff of Flowing Water",
+   "recipe": [
+    3108,
+    3114
+   ]
+  },
+  "6617": {
+   "kind": "completed",
+   "name": "Moonstone Renewer",
+   "recipe": [
+    3067,
+    4642
+   ]
+  },
+  "6620": {
+   "kind": "completed",
+   "name": "Echoes of Helia",
+   "recipe": [
+    3067,
+    4642
+   ]
+  },
+  "6621": {
+   "kind": "completed",
+   "name": "Dawncore",
+   "recipe": [
+    1026,
+    3114,
+    3114
+   ]
+  },
+  "6630": {
+   "kind": "completed",
+   "name": "Goredrinker",
+   "recipe": [
+    6029,
+    3044,
+    3067
+   ]
+  },
+  "663039": {
+   "kind": "completed",
+   "name": "Atma's Reckoning",
+   "recipe": []
+  },
+  "663056": {
+   "kind": "completed",
+   "name": "Demon King's Crown",
+   "recipe": []
+  },
+  "663058": {
+   "kind": "completed",
+   "name": "Shield of Molten Stone",
+   "recipe": []
+  },
+  "663059": {
+   "kind": "completed",
+   "name": "Cloak of Starry Night",
+   "recipe": []
+  },
+  "663060": {
+   "kind": "completed",
+   "name": "Sword of the Divine",
+   "recipe": []
+  },
+  "663064": {
+   "kind": "completed",
+   "name": "Veigar's Talisman of Ascension",
+   "recipe": []
+  },
+  "6631": {
+   "kind": "completed",
+   "name": "Stridebreaker",
+   "recipe": [
+    3077,
+    3044,
+    1042
+   ]
+  },
+  "663146": {
+   "kind": "completed",
+   "name": "Hextech Gunblade",
+   "recipe": []
+  },
+  "663172": {
+   "kind": "completed",
+   "name": "Zephyr",
+   "recipe": []
+  },
+  "663193": {
+   "kind": "completed",
+   "name": "Gargoyle Stoneplate",
+   "recipe": []
+  },
+  "6632": {
+   "kind": "completed",
+   "name": "Divine Sunderer",
+   "recipe": [
+    3133,
+    3057,
+    3067
+   ]
+  },
+  "664011": {
+   "kind": "completed",
+   "name": "Sword of Blossoming Dawn",
+   "recipe": []
+  },
+  "664403": {
+   "kind": "completed",
+   "name": "The Golden Spatula",
+   "recipe": []
+  },
+  "664644": {
+   "kind": "completed",
+   "name": "Crown of the Shattered Queen",
+   "recipe": []
+  },
+  "6653": {
+   "kind": "completed",
+   "name": "Liandry's Torment",
+   "recipe": [
+    3147,
+    2508
+   ]
+  },
+  "6655": {
+   "kind": "completed",
+   "name": "Luden's Echo",
+   "recipe": [
+    3802,
+    3145
+   ]
+  },
+  "6656": {
+   "kind": "completed",
+   "name": "Everfrost",
+   "recipe": [
+    3067,
+    3802,
+    1052
+   ]
+  },
+  "6657": {
+   "kind": "completed",
+   "name": "Rod of Ages",
+   "recipe": [
+    1026,
+    3803
+   ]
+  },
+  "6660": {
+   "kind": "component",
+   "name": "Bami's Cinder",
+   "recipe": [
+    1028,
+    2022
+   ]
+  },
+  "6662": {
+   "kind": "completed",
+   "name": "Iceborn Gauntlet",
+   "recipe": [
+    3057,
+    1028,
+    1031
+   ]
+  },
+  "6664": {
+   "kind": "completed",
+   "name": "Hollow Radiance",
+   "recipe": [
+    6660,
+    3211
+   ]
+  },
+  "6665": {
+   "kind": "completed",
+   "name": "Jak'Sho, The Protean",
+   "recipe": [
+    1011,
+    1031,
+    1057
+   ]
+  },
+  "6667": {
+   "kind": "completed",
+   "name": "Radiant Virtue",
+   "recipe": [
+    3105,
+    1011
+   ]
+  },
+  "6670": {
+   "kind": "component",
+   "name": "Noonquiver",
+   "recipe": [
+    1036,
+    1018
+   ]
+  },
+  "6671": {
+   "kind": "completed",
+   "name": "Galeforce",
+   "recipe": [
+    1038,
+    3086,
+    1036
+   ]
+  },
+  "667101": {
+   "kind": "completed",
+   "name": "Gambler's Blade",
+   "recipe": []
+  },
+  "667109": {
+   "kind": "completed",
+   "name": "Cruelty",
+   "recipe": []
+  },
+  "667112": {
+   "kind": "completed",
+   "name": "Flesheater",
+   "recipe": []
+  },
+  "6672": {
+   "kind": "completed",
+   "name": "Kraken Slayer",
+   "recipe": [
+    6690,
+    3051,
+    1043
+   ]
+  },
+  "6673": {
+   "kind": "completed",
+   "name": "Immortal Shieldbow",
+   "recipe": [
+    1037,
+    6670
+   ]
+  },
+  "6675": {
+   "kind": "completed",
+   "name": "Navori Flickerblade",
+   "recipe": [
+    1042,
+    3086,
+    1042
+   ]
+  },
+  "6676": {
+   "kind": "completed",
+   "name": "The Collector",
+   "recipe": [
+    1037,
+    3134,
+    1018
+   ]
+  },
+  "667666": {
+   "kind": "completed",
+   "name": "The Collector",
+   "recipe": [
+    1037,
+    3134,
+    1018
+   ]
+  },
+  "6677": {
+   "kind": "completed",
+   "name": "Rageknife",
+   "recipe": [
+    1042,
+    1042
+   ]
+  },
+  "6690": {
+   "kind": "component",
+   "name": "Rectrix",
+   "recipe": [
+    1036
+   ]
+  },
+  "6691": {
+   "kind": "completed",
+   "name": "Duskblade of Draktharr",
+   "recipe": [
+    3134,
+    3133
+   ]
+  },
+  "6692": {
+   "kind": "completed",
+   "name": "Eclipse",
+   "recipe": [
+    3133,
+    1037,
+    1036
+   ]
+  },
+  "6693": {
+   "kind": "completed",
+   "name": "Prowler's Claw",
+   "recipe": [
+    3134,
+    3133
+   ]
+  },
+  "6694": {
+   "kind": "completed",
+   "name": "Serylda's Grudge",
+   "recipe": [
+    3133,
+    3035
+   ]
+  },
+  "6695": {
+   "kind": "completed",
+   "name": "Serpent's Fang",
+   "recipe": [
+    3134,
+    1037
+   ]
+  },
+  "6696": {
+   "kind": "completed",
+   "name": "Axiom Arc",
+   "recipe": [
+    2020,
+    3133
+   ]
+  },
+  "6697": {
+   "kind": "completed",
+   "name": "Hubris",
+   "recipe": [
+    3134,
+    3133
+   ]
+  },
+  "6698": {
+   "kind": "completed",
+   "name": "Profane Hydra",
+   "recipe": [
+    3077,
+    2020
+   ]
+  },
+  "6699": {
+   "kind": "completed",
+   "name": "Voltaic Cyclosword",
+   "recipe": [
+    2020,
+    1036,
+    1036
+   ]
+  },
+  "6700": {
+   "kind": "completed",
+   "name": "Shield of the Rakkor",
+   "recipe": [
+    6690,
+    2019
+   ]
+  },
+  "6701": {
+   "kind": "completed",
+   "name": "Opportunity",
+   "recipe": [
+    1037,
+    3134,
+    1036
+   ]
+  },
+  "6702": {
+   "kind": "trinket",
+   "name": "Scouting Ahead",
+   "recipe": []
+  },
+  "7050": {
+   "kind": "consumable",
+   "name": "Gangplank Placeholder",
+   "recipe": []
+  },
+  "771001": {
+   "kind": "boots",
+   "name": "Boots of Speed",
+   "recipe": []
+  },
+  "771004": {
+   "kind": "component",
+   "name": "Faerie Charm",
+   "recipe": []
+  },
+  "771006": {
+   "kind": "component",
+   "name": "Rejuvenation Bead",
+   "recipe": []
+  },
+  "771011": {
+   "kind": "component",
+   "name": "Giant's Belt",
+   "recipe": []
+  },
+  "771018": {
+   "kind": "component",
+   "name": "Cloak of Agility",
+   "recipe": []
+  },
+  "771026": {
+   "kind": "component",
+   "name": "Blasting Wand",
+   "recipe": []
+  },
+  "771027": {
+   "kind": "component",
+   "name": "Sapphire Crystal",
+   "recipe": []
+  },
+  "771028": {
+   "kind": "component",
+   "name": "Ruby Crystal",
+   "recipe": []
+  },
+  "771029": {
+   "kind": "component",
+   "name": "Cloth Armor",
+   "recipe": []
+  },
+  "771031": {
+   "kind": "component",
+   "name": "Chain Vest",
+   "recipe": []
+  },
+  "771033": {
+   "kind": "component",
+   "name": "Null-Magic Mantle",
+   "recipe": []
+  },
+  "771036": {
+   "kind": "component",
+   "name": "Long Sword",
+   "recipe": []
+  },
+  "771037": {
+   "kind": "component",
+   "name": "Pickaxe",
+   "recipe": []
+  },
+  "771038": {
+   "kind": "component",
+   "name": "B. F. Sword",
+   "recipe": []
+  },
+  "771039": {
+   "kind": "component",
+   "name": "Hunter's Machete",
+   "recipe": []
+  },
+  "771042": {
+   "kind": "component",
+   "name": "Dagger",
+   "recipe": []
+  },
+  "771043": {
+   "kind": "component",
+   "name": "Recurve Bow",
+   "recipe": []
+  },
+  "771051": {
+   "kind": "component",
+   "name": "Brawler's Gloves",
+   "recipe": []
+  },
+  "771052": {
+   "kind": "component",
+   "name": "Amplifying Tome",
+   "recipe": []
+  },
+  "771053": {
+   "kind": "component",
+   "name": "Vampiric Scepter",
+   "recipe": [
+    771036
+   ]
+  },
+  "771054": {
+   "kind": "completed",
+   "name": "Doran's Shield",
+   "recipe": []
+  },
+  "771055": {
+   "kind": "completed",
+   "name": "Doran's Blade",
+   "recipe": []
+  },
+  "771056": {
+   "kind": "completed",
+   "name": "Doran's Ring",
+   "recipe": []
+  },
+  "771057": {
+   "kind": "component",
+   "name": "Negatron Cloak",
+   "recipe": []
+  },
+  "771058": {
+   "kind": "component",
+   "name": "Needlessly Large Rod",
+   "recipe": []
+  },
+  "771080": {
+   "kind": "component",
+   "name": "Spirit Stone",
+   "recipe": [
+    771039,
+    771006,
+    771004
+   ]
+  },
+  "771500": {
+   "kind": "trinket",
+   "name": "Penetrating Bullets",
+   "recipe": []
+  },
+  "772001": {
+   "kind": "completed",
+   "name": "Recall",
+   "recipe": []
+  },
+  "772003": {
+   "kind": "consumable",
+   "name": "Health Potion",
+   "recipe": []
+  },
+  "772004": {
+   "kind": "consumable",
+   "name": "Mana Potion",
+   "recipe": []
+  },
+  "772009": {
+   "kind": "consumable",
+   "name": "Total Biscuit of Rejuvenation",
+   "recipe": []
+  },
+  "772037": {
+   "kind": "consumable",
+   "name": "Elixir of Fortitude",
+   "recipe": []
+  },
+  "772038": {
+   "kind": "consumable",
+   "name": "Elixir of Agility",
+   "recipe": []
+  },
+  "772039": {
+   "kind": "consumable",
+   "name": "Elixir of Brilliance",
+   "recipe": []
+  },
+  "772041": {
+   "kind": "consumable",
+   "name": "Crystalline Flask",
+   "recipe": []
+  },
+  "772042": {
+   "kind": "consumable",
+   "name": "Oracle's Elixir",
+   "recipe": []
+  },
+  "772043": {
+   "kind": "consumable",
+   "name": "Vision Ward",
+   "recipe": []
+  },
+  "772044": {
+   "kind": "consumable",
+   "name": "Sight Ward",
+   "recipe": []
+  },
+  "772045": {
+   "kind": "consumable",
+   "name": "Ruby Sightstone",
+   "recipe": [
+    772049,
+    773132
+   ]
+  },
+  "772049": {
+   "kind": "consumable",
+   "name": "Sightstone",
+   "recipe": [
+    771028
+   ]
+  },
+  "772050": {
+   "kind": "consumable",
+   "name": "Explorer's Ward",
+   "recipe": []
+  },
+  "772139": {
+   "kind": "consumable",
+   "name": "Item 772139",
+   "recipe": []
+  },
+  "772140": {
+   "kind": "consumable",
+   "name": "Item 772140",
+   "recipe": []
+  },
+  "773001": {
+   "kind": "completed",
+   "name": "Abyssal Scepter",
+   "recipe": [
+    771026,
+    771057
+   ]
+  },
+  "773003": {
+   "kind": "component",
+   "name": "Archangel's Staff",
+   "recipe": [
+    773070,
+    771026
+   ]
+  },
+  "773004": {
+   "kind": "completed",
+   "name": "Manamune",
+   "recipe": [
+    773070,
+    771036
+   ]
+  },
+  "773005": {
+   "kind": "completed",
+   "name": "Atma's Impaler",
+   "recipe": [
+    771031,
+    773093
+   ]
+  },
+  "773006": {
+   "kind": "boots",
+   "name": "Berserker's Greaves",
+   "recipe": [
+    771001,
+    771042
+   ]
+  },
+  "773009": {
+   "kind": "boots",
+   "name": "Boots of Swiftness",
+   "recipe": [
+    771001
+   ]
+  },
+  "773010": {
+   "kind": "component",
+   "name": "Catalyst the Protector",
+   "recipe": [
+    771028,
+    771027
+   ]
+  },
+  "773020": {
+   "kind": "boots",
+   "name": "Sorcerer's Shoes",
+   "recipe": [
+    771001
+   ]
+  },
+  "773022": {
+   "kind": "completed",
+   "name": "Frozen Mallet",
+   "recipe": [
+    771028,
+    771011,
+    771037
+   ]
+  },
+  "773023": {
+   "kind": "completed",
+   "name": "Twin Shadows",
+   "recipe": [
+    773098,
+    771033
+   ]
+  },
+  "773024": {
+   "kind": "component",
+   "name": "Glacial Shroud",
+   "recipe": [
+    771031,
+    771027
+   ]
+  },
+  "773025": {
+   "kind": "completed",
+   "name": "Iceborn Gauntlet",
+   "recipe": [
+    773057,
+    773024
+   ]
+  },
+  "773026": {
+   "kind": "completed",
+   "name": "Guardian Angel",
+   "recipe": [
+    771057,
+    771031
+   ]
+  },
+  "773027": {
+   "kind": "completed",
+   "name": "Rod of Ages",
+   "recipe": [
+    773010,
+    771026
+   ]
+  },
+  "773028": {
+   "kind": "component",
+   "name": "Chalice of Harmony",
+   "recipe": [
+    771004,
+    771033,
+    771004
+   ]
+  },
+  "773031": {
+   "kind": "completed",
+   "name": "Infinity Edge",
+   "recipe": [
+    771038,
+    771037,
+    771018
+   ]
+  },
+  "773035": {
+   "kind": "completed",
+   "name": "Last Whisper",
+   "recipe": [
+    771036,
+    771037
+   ]
+  },
+  "773037": {
+   "kind": "component",
+   "name": "Mana Manipulator",
+   "recipe": [
+    771004
+   ]
+  },
+  "773040": {
+   "kind": "completed",
+   "name": "Seraph's Embrace",
+   "recipe": []
+  },
+  "773041": {
+   "kind": "completed",
+   "name": "Mejai's Soulstealer",
+   "recipe": [
+    771052
+   ]
+  },
+  "773042": {
+   "kind": "completed",
+   "name": "Muramana",
+   "recipe": []
+  },
+  "773044": {
+   "kind": "component",
+   "name": "Phage",
+   "recipe": [
+    771028,
+    771036
+   ]
+  },
+  "773046": {
+   "kind": "completed",
+   "name": "Phantom Dancer",
+   "recipe": [
+    771018,
+    773086,
+    771042
+   ]
+  },
+  "773047": {
+   "kind": "boots",
+   "name": "Ninja Tabi",
+   "recipe": [
+    771001,
+    771029
+   ]
+  },
+  "773050": {
+   "kind": "completed",
+   "name": "Stark's Fervor",
+   "recipe": [
+    773067,
+    771053
+   ]
+  },
+  "773052": {
+   "kind": "component",
+   "name": "Emblem of Valor",
+   "recipe": [
+    771029,
+    771006
+   ]
+  },
+  "773056": {
+   "kind": "completed",
+   "name": "Ohmwrecker",
+   "recipe": [
+    771028,
+    773096,
+    771026
+   ]
+  },
+  "773057": {
+   "kind": "component",
+   "name": "Sheen",
+   "recipe": [
+    771052,
+    771027
+   ]
+  },
+  "773060": {
+   "kind": "completed",
+   "name": "Banner of Command",
+   "recipe": [
+    773108,
+    773052
+   ]
+  },
+  "773063": {
+   "kind": "completed",
+   "name": "Soul Shroud",
+   "recipe": [
+    773037,
+    773067,
+    771028
+   ]
+  },
+  "773064": {
+   "kind": "completed",
+   "name": "Force of Nature",
+   "recipe": [
+    771006,
+    771006,
+    771033,
+    771057
+   ]
+  },
+  "773065": {
+   "kind": "completed",
+   "name": "Spirit Visage",
+   "recipe": [
+    773211,
+    773067
+   ]
+  },
+  "773067": {
+   "kind": "component",
+   "name": "Kindlegem",
+   "recipe": [
+    771028
+   ]
+  },
+  "773068": {
+   "kind": "completed",
+   "name": "Sunfire Cape",
+   "recipe": [
+    771031,
+    771011
+   ]
+  },
+  "773069": {
+   "kind": "completed",
+   "name": "Shurelya's Reverie",
+   "recipe": [
+    773067,
+    773096
+   ]
+  },
+  "773070": {
+   "kind": "component",
+   "name": "Tear of the Goddess",
+   "recipe": [
+    771027,
+    771004
+   ]
+  },
+  "773071": {
+   "kind": "completed",
+   "name": "The Black Cleaver",
+   "recipe": [
+    773134,
+    771028
+   ]
+  },
+  "773072": {
+   "kind": "completed",
+   "name": "The Bloodthirster",
+   "recipe": [
+    771038,
+    771053
+   ]
+  },
+  "773073": {
+   "kind": "completed",
+   "name": "Stack of Sunfire Capes",
+   "recipe": [
+    771031,
+    771011
+   ]
+  },
+  "773074": {
+   "kind": "completed",
+   "name": "Ravenous Hydra",
+   "recipe": [
+    773077,
+    771053
+   ]
+  },
+  "773075": {
+   "kind": "completed",
+   "name": "Thornmail",
+   "recipe": [
+    771029,
+    771031
+   ]
+  },
+  "773077": {
+   "kind": "component",
+   "name": "Tiamat",
+   "recipe": [
+    771037,
+    771036,
+    771006,
+    771006
+   ]
+  },
+  "773078": {
+   "kind": "completed",
+   "name": "Trinity Force",
+   "recipe": [
+    773086,
+    773057,
+    773044
+   ]
+  },
+  "773082": {
+   "kind": "component",
+   "name": "Warden's Mail",
+   "recipe": [
+    771029,
+    771029
+   ]
+  },
+  "773083": {
+   "kind": "completed",
+   "name": "Warmog's Armor",
+   "recipe": [
+    771011,
+    773132,
+    771006
+   ]
+  },
+  "773084": {
+   "kind": "completed",
+   "name": "Innervating Locket",
+   "recipe": [
+    773096,
+    773010
+   ]
+  },
+  "773085": {
+   "kind": "completed",
+   "name": "Runaan's Hurricane",
+   "recipe": [
+    771042,
+    771043,
+    771042
+   ]
+  },
+  "773086": {
+   "kind": "component",
+   "name": "Zeal",
+   "recipe": [
+    771051,
+    771042
+   ]
+  },
+  "773087": {
+   "kind": "completed",
+   "name": "Statikk Shiv",
+   "recipe": [
+    773086,
+    773093
+   ]
+  },
+  "773089": {
+   "kind": "completed",
+   "name": "Rabadon's Deathcap",
+   "recipe": [
+    771058,
+    771026
+   ]
+  },
+  "773091": {
+   "kind": "completed",
+   "name": "Wit's End",
+   "recipe": [
+    771043,
+    771033
+   ]
+  },
+  "773092": {
+   "kind": "completed",
+   "name": "Shard of True Ice",
+   "recipe": [
+    773098,
+    773037
+   ]
+  },
+  "773093": {
+   "kind": "component",
+   "name": "Avarice Blade",
+   "recipe": [
+    771051
+   ]
+  },
+  "773096": {
+   "kind": "component",
+   "name": "Philosopher's Stone",
+   "recipe": [
+    771004,
+    771006
+   ]
+  },
+  "773098": {
+   "kind": "component",
+   "name": "Lucky Pick",
+   "recipe": [
+    771052
+   ]
+  },
+  "773100": {
+   "kind": "completed",
+   "name": "Lich Bane",
+   "recipe": [
+    773057,
+    771026
+   ]
+  },
+  "773101": {
+   "kind": "component",
+   "name": "Stinger",
+   "recipe": [
+    771042,
+    771042
+   ]
+  },
+  "773102": {
+   "kind": "completed",
+   "name": "Banshee's Veil",
+   "recipe": [
+    773211,
+    771028
+   ]
+  },
+  "773105": {
+   "kind": "component",
+   "name": "Aegis of the Legion",
+   "recipe": [
+    773132,
+    771029,
+    771033
+   ]
+  },
+  "773106": {
+   "kind": "component",
+   "name": "Madred's Razors",
+   "recipe": [
+    771039,
+    771029
+   ]
+  },
+  "773107": {
+   "kind": "completed",
+   "name": "Runic Bulwark",
+   "recipe": [
+    771033,
+    773105
+   ]
+  },
+  "773108": {
+   "kind": "component",
+   "name": "Fiendish Codex",
+   "recipe": [
+    771052
+   ]
+  },
+  "773109": {
+   "kind": "completed",
+   "name": "Madred's Bloodrazor",
+   "recipe": [
+    773106,
+    771037,
+    771043
+   ]
+  },
+  "773110": {
+   "kind": "completed",
+   "name": "Frozen Heart",
+   "recipe": [
+    773024,
+    773082
+   ]
+  },
+  "773111": {
+   "kind": "boots",
+   "name": "Mercury's Treads",
+   "recipe": [
+    771001,
+    771033
+   ]
+  },
+  "773114": {
+   "kind": "completed",
+   "name": "Malady",
+   "recipe": [
+    771042,
+    771042,
+    771052
+   ]
+  },
+  "773115": {
+   "kind": "completed",
+   "name": "Nashor's Tooth",
+   "recipe": [
+    773101,
+    773108
+   ]
+  },
+  "773116": {
+   "kind": "completed",
+   "name": "Rylai's Crystal Scepter",
+   "recipe": [
+    771026,
+    771052,
+    771011
+   ]
+  },
+  "773117": {
+   "kind": "boots",
+   "name": "Boots of Mobility",
+   "recipe": [
+    771001
+   ]
+  },
+  "773123": {
+   "kind": "completed",
+   "name": "Executioner's Calling",
+   "recipe": [
+    773093,
+    771036
+   ]
+  },
+  "773124": {
+   "kind": "completed",
+   "name": "Guinsoo's Rageblade",
+   "recipe": [
+    771026,
+    771037
+   ]
+  },
+  "773128": {
+   "kind": "completed",
+   "name": "Deathfire Grasp",
+   "recipe": [
+    771058,
+    773108
+   ]
+  },
+  "773131": {
+   "kind": "completed",
+   "name": "Sword of the Divine",
+   "recipe": [
+    771043,
+    771042
+   ]
+  },
+  "773132": {
+   "kind": "component",
+   "name": "Heart of Gold",
+   "recipe": [
+    771028
+   ]
+  },
+  "773134": {
+   "kind": "component",
+   "name": "The Brutalizer",
+   "recipe": [
+    771036,
+    771036
+   ]
+  },
+  "773135": {
+   "kind": "completed",
+   "name": "Void Staff",
+   "recipe": [
+    771026,
+    771052
+   ]
+  },
+  "773136": {
+   "kind": "component",
+   "name": "Haunting Guise",
+   "recipe": [
+    771028,
+    771052
+   ]
+  },
+  "773138": {
+   "kind": "completed",
+   "name": "Leviathan",
+   "recipe": [
+    771028
+   ]
+  },
+  "773139": {
+   "kind": "completed",
+   "name": "Mercurial Scimitar",
+   "recipe": [
+    773140,
+    771038
+   ]
+  },
+  "773140": {
+   "kind": "component",
+   "name": "Quicksilver Sash",
+   "recipe": [
+    771057
+   ]
+  },
+  "773141": {
+   "kind": "completed",
+   "name": "Sword of the Occult",
+   "recipe": [
+    771036
+   ]
+  },
+  "773142": {
+   "kind": "completed",
+   "name": "Youmuu's Ghostblade",
+   "recipe": [
+    773093,
+    773134
+   ]
+  },
+  "773143": {
+   "kind": "completed",
+   "name": "Randuin's Omen",
+   "recipe": [
+    773132,
+    773082,
+    771029
+   ]
+  },
+  "773144": {
+   "kind": "component",
+   "name": "Bilgewater Cutlass",
+   "recipe": [
+    771053,
+    771036
+   ]
+  },
+  "773145": {
+   "kind": "component",
+   "name": "Hextech Revolver",
+   "recipe": [
+    771052,
+    771052
+   ]
+  },
+  "773146": {
+   "kind": "completed",
+   "name": "Hextech Gunblade",
+   "recipe": [
+    773145,
+    773144
+   ]
+  },
+  "773151": {
+   "kind": "completed",
+   "name": "Liandry's Torment",
+   "recipe": [
+    773136,
+    771052
+   ]
+  },
+  "773152": {
+   "kind": "completed",
+   "name": "Will of the Ancients",
+   "recipe": [
+    773098,
+    773145
+   ]
+  },
+  "773153": {
+   "kind": "completed",
+   "name": "Blade of The Ruined King",
+   "recipe": [
+    771042,
+    773144,
+    771042
+   ]
+  },
+  "773154": {
+   "kind": "completed",
+   "name": "Wriggle's Lantern",
+   "recipe": [
+    773106,
+    771043
+   ]
+  },
+  "773155": {
+   "kind": "component",
+   "name": "Hexdrinker",
+   "recipe": [
+    771036,
+    771033
+   ]
+  },
+  "773156": {
+   "kind": "completed",
+   "name": "Maw of Malmortius",
+   "recipe": [
+    773155,
+    771037
+   ]
+  },
+  "773157": {
+   "kind": "completed",
+   "name": "Zhonya's Hourglass",
+   "recipe": [
+    773191,
+    771058
+   ]
+  },
+  "773158": {
+   "kind": "boots",
+   "name": "Ionian Boots of Lucidity",
+   "recipe": [
+    771001
+   ]
+  },
+  "773160": {
+   "kind": "completed",
+   "name": "Feral Flare",
+   "recipe": []
+  },
+  "773165": {
+   "kind": "completed",
+   "name": "Morellonomicon",
+   "recipe": [
+    773098,
+    771004,
+    773108
+   ]
+  },
+  "773172": {
+   "kind": "completed",
+   "name": "Zephyr",
+   "recipe": [
+    773101,
+    771037
+   ]
+  },
+  "773173": {
+   "kind": "completed",
+   "name": "Eleisa's Miracle",
+   "recipe": [
+    773096
+   ]
+  },
+  "773174": {
+   "kind": "completed",
+   "name": "Shushei's Mana Jug",
+   "recipe": [
+    773108,
+    773028
+   ]
+  },
+  "773178": {
+   "kind": "completed",
+   "name": "Ionic Spark",
+   "recipe": [
+    771043,
+    771028
+   ]
+  },
+  "773190": {
+   "kind": "completed",
+   "name": "Locket of the Iron Solari",
+   "recipe": [
+    773052,
+    773132
+   ]
+  },
+  "773191": {
+   "kind": "component",
+   "name": "Seeker's Armguard",
+   "recipe": [
+    771029,
+    771052,
+    771029
+   ]
+  },
+  "773206": {
+   "kind": "completed",
+   "name": "Spirit of the Spectral Wraith",
+   "recipe": [
+    771080,
+    773145
+   ]
+  },
+  "773207": {
+   "kind": "completed",
+   "name": "Spirit of the Ancient Golem",
+   "recipe": [
+    771080,
+    773067
+   ]
+  },
+  "773209": {
+   "kind": "completed",
+   "name": "Spirit of the Elder Lizard",
+   "recipe": [
+    771080,
+    771036,
+    771036
+   ]
+  },
+  "773211": {
+   "kind": "component",
+   "name": "Spectre's Cowl",
+   "recipe": [
+    771028,
+    771057
+   ]
+  },
+  "773222": {
+   "kind": "completed",
+   "name": "Mikael's Crucible",
+   "recipe": [
+    773096,
+    773028
+   ]
+  },
+  "773340": {
+   "kind": "trinket",
+   "name": "Yellow Trinket",
+   "recipe": []
+  },
+  "773348": {
+   "kind": "trinket",
+   "name": "Red Trinket",
+   "recipe": []
+  },
+  "773504": {
+   "kind": "completed",
+   "name": "Ardent Censer",
+   "recipe": [
+    771004,
+    771004,
+    771004,
+    773098
+   ]
+  },
+  "773512": {
+   "kind": "completed",
+   "name": "Zz'Rot Portal",
+   "recipe": [
+    771057,
+    771031,
+    771006
+   ]
+  },
+  "773513": {
+   "kind": "component",
+   "name": "Prototype Hex Core",
+   "recipe": []
+  },
+  "773514": {
+   "kind": "component",
+   "name": "Hex Core mk-1",
+   "recipe": [
+    773513
+   ]
+  },
+  "773515": {
+   "kind": "component",
+   "name": "Hex Core mk-2",
+   "recipe": [
+    773514
+   ]
+  },
+  "773516": {
+   "kind": "completed",
+   "name": "Perfect Hex Core",
+   "recipe": [
+    773515
+   ]
+  },
+  "773517": {
+   "kind": "consumable",
+   "name": "Eggnog",
+   "recipe": []
+  },
+  "773518": {
+   "kind": "consumable",
+   "name": "Bag of Tea",
+   "recipe": []
+  },
+  "773519": {
+   "kind": "consumable",
+   "name": "Candy Corn",
+   "recipe": []
+  },
+  "773521": {
+   "kind": "consumable",
+   "name": "Health Potion",
+   "recipe": []
+  },
+  "8001": {
+   "kind": "completed",
+   "name": "Anathema's Chains",
+   "recipe": [
+    3067,
+    1011
+   ]
+  },
+  "8010": {
+   "kind": "completed",
+   "name": "Bloodletter's Curse",
+   "recipe": [
+    3147,
+    3108
+   ]
+  },
+  "8020": {
+   "kind": "completed",
+   "name": "Abyssal Mask",
+   "recipe": [
+    3067,
+    1057
+   ]
+  },
+  "9168": {
+   "kind": "trinket",
+   "name": "Locked Weapon Slot",
+   "recipe": []
+  },
+  "9171": {
+   "kind": "trinket",
+   "name": "Cyclonic Slicers",
+   "recipe": []
+  },
+  "9172": {
+   "kind": "trinket",
+   "name": "YuumiBot",
+   "recipe": []
+  },
+  "9173": {
+   "kind": "trinket",
+   "name": "Radiant Field",
+   "recipe": []
+  },
+  "9174": {
+   "kind": "trinket",
+   "name": "Statikk Sword",
+   "recipe": []
+  },
+  "9175": {
+   "kind": "trinket",
+   "name": "Lioness's Lament",
+   "recipe": []
+  },
+  "9176": {
+   "kind": "trinket",
+   "name": "Gatling Bunny-Guns",
+   "recipe": []
+  },
+  "9177": {
+   "kind": "trinket",
+   "name": "Searing Shortbow",
+   "recipe": []
+  },
+  "9178": {
+   "kind": "trinket",
+   "name": "The Annihilator",
+   "recipe": []
+  },
+  "9179": {
+   "kind": "trinket",
+   "name": "Battle Bunny Crossbow",
+   "recipe": []
+  },
+  "9180": {
+   "kind": "trinket",
+   "name": "UwU Blaster",
+   "recipe": []
+  },
+  "9181": {
+   "kind": "trinket",
+   "name": "Vortex Glove",
+   "recipe": []
+  },
+  "9183": {
+   "kind": "trinket",
+   "name": "Blade-o-rang",
+   "recipe": []
+  },
+  "9184": {
+   "kind": "trinket",
+   "name": "Bunny Mega-Blast",
+   "recipe": []
+  },
+  "9185": {
+   "kind": "trinket",
+   "name": "Anti-Shark Sea Mine",
+   "recipe": []
+  },
+  "9187": {
+   "kind": "trinket",
+   "name": "T.I.B.B.E.R.S",
+   "recipe": []
+  },
+  "9188": {
+   "kind": "trinket",
+   "name": "Ani-Mines",
+   "recipe": []
+  },
+  "9189": {
+   "kind": "trinket",
+   "name": "Final City Transit",
+   "recipe": []
+  },
+  "9190": {
+   "kind": "trinket",
+   "name": "Echoing Batblades",
+   "recipe": []
+  },
+  "9192": {
+   "kind": "trinket",
+   "name": "Paw Print Poisoner",
+   "recipe": []
+  },
+  "9193": {
+   "kind": "trinket",
+   "name": "Iceblast Armor",
+   "recipe": []
+  },
+  "9271": {
+   "kind": "consumable",
+   "name": "Unceasing Cyclone",
+   "recipe": []
+  },
+  "9272": {
+   "kind": "consumable",
+   "name": "YuumiBot_Final_FINAL",
+   "recipe": []
+  },
+  "9273": {
+   "kind": "consumable",
+   "name": "Explosive Embrace",
+   "recipe": []
+  },
+  "9274": {
+   "kind": "consumable",
+   "name": "Prumbis's Electrocarver",
+   "recipe": []
+  },
+  "9275": {
+   "kind": "consumable",
+   "name": "Enveloping Light",
+   "recipe": []
+  },
+  "9276": {
+   "kind": "consumable",
+   "name": "Double Bun-Bun Barrage",
+   "recipe": []
+  },
+  "9277": {
+   "kind": "consumable",
+   "name": "Evolved Embershot",
+   "recipe": []
+  },
+  "9278": {
+   "kind": "consumable",
+   "name": "Animapocalypse",
+   "recipe": []
+  },
+  "9279": {
+   "kind": "consumable",
+   "name": "Bunny Prime Ballista",
+   "recipe": []
+  },
+  "9280": {
+   "kind": "consumable",
+   "name": "OwO Blaster",
+   "recipe": []
+  },
+  "9281": {
+   "kind": "consumable",
+   "name": "Tempest's Gauntlet",
+   "recipe": []
+  },
+  "9283": {
+   "kind": "consumable",
+   "name": "Quad-o-rang",
+   "recipe": []
+  },
+  "9284": {
+   "kind": "consumable",
+   "name": "Rapid Rabbit Raindown",
+   "recipe": []
+  },
+  "9285": {
+   "kind": "consumable",
+   "name": "Neverending Mobstomper",
+   "recipe": []
+  },
+  "9287": {
+   "kind": "consumable",
+   "name": "T.I.B.B.E.R.S (B.E.E.G Edition)",
+   "recipe": []
+  },
+  "9288": {
+   "kind": "consumable",
+   "name": "Jinx's Tri-Namite",
+   "recipe": []
+  },
+  "9289": {
+   "kind": "consumable",
+   "name": "FC Limited Express",
+   "recipe": []
+  },
+  "9290": {
+   "kind": "consumable",
+   "name": "Vayne's Chromablades",
+   "recipe": []
+  },
+  "9292": {
+   "kind": "consumable",
+   "name": "Bearfoot Chem-Dispenser",
+   "recipe": []
+  },
+  "9293": {
+   "kind": "consumable",
+   "name": "Deep Freeze",
+   "recipe": []
+  },
+  "9300": {
+   "kind": "trinket",
+   "name": "Meow Meow",
+   "recipe": []
+  },
+  "9301": {
+   "kind": "trinket",
+   "name": "Shield Slam",
+   "recipe": []
+  },
+  "9302": {
+   "kind": "trinket",
+   "name": "Sound Wave",
+   "recipe": []
+  },
+  "9303": {
+   "kind": "trinket",
+   "name": "Pillory Swipe",
+   "recipe": []
+  },
+  "9304": {
+   "kind": "trinket",
+   "name": "Steel Tempest",
+   "recipe": []
+  },
+  "9305": {
+   "kind": "trinket",
+   "name": "Tentacle Slam",
+   "recipe": []
+  },
+  "9306": {
+   "kind": "trinket",
+   "name": "Winged Dagger",
+   "recipe": []
+  },
+  "9307": {
+   "kind": "trinket",
+   "name": "Guiding Hex",
+   "recipe": []
+  },
+  "9308": {
+   "kind": "trinket",
+   "name": "Bunny Hop",
+   "recipe": []
+  },
+  "9400": {
+   "kind": "consumable",
+   "name": "Battle Cat Barrage",
+   "recipe": []
+  },
+  "9401": {
+   "kind": "consumable",
+   "name": "Light of the Lion",
+   "recipe": []
+  },
+  "9402": {
+   "kind": "consumable",
+   "name": "Anima Echo",
+   "recipe": []
+  },
+  "9403": {
+   "kind": "consumable",
+   "name": "Savage Slice",
+   "recipe": []
+  },
+  "9404": {
+   "kind": "consumable",
+   "name": "Wandering Storms",
+   "recipe": []
+  },
+  "9405": {
+   "kind": "consumable",
+   "name": "Grizzly Smash",
+   "recipe": []
+  },
+  "9406": {
+   "kind": "consumable",
+   "name": "Lover's Ricochet",
+   "recipe": []
+  },
+  "9407": {
+   "kind": "consumable",
+   "name": "Hopped-Up Hex",
+   "recipe": []
+  },
+  "9408": {
+   "kind": "consumable",
+   "name": "Carrot Crash",
+   "recipe": []
+  },
+  "994403": {
+   "kind": "completed",
+   "name": "Golden Spatula",
+   "recipe": []
+  }
+ },
+ "version": "16.18.1"
+}

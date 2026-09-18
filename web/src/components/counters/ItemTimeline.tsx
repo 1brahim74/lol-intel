@@ -16,6 +16,14 @@ import { formatPercent } from "@/lib/format";
 /**
  * The measured high-elo purchase timeline for one pair (contract §4.1).
  *
+ * The strip is the build a player would recognise: `completed` items and
+ * `boots`, in the order the API sent them, grouped into whole minutes. The
+ * components a completed item is made of sit small inside its cell, the way a
+ * build page shows a recipe, and every other purchase — components bought on
+ * their own, potions, wards and trinkets — is demoted behind a collapsed
+ * disclosure. The data is never deleted, only ordered so the build reads as a
+ * build instead of a purchase log.
+ *
  * It is a companion to, not a replacement for, the reviewed guide: every number
  * here is measured from item purchases in high-elo games for this exact
  * matchup, and the scope line says so rather than letting a reader assume the
@@ -26,16 +34,25 @@ import { formatPercent } from "@/lib/format";
  * returning to the same pair, never asks the API twice.
  */
 
-/** One or more steps whose medians fall in the same whole minute. */
+/** One or more build steps whose medians fall in the same whole minute. */
 interface TimelineCell {
   minute: number;
   steps: MatchupItemStep[];
 }
 
 /**
- * Group adjacent steps into whole minutes. The grouping minute is the floor of
- * `median_minute` — the game minute a purchase happened in — which is also what
- * lets two items bought on the same recall share a cell.
+ * The build path a reader recognises is `completed` plus `boots`. Everything
+ * else is real data that belongs to the item beside it or behind the
+ * disclosure, never in the strip.
+ */
+function isBuildStep(step: MatchupItemStep): boolean {
+  return step.kind === "completed" || step.kind === "boots";
+}
+
+/**
+ * Group adjacent build steps into whole minutes. The grouping minute is the
+ * floor of `median_minute` — the game minute a purchase happened in — which is
+ * also what lets two items bought on the same recall share a cell.
  */
 function groupStepsByMinute(
   steps: readonly MatchupItemStep[]
@@ -105,11 +122,34 @@ function formatMinuteRange(step: MatchupItemStep): string {
   return `${step.p25_minute.toFixed(1)}–${step.p75_minute.toFixed(1)}m`;
 }
 
-function ItemArt({ itemId }: { itemId: number }) {
+/** The full measured sentence behind one step, used by both tooltips. */
+function describeStep(step: MatchupItemStep, pairGames: number): string {
+  const recipe =
+    step.recipe.length > 0
+      ? ` Built from ${step.recipe.length} component${
+          step.recipe.length === 1 ? "" : "s"
+        }.`
+      : "";
+  return `Item ${step.item_id}: first bought in ${formatSample(
+    step.games
+  )} of ${formatSample(pairGames)} pair games (${formatPercent(
+    step.pick_rate
+  )}); median ${formatMinute(step.median_minute)}, 25–75% ${formatMinuteRange(
+    step
+  )}.${recipe}`;
+}
+
+function ItemArt({
+  itemId,
+  className = "h-10 w-10 rounded-md ring-1 ring-foreground/15",
+}: {
+  itemId: number;
+  className?: string;
+}) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      className="h-10 w-10 rounded-md ring-1 ring-foreground/15"
+      className={className}
       src={`/item-art/${itemId}.png`}
       alt={`Item ${itemId}`}
       onError={(event) => {
@@ -158,16 +198,7 @@ function TimelineCellView({
   pairGames: number;
 }) {
   const detail = cell.steps
-    .map(
-      (step) =>
-        `Item ${step.item_id}: first bought in ${formatSample(
-          step.games
-        )} of ${formatSample(pairGames)} pair games (${formatPercent(
-          step.pick_rate
-        )}); median ${formatMinute(step.median_minute)}, 25–75% ${formatMinuteRange(
-          step
-        )}.`
-    )
+    .map((step) => describeStep(step, pairGames))
     .join(" ");
 
   return (
@@ -179,6 +210,22 @@ function TimelineCellView({
             className="flex w-16 flex-col items-center gap-0.5 text-center"
           >
             <ItemArt itemId={step.item_id} />
+            {step.recipe.length > 0 ? (
+              // The parts belong to the item, not to the strip: small,
+              // subordinate and decorative (the tooltip carries the count).
+              <div
+                aria-hidden="true"
+                className="flex max-w-16 flex-wrap items-center justify-center gap-0.5"
+              >
+                {step.recipe.map((componentId, index) => (
+                  <ItemArt
+                    key={`${componentId}-${index}`}
+                    itemId={componentId}
+                    className="h-4 w-4 rounded ring-1 ring-foreground/15"
+                  />
+                ))}
+              </div>
+            ) : null}
             <span className="text-[10px] tabular-nums text-muted-foreground">
               {formatPercent(step.pick_rate)}
             </span>
@@ -195,6 +242,54 @@ function TimelineCellView({
         </InfoTooltip>
       </span>
     </div>
+  );
+}
+
+/**
+ * Everything the strip demotes: components bought on their own, potions and
+ * wards. Collapsed by default, but present and countable so nothing measured is
+ * deleted and a reader can see the whole purchase log one interaction away.
+ */
+function TimelineDisclosure({
+  steps,
+  pairGames,
+}: {
+  steps: readonly MatchupItemStep[];
+  pairGames: number;
+}) {
+  if (steps.length === 0) return null;
+
+  return (
+    <details className="mt-3">
+      <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+        Also bought: components, potions and wards ({steps.length})
+      </summary>
+      <ul className="mt-2 flex flex-wrap gap-1.5">
+        {steps.map((step) => (
+          <li
+            key={step.item_id}
+            className="flex items-center gap-1.5 rounded-md border bg-background/40 px-2 py-1"
+          >
+            <ItemArt
+              itemId={step.item_id}
+              className="h-6 w-6 rounded ring-1 ring-foreground/15"
+            />
+            <span className="text-[11px] tabular-nums">
+              {formatMinute(step.median_minute)}
+            </span>
+            <span className="text-[11px] tabular-nums text-muted-foreground">
+              {formatPercent(step.pick_rate)}
+            </span>
+            <span className="text-[11px] tabular-nums text-muted-foreground">
+              {formatSample(step.games)} games
+            </span>
+            <InfoTooltip label={`Timing detail for item ${step.item_id}`}>
+              {describeStep(step, pairGames)}
+            </InfoTooltip>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
@@ -230,7 +325,26 @@ function TimelineBody({ data }: { data: MatchupItemsResponse }) {
     );
   }
 
-  const cells = groupStepsByMinute(data.steps);
+  const buildSteps = data.steps.filter(isBuildStep);
+  const demotedSteps = data.steps.filter((step) => !isBuildStep(step));
+  const cells = groupStepsByMinute(buildSteps);
+
+  // The pair cleared the floor and the API sent purchasable steps, but none of
+  // them is a completed item or boots: there is no common build path to draw,
+  // only the parts. Say that plainly and still offer the whole log.
+  if (cells.length === 0 && demotedSteps.length > 0) {
+    return (
+      <div className="mt-2">
+        <ScopeLine caption={caption} />
+        <p className="mt-2 text-xs text-muted-foreground">
+          No completed item or boots cleared the purchase gate for this pair, so
+          the build diverges too much for a common path on this sample. The
+          components, potions and wards that did clear it are listed below.
+        </p>
+        <TimelineDisclosure steps={demotedSteps} pairGames={data.pair_games} />
+      </div>
+    );
+  }
 
   // Defensive: a pair at the floor can still have no item above the purchase
   // gate. Calm text, never an error.
@@ -268,6 +382,7 @@ function TimelineBody({ data }: { data: MatchupItemsResponse }) {
           ))}
         </ol>
       </div>
+      <TimelineDisclosure steps={demotedSteps} pairGames={data.pair_games} />
     </div>
   );
 }

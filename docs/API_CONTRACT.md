@@ -314,6 +314,8 @@ patches and five regions. A Low-band build timeline would be a different claim a
   "steps": [
     {
       "item_id": 1055,
+      "kind": "completed",
+      "recipe": [],
       "games": 44,
       "pick_rate": 0.917,
       "median_minute": 1.4,
@@ -345,6 +347,16 @@ Rules both sides rely on:
 - `median_minute`, `p25_minute` and `p75_minute` are decimal minutes from game start, rounded to one
   decimal. The quartiles are what make a step honest: "third item at 19.4 min (25–75%: 16.8–22.1)"
   is a distribution, while a bare median reads as a schedule.
+- `kind` is one of `completed`, `boots`, `component`, `consumable`, `trinket`, classified from Riot
+  static data (`scripts/build_item_meta.py`). **The build path a reader recognises is `completed`
+  plus `boots`**; the rest is what a real game also buys on the way there. Measured case: Darius into
+  Sion returns 32 steps, 23 of them components, potions, wards and trinkets — an honest log that
+  reads as noise beside the reviewed guide's three-item core, which is why the kinds exist. One rule
+  is not obvious: tier-2 boots (Plated Steelcaps, Swifties) upgrade further in this patch, so they
+  carry an `into` and must be classified by their `Boots` tag, or the boots step disappears from
+  every build.
+- `recipe` lists the component ids a `completed` or `boots` item is built from, so a cell can show
+  its parts the way a build page does. It is `[]` for every other kind.
 - `refreshed_at` is when the aggregates behind this response last finished refreshing, echoing §4.
 - Item ids map to names and artwork on the frontend, from its local Data Dragon cache — never from a
   Riot API call, exactly as champion ids do.

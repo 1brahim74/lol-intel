@@ -539,3 +539,43 @@ def test_no_served_patch_is_an_empty_body_rather_than_a_guess():
     body = request_timeline(FakeStore(patch=None, pair_games=48))
     assert body["patch"] is None
     assert body["steps"] == []
+
+
+def test_every_step_carries_its_item_classification():
+    # 1055 Doran's Blade is a finished item a lane opens with; 1036 Long Sword is
+    # a component; 2003 is a potion. The page groups on exactly this.
+    store = FakeStore(
+        pair_games=100,
+        timeline=[
+            timeline_row(1055, 80, 0.2),
+            timeline_row(1036, 83, 5.4),
+            timeline_row(2003, 88, 0.2),
+            timeline_row(3047, 31, 10.8),
+        ],
+    )
+    kinds = {
+        step["item_id"]: step["kind"] for step in request_timeline(store)["steps"]
+    }
+    assert kinds[1055] == "completed"
+    assert kinds[1036] == "component"
+    assert kinds[2003] == "consumable"
+    # Tier-2 boots upgrade further in this patch, so they carry an `into` and
+    # would be filed as components by a naive rule -- which would drop the boots
+    # step out of every build path.
+    assert kinds[3047] == "boots"
+
+
+def test_a_completed_item_carries_the_components_it_was_built_from():
+    store = FakeStore(pair_games=100, timeline=[timeline_row(3142, 31, 11.1)])
+    step = request_timeline(store)["steps"][0]
+    # Youmuu's Ghostblade: Serrated Dirk + Rectrix + Long Sword.
+    assert step["recipe"] == [3134, 6690, 1036]
+
+
+def test_an_item_the_classification_has_never_seen_is_not_an_error():
+    # A new patch can add an item before anyone regenerates item_meta.json. One
+    # unlabelled step beats a 500.
+    store = FakeStore(pair_games=100, timeline=[timeline_row(999999, 50, 7.0)])
+    step = request_timeline(store)["steps"][0]
+    assert step["kind"] == "other"
+    assert step["recipe"] == []

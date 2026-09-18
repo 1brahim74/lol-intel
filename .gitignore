@@ -18,3 +18,13 @@ venv/
 *.log
 .DS_Store
 .playwright-mcp/
+
+# Regenerable working files, NOT the curated workbooks.
+# `matchup midlane/` and `matchup toplane/` (*.xlsx) are deliberately absent
+# from this list: they are hand-reviewed source data that nothing can rebuild,
+# and they are still untracked -- decide where they live rather than hiding them.
+node_modules/
+ddragon-*.json
+*-preview.png
+high_*.tsv
+*.replacement.inspect.ndjson

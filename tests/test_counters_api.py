@@ -312,6 +312,8 @@ def test_the_item_timeline_endpoint_has_the_documented_shape():
     assert body["band"] == "HIGH"
     assert set(body["steps"][0]) == {
         "item_id",
+        "kind",
+        "recipe",
         "games",
         "pick_rate",
         "median_minute",

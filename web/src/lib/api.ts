@@ -211,12 +211,30 @@ export interface CountersResponse {
 }
 
 /**
+ * How the backend labels a measured step (contract §4.1). The build a reader
+ * recognises is `completed` plus `boots`; `component`, `consumable` and
+ * `trinket` are what a real game also buys on the way there, and the page
+ * demotes them rather than deleting them.
+ */
+export type MatchupItemKind =
+  | "completed"
+  | "boots"
+  | "component"
+  | "consumable"
+  | "trinket";
+
+/**
  * One step on the measured high-elo purchase timeline (contract §4.1). Timing
  * is the FIRST purchase of that item within a game, in decimal minutes from
  * game start; `games` counts games that bought the item at all.
+ *
+ * `recipe` lists the component ids a completed/boots item is built from, so a
+ * cell can show its parts. It is `[]` for every other kind.
  */
 export interface MatchupItemStep {
   item_id: number;
+  kind: MatchupItemKind;
+  recipe: number[];
   games: number;
   pick_rate: number;
   median_minute: number;
@@ -967,6 +985,15 @@ const MOCK_SCENARIO_CANDIDATES: Record<
       champion: [0.498, 0.509, 0.517, 15000, 13000, 11000],
       matchup: [0.503, 0.511, 0.519, 1800, 1500, 1200],
     },
+    {
+      // Residue 1 of `champion_id % 4`: reaches the diverged timeline fixture,
+      // so the "no common completed path" state is one click from the pooled
+      // counters screen (enemy champion 7).
+      championId: 41,
+      poolable: true,
+      champion: [0.474, 0.501, 0.526, 11000, 10000, 8500],
+      matchup: [0.479, 0.496, 0.514, 1500, 1350, 1150],
+    },
   ],
   // Two champions EUW and KR measurably disagree about, plus one with no
   // verdict at all, which is served from EUW and must not be flagged.
@@ -1180,43 +1207,76 @@ function mockGetCounters(
 // ---------------------------------------------------------------------------
 // High-elo item timeline fixtures (contract §4.1)
 //
-// `champion_id % 3` selects one of the three states, so a single counters
+// `champion_id % 4` selects one of the four states, so a single counters
 // fixture whose candidates span the residues shows the healthy path, the
+// diverged path (steps exist but none is a completed item or boots), the
 // below-floor pair and the never-played pair with no backend. The timeline is
 // High only; `minimum_sample` is High's 25-game floor.
 // ---------------------------------------------------------------------------
 
 const MOCK_ITEM_MINIMUM_SAMPLE = 25;
 
-/** The three timeline states the UI has to render. */
-type MockTimelineScenario = "healthy" | "below-floor" | "never-played";
+/** The four timeline states the UI has to render. */
+type MockTimelineScenario =
+  | "healthy"
+  | "diverged"
+  | "below-floor"
+  | "never-played";
 
 /**
- * One state per remainder of `champion_id % 3`. The pooled counters fixture
- * (enemy champion 7) holds all three at once: 84 is healthy, 103 is below the
- * floor, and 266 has never been recorded.
+ * One state per remainder of `champion_id % 4`. The pooled counters fixture
+ * (enemy champion 7) holds all four at once: 84 is healthy, 41 is diverged,
+ * 103 is below the floor, and 266 has never been recorded.
  */
 function mockTimelineScenarioFor(championId: number): MockTimelineScenario {
-  const residue = Math.abs(Math.trunc(championId)) % 3;
+  const residue = Math.abs(Math.trunc(championId)) % 4;
   if (residue === 0) return "healthy";
-  if (residue === 1) return "below-floor";
-  return "never-played";
+  if (residue === 1) return "diverged";
+  if (residue === 2) return "never-played";
+  return "below-floor";
 }
 
 /**
- * Eight plausible steps, ordered by `median_minute`. The medians at 1.3/1.6
- * and 11.4/11.8 share a whole minute on purpose, so the grouping rule is
- * visible offline.
+ * A full Darius-style build: nine `completed`/`boots` steps plus the components,
+ * potions and wards a real game also buys. Ordered by `median_minute` the way
+ * the API sends it. Youmuu's Ghostblade (11.1) and Stridebreaker (11.6) share a
+ * whole minute on purpose, so the grouping rule is visible offline and the
+ * demoted steps carry their `kind` so the page can move them behind the
+ * disclosure. Medians deliberately include low pick rates (31%, 17%) because
+ * builds diverge; those are honest and must stay visible.
  */
 const MOCK_HEALTHY_TIMELINE_STEPS: readonly MatchupItemStep[] = [
-  { item_id: 1036, games: 45, pick_rate: 0.938, median_minute: 1.3, p25_minute: 1.1, p75_minute: 1.9 },
-  { item_id: 1028, games: 38, pick_rate: 0.792, median_minute: 1.6, p25_minute: 1.2, p75_minute: 2.4 },
-  { item_id: 1001, games: 40, pick_rate: 0.833, median_minute: 5.7, p25_minute: 4.8, p75_minute: 6.9 },
-  { item_id: 3134, games: 33, pick_rate: 0.688, median_minute: 6.3, p25_minute: 5.5, p75_minute: 7.4 },
-  { item_id: 3153, games: 30, pick_rate: 0.625, median_minute: 11.4, p25_minute: 9.9, p75_minute: 13.1 },
-  { item_id: 3006, games: 28, pick_rate: 0.583, median_minute: 11.8, p25_minute: 10.6, p75_minute: 13.4 },
-  { item_id: 6672, games: 22, pick_rate: 0.458, median_minute: 15.9, p25_minute: 14.2, p75_minute: 17.8 },
-  { item_id: 3031, games: 14, pick_rate: 0.292, median_minute: 19.6, p25_minute: 17.4, p75_minute: 22.3 },
+  { item_id: 3340, kind: "trinket", recipe: [], games: 30, pick_rate: 0.625, median_minute: 0.2, p25_minute: 0.1, p75_minute: 0.4 },
+  { item_id: 2003, kind: "consumable", recipe: [], games: 44, pick_rate: 0.917, median_minute: 0.5, p25_minute: 0.3, p75_minute: 1.1 },
+  { item_id: 1055, kind: "completed", recipe: [], games: 46, pick_rate: 0.958, median_minute: 0.9, p25_minute: 0.7, p75_minute: 1.4 },
+  { item_id: 1036, kind: "component", recipe: [], games: 35, pick_rate: 0.729, median_minute: 1.2, p25_minute: 0.9, p75_minute: 1.8 },
+  { item_id: 1028, kind: "component", recipe: [], games: 30, pick_rate: 0.625, median_minute: 1.6, p25_minute: 1.2, p75_minute: 2.4 },
+  { item_id: 2031, kind: "consumable", recipe: [], games: 28, pick_rate: 0.583, median_minute: 1.8, p25_minute: 1.3, p75_minute: 2.7 },
+  { item_id: 2055, kind: "consumable", recipe: [], games: 20, pick_rate: 0.417, median_minute: 3.4, p25_minute: 2.1, p75_minute: 5.2 },
+  { item_id: 1001, kind: "boots", recipe: [], games: 40, pick_rate: 0.833, median_minute: 4.2, p25_minute: 3.4, p75_minute: 5.6 },
+  { item_id: 3134, kind: "component", recipe: [], games: 26, pick_rate: 0.542, median_minute: 6.3, p25_minute: 5.1, p75_minute: 7.9 },
+  { item_id: 3047, kind: "boots", recipe: [1001, 1029], games: 33, pick_rate: 0.688, median_minute: 10.8, p25_minute: 9.2, p75_minute: 12.6 },
+  { item_id: 3142, kind: "completed", recipe: [3134, 6690, 1036], games: 22, pick_rate: 0.458, median_minute: 11.1, p25_minute: 9.8, p75_minute: 12.9 },
+  { item_id: 6631, kind: "completed", recipe: [3077, 3044, 1042], games: 25, pick_rate: 0.521, median_minute: 11.6, p25_minute: 10.2, p75_minute: 13.4 },
+  { item_id: 3161, kind: "completed", recipe: [1037, 2021, 1028], games: 20, pick_rate: 0.417, median_minute: 15.4, p25_minute: 13.7, p75_minute: 17.6 },
+  { item_id: 3071, kind: "completed", recipe: [3044, 3067, 1037], games: 15, pick_rate: 0.313, median_minute: 17.2, p25_minute: 15.1, p75_minute: 19.8 },
+  { item_id: 3742, kind: "completed", recipe: [3066, 1028, 1031], games: 12, pick_rate: 0.25, median_minute: 20.8, p25_minute: 18.3, p75_minute: 23.4 },
+  { item_id: 3053, kind: "completed", recipe: [1037, 2021, 1028], games: 9, pick_rate: 0.188, median_minute: 22.2, p25_minute: 19.9, p75_minute: 25.1 },
+];
+
+/**
+ * The "no common completed path" answer: the pair clears High's floor and the
+ * purchase gate lets steps through, but only components, potions and wards
+ * survive the API's thresholds. The page must say the build diverged and still
+ * offer these demoted steps, never an empty strip with no explanation.
+ */
+const MOCK_DIVERGED_TIMELINE_STEPS: readonly MatchupItemStep[] = [
+  { item_id: 2003, kind: "consumable", recipe: [], games: 34, pick_rate: 0.85, median_minute: 0.6, p25_minute: 0.4, p75_minute: 1.2 },
+  { item_id: 1036, kind: "component", recipe: [], games: 31, pick_rate: 0.775, median_minute: 1.3, p25_minute: 1.1, p75_minute: 1.9 },
+  { item_id: 1028, kind: "component", recipe: [], games: 24, pick_rate: 0.6, median_minute: 3.1, p25_minute: 2.2, p75_minute: 4.6 },
+  { item_id: 2031, kind: "consumable", recipe: [], games: 18, pick_rate: 0.45, median_minute: 4.4, p25_minute: 3.1, p75_minute: 6.2 },
+  { item_id: 2055, kind: "consumable", recipe: [], games: 14, pick_rate: 0.35, median_minute: 7.2, p25_minute: 5.4, p75_minute: 9.8 },
+  { item_id: 3340, kind: "trinket", recipe: [], games: 11, pick_rate: 0.275, median_minute: 12.6, p25_minute: 9.7, p75_minute: 16.3 },
 ];
 
 function mockGetMatchupItems(
@@ -1244,6 +1304,9 @@ function mockGetMatchupItems(
       pair_games: MOCK_ITEM_MINIMUM_SAMPLE - 7,
       steps: [],
     };
+  }
+  if (scenario === "diverged") {
+    return { ...base, pair_games: 40, steps: [...MOCK_DIVERGED_TIMELINE_STEPS] };
   }
   return { ...base, pair_games: 48, steps: [...MOCK_HEALTHY_TIMELINE_STEPS] };
 }

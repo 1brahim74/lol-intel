@@ -34,6 +34,7 @@ import math
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Mapping
 
+from lol_intel.counters.items import item_kind, item_recipe
 from lol_intel.counters.models import (
     BANDS,
     MIN_BAND_SAMPLE,
@@ -468,6 +469,11 @@ def build_item_timeline_response(
         steps.append(
             {
                 "item_id": int(row.item_id),
+                # Labels, so the page can show the build and demote the parts:
+                # a raw purchase log is honest and unreadable (Darius into Sion
+                # is 32 steps, 23 of them components, potions and wards).
+                "kind": item_kind(row.item_id),
+                "recipe": list(item_recipe(row.item_id)),
                 "games": int(row.games),
                 "pick_rate": pick_rate,
                 "median_minute": _timeline_minutes(row.median_ms),
