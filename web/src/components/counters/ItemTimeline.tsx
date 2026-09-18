@@ -503,10 +503,12 @@ function TimelineBody({
   }
 
   const belowFloor = data.games_with_items < data.minimum_sample;
-  // The same floor governs these win rates, so below it nothing with a rate is
-  // drawn, even if a response ever carried a build anyway.
-  const builds = belowFloor ? [] : data.builds;
-  const boots = belowFloor ? [] : data.boots;
+  // A repeating purchase route is still useful beneath the pair floor. Its
+  // game count and usage share remain visible, but its win rate and any
+  // preferred-build claim stay withheld until the sample is large enough.
+  const builds = data.builds;
+  const boots = data.boots;
+  const showMeasuredWinRates = showWinRates && !belowFloor;
   // When the intervals separate, the build the API preferred leads the list;
   // otherwise the API's most-played-first order is kept.
   const orderedBuilds = data.builds_differ_significantly
@@ -516,24 +518,26 @@ function TimelineBody({
   return (
     <div className="mt-2">
       <ScopeLine caption={caption} />
+      {belowFloor ? (
+        <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">
+          Small direct sample: this route comes from {formatSample(
+            data.games_with_items
+          )} of the {formatSample(
+            data.minimum_sample
+          )} High-elo pair games. It shows what those players bought, but does
+          not claim which build wins more.
+        </p>
+      ) : null}
       {builds.length === 0 ? (
         <>
           <p className="mt-2 text-xs text-muted-foreground">
-            {belowFloor
-              ? showWinRates
-                ? `This pair has ${formatSample(
-                    data.games_with_items
-                  )} of the ${formatSample(
-                    data.minimum_sample
-                  )} games High needs before a measured build timeline is drawn. The pair win rates above are unaffected.`
-                : "This pair does not yet have enough high-elo item data for a measured build timeline."
-              : "No live build reached the threshold to be shown as a pattern for this pair on this patch."}
+            No direct build repeated enough to form a route on this patch.
           </p>
           <ReviewedBuild items={reviewedItems} />
         </>
       ) : (
         <div className="mt-3 space-y-3">
-          {showWinRates && !data.builds_differ_significantly && builds.length >= 2 ? (
+          {showMeasuredWinRates && !data.builds_differ_significantly && builds.length >= 2 ? (
             <p className="text-xs text-muted-foreground">
               The win rates of these builds do not separate at this sample, so{" "}
               {builds.length === 2 ? "both are" : "all three are"} shown for
@@ -546,12 +550,12 @@ function TimelineBody({
               key={`${build.core.join("-")}-${index}`}
               build={build}
               names={data.names}
-              showWinRates={showWinRates}
+              showWinRates={showMeasuredWinRates}
             />
           ))}
         </div>
       )}
-      <BootsRow boots={boots} names={data.names} showWinRates={showWinRates} />
+      <BootsRow boots={boots} names={data.names} showWinRates={showMeasuredWinRates} />
     </div>
   );
 }

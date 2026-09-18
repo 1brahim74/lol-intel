@@ -562,17 +562,19 @@ def build_item_timeline_response(
             selected_patch, role, champion_id, enemy_champion_id
         )
     )
-    # Reported even when it is under the floor: a reader comparing "31 of 35
-    # games have item data" against a withheld build knows which number is the
-    # reason, rather than guessing that the pair is unplayed.
+    # A build path is useful even below the usual High floor as long as the
+    # same route repeats. The response carries the sample, while the web keeps
+    # the outcome statistics and any "preferred" claim withheld until the
+    # floor is met. This preserves the route without turning 10 games into a
+    # win-rate recommendation.
     body["games_with_items"] = int(clustered["games_with_items"])
+    body["builds"] = clustered["builds"]
+    body["boots"] = clustered["boots"]
+    body["names"] = _item_names(body["builds"], body["boots"])
     if clustered["games_with_items"] >= floor:
-        body["builds"] = clustered["builds"]
-        body["boots"] = clustered["boots"]
         body["builds_differ_significantly"] = bool(
             clustered["builds_differ_significantly"]
         )
-        body["names"] = _item_names(body["builds"], body["boots"])
     return body
 
 

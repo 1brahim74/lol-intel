@@ -552,13 +552,17 @@ def test_both_game_counts_are_reported_because_rates_rest_on_one_of_them():
     assert (body["pair_games"], body["games_with_items"]) == (35, 30)
 
 
-def test_a_matchup_under_the_floor_reports_its_counts_and_withholds_the_builds():
+def test_a_matchup_under_the_floor_keeps_a_repeating_route_without_outcome_claims():
     store = FakeStore(
         pair_games=20, purchases=purchases_for("g", 20, 10, [(3078, 11.0)])
     )
     body = request_builds(store)
     assert body["games_with_items"] == 20
-    assert body["builds"] == [] and body["boots"] == []
+    assert [build["core"] for build in body["builds"]] == [[3078]]
+    assert body["boots"] == []
+    assert body["names"]["3078"] == "Trinity Force"
+    # The response cannot flag a small-sample route as preferred.
+    assert body["builds_differ_significantly"] is False
     assert body["minimum_sample"] == 25
 
 
