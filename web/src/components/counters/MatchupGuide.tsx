@@ -58,6 +58,51 @@ function RuneRow({ style, runes }: { style: MatchupRuneAsset | null; runes: Matc
   );
 }
 
+/** A build is three full items; the sixth slot rule stops the diagram there. */
+const MAX_DIAGRAM_ITEMS = 3;
+
+function ComponentPath({ guide }: { guide: Guide }) {
+  // Stop at three full items, plus boots: the situational anti-heal group is a
+  // fourth item and already has its own section below, so it is not repeated here.
+  const allGroups = guide.component_path?.groups ?? [];
+  const boots = allGroups.filter((group) => group.label === "Boots");
+  const core = allGroups
+    .filter((group) => group.label !== "Boots" && !group.situational)
+    .slice(0, MAX_DIAGRAM_ITEMS);
+  const groups = [...core, ...boots];
+  if (groups.length === 0) return null;
+  const source = guide.component_path.source === "high_pair"
+    ? "The completed items come from this high-rank matchup."
+    : guide.component_path.source === "high_champion"
+      ? "The completed items come from the champion's common high-rank builds."
+      : "The completed items come from the reviewed matchup guide.";
+  return (
+    <div>
+      <p className="text-xs font-medium uppercase text-muted-foreground">Component path</p>
+      <div className="mt-2 space-y-3 rounded-lg border bg-background/40 p-3">
+        {groups.map((group) => (
+          <div key={`${group.label}-${group.target.id}`} className="space-y-1.5">
+            <p className="text-xs font-medium text-muted-foreground">
+              {group.label}{group.situational ? " · buy only when healing is deciding the lane" : ""}
+            </p>
+            <div className="flex flex-wrap items-start gap-2">
+              {group.components.map((item, index) => (
+                <div key={`${item.id}-${item.name}`} className="flex items-start gap-2">
+                  <Item item={item} />
+                  {index < group.components.length - 1 ? <span className="mt-3 text-muted-foreground">+</span> : null}
+                </div>
+              ))}
+              {group.components.length > 0 ? <span className="mt-3 text-muted-foreground">→</span> : null}
+              <Item item={group.target} />
+            </div>
+          </div>
+        ))}
+        <p className="text-[11px] text-muted-foreground">{source} Component choices can shift with recall gold, but every group shows the current item recipe.</p>
+      </div>
+    </div>
+  );
+}
+
 function sourceLabel(guide: Guide): string {
   if (guide.runes.source === "high_pair") {
     return `Most common complete high-rank pair page${guide.runes.sample_n ? ` · ${guide.runes.sample_n} games` : ""}`;
@@ -151,6 +196,8 @@ export function MatchupGuide({
       ) : null}
       {open && guide ? (
         <div className="mt-4 space-y-5">
+          <ComponentPath guide={guide} />
+
           <div className="flex flex-wrap items-center gap-4 rounded-lg border bg-background/40 p-3">
             <Item item={guide.boots_item} />
             <div className="min-w-48 flex-1 text-xs text-muted-foreground">
