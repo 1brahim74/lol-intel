@@ -29,6 +29,7 @@ import {
   MOCK_SCENARIO_CHAMPION_IDS,
   getCounterShortcuts,
   getCounters,
+  recordUnavailableChampionRequest,
   type CounterBand,
   type CounterRole,
   type CountersResponse,
@@ -147,6 +148,7 @@ export default function CountersPage() {
     key: string;
     championIds: number[];
   } | null>(null);
+  const [savedUnavailableKeys, setSavedUnavailableKeys] = useState<string[]>([]);
 
   // Enemy, role, emphasis and the retry count are the whole question. Nothing
   // else can change an answer, so this key is what a reply is checked against.
@@ -158,6 +160,7 @@ export default function CountersPage() {
   // Identifies the newest request. A response whose token is stale belongs to a
   // selection the viewer has already left and must not touch state.
   const runTokenRef = useRef(0);
+  const unavailableRequestKeys = useRef(new Set<string>());
 
   useEffect(() => {
     let active = true;
@@ -271,6 +274,42 @@ export default function CountersPage() {
     userChampionId !== null
       ? recommendationCandidates
       : pickPool === "META" ? priorityCandidates : offMetaCandidates;
+
+  const userChampionUnavailable =
+    data !== null &&
+    userChampionId !== null &&
+    !data.counters.some((candidate) => candidate.champion_id === userChampionId);
+
+  // The request key is derived, not stored in the effect: an effect body may
+  // not set state synchronously, and deriving means a role or champion change
+  // simply stops matching an older saved key rather than needing a reset pass.
+  const unavailableRequestKey =
+    userChampionUnavailable && userChampionId !== null
+      ? `${role}:${userChampionId}`
+      : null;
+  const unavailableRequestSaved =
+    unavailableRequestKey !== null &&
+    savedUnavailableKeys.includes(unavailableRequestKey);
+
+  useEffect(() => {
+    if (unavailableRequestKey === null || userChampionId === null) return;
+    if (unavailableRequestKeys.current.has(unavailableRequestKey)) return;
+    unavailableRequestKeys.current.add(unavailableRequestKey);
+    const controller = new AbortController();
+    void recordUnavailableChampionRequest(userChampionId, role, controller.signal)
+      .then(() =>
+        setSavedUnavailableKeys((keys) =>
+          keys.includes(unavailableRequestKey)
+            ? keys
+            : [...keys, unavailableRequestKey]
+        )
+      )
+      .catch(() => {
+        // A missing request signal must not prevent the page from explaining
+        // that this champion has no served record.
+      });
+    return () => controller.abort();
+  }, [role, userChampionId, unavailableRequestKey]);
   const refreshTime =
     data?.refreshed_at === null || data?.refreshed_at === undefined
       ? null
@@ -520,7 +559,10 @@ export default function CountersPage() {
               {visibleCandidates.length === 0 ? (
                 <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-muted-foreground">
                   {userChampionId !== null
-                    ? `${championName(names, userChampionId)} does not have a served ${roleLabel(data.role).toLowerCase()} record yet.`
+                    ? <>
+                        {championName(names, userChampionId)} does not have a served {roleLabel(data.role).toLowerCase()} record yet.
+                        {unavailableRequestSaved ? " This request has been saved to help prioritize coverage." : ""}
+                      </>
                     : pickPool === "META"
                       ? `No recommended ${roleLabel(data.role).toLowerCase()} picks are available for these filters yet.`
                       : "No recommended off-meta picks are available for these filters."}

@@ -51,6 +51,17 @@ class Settings(BaseSettings):
         alias="CORPUS_PLATFORMS",
     )
 
+    # The corpus regions that feed every skill band. Regions outside this list
+    # feed LOW only, which is the serving policy migration 0010 encodes:
+    # `counter_patch_window` pools every corpus region for LOW and EUW/KR alone
+    # for MID and HIGH. The crawler cuts the same slices here, because a slice
+    # whose rows no view may read still costs the rate budget the servable
+    # slices need -- and at three bands times three extra regions that is most
+    # of the budget for the bands a viewer actually looks at.
+    counter_core_platforms_raw: str = Field(
+        "euw1,kr", alias="COUNTER_CORE_PLATFORMS"
+    )
+
     reference_patch: str = Field("26.17", alias="REFERENCE_PATCH")
 
     # Unix seconds. Discovery's `startTime` floor -- the release moment of the
@@ -148,6 +159,21 @@ class Settings(BaseSettings):
         if not regions:
             raise ValueError("CORPUS_PLATFORMS is empty; at least one region required")
         return tuple(regions)
+
+    @property
+    def counter_core_platforms(self) -> frozenset[str]:
+        """Corpus platforms that serve MID and HIGH as well as LOW."""
+        platforms = frozenset(
+            platform.strip()
+            for platform in self.counter_core_platforms_raw.split(",")
+            if platform.strip()
+        )
+        if not platforms:
+            raise ValueError(
+                "COUNTER_CORE_PLATFORMS is empty; MID and HIGH would have no "
+                "region to serve from"
+            )
+        return platforms
 
     # Crawler ceilings, derived. Never use the raw limits for crawling -- that
     # is what leaves no headroom for viewers.

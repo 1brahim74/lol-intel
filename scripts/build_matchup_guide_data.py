@@ -340,8 +340,56 @@ def completed_items_from_rows(rows):
 def completed_item_plan(role: str, champion_id: int, opponent_id: int):
     pair_choices = completed_items_from_rows(high_items[role].get((champion_id, opponent_id), ()))
     if len(pair_choices) >= 2:
-        return pair_choices
-    return completed_items_from_rows(high_champion_items.get((role, champion_id), ()))
+        return pair_choices, "high_pair"
+    champion_choices = completed_items_from_rows(high_champion_items.get((role, champion_id), ()))
+    return champion_choices, "high_champion"
+
+
+def item_asset(item_id: int | None, fallback_name: str = "Unknown item"):
+    data = items.get(str(item_id), {}) if item_id else {}
+    return {"name": data.get("name", fallback_name), "id": item_id}
+
+
+def direct_recipe_components(item_id: int | None):
+    """Immediate purchasable inputs for one completed Summoner's Rift item."""
+    if item_id is None:
+        return []
+    item = items.get(str(item_id), {})
+    component_ids = [
+        int(component_id)
+        for component_id in item.get("from", ())
+        if items.get(str(component_id), {}).get("maps", {}).get("11")
+    ]
+    return [item_asset(component_id) for component_id in component_ids]
+
+
+def component_path(items_for_guide, boots_item, anti_heal_item, source: str):
+    """Build recipes for the selected high-rank core, plus any matchup purchase."""
+    groups = []
+    for index, item in enumerate(items_for_guide):
+        if not item.get("id"):
+            continue
+        groups.append({
+            "label": f"Core item {index + 1}",
+            "target": item_asset(item["id"], item["name"]),
+            "components": direct_recipe_components(item["id"]),
+            "situational": False,
+        })
+    if boots_item.get("id"):
+        groups.append({
+            "label": "Boots",
+            "target": item_asset(boots_item["id"], boots_item["name"]),
+            "components": direct_recipe_components(boots_item["id"]),
+            "situational": False,
+        })
+    if anti_heal_item and anti_heal_item.get("id"):
+        groups.append({
+            "label": "Situational anti-heal",
+            "target": item_asset(anti_heal_item["id"], anti_heal_item["name"]),
+            "components": direct_recipe_components(anti_heal_item["id"]),
+            "situational": True,
+        })
+    return {"source": source, "groups": groups}
 
 
 def boot_plan(role: str, champion_id: int, opponent_id: int, spreadsheet_boots: str):
@@ -400,10 +448,12 @@ for folder, role in ((ROOT / "matchup toplane", "TOP"), (ROOT / "matchup midlane
             core = text(row, columns, "Most common completed-item core") or text(row, columns, "Core Build Adjustment")
             item_names = [part.strip() for part in core.split("->") if part.strip()]
             guide_items = [{"name": name, "id": item_ids.get(key(name))} for name in item_names]
-            observed_items = completed_item_plan(role, owner_id, opponent_id)
+            observed_items, observed_item_source = completed_item_plan(role, owner_id, opponent_id)
+            item_source = "spreadsheet"
             if len([item for item in guide_items if item["id"]]) < 2 and len(observed_items) >= 2:
                 guide_items = observed_items
                 core = " -> ".join(item["name"] for item in guide_items)
+                item_source = observed_item_source
             keystone = text(row, columns, "Keystone Rune")
             secondary = text(row, columns, "Secondary Rune Tree (key runes)")
             spreadsheet_boots = text(row, columns, "Most common boots") or text(row, columns, "Boots")
@@ -422,6 +472,7 @@ for folder, role in ((ROOT / "matchup toplane", "TOP"), (ROOT / "matchup midlane
                 "items": guide_items,
                 "anti_heal": anti_heal,
                 "anti_heal_item": anti_heal_item,
+                "component_path": component_path(guide_items, boots_item, anti_heal_item, item_source),
                 "tip": text(row, columns, "Detailed Laning Plan") or text(row, columns, "Key Laning Tip"),
             }
 

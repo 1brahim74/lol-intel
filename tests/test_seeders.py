@@ -225,6 +225,24 @@ class TestSliceSources:
 
         assert len(sources) == 9
 
+    def test_an_extra_region_feeds_low_only(self):
+        """Crawling MID and HIGH for a LOW-only region buys unreadable rows.
+
+        `counter_patch_window` pools every corpus region for LOW and the core
+        two for MID and HIGH, so those slices would spend the rate ceiling on
+        data no view may read.
+        """
+        client = make_client(RoutingTransport({}))
+        eun1 = CorpusRegion(platform="eun1", route="europe")
+
+        sources = slice_sources(client, [EUW, KR, eun1], {"euw1", "kr"})
+
+        assert set(sources) == {
+            ("euw1", "LOW"), ("euw1", "MID"), ("euw1", "HIGH"),
+            ("kr", "LOW"), ("kr", "MID"), ("kr", "HIGH"),
+            ("eun1", "LOW"),
+        }
+
 
 class TestPuuidExtraction:
     def test_missing_puuid_fails_loudly(self):

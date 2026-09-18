@@ -168,6 +168,7 @@ def _empty_response(
             "pass_rate": None,
         },
         "minimum_sample": MIN_BAND_SAMPLE,
+        "minimum_samples": {item.lower(): value for item, value in MIN_BAND_SAMPLES.items()},
         "reliable_matchup_sample": RELIABLE_MATCHUP_SAMPLE,
         "counters": [],
         "suppressed_matchups": 0,

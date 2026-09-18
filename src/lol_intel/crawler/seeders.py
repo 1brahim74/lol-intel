@@ -171,15 +171,28 @@ def seed_band(
 
 
 def slice_sources(
-    client: RiotClient, regions: Iterable[CorpusRegion]
+    client: RiotClient,
+    regions: Iterable[CorpusRegion],
+    core_platforms: Iterable[str] | None = None,
 ) -> dict[tuple[str, str], Iterator[SeededPlayer]]:
-    """One independent source per `platform x band` slice.
+    """One independent source per `platform x band` slice this band can serve.
 
     With two corpus regions and three bands that is six sources -- the six
     slices the Sprint 1 exit gate requires to be filled evenly.
+
+    `core_platforms` names the regions that feed every band. A region outside
+    it feeds LOW only, matching `counter_patch_window` (migration 0010): LOW
+    pools every corpus region, MID and HIGH pool the core two. Those slices are
+    not created, because ingesting them would spend the rate ceiling on rows no
+    view is allowed to read. Passing None keeps every slice, which is what the
+    seeder tests exercise.
     """
+    core = None if core_platforms is None else frozenset(core_platforms)
     sources: dict[tuple[str, str], Iterator[SeededPlayer]] = {}
     for region in regions:
+        if core is not None and region.platform not in core:
+            sources[(region.platform, "LOW")] = seed_band(client, region, "LOW")
+            continue
         sources[(region.platform, "HIGH")] = seed_high(client, region)
         for band in BAND_TIERS:
             sources[(region.platform, band)] = seed_band(client, region, band)

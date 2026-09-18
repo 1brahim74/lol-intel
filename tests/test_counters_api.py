@@ -104,14 +104,14 @@ def test_counters_api_has_the_documented_shape_and_key_order():
 
     assert response.status_code == 200
     body = response.json()
-    assert list(body) == ["patch", "role", "enemy_champion_id", "viewer_band", "agreement", "minimum_sample", "reliable_matchup_sample", "counters", "suppressed_matchups", "refreshed_at"]
+    assert list(body) == ["patch", "role", "enemy_champion_id", "viewer_band", "agreement", "minimum_sample", "minimum_samples", "reliable_matchup_sample", "counters", "suppressed_matchups", "refreshed_at"]
     assert body["patch"] == "16.17"
     assert body["role"] == "TOP"
     assert body["enemy_champion_id"] == 58
     assert body["refreshed_at"] is None
     assert body["viewer_band"] == "MID"
     assert list(body["agreement"]) == ["compared_champions", "poolable_champions", "pass_rate"]
-    assert set(body["counters"][0]) == {"champion_id", "baseline_source", "region_sensitive", "champion", "matchup", "matchup_sample", "trap_badge"}
+    assert set(body["counters"][0]) == {"champion_id", "baseline_source", "region_sensitive", "champion", "matchup", "matchup_difficulty", "matchup_sample", "trap_badge"}
     assert set(body["counters"][0]["champion"]) == {"wr_low", "wr_mid", "wr_high", "gap", "monotonic", "n_min_band"}
     assert set(body["counters"][0]["matchup"]) == {"wr_low", "wr_mid", "wr_high", "gap", "monotonic", "n_min_band", "reliable"}
 
@@ -154,11 +154,30 @@ def test_no_qualifying_patch_is_a_successful_empty_state():
         "viewer_band": "HIGH",
         "agreement": {"compared_champions": 0, "poolable_champions": 0, "pass_rate": None},
         "minimum_sample": 150,
+        "minimum_samples": {"low": 150, "mid": 75, "high": 25},
         "reliable_matchup_sample": 1000,
         "counters": [],
         "suppressed_matchups": 0,
         "refreshed_at": None,
     }
+
+
+def test_unavailable_champion_requests_are_counted_per_role():
+    with make_client(FakeCounterStore()) as http:
+        first = http.post("/api/v1/counters/unavailable-requests?champion_id=10&role=MIDDLE")
+        second = http.post("/api/v1/counters/unavailable-requests?champion_id=10&role=MIDDLE")
+        top = http.post("/api/v1/counters/unavailable-requests?champion_id=10&role=TOP")
+
+    assert first.json() == {"champion_id": 10, "role": "MIDDLE", "request_count": 1}
+    assert second.json() == {"champion_id": 10, "role": "MIDDLE", "request_count": 2}
+    assert top.json() == {"champion_id": 10, "role": "TOP", "request_count": 1}
+
+
+def test_unavailable_champion_requests_reject_an_unknown_role():
+    with make_client(FakeCounterStore()) as http:
+        response = http.post("/api/v1/counters/unavailable-requests?champion_id=10&role=JUNGLE")
+
+    assert_error(response)
 
 
 def test_counter_response_reports_the_last_completed_refresh_in_utc():

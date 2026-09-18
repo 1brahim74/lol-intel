@@ -171,7 +171,7 @@ def run_forever(settings: Settings) -> int:
     client = build_client(settings)
     # One independent iterator per slice, so a starved slice can be topped up
     # without pulling players into the slices that are already deep.
-    sources = slice_sources(client, regions)
+    sources = slice_sources(client, regions, settings.counter_core_platforms)
 
     cycle = 0
     while not _stopping:

@@ -270,6 +270,25 @@ def create_app(
     def get_guide_items() -> dict[str, list[dict[str, Any]]]:
         return {"items": guide_items()}
 
+    @app.post("/api/v1/counters/unavailable-requests")
+    def record_unavailable_champion_request(
+        champion_id: int = Query(..., ge=1),
+        role: str = Query(...),
+    ) -> dict[str, Any]:
+        """Keep a durable count of a lane request the served corpus lacks."""
+        if role not in ROLES:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        with deps.stores() as session:
+            store = session.unavailable_champion_request_store
+            if store is None:
+                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+            request_count = store.record(champion_id=champion_id, role=role)
+        return {
+            "champion_id": champion_id,
+            "role": role,
+            "request_count": request_count,
+        }
+
     @app.get("/api/v1/counters/guides/{champion_id}/{enemy_champion_id}")
     def get_matchup_guide(
         champion_id: int = Path(..., ge=1),

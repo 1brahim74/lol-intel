@@ -31,7 +31,16 @@ def main() -> None:
     guides = json.loads(GUIDES.read_text(encoding="utf-8"))
     items: dict[int, str] = {}
     for guide in guides.values():
-        for item in [*guide.get("items", ()), guide.get("boots_item"), guide.get("anti_heal_item")]:
+        for item in [
+            *guide.get("items", ()),
+            guide.get("boots_item"),
+            guide.get("anti_heal_item"),
+            *(
+                item
+                for group in guide.get("component_path", {}).get("groups", ())
+                for item in [*group.get("components", ()), group.get("target")]
+            ),
+        ]:
             if item and item.get("id"):
                 items[int(item["id"])] = str(item["name"])
 

@@ -237,8 +237,26 @@ export interface MatchupBootTiming {
   priority: string;
 }
 
+export interface MatchupComponentPathGroup {
+  label: string;
+  target: MatchupGuideItem;
+  components: MatchupGuideItem[];
+  situational: boolean;
+}
+
+export interface MatchupComponentPath {
+  source: "high_pair" | "high_champion" | "spreadsheet";
+  groups: MatchupComponentPathGroup[];
+}
+
 export interface GuideItemGallery {
   items: MatchupGuideItem[];
+}
+
+export interface UnavailableChampionRequestResponse {
+  champion_id: number;
+  role: CounterRole;
+  request_count: number;
 }
 
 export interface MatchupGuide {
@@ -253,6 +271,7 @@ export interface MatchupGuide {
   items: MatchupGuideItem[];
   anti_heal: string;
   anti_heal_item: MatchupGuideItem | null;
+  component_path: MatchupComponentPath;
   tip: string;
 }
 
@@ -462,6 +481,24 @@ export async function getMatchupGuide(
   return request<MatchupGuide>(
     `/counters/guides/${encodeURIComponent(String(championId))}/${encodeURIComponent(String(enemyChampionId))}?role=${encodeURIComponent(role)}`,
     undefined,
+    signal
+  );
+}
+
+/** Record demand when a selected champion has no served record in this lane. */
+export async function recordUnavailableChampionRequest(
+  championId: number,
+  role: CounterRole,
+  signal?: AbortSignal
+): Promise<UnavailableChampionRequestResponse> {
+  if (IS_MOCK) return { champion_id: championId, role, request_count: 1 };
+  const query = new URLSearchParams({
+    champion_id: String(championId),
+    role,
+  });
+  return request<UnavailableChampionRequestResponse>(
+    `/counters/unavailable-requests?${query.toString()}`,
+    { method: "POST" },
     signal
   );
 }

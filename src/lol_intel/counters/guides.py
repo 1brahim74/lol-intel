@@ -26,6 +26,11 @@ def guide_items() -> list[dict[str, Any]]:
             *guide.get("items", ()),
             guide.get("boots_item"),
             guide.get("anti_heal_item"),
+            *(
+                item
+                for group in guide.get("component_path", {}).get("groups", ())
+                for item in [*group.get("components", ()), group.get("target")]
+            ),
         ]:
             if item and item.get("id"):
                 items[str(item["name"]).casefold()] = item

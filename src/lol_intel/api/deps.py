@@ -7,6 +7,11 @@ from dataclasses import dataclass
 from typing import Any, Callable, ContextManager, Iterator
 
 from lol_intel.counters.models import CounterStore
+from lol_intel.counters.unavailable_requests import (
+    InMemoryUnavailableChampionRequestStore,
+    PgUnavailableChampionRequestStore,
+    UnavailableChampionRequestStore,
+)
 from lol_intel.db.stores import PgJobStore, PgViewerMatchStore, connect
 from lol_intel.riot.clock import Clock
 from lol_intel.viewer.account import PuuidCache
@@ -29,6 +34,7 @@ class StoreSession:
     job_store: JobStore
     match_store: ViewerMatchStore
     counter_store: CounterStore | None = None
+    unavailable_champion_request_store: UnavailableChampionRequestStore | None = None
 
 
 StoreProvider = Callable[[], ContextManager[StoreSession]]
@@ -40,6 +46,7 @@ def in_memory_store_provider(
     """Return a provider backed by one shared pair of in-memory stores."""
     job_store = InMemoryJobStore(clock)
     match_store = InMemoryViewerMatchStore()
+    unavailable_champion_request_store = InMemoryUnavailableChampionRequestStore()
 
     @contextmanager
     def provider() -> Iterator[StoreSession]:
@@ -47,6 +54,7 @@ def in_memory_store_provider(
             job_store=job_store,
             match_store=match_store,
             counter_store=counter_store,
+            unavailable_champion_request_store=unavailable_champion_request_store,
         )
 
     return provider
@@ -66,6 +74,7 @@ def pg_store_provider(database_url: str) -> StoreProvider:
                 job_store=PgJobStore(conn),
                 match_store=PgViewerMatchStore(conn),
                 counter_store=PgCounterStore(conn),
+                unavailable_champion_request_store=PgUnavailableChampionRequestStore(conn),
             )
         finally:
             conn.close()
