@@ -7,7 +7,6 @@ import { InfoTooltip } from "@/components/InfoTooltip";
 import { SiteNav } from "@/components/SiteNav";
 import { ChampionPicker } from "@/components/counters/ChampionPicker";
 import { CounterCard } from "@/components/counters/CounterCard";
-import { ItemArtGallery } from "@/components/counters/ItemArtGallery";
 import { isPriorityLanePick } from "@/lib/counter-pools";
 import { CountersEmpty } from "@/components/counters/CountersEmpty";
 import { CountersError } from "@/components/counters/CountersError";
@@ -296,8 +295,6 @@ export default function CountersPage() {
           </InfoTooltip>
         </p>
       </header>
-
-      <ItemArtGallery />
 
       <Card>
         <CardHeader>
