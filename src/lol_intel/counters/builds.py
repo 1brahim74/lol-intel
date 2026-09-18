@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Sequence
 
-from lol_intel.counters.items import item_gold, item_kind
+from lol_intel.counters.items import item_gold, item_kind, item_recipe
 
 # Boots of Speed: everyone buys it, so it carries no information about which
 # boots the player chose. The choice is the tier-2 upgrade.
@@ -66,6 +66,8 @@ MIN_BUILD_SHARE = 0.10
 MAX_BUILDS = 3
 MAX_BOOTS = 3
 CORE_ITEMS = 3
+# Components below this share of a build's games are left out of its strip.
+MIN_STEP_SHARE = 0.3
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,17 +192,29 @@ def _modal_core(orders: Sequence[Sequence[int]]) -> list[int]:
     return core
 
 
+def _ingredients(item_id: int) -> set[int]:
+    """Every component, at any depth, that goes into one item."""
+    found: set[int] = set()
+    pending = list(item_recipe(item_id))
+    while pending:
+        part = pending.pop()
+        if part not in found:
+            found.add(part)
+            pending.extend(item_recipe(part))
+    return found
+
+
 def _cluster_timeline(
     cluster_games: Sequence[tuple[bool, list[PurchaseRow]]],
     core: Sequence[int],
 ) -> list[dict[str, Any]]:
     """Per-item timing and share, measured only inside this build.
 
-    Only what a player would put in their six slots is kept: the build's core
-    items (at most CORE_ITEMS) and the one pair of tier-2 boots most of its games
-    bought. Starters, potions, wards and unfinished components are left out --
-    a real game buys 30 of them on the way to those four items, and drawing
-    them all produced strips of seven or eight icons for a six-slot inventory.
+    The strip is the build's purchase order, and it stops at the third full item:
+    only the core items (at most CORE_ITEMS), the boots most of its games bought,
+    and the components that go into those are kept. A real game buys 30 other
+    things on the way -- starters, potions, wards, parts of a fourth item -- and
+    drawing them all buried the order the page exists to show.
     Alternative boots are answered by the separate `boots` list.
     """
     games = len(cluster_games)
@@ -220,13 +234,19 @@ def _cluster_timeline(
         if boots_bought
         else None
     )
-    kept = {int(item_id) for item_id in core}
+    wanted = {int(item_id) for item_id in core}
     if chosen_boots is not None:
-        kept.add(int(chosen_boots))
+        wanted.add(int(chosen_boots))
+    kept = set(wanted)
+    for item_id in wanted:
+        kept |= _ingredients(item_id)
 
     steps: list[dict[str, Any]] = []
     for item_id, stamps in timings.items():
         if int(item_id) not in kept:
+            continue
+        # A part bought in only a few games is one player's route, not the order.
+        if int(item_id) not in wanted and len(stamps) / len(cluster_games) < MIN_STEP_SHARE:
             continue
         stamps.sort()
         middle = len(stamps) // 2

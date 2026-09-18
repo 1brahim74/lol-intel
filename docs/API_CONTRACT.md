@@ -361,11 +361,13 @@ Rules both sides rely on:
   **Expect `false` almost always at these samples**: two builds of ~13 games each carry roughly ±27
   points apiece, so the difference carries ±40 — nothing short of a landslide clears that. Saying so
   is the point; picking the higher number anyway would be inventing a finding.
-- Each build's `timeline` holds **only what fits in six slots**: the build's `core` items (at most
-  three legendary items) and the one tier-2 boots most of that build's games bought, ordered by
-  `median_minute`, each with the `share` of that cluster's games that bought it and the `games`
-  behind it. Starters, potions, wards, components and base boots are left out on purpose. Timing is
-  the FIRST purchase of an item within a game. Other boot choices are in `boots`.
+- Each build's `timeline` is the **component order, ending at the third full item**: the build's
+  `core` items (at most three legendary items), the one tier-2 boots most of that build's games
+  bought, and every component (at any depth) that goes into those, ordered by `median_minute`, each
+  with the `share` of that cluster's games that bought it and the `games` behind it. Components
+  bought in under 30% of the build's games are left out. Starters, potions, wards and parts of a
+  fourth item are left out on purpose. Timing is the FIRST purchase of an item within a game. Other
+  boot choices are in `boots`.
 - `boots` lists **up to three** boot choices for the pair with their own games and win rates, since
   boots are a separate decision from the item core and a matchup often has two defensible answers.
 - `games_with_items` is the games that actually have timeline data, and is what every `share` and

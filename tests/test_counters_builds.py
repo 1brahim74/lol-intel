@@ -7,6 +7,7 @@ sequence. Every case below is hand-written games, no database.
 
 from __future__ import annotations
 
+from lol_intel.counters.items import item_kind
 from lol_intel.counters.builds import (
     MAX_BOOTS,
     MIN_BUILD_GAMES,
@@ -88,9 +89,11 @@ def test_each_build_is_measured_only_inside_its_own_games():
     assert trinity_steps[TRINITY]["share"] == 1.0
 
 
-def test_the_strip_holds_only_core_items_and_one_pair_of_boots():
-    # A real game buys dozens of potions, wards, components and starters on the
-    # way to its build; drawing them all gave 7-8 icons for six slots.
+def test_the_strip_is_the_component_order_and_stops_at_three_items():
+    # A real game buys dozens of potions, wards, starters and parts of a fourth
+    # item on the way; the strip keeps the order that leads to the core and the
+    # boots, and ends at the third full item.
+    RANDUINS = 3143
     rows = games(
         "g",
         8,
@@ -105,13 +108,27 @@ def test_the_strip_holds_only_core_items_and_one_pair_of_boots():
             (TRINITY, 11.0),
             (SHOJIN, 19.0),
             (DEADMANS, 24.0),
-            (3143, 30.0),
+            (RANDUINS, 30.0),
         ],
     )
     timeline = cluster_builds(rows)["builds"][0]["timeline"]
     ids = [step["item_id"] for step in timeline]
-    assert ids == [STEELCAPS, TRINITY, SHOJIN, DEADMANS]
-    assert len(ids) <= 4
+    # Components of the core are kept, in purchase order, with the finished items.
+    assert LONG_SWORD in ids and 1001 in ids
+    assert ids.index(LONG_SWORD) < ids.index(TRINITY) < ids.index(SHOJIN) < ids.index(DEADMANS)
+    # Starter, potion and the fourth item never appear.
+    assert DORANS not in ids and POTION not in ids and RANDUINS not in ids
+    assert ids[-1] == DEADMANS
+    assert [i for i in ids if item_kind(i) == "completed"] == [TRINITY, SHOJIN, DEADMANS]
+
+
+def test_a_part_few_players_bought_is_not_in_the_order():
+    rows = games("a", 10, 5, [(TRINITY, 11.0), (LONG_SWORD, 3.0)])
+    rows += games("b", 10, 5, [(TRINITY, 11.0)])
+    assert LONG_SWORD in {s["item_id"] for s in cluster_builds(rows)["builds"][0]["timeline"]}
+    rows = games("a", 2, 1, [(TRINITY, 11.0), (LONG_SWORD, 3.0)])
+    rows += games("b", 10, 5, [(TRINITY, 11.0)])
+    assert LONG_SWORD not in {s["item_id"] for s in cluster_builds(rows)["builds"][0]["timeline"]}
 
 
 def test_only_the_most_bought_boots_appear_in_a_build_strip():
