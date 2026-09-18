@@ -569,6 +569,7 @@ export default function CountersPage() {
                       <CounterCard
                         candidate={candidate}
                         enemyName={enemyName}
+                        enemyChampionId={data.enemy_champion_id}
                         role={data.role}
                         emphasis={band}
                         names={names}

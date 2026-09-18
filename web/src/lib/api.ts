@@ -210,6 +210,22 @@ export interface CountersResponse {
   suppressed_matchups: number;
 }
 
+export interface MatchupGuideItem {
+  name: string;
+  id: number | null;
+}
+
+export interface MatchupGuide {
+  keystone: string;
+  secondary: string;
+  boots: string;
+  core: string;
+  items: MatchupGuideItem[];
+  anti_heal: string;
+  anti_heal_item: MatchupGuideItem | null;
+  tip: string;
+}
+
 /** Most-played shortcut choices for the currently selected lane and skill band. */
 export interface CounterShortcutsResponse {
   patch: string | null;
@@ -401,6 +417,20 @@ export async function getCounters(
   const query = new URLSearchParams({ role, band });
   return request<CountersResponse>(
     `/counters/${encodeURIComponent(String(enemyChampionId))}?${query.toString()}`,
+    undefined,
+    signal
+  );
+}
+
+export async function getMatchupGuide(
+  championId: number,
+  enemyChampionId: number,
+  role: CounterRole,
+  signal?: AbortSignal
+): Promise<MatchupGuide> {
+  if (IS_MOCK) throw new ApiError("internal_error", "Guides are unavailable in mock mode.", 500);
+  return request<MatchupGuide>(
+    `/counters/guides/${encodeURIComponent(String(championId))}/${encodeURIComponent(String(enemyChampionId))}?role=${encodeURIComponent(role)}`,
     undefined,
     signal
   );

@@ -4,6 +4,7 @@ import { cn } from "cn";
 
 import { InfoTooltip } from "@/components/InfoTooltip";
 import { StatTable } from "@/components/counters/StatTable";
+import { MatchupGuide } from "@/components/counters/MatchupGuide";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type {
@@ -135,6 +136,7 @@ function GapFigure({
 export function CounterCard({
   candidate,
   enemyName,
+  enemyChampionId,
   role,
   emphasis,
   names,
@@ -144,6 +146,7 @@ export function CounterCard({
 }: {
   candidate: CounterCandidate;
   enemyName: string;
+  enemyChampionId: number;
   role: CounterRole;
   emphasis: CounterBand;
   names: ChampionNameMap;
@@ -301,6 +304,11 @@ export function CounterCard({
                   ? `Every pair band has at least ${formatSample(reliableMatchupSample)} games, so these numbers can carry a claim.`
                   : `Not reliable yet: the thinnest pair band has ${formatSample(matchup.n_min_band)} games, under the ${formatSample(reliableMatchupSample)}-game bar. The figures above are what the corpus has, and nothing on this screen is claimed from them — which is also why no trap badge can appear.`}
               </p>
+              <MatchupGuide
+                role={role}
+                championId={candidate.champion_id}
+                enemyChampionId={enemyChampionId}
+              />
             </>
           )}
         </section>

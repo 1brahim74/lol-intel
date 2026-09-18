@@ -248,7 +248,7 @@ def build_counters_response(
     # or HIGH sorting choice. Rows missing head-to-head data follow those
     # answers and use their champion-wide selected-band rate, never a gap, so
     # their fallback order stays useful and deterministic.
-    ranked: list[tuple[int, int, float, float, int, dict[str, Any]]] = []
+    ranked: list[tuple[int, int, float, int, float, float, int, dict[str, Any]]] = []
     suppressed = 0
 
     for row in champion_rows:
@@ -300,6 +300,9 @@ def build_counters_response(
             )
             entry["matchup_difficulty"] = difficulty
             difficulty_rank = {"Easy": 0, "Skill / balanced": 1, "Hard": 2}[difficulty]
+            pair_gap_available = pair.served.source != "POLICY"
+            pair_gap_rank = 0 if pair_gap_available else 1
+            pair_gap_value = -matchup_gap if pair_gap_available else 0.0
             # Every condition, and two of them are what keep a pair-level claim
             # honest: the reliability gate keeps it off a thin sample (a badge at
             # n=180 is exactly what section 5.2's arithmetic warns against), and
@@ -317,10 +320,14 @@ def build_counters_response(
         else:
             suppressed += 1
             difficulty_rank = 3
+            pair_gap_rank = 2
+            pair_gap_value = 0.0
 
         ranked.append(
             (
                 0 if has_pair else 1,
+                pair_gap_rank,
+                pair_gap_value,
                 difficulty_rank,
                 -selected_winrate,
                 -champion_gap,
@@ -329,7 +336,7 @@ def build_counters_response(
             )
         )
 
-    ranked.sort(key=lambda item: (item[0], item[1], item[2], item[3], item[4]))
+    ranked.sort(key=lambda item: tuple(item[:-1]))
 
     counts = store.agreement_counts(selected_patch, role)
     pass_rate = _pass_rate(counts)
@@ -347,7 +354,7 @@ def build_counters_response(
         "minimum_sample": MIN_BAND_SAMPLE,
         "minimum_samples": {item.lower(): value for item, value in MIN_BAND_SAMPLES.items()},
         "reliable_matchup_sample": RELIABLE_MATCHUP_SAMPLE,
-        "counters": [item[5] for item in ranked],
+        "counters": [item[-1] for item in ranked],
         "suppressed_matchups": suppressed,
     }
 

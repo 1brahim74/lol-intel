@@ -32,6 +32,7 @@ from lol_intel.counters.models import (
     ROLES,
 )
 from lol_intel.counters.serve import build_counters_response
+from lol_intel.counters.guides import matchup_guide
 
 _LOG = logging.getLogger(__name__)
 
@@ -264,6 +265,19 @@ def create_app(
             "champion_ids": champion_ids,
             "pair_ready_champion_ids": list(pair_ready),
         }
+
+    @app.get("/api/v1/counters/guides/{champion_id}/{enemy_champion_id}")
+    def get_matchup_guide(
+        champion_id: int = Path(..., ge=1),
+        enemy_champion_id: int = Path(..., ge=1),
+        role: str = Query(...),
+    ) -> dict[str, Any]:
+        if role not in ROLES:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        guide = matchup_guide(role, champion_id, enemy_champion_id)
+        if guide is None:
+            raise ApiError(404, "invalid_request", "No guide is available for this matchup.")
+        return guide
 
     @app.get("/api/v1/counters/{enemy_champion_id}")
     def get_counters(
