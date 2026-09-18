@@ -137,6 +137,7 @@ export function MatchupGuide({
             enemyChampionId={enemyChampionId}
             emphasis={emphasis}
             reviewedItems={guide?.items}
+            antiHealItem={guide?.anti_heal_item}
           />
         </div>
       ) : null}

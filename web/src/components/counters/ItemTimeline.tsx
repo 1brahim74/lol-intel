@@ -249,17 +249,21 @@ function TimelineMoment({
 
 /**
  * A build's own median purchase order, capped to its three finished core items
- * and one tier-two boot. Components, starters, wards and alternate boots make
- * a raw event stream look busy without helping someone decide what to build.
+ * and one tier-two boot. A reviewed anti-heal purchase is the single component
+ * exception: when players bought it in this build, it stays at its measured
+ * point in the route. Other components, starters, wards and alternate boots
+ * make a raw event stream look busy without helping someone decide what to buy.
  */
 function BuildStrip({
   build,
   names,
   showStats,
+  antiHealItemId,
 }: {
   build: MatchupBuild;
   names: Record<string, string>;
   showStats: boolean;
+  antiHealItemId: number | null;
 }) {
   const coreIds = new Set(build.core.slice(0, 3));
   const coreSteps = build.timeline.filter(
@@ -276,10 +280,22 @@ function BuildStrip({
         left.median_minute - right.median_minute ||
         left.item_id - right.item_id
     )[0];
-  const route = [...coreSteps, ...(tierTwoBoot ? [tierTwoBoot] : [])].sort(
-    (left, right) =>
-      left.median_minute - right.median_minute || left.item_id - right.item_id
-  );
+  const antiHealStep = antiHealItemId
+    ? build.timeline.find((step) => step.item_id === antiHealItemId)
+    : undefined;
+  const route = [
+    ...coreSteps,
+    ...(tierTwoBoot ? [tierTwoBoot] : []),
+    ...(antiHealStep ? [antiHealStep] : []),
+  ]
+    .filter(
+      (step, index, steps) =>
+        steps.findIndex((candidate) => candidate.item_id === step.item_id) === index
+    )
+    .sort(
+      (left, right) =>
+        left.median_minute - right.median_minute || left.item_id - right.item_id
+    );
   const cells = groupStepsByMinute(route);
 
   if (cells.length === 0) {
@@ -322,10 +338,12 @@ function BuildBlock({
   build,
   names,
   showWinRates,
+  antiHealItemId,
 }: {
   build: MatchupBuild;
   names: Record<string, string>;
   showWinRates: boolean;
+  antiHealItemId: number | null;
 }) {
   return (
     <div className="rounded-lg border bg-background/40 p-3">
@@ -370,7 +388,12 @@ function BuildBlock({
           The diagram is this build&apos;s median purchase order.
         </InfoTooltip>
       </div>
-      <BuildStrip build={build} names={names} showStats={showWinRates} />
+      <BuildStrip
+        build={build}
+        names={names}
+        showStats={showWinRates}
+        antiHealItemId={antiHealItemId}
+      />
     </div>
   );
 }
@@ -478,10 +501,12 @@ function TimelineBody({
   data,
   showWinRates,
   reviewedItems,
+  antiHealItemId,
 }: {
   data: MatchupItemsResponse;
   showWinRates: boolean;
   reviewedItems: readonly MatchupGuideItem[];
+  antiHealItemId: number | null;
 }) {
   // The patch is null before any is served; saying so beats printing the word
   // "null" into the scope line.
@@ -555,6 +580,7 @@ function TimelineBody({
               build={build}
               names={data.names}
               showWinRates={showMeasuredWinRates}
+              antiHealItemId={antiHealItemId}
             />
           ))}
         </div>
@@ -575,12 +601,14 @@ export function ItemTimeline({
   enemyChampionId,
   emphasis,
   reviewedItems = [],
+  antiHealItem = null,
 }: {
   role: CounterRole;
   championId: number;
   enemyChampionId: number;
   emphasis: "LOW" | "MID" | "HIGH";
   reviewedItems?: readonly MatchupGuideItem[];
+  antiHealItem?: MatchupGuideItem | null;
 }) {
   const [state, setState] = useState<TimelineState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -633,6 +661,7 @@ export function ItemTimeline({
           data={state.data}
           showWinRates={emphasis === "HIGH"}
           reviewedItems={reviewedItems}
+          antiHealItemId={antiHealItem?.id ?? null}
         />
       ) : null}
     </div>
