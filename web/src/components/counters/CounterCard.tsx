@@ -146,7 +146,8 @@ export function CounterCard({
   const name = championName(names, candidate.champion_id);
   const pairSectionId = `pair-gap-${candidate.champion_id}`;
   const matchup = candidate.matchup;
-  const showPairGap = matchup !== null && candidate.baseline_source !== "POLICY";
+  const hasPairResult = matchup !== null;
+  const showPairGap = hasPairResult && candidate.baseline_source !== "POLICY";
 
   return (
     <Card>
@@ -184,17 +185,28 @@ export function CounterCard({
       <CardContent className="space-y-6">
         <section aria-labelledby={pairSectionId} className="space-y-2">
           <h3 id={pairSectionId} className="text-sm font-medium tracking-tight">
-            {showPairGap ? `Pair gap — against ${enemyName}` : `Matchup guide — against ${enemyName}`}
+            {showPairGap
+              ? `Pair gap — against ${enemyName}`
+              : hasPairResult
+                ? `Pair result — against ${enemyName}`
+                : `Matchup guide — against ${enemyName}`}
           </h3>
 
-          {showPairGap ? (
+          {hasPairResult ? (
             <>
               <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span>How {name} performs when laning directly against {enemyName}.</span>
                 {matchup!.reliable ? <Badge variant="outline">Pair sample: reliable</Badge> : <Badge variant="secondary">Pair sample: thin</Badge>}
               </p>
               <StatTable profile={matchup!} emphasis={emphasis} caption={`Pair-level bands for ${name} against ${enemyName}.`} />
-              <GapFigure label="Executability gap (this pair)" profile={matchup!} />
+              {showPairGap ? (
+                <GapFigure label="Executability gap (this pair)" profile={matchup!} />
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  Pair win rates are shown, but the gap is withheld because its
+                  Low, Mid, and High inputs use different data windows.
+                </p>
+              )}
             </>
           ) : (
             <div className="rounded-lg border border-dashed px-3 py-2">
