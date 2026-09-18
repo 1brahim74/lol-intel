@@ -188,11 +188,7 @@ function TimelineSkeleton() {
   );
 }
 
-/**
- * One step of a build's timeline. Consumables and trinkets stay in place but
- * render smaller and dimmer, so the eye follows the build-defining items while
- * the potions and wards remain visible exactly where they were bought.
- */
+/** One finished build item or tier-two boot on the route. */
 function TimelineItem({
   step,
   buildGames,
@@ -204,17 +200,12 @@ function TimelineItem({
   names: Record<string, string>;
   showStats: boolean;
 }) {
-  const noise = step.kind === "consumable" || step.kind === "trinket";
   return (
     <div className="flex items-end gap-1">
       <ItemArt
         itemId={step.item_id}
         label={describeStep(step, buildGames, names, showStats)}
-        className={
-          noise
-            ? "h-6 w-6 rounded ring-1 ring-foreground/10 opacity-60"
-            : "h-9 w-9 rounded-md ring-1 ring-foreground/15"
-        }
+        className="h-9 w-9 rounded-md ring-1 ring-foreground/15"
       />
     </div>
   );
@@ -257,9 +248,9 @@ function TimelineMoment({
 }
 
 /**
- * A build's own median purchase order, plotted as a wrapping sequence rather
- * than a scrolling strip. One-off trinket/consumable purchases are left out;
- * they obscure the build route while their small samples add no usable choice.
+ * A build's own median purchase order, capped to its three finished core items
+ * and one tier-two boot. Components, starters, wards and alternate boots make
+ * a raw event stream look busy without helping someone decide what to build.
  */
 function BuildStrip({
   build,
@@ -270,13 +261,26 @@ function BuildStrip({
   names: Record<string, string>;
   showStats: boolean;
 }) {
-  const cells = groupStepsByMinute(
-    build.timeline.filter(
-      (step) =>
-        step.share >= 0.2 ||
-        (step.kind === "completed" && build.core.includes(step.item_id))
-    )
+  const coreIds = new Set(build.core.slice(0, 3));
+  const coreSteps = build.timeline.filter(
+    (step) => step.kind === "completed" && coreIds.has(step.item_id)
   );
+  // Boots of Speed is a component. Pick the most common tier-two choice made
+  // inside this build cluster so exactly one boot belongs on the route.
+  const tierTwoBoot = build.timeline
+    .filter((step) => step.kind === "boots" && step.item_id !== 1001)
+    .sort(
+      (left, right) =>
+        right.share - left.share ||
+        right.games - left.games ||
+        left.median_minute - right.median_minute ||
+        left.item_id - right.item_id
+    )[0];
+  const route = [...coreSteps, ...(tierTwoBoot ? [tierTwoBoot] : [])].sort(
+    (left, right) =>
+      left.median_minute - right.median_minute || left.item_id - right.item_id
+  );
+  const cells = groupStepsByMinute(route);
 
   if (cells.length === 0) {
     return (
