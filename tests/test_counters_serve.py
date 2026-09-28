@@ -14,6 +14,7 @@ from lol_intel.counters.models import (
 from lol_intel.counters.models import ChampionPatchBandRow
 from lol_intel.counters.serve import (
     _gap_lower_bound,
+    build_champion_builds_response,
     build_counters_response,
     build_item_timeline_response,
     build_provisional_matchup_response,
@@ -38,6 +39,9 @@ class FakeStore:
         agreement=AgreementCounts(16, 15),
         previous_patch=None,
         band_rows_by_patch=None,
+        champion_purchases=(),
+        champion_runes=(),
+        champion_games=0,
     ):
         self.patch = patch
         self.champions = list(champions)
@@ -50,6 +54,10 @@ class FakeStore:
         self.agreement = agreement
         self.previous_patch = previous_patch
         self.band_rows_by_patch = band_rows_by_patch or {}
+        self.last_region = None
+        self._champion_purchases = list(champion_purchases)
+        self._champion_runes = list(champion_runes)
+        self.champion_games = champion_games
 
     def serving_patch(self):
         return self.patch
@@ -78,10 +86,20 @@ class FakeStore:
     def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
 
+    def champion_purchases(self, patch, role, champion_id):
+        return self._champion_purchases
+
+    def champion_runes(self, patch, role, champion_id):
+        return self._champion_runes
+
+    def champion_band_games(self, patch, role, champion_id, band):
+        return self.champion_games
+
     def previous_serving_patch(self, patch):
         return self.previous_patch
 
-    def champion_band_rows(self, patch, role, band):
+    def champion_band_rows(self, patch, role, band, region="ALL"):
+        self.last_region = region
         return self.band_rows_by_patch.get(patch, ())
 
 
@@ -632,6 +650,7 @@ def test_no_served_patch_asks_the_store_for_nothing():
 def champ_row(champion_id, wins, n, *, poolable=True):
     return ChampionPatchBandRow(
         champion_id=champion_id,
+        source="MAJOR" if poolable is True else "EUW",
         poolable=poolable,
         n=n,
         wins=wins,
@@ -647,9 +666,21 @@ def test_tier_list_has_no_served_patch_asks_the_store_for_nothing():
         "previous_patch": None,
         "role": "TOP",
         "band": "HIGH",
+        "region": "ALL",
         "minimum_sample": 150,
         "champions": [],
     }
+
+
+def test_tier_list_passes_the_requested_region_to_both_patch_reads():
+    store = FakeStore(
+        patch="16.19",
+        previous_patch="16.18",
+        band_rows_by_patch={"16.19": [champ_row(122, 100, 200)]},
+    )
+    body = build_tier_list_response(store, role="TOP", band="HIGH", region="KR")
+    assert body["region"] == "KR"
+    assert store.last_region == "KR"
 
 
 def test_tier_list_reads_both_patches_and_diffs_them():
@@ -682,3 +713,69 @@ def test_tier_list_with_no_mature_previous_patch_still_serves_the_current_one():
 def test_tier_list_passes_through_the_requested_role_and_band():
     body = build_tier_list_response(FakeStore(patch="16.19"), role="MIDDLE", band="LOW")
     assert (body["role"], body["band"]) == ("MIDDLE", "LOW")
+
+
+# ------------------------------------------ champion builds, high elo (4.3) --
+def champion_purchases_for(prefix, count, win_count, items):
+    from lol_intel.counters.builds import PurchaseRow
+
+    rows = []
+    for index in range(count):
+        for item_id, minute in items:
+            rows.append(
+                PurchaseRow(
+                    match_id=f"{prefix}{index}",
+                    win=index < win_count,
+                    item_id=item_id,
+                    ts_ms=int(minute * 60_000),
+                )
+            )
+    return rows
+
+
+def champion_rune_row(match_id, keystone=8112, primary=8100, sub=8200):
+    from lol_intel.counters.models import RuneRow
+
+    return RuneRow(
+        match_id=match_id, keystone_id=keystone, primary_style=primary,
+        sub_style=sub, rune_ids=(keystone, 8126, 8139, 8106, 8234, 8236),
+    )
+
+
+def request_champion_builds(store, **kwargs):
+    return build_champion_builds_response(
+        store, role="TOP", champion_id=122, **kwargs
+    )
+
+
+def test_champion_builds_has_no_served_patch_asks_the_store_for_nothing():
+    body = request_champion_builds(FakeStore(patch=None))
+    assert body["patch"] is None
+    assert body["builds"] == []
+    assert body["band"] == "HIGH"
+
+
+def test_champion_builds_reads_across_the_whole_champion_not_one_pair():
+    rows = champion_purchases_for("g", 30, 15, [(3078, 11.0)])
+    runes = [champion_rune_row(f"g{i}") for i in range(30)]
+    store = FakeStore(
+        champion_games=35, champion_purchases=rows, champion_runes=runes,
+    )
+    body = request_champion_builds(store)
+    assert (body["champion_games"], body["games_with_items"]) == (35, 30)
+    assert body["builds"][0]["core"] == [3078]
+    assert body["builds"][0]["runes"]["keystone_id"] == 8112
+    assert body["rune_names"]["8112"] == "Electrocute"
+
+
+def test_champion_builds_below_floor_still_reports_the_route():
+    # Mirrors build_item_timeline_response's own floor behaviour: a route
+    # below the High floor is still shown, only the "differs significantly"
+    # framing is withheld.
+    rows = champion_purchases_for("g", 20, 10, [(3078, 11.0)])
+    store = FakeStore(champion_games=20, champion_purchases=rows)
+    body = request_champion_builds(store)
+    assert body["games_with_items"] == 20
+    assert body["builds"][0]["core"] == [3078]
+    assert body["builds_differ_significantly"] is False
+    assert body["minimum_sample"] == 25

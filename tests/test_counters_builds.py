@@ -212,6 +212,22 @@ def test_the_core_is_the_typical_order_not_one_game_order():
     assert cluster_builds(rows)["builds"][0]["core"] == [TRINITY, SHOJIN]
 
 
+def test_the_core_never_repeats_an_item_across_slots():
+    # Seen live at 789 real games: independent per-slot voting reported
+    # "Stridebreaker > Sterak's Gage > Sterak's Gage" -- an item that won both
+    # the slot-2 and slot-3 vote from different groups of games, even though no
+    # single game in the cluster ever bought it twice.
+    MURAMANA = 3042
+    rows = games("a", 6, 3, [(TRINITY, 11.0), (DEADMANS, 15.0), (SHOJIN, 20.0)])
+    rows += games("b", 5, 2, [(TRINITY, 11.0), (STRIDEBREAKER, 15.0), (DEADMANS, 20.0)])
+    rows += games("c", 5, 2, [(TRINITY, 11.0), (MURAMANA, 15.0), (DEADMANS, 20.0)])
+
+    core = cluster_builds(rows)["builds"][0]["core"]
+
+    assert core == [TRINITY, DEADMANS, SHOJIN]
+    assert len(core) == len(set(core))
+
+
 def test_the_opener_is_not_the_fork():
     # The bug this pins: Doran's Blade is a completed item that builds into
     # nothing, so "first completed item" was the same value in every top-lane
@@ -241,3 +257,16 @@ def test_a_legendary_with_no_recipe_still_names_its_build():
 
     assert build["core"] == [MURAMANA]
     assert build["games"] == 10
+
+
+def test_match_ids_identify_exactly_the_games_in_each_cluster():
+    # counters/champion_builds.py joins a build's own games against a second
+    # fact (runes) through this list -- it has to be exactly that build's
+    # games, not the whole matchup's, and every response strips it back out.
+    rows = games("t", 10, 5, [(TRINITY, 11.0)])
+    rows += games("s", 10, 5, [(STRIDEBREAKER, 20.0)])
+
+    builds = {b["core"][0]: b for b in cluster_builds(rows)["builds"]}
+
+    assert set(builds[TRINITY]["match_ids"]) == {f"t{i}" for i in range(10)}
+    assert set(builds[STRIDEBREAKER]["match_ids"]) == {f"s{i}" for i in range(10)}

@@ -23,6 +23,7 @@ import {
   getTierList,
   type CounterBand,
   type CounterRole,
+  type TierListRegion,
   type TierListResponse,
 } from "@/lib/api";
 import { fetchChampionNames, type ChampionNameMap } from "@/lib/champions";
@@ -46,6 +47,19 @@ const BAND_OPTIONS: readonly SegmentedOption<CounterBand>[] = BAND_ORDER.map(
 const SORT_OPTIONS: readonly SegmentedOption<"win_rate" | "delta">[] = [
   { value: "win_rate", label: "Win rate", hint: "this patch, highest first" },
   { value: "delta", label: "Patch change", hint: "biggest gainers first" },
+];
+
+/**
+ * All four servers, pooled first because that is the existing, familiar
+ * default. SEA is Singapore's platform (sg2) and, unlike EUW and KR, is only
+ * ever crawled at Low -- its hint says so up front rather than only after a
+ * viewer picks it and finds Mid or High empty.
+ */
+const REGION_OPTIONS: readonly SegmentedOption<TierListRegion>[] = [
+  { value: "ALL", label: "All servers", hint: "EUW + KR pooled" },
+  { value: "EUW", label: "EUW", hint: "Europe West only" },
+  { value: "KR", label: "KR", hint: "Korea only" },
+  { value: "SEA", label: "SEA", hint: "Singapore, Low only" },
 ];
 
 type Phase = "loading" | "done" | "error";
@@ -102,12 +116,13 @@ function TierListErrorAlert({
 export default function TierListPage() {
   const [role, setRole] = useState<CounterRole>("TOP");
   const [band, setBand] = useState<CounterBand>("HIGH");
+  const [region, setRegion] = useState<TierListRegion>("ALL");
   const [sortBy, setSortBy] = useState<"win_rate" | "delta">("win_rate");
   const [names, setNames] = useState<ChampionNameMap>({});
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [attempt, setAttempt] = useState(0);
 
-  const requestKey = [role, band, attempt].join("|");
+  const requestKey = [role, band, region, attempt].join("|");
   const runTokenRef = useRef(0);
 
   useEffect(() => {
@@ -126,7 +141,7 @@ export default function TierListPage() {
 
     void (async () => {
       try {
-        const result = await getTierList(role, band, controller.signal);
+        const result = await getTierList(role, band, region, controller.signal);
         if (runTokenRef.current !== token) return;
         setOutcome({ requestKey, status: "done", data: result });
       } catch (caught) {
@@ -136,13 +151,14 @@ export default function TierListPage() {
     })();
 
     return () => controller.abort();
-  }, [role, band, attempt, requestKey]);
+  }, [role, band, region, attempt, requestKey]);
 
   const settled =
     outcome !== null && outcome.requestKey === requestKey ? outcome : null;
   const phase: Phase = settled?.status ?? "loading";
   const data = outcome !== null && outcome.status === "done" &&
-    outcome.data.role === role && outcome.data.band === band
+    outcome.data.role === role && outcome.data.band === band &&
+    outcome.data.region === region
     ? outcome.data
     : null;
   const isStale = phase === "loading" && data !== null;
@@ -197,6 +213,23 @@ export default function TierListPage() {
             />
           </div>
           <div className="space-y-2">
+            <p id="tier-region-help" className="text-sm font-medium">
+              Server
+            </p>
+            <SegmentedRadio
+              legend="Server"
+              helpId="tier-region-help"
+              options={REGION_OPTIONS}
+              value={region}
+              onChange={setRegion}
+            />
+            <p className="text-xs text-muted-foreground">
+              A named server reads that platform&apos;s own games, unpooled.
+              &quot;All servers&quot; is EUW and KR pooled together when they
+              agree closely enough, the same basis the Counter Finder uses.
+            </p>
+          </div>
+          <div className="space-y-2">
             <p id="tier-sort-help" className="text-sm font-medium">
               Sort by
             </p>
@@ -240,6 +273,12 @@ export default function TierListPage() {
                 <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
                   No patch has enough games yet to serve this list.
                 </p>
+              ) : data.region === "SEA" && data.band !== "LOW" ? (
+                <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
+                  SEA is only crawled at Low. Mid and High are read from EUW
+                  and Korea only, so there is nothing missing here to fix by
+                  waiting -- pick Low, or a different server, to see SEA.
+                </p>
               ) : data.champions.length === 0 ? (
                 <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
                   No champion has cleared the {data.minimum_sample}-game floor
@@ -248,6 +287,7 @@ export default function TierListPage() {
                 </p>
               ) : (
                 <TierListTable
+                  role={role}
                   entries={data.champions}
                   names={names}
                   sortBy={sortBy}

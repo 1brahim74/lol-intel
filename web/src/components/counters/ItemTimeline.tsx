@@ -33,7 +33,7 @@ import { formatGames, formatPercent } from "@/lib/format";
  */
 
 /** One or more steps whose median minute floors to the same game minute. */
-interface BuildCell {
+export interface BuildCell {
   minute: number;
   steps: MatchupBuildStep[];
 }
@@ -43,7 +43,7 @@ interface BuildCell {
  * `median_minute`, so a recall that bought several things shares a cell and the
  * strip reads the way the build does.
  */
-function groupStepsByMinute(steps: readonly MatchupBuildStep[]): BuildCell[] {
+export function groupStepsByMinute(steps: readonly MatchupBuildStep[]): BuildCell[] {
   const cells: BuildCell[] = [];
   for (const step of steps) {
     const minute = Math.floor(step.median_minute);
@@ -130,11 +130,11 @@ function describeStep(
  * missing id falls back to its number rather than to an empty label: "Item
  * 3078" is poor, but an unlabelled image is worse.
  */
-function itemName(names: Record<string, string>, itemId: number): string {
+export function itemName(names: Record<string, string>, itemId: number): string {
   return names[String(itemId)] ?? `Item ${itemId}`;
 }
 
-function ItemArt({
+export function ItemArt({
   itemId,
   className = "h-10 w-10 rounded-md ring-1 ring-foreground/15",
   label,
@@ -216,7 +216,7 @@ function TimelineItem({
  * horizontal carousel: purchase moments wrap onto a new line on narrow cards,
  * keeping the entire route visible without a separate interaction.
  */
-function TimelineMoment({
+export function TimelineMoment({
   cell,
   buildGames,
   names,

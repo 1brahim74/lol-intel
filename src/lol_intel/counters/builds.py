@@ -153,11 +153,21 @@ def _modal_core(orders: Sequence[Sequence[int]]) -> list[int]:
     """The cluster's typical first items: the most common item per slot.
 
     Slot by slot rather than "the most common whole sequence", because order
-    shifts with recall gold and whole-sequence voting fragments into singletons.
+    shifts with recall gold and whole-sequence voting fragments into
+    singletons. Each slot's vote excludes items the core has already claimed:
+    no single game ever buys the same legendary item twice (`_build_order`
+    already dedupes within a game), but two DIFFERENT items can each win their
+    own slot's vote by a plurality drawn from different games, and without this
+    exclusion a busy cluster could report the same item at two positions --
+    a core no game in it actually bought.
     """
     core: list[int] = []
     for slot in range(CORE_ITEMS):
-        counts = Counter(order[slot] for order in orders if len(order) > slot)
+        counts = Counter(
+            order[slot]
+            for order in orders
+            if len(order) > slot and order[slot] not in core
+        )
         if not counts:
             break
         # Ties break on the item id, so the same data always renders the same.
@@ -179,7 +189,7 @@ def _ingredients(item_id: int) -> set[int]:
 
 
 def _cluster_timeline(
-    cluster_games: Sequence[tuple[bool, list[PurchaseRow]]],
+    cluster_games: Sequence[tuple[str, bool, list[PurchaseRow]]],
     core: Sequence[int],
 ) -> list[dict[str, Any]]:
     """Per-item timing and share, measured only inside this build.
@@ -193,7 +203,7 @@ def _cluster_timeline(
     """
     games = len(cluster_games)
     timings: dict[int, list[int]] = defaultdict(list)
-    for _, purchases in cluster_games:
+    for _, _, purchases in cluster_games:
         for item_id, ts_ms in _first_purchase_ms(purchases).items():
             timings[item_id].append(ts_ms)
 
@@ -275,15 +285,19 @@ def cluster_builds(rows: Iterable[PurchaseRow]) -> dict[str, Any]:
             "builds_differ_significantly": False,
         }
 
-    clusters: dict[int, list[tuple[bool, list[PurchaseRow]]]] = defaultdict(list)
+    # Match id travels alongside (win, purchases) in each cluster so a caller
+    # that needs a second, non-item fact about the same games -- runes, most
+    # often -- can join back to it without re-deriving which games are in
+    # which build. `cluster_builds` itself never reads it.
+    clusters: dict[int, list[tuple[str, bool, list[PurchaseRow]]]] = defaultdict(list)
     orders: dict[int, list[list[int]]] = defaultdict(list)
     boots_games: dict[int, list[bool]] = defaultdict(list)
 
-    for win, purchases in games.values():
+    for match_id, (win, purchases) in games.items():
         build_order = _build_order(purchases)
         if build_order:
             key = build_order[0]
-            clusters[key].append((win, purchases))
+            clusters[key].append((match_id, win, purchases))
             orders[key].append(build_order)
         # Boots are counted for every game, including one that never finished an
         # item: the choice was still made.
@@ -297,7 +311,7 @@ def cluster_builds(rows: Iterable[PurchaseRow]) -> dict[str, Any]:
         share = count / games_with_items
         if count < MIN_BUILD_GAMES or share < MIN_BUILD_SHARE:
             continue
-        wins = sum(1 for win, _ in cluster_games if win)
+        wins = sum(1 for _, win, _ in cluster_games if win)
         core = _modal_core(orders[key])
         builds.append(
             {
@@ -309,6 +323,10 @@ def cluster_builds(rows: Iterable[PurchaseRow]) -> dict[str, Any]:
                 "share": _round3(share),
                 "preferred": False,
                 "timeline": _cluster_timeline(cluster_games, core),
+                # Internal only -- every caller in this repo strips it before a
+                # response leaves the server. Real match ids are not a number
+                # this feature has any reason to publish.
+                "match_ids": [match_id for match_id, _, _ in cluster_games],
             }
         )
 

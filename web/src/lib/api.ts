@@ -422,7 +422,15 @@ export interface MatchupGuide {
  * `"POLICY"` reviewed fallback -- every row here comes straight off a
  * measured aggregate.
  */
-export type TierListSource = "MAJOR" | "EUW";
+export type TierListSource = "MAJOR" | "EUW" | "KR" | "SEA";
+
+/**
+ * The tier list's server filter (contract §4.2). `"ALL"` is the pooled/EUW-
+ * fallback basis every entry's `source`/`region_sensitive` describe below;
+ * a named server instead reads that one platform's own rows, unpooled, and
+ * every entry's `source` is then that same server name.
+ */
+export type TierListRegion = "ALL" | "EUW" | "KR" | "SEA";
 
 /**
  * One champion's win rate in one (patch, role, band) (contract §4.2). `source`
@@ -480,9 +488,74 @@ export interface TierListResponse {
   previous_patch: string | null;
   role: CounterRole;
   band: CounterBand;
+  /**
+   * `"SEA"` only ever has rows in the `LOW` band -- Mid and High are crawled
+   * from EUW and Korea alone -- so `"SEA"` with `band` `MID` or `HIGH` is a
+   * `200` with `champions: []`, not an error.
+   */
+  region: TierListRegion;
   minimum_sample: number;
   refreshed_at: string | null;
   champions: TierListEntry[];
+}
+
+/**
+ * One build's measured rune page (contract §4.3): the keystone, both rune
+ * trees and every minor rune most common **among that build's own games**,
+ * never assembled field by field from different games. `null` on the build
+ * itself when none of its games carry rune data at all.
+ */
+export interface ChampionBuildRunes {
+  keystone_id: number;
+  primary_style: number;
+  sub_style: number;
+  /** The whole ordered page: four primary selections, two secondary. */
+  rune_ids: number[];
+  /** Games behind this exact page, out of the build's own `games`. */
+  games: number;
+  share: number;
+}
+
+/**
+ * One of a champion's measured builds, any lane opponent (contract §4.3).
+ * Same shape `MatchupBuild` is, plus `runes` -- there is no `opponent`
+ * anywhere on this type, and that absence is the point.
+ */
+export interface ChampionBuild {
+  core: number[];
+  games: number;
+  wins: number;
+  win_rate: number;
+  ci95: number;
+  share: number;
+  preferred: boolean;
+  timeline: MatchupBuildStep[];
+  /** `null` when none of this build's games have readable rune data. */
+  runes: ChampionBuildRunes | null;
+}
+
+/**
+ * A champion's builds across the whole High band, any opponent, each
+ * carrying its own runes (contract §4.3). Where `MatchupItemsResponse`
+ * answers "what do people build in this matchup", this answers "what does
+ * this champion build, full stop" -- what the tier list opens per champion.
+ */
+export interface ChampionBuildsResponse {
+  patch: string | null;
+  role: CounterRole;
+  champion_id: number;
+  band: "HIGH";
+  /** This champion's own total High-band games, any opponent. */
+  champion_games: number;
+  games_with_items: number;
+  minimum_sample: number;
+  builds_differ_significantly: boolean;
+  builds: ChampionBuild[];
+  boots: MatchupBootOption[];
+  names: Record<string, string>;
+  /** Every rune id in this response, named -- the same reason `names` exists. */
+  rune_names: Record<string, string>;
+  refreshed_at: string | null;
 }
 
 /** Most-played shortcut choices for the currently selected lane and skill band. */
@@ -685,12 +758,28 @@ export async function getCounters(
 export async function getTierList(
   role: CounterRole,
   band: CounterBand,
+  region: TierListRegion = "ALL",
   signal?: AbortSignal
 ): Promise<TierListResponse> {
-  if (IS_MOCK) return mockGetTierList(role, band);
-  const query = new URLSearchParams({ role, band });
+  if (IS_MOCK) return mockGetTierList(role, band, region);
+  const query = new URLSearchParams({ role, band, region });
   return request<TierListResponse>(
     `/counters/tier-list?${query.toString()}`,
+    undefined,
+    signal
+  );
+}
+
+/** GET /api/v1/counters/champion-builds?role=...&champion_id=... */
+export async function getChampionBuilds(
+  role: CounterRole,
+  championId: number,
+  signal?: AbortSignal
+): Promise<ChampionBuildsResponse> {
+  if (IS_MOCK) return mockGetChampionBuilds(role, championId);
+  const query = new URLSearchParams({ role, champion_id: String(championId) });
+  return request<ChampionBuildsResponse>(
+    `/counters/champion-builds?${query.toString()}`,
     undefined,
     signal
   );
@@ -1586,13 +1675,14 @@ const MOCK_TIER_LIST: Record<CounterRole, Record<CounterBand, MockTierListChampi
 };
 
 function mockTierListStat(
+  region: TierListRegion,
   poolable: boolean | null,
   winRate: number,
   n: number
 ): TierListStat {
   return {
-    source: poolable === true ? "MAJOR" : "EUW",
-    region_sensitive: poolable === false,
+    source: region !== "ALL" ? region : poolable === true ? "MAJOR" : "EUW",
+    region_sensitive: region === "ALL" && poolable === false,
     n,
     wins: Math.round(winRate * n),
     win_rate: winRate,
@@ -1600,15 +1690,22 @@ function mockTierListStat(
   };
 }
 
-function mockGetTierList(role: CounterRole, band: CounterBand): TierListResponse {
-  const roster = MOCK_TIER_LIST[role][band];
+function mockGetTierList(
+  role: CounterRole,
+  band: CounterBand,
+  region: TierListRegion
+): TierListResponse {
+  // SEA is only ever crawled at Low, the same corpus policy the live API
+  // reports -- reachable offline so the empty state is not a backend-only path.
+  const roster =
+    region === "SEA" && band !== "LOW" ? [] : MOCK_TIER_LIST[role][band];
   const champions: TierListEntry[] = roster
     .map((row) => {
-      const current = mockTierListStat(row.poolable, row.winRate, row.n);
+      const current = mockTierListStat(region, row.poolable, row.winRate, row.n);
       const previous =
         row.previousWinRate === null
           ? null
-          : mockTierListStat(row.poolable, row.previousWinRate, row.previousN);
+          : mockTierListStat(region, row.poolable, row.previousWinRate, row.previousN);
       return {
         champion_id: row.championId,
         ...current,
@@ -1635,9 +1732,93 @@ function mockGetTierList(role: CounterRole, band: CounterBand): TierListResponse
     previous_patch: "16.16",
     role,
     band,
+    region,
     minimum_sample: MOCK_MINIMUM_SAMPLE,
     refreshed_at: "2026-01-01T00:00:00Z",
     champions,
+  };
+}
+
+/** Two rune pages, reused across the mock's builds so the offline fixture
+ * exercises "each build has its own page" the same way the live pair mock
+ * exercises "each build has its own timeline". */
+const MOCK_CONQUEROR_RUNES: ChampionBuildRunes = {
+  keystone_id: 8010,
+  primary_style: 8000,
+  sub_style: 8100,
+  rune_ids: [8010, 9111, 9104, 8299, 8410, 8242],
+  games: 9,
+  share: 0.75,
+};
+
+const MOCK_ELECTROCUTE_RUNES: ChampionBuildRunes = {
+  keystone_id: 8112,
+  primary_style: 8100,
+  sub_style: 8200,
+  rune_ids: [8112, 8126, 8139, 8106, 8234, 8236],
+  games: 6,
+  share: 0.5,
+};
+
+const MOCK_RUNE_NAMES: Record<string, string> = {
+  "8010": "Conqueror",
+  "8000": "Precision",
+  "8100": "Domination",
+  "8112": "Electrocute",
+  "8200": "Sorcery",
+  "9111": "Triumph",
+  "9104": "Legend: Alacrity",
+  "8299": "Last Stand",
+  "8410": "Approach Velocity",
+  "8242": "Unflinching",
+  "8126": "Cheap Shot",
+  "8139": "Treasure Hunter",
+  "8106": "Ultimate Hunter",
+  "8234": "Font of Life",
+  "8236": "Bone Plating",
+};
+
+function mockGetChampionBuilds(
+  role: CounterRole,
+  championId: number
+): ChampionBuildsResponse {
+  return {
+    patch: MOCK_COUNTER_PATCH,
+    role,
+    champion_id: championId,
+    band: "HIGH",
+    champion_games: 35,
+    games_with_items: 31,
+    minimum_sample: MOCK_MINIMUM_SAMPLE,
+    builds_differ_significantly: false,
+    builds: [
+      {
+        core: [6631, 3161, 3742],
+        games: 13,
+        wins: 7,
+        win_rate: 0.538,
+        ci95: 0.271,
+        share: 0.419,
+        preferred: false,
+        timeline: MOCK_STRIDEBREAKER_BUILD_TIMELINE,
+        runes: MOCK_CONQUEROR_RUNES,
+      },
+      {
+        core: [3071, 3053, 6333],
+        games: 12,
+        wins: 6,
+        win_rate: 0.5,
+        ci95: 0.283,
+        share: 0.387,
+        preferred: false,
+        timeline: MOCK_CLEAVER_BUILD_TIMELINE,
+        runes: MOCK_ELECTROCUTE_RUNES,
+      },
+    ],
+    boots: MOCK_BOOTS_THREE.slice(0, 2),
+    names: MOCK_ITEM_NAMES,
+    rune_names: MOCK_RUNE_NAMES,
+    refreshed_at: "2026-01-01T00:00:00Z",
   };
 }
 

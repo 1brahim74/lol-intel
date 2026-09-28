@@ -35,8 +35,10 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Mapping, Sequence
 
 from lol_intel.counters.builds import cluster_builds
+from lol_intel.counters.champion_builds import build_champion_builds
 from lol_intel.counters.tierlist import build_tier_list
 from lol_intel.counters.items import item_kind, item_name, item_recipe
+from lol_intel.counters.runes import rune_name
 from lol_intel.counters.models import (
     BANDS,
     MIN_BAND_SAMPLE,
@@ -609,7 +611,7 @@ def build_item_timeline_response(
     # floor is met. This preserves the route without turning 10 games into a
     # win-rate recommendation.
     body["games_with_items"] = int(clustered["games_with_items"])
-    body["builds"] = clustered["builds"]
+    body["builds"] = _strip_match_ids(clustered["builds"])
     body["boots"] = clustered["boots"]
     body["names"] = _item_names(body["builds"], body["boots"])
     if clustered["games_with_items"] >= floor:
@@ -617,6 +619,20 @@ def build_item_timeline_response(
             clustered["builds_differ_significantly"]
         )
     return body
+
+
+def _strip_match_ids(builds: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Drop `cluster_builds`'s internal `match_ids` before a response ships it.
+
+    `match_ids` exists so a caller can join a build's games against a second,
+    non-item fact -- `counters/champion_builds.py` joins it against runes.
+    Real match ids are not a number any contract has a reason to publish, so
+    every response builder in this module calls this before returning.
+    """
+    return [
+        {key: value for key, value in build.items() if key != "match_ids"}
+        for build in builds
+    ]
 
 
 def _item_names(
@@ -636,7 +652,12 @@ def _item_names(
 
 
 def build_tier_list_response(
-    store: CounterStore, *, role: str, band: str, patch: str | None = None
+    store: CounterStore,
+    *,
+    role: str,
+    band: str,
+    region: str = "ALL",
+    patch: str | None = None,
 ) -> dict[str, Any]:
     """One band's champions, ranked by win rate, each carrying its
     patch-to-patch delta.
@@ -648,6 +669,10 @@ def build_tier_list_response(
     mature patch before it (the corpus's very first one) has nothing to diff
     against, and every entry's `delta` says so honestly rather than comparing
     against an empty read.
+
+    `region` picks the same server for both patches: "ALL" reads the pooled/
+    served basis every other champion number on the site uses, and a named
+    server (`models.REGIONS`) reads that one platform's raw rows instead.
     """
     selected_patch = patch if patch is not None else store.serving_patch()
     body: dict[str, Any] = {
@@ -655,6 +680,7 @@ def build_tier_list_response(
         "previous_patch": None,
         "role": role,
         "band": band,
+        "region": region,
         "minimum_sample": MIN_BAND_SAMPLE,
         "champions": [],
     }
@@ -663,11 +689,90 @@ def build_tier_list_response(
 
     previous_patch = store.previous_serving_patch(selected_patch)
     body["previous_patch"] = previous_patch
-    current_rows = store.champion_band_rows(selected_patch, role, band)
+    current_rows = store.champion_band_rows(selected_patch, role, band, region)
     previous_rows = (
-        store.champion_band_rows(previous_patch, role, band)
+        store.champion_band_rows(previous_patch, role, band, region)
         if previous_patch is not None
         else ()
     )
     body["champions"] = build_tier_list(current_rows, previous_rows)
     return body
+
+
+def build_champion_builds_response(
+    store: CounterStore,
+    *,
+    role: str,
+    champion_id: int,
+    patch: str | None = None,
+) -> dict[str, Any]:
+    """Assemble contract 4.3: the builds this champion actually takes, high elo,
+    any opponent, with the runes measured alongside each one.
+
+    Same clustering as contract 4.1 (`build_item_timeline_response`), minus the
+    opponent scope: a champion's build is a fact about the champion, not about
+    which lane opponent this game happened to be seeded into. `champion_games`
+    plays `pair_games`'s role -- the champion's own total, so the reader can
+    tell "backfill is behind" from "this champion barely gets played" the same
+    way the pair page already lets them.
+    """
+    selected_patch = patch if patch is not None else store.serving_patch()
+    floor = MIN_BAND_SAMPLES[ITEM_TIMELINE_BAND]
+    body: dict[str, Any] = {
+        "patch": selected_patch,
+        "role": role,
+        "champion_id": int(champion_id),
+        "band": ITEM_TIMELINE_BAND,
+        "champion_games": 0,
+        "games_with_items": 0,
+        "minimum_sample": floor,
+        "builds_differ_significantly": False,
+        "builds": [],
+        "boots": [],
+        "names": {},
+        "rune_names": {},
+    }
+    if selected_patch is None:
+        return body
+
+    body["champion_games"] = int(
+        store.champion_band_games(
+            selected_patch, role, champion_id, ITEM_TIMELINE_BAND
+        )
+    )
+    clustered = build_champion_builds(
+        store.champion_purchases(selected_patch, role, champion_id),
+        store.champion_runes(selected_patch, role, champion_id),
+    )
+    body["games_with_items"] = int(clustered["games_with_items"])
+    body["builds"] = clustered["builds"]
+    body["boots"] = clustered["boots"]
+    body["names"] = _item_names(body["builds"], body["boots"])
+    body["rune_names"] = _rune_names(body["builds"])
+    # A build path -- and the runes measured alongside it -- is useful even
+    # below the usual High floor as long as the same route repeats, the same
+    # reasoning `build_item_timeline_response` states: the response carries
+    # the sample, and the web withholds the win-rate framing and any
+    # "preferred" claim until the floor is met, rather than turning 10 games
+    # into a recommendation.
+    if clustered["games_with_items"] >= floor:
+        body["builds_differ_significantly"] = bool(
+            clustered["builds_differ_significantly"]
+        )
+    return body
+
+
+def _rune_names(builds: Sequence[dict[str, Any]]) -> dict[str, str]:
+    """Every rune id in this response, named once -- the keystone, both tree
+    headers, and every minor rune, the same reason `_item_names` exists for
+    items: an id on its own is unreadable."""
+    ids: set[int] = set()
+    for build in builds:
+        page = build.get("runes")
+        if page is None:
+            continue
+        ids.add(int(page["keystone_id"]))
+        ids.add(int(page["primary_style"]))
+        ids.add(int(page["sub_style"]))
+        ids.update(int(rune_id) for rune_id in page["rune_ids"])
+    return {str(rune_id): rune_name(rune_id) for rune_id in sorted(ids)}

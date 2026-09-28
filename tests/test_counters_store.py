@@ -35,6 +35,10 @@ from lol_intel.counters.store import (
     SQL_PAIR_READY_OPPONENT_IDS,
     SQL_PREVIOUS_SERVING_PATCH,
     SQL_CHAMPION_BAND_ROWS,
+    SQL_CHAMPION_BAND_ROWS_BY_PLATFORM,
+    SQL_CHAMPION_PURCHASES,
+    SQL_CHAMPION_RUNES,
+    SQL_CHAMPION_BAND_GAMES,
     SQL_SERVING_PATCH,
     PgCounterStore,
     _group_served_rows,
@@ -415,15 +419,27 @@ def test_champion_band_rows_read_the_per_band_served_view():
 def test_champion_band_rows_carry_the_raw_win_count():
     conn = StoreConn(
         all_rows=[
-            (122, True, 340, 178, 0.523, 0.053),
-            (14, None, 210, 96, 0.457, 0.067),
+            (122, "MAJOR", True, 340, 178, 0.523, 0.053),
+            (14, "EUW", None, 210, 96, 0.457, 0.067),
         ]
     )
     rows = PgCounterStore(conn).champion_band_rows("16.18", "TOP", "HIGH")
     assert conn.last_params == ("16.18", "TOP", "HIGH")
     assert [row.champion_id for row in rows] == [122, 14]
-    assert (rows[0].poolable, rows[0].n, rows[0].wins) == (True, 340, 178)
-    assert rows[1].poolable is None
+    assert (rows[0].source, rows[0].poolable, rows[0].n, rows[0].wins) == ("MAJOR", True, 340, 178)
+    assert (rows[1].source, rows[1].poolable) == ("EUW", None)
+
+
+def test_champion_band_rows_for_a_named_region_read_the_raw_platform_view():
+    assert "FROM agg_champion_band" in SQL_CHAMPION_BAND_ROWS_BY_PLATFORM
+    assert "WHERE platform = %s AND patch = %s AND role = %s AND band = %s" in SQL_CHAMPION_BAND_ROWS_BY_PLATFORM
+
+    conn = StoreConn(all_rows=[(122, 210, 108, 0.514, 0.068)])
+    rows = PgCounterStore(conn).champion_band_rows("16.18", "TOP", "LOW", region="SEA")
+    # The platform mapping, not the human region name, reaches Postgres.
+    assert conn.last_params == ("sg2", "16.18", "TOP", "LOW")
+    assert (rows[0].source, rows[0].poolable) == ("SEA", None)
+    assert (rows[0].n, rows[0].wins) == (210, 108)
 
 
 def test_agreement_counts_default_to_zero_when_there_is_no_row():
@@ -673,6 +689,58 @@ def test_purchase_rows_carry_the_game_and_its_result():
     ]
     assert conn.last_params == ("16.18", "TOP", 122, 14)
     assert conn.commits == 1
+
+
+# ---------------------------------------- champion build reads (4.3) --
+def test_the_champion_purchase_read_has_no_opponent_scope():
+    # Same shape as the pair read, minus the opponent_id filter: a champion's
+    # build is a fact about the champion, not the enemy it happened to face.
+    assert SQL_CHAMPION_PURCHASES.count("%s") == 3
+    assert "opponent_id" not in SQL_CHAMPION_PURCHASES
+    assert "lm.band = 'HIGH'" in SQL_CHAMPION_PURCHASES
+    assert "m.is_corpus" in SQL_CHAMPION_PURCHASES
+
+
+def test_champion_purchases_carry_the_game_and_its_result():
+    conn = StoreConn(all_rows=[("EUW1_1", True, 6631, 648_000)])
+    rows = PgCounterStore(conn).champion_purchases("16.18", "TOP", 122)
+    assert [(r.match_id, r.win, r.item_id, r.ts_ms) for r in rows] == [
+        ("EUW1_1", True, 6631, 648_000)
+    ]
+    assert conn.last_params == ("16.18", "TOP", 122)
+
+
+def test_the_champion_rune_read_has_no_opponent_scope_either():
+    assert SQL_CHAMPION_RUNES.count("%s") == 3
+    assert "opponent_id" not in SQL_CHAMPION_RUNES
+    assert "lm.keystone_id" in SQL_CHAMPION_RUNES
+    assert "lm.primary_style" in SQL_CHAMPION_RUNES
+    assert "lm.sub_style" in SQL_CHAMPION_RUNES
+    assert "lm.perk_ids" in SQL_CHAMPION_RUNES
+
+
+def test_champion_runes_carry_a_missing_rune_page_as_none_not_zero():
+    conn = StoreConn(
+        all_rows=[
+            ("EUW1_1", 8112, 8100, 8200, [8112, 8126, 8139, 8106, 8234, 8236]),
+            ("EUW1_2", None, None, None, None),
+        ]
+    )
+    rows = PgCounterStore(conn).champion_runes("16.18", "TOP", 122)
+    assert (rows[0].keystone_id, rows[0].primary_style, rows[0].sub_style) == (
+        8112, 8100, 8200,
+    )
+    assert rows[0].rune_ids == (8112, 8126, 8139, 8106, 8234, 8236)
+    assert (rows[1].keystone_id, rows[1].primary_style, rows[1].sub_style, rows[1].rune_ids) == (
+        None, None, None, None,
+    )
+
+
+def test_champion_band_games_sums_across_the_windowed_view():
+    assert "FROM agg_counter_window_champion_band" in SQL_CHAMPION_BAND_GAMES
+    conn = StoreConn(one=(1842,))
+    assert PgCounterStore(conn).champion_band_games("16.18", "TOP", 122, "HIGH") == 1842
+    assert conn.last_params == ("16.18", "TOP", 122, "HIGH")
 
 
 def test_nothing_is_left_on_a_slow_refresh_cadence():

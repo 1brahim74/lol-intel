@@ -14,6 +14,7 @@ from lol_intel.counters.tierlist import build_tier_list
 def row(champion_id, poolable, n, wins):
     return ChampionPatchBandRow(
         champion_id=champion_id,
+        source="MAJOR" if poolable is True else "EUW",
         poolable=poolable,
         n=n,
         wins=wins,
@@ -95,3 +96,17 @@ def test_a_champion_only_in_the_previous_patch_is_not_in_the_list():
 
 def test_empty_current_is_an_empty_list():
     assert build_tier_list([], []) == []
+
+
+def test_a_single_region_row_trusts_its_own_source_unconditionally():
+    # A named-region read (region != "ALL") has no agreement verdict at all,
+    # so the row itself carries the literal region name and `poolable=None`;
+    # `_entry` must never re-derive "EUW" from that None the way it would for
+    # the pooled path.
+    kr_row = ChampionPatchBandRow(
+        champion_id=122, source="KR", poolable=None, n=400, wins=210,
+        win_rate=0.525, ci95=0.05,
+    )
+    body = build_tier_list([kr_row], [])
+    assert body[0]["source"] == "KR"
+    assert body[0]["region_sensitive"] is False

@@ -1,7 +1,11 @@
 "use client";
 
+import { ChevronDown, ChevronRight } from "lucide-react";
+import { useState } from "react";
+
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { InfoTooltip } from "@/components/InfoTooltip";
+import { ChampionBuildPanel } from "@/components/tierlist/ChampionBuildPanel";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -12,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { TierListEntry } from "@/lib/api";
+import type { CounterRole, TierListEntry } from "@/lib/api";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
@@ -72,16 +76,24 @@ function DeltaCell({ entry }: { entry: TierListEntry }) {
  * re-derived here.
  */
 export function TierListTable({
+  role,
   entries,
   names,
   sortBy,
   previousPatch,
 }: {
+  role: CounterRole;
   entries: readonly TierListEntry[];
   names: ChampionNameMap;
   sortBy: TierListSort;
   previousPatch: string | null;
 }) {
+  // At most one champion open at a time -- a second click is a decision to
+  // look at a different champion, not to compare two builds side by side.
+  const [expandedChampionId, setExpandedChampionId] = useState<number | null>(
+    null
+  );
+
   const ordered = [...entries].sort((a, b) => {
     if (sortBy === "win_rate") {
       return b.win_rate - a.win_rate || a.champion_id - b.champion_id;
@@ -100,6 +112,7 @@ export function TierListTable({
         {previousPatch === null
           ? "No earlier patch was mature enough to compare against, so every change is unknown."
           : `Change is measured against patch ${previousPatch}, one real patch, not a pooled window.`}
+        {" "}Click a champion to see its measured builds and runes.
       </TableCaption>
       <TableHeader>
         <TableRow>
@@ -128,43 +141,67 @@ export function TierListTable({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {ordered.map((entry, index) => (
-          <TableRow key={entry.champion_id}>
-            <TableCell>
-              <div className="flex items-center gap-2">
-                <span className="w-6 text-right text-xs text-muted-foreground tabular-nums">
-                  {index + 1}
-                </span>
-                <ChampionIcon
-                  championId={entry.champion_id}
-                  champions={names}
-                  size={28}
-                />
-                <span className="font-medium">
-                  {championName(names, entry.champion_id)}
-                </span>
-                {entry.region_sensitive ? (
-                  <InfoTooltip label="Region-sensitive number">
-                    EUW and KR did not agree closely enough to pool for this
-                    champion, so this rate is EUW only.
-                  </InfoTooltip>
-                ) : null}
-              </div>
-            </TableCell>
-            <TableCell className="text-right font-medium tabular-nums">
-              {formatPercent(entry.win_rate)}
-            </TableCell>
-            <TableCell className="text-right text-muted-foreground tabular-nums">
-              {formatSample(entry.n)}
-            </TableCell>
-            <TableCell className="text-right text-muted-foreground tabular-nums">
-              {formatCi95(entry.ci95)}
-            </TableCell>
-            <TableCell className="text-right">
-              <DeltaCell entry={entry} />
-            </TableCell>
-          </TableRow>
-        ))}
+        {ordered.map((entry, index) => {
+          const expanded = expandedChampionId === entry.champion_id;
+          return (
+            <>
+              <TableRow key={entry.champion_id}>
+                <TableCell>
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    onClick={() =>
+                      setExpandedChampionId(expanded ? null : entry.champion_id)
+                    }
+                    className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {expanded ? (
+                      <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                    ) : (
+                      <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+                    )}
+                    <span className="w-6 text-right text-xs text-muted-foreground tabular-nums">
+                      {index + 1}
+                    </span>
+                    <ChampionIcon
+                      championId={entry.champion_id}
+                      champions={names}
+                      size={28}
+                    />
+                    <span className="font-medium">
+                      {championName(names, entry.champion_id)}
+                    </span>
+                  </button>
+                  {entry.region_sensitive ? (
+                    <InfoTooltip label="Region-sensitive number" className="ml-1">
+                      EUW and KR did not agree closely enough to pool for this
+                      champion, so this rate is EUW only.
+                    </InfoTooltip>
+                  ) : null}
+                </TableCell>
+                <TableCell className="text-right font-medium tabular-nums">
+                  {formatPercent(entry.win_rate)}
+                </TableCell>
+                <TableCell className="text-right text-muted-foreground tabular-nums">
+                  {formatSample(entry.n)}
+                </TableCell>
+                <TableCell className="text-right text-muted-foreground tabular-nums">
+                  {formatCi95(entry.ci95)}
+                </TableCell>
+                <TableCell className="text-right">
+                  <DeltaCell entry={entry} />
+                </TableCell>
+              </TableRow>
+              {expanded ? (
+                <TableRow key={`${entry.champion_id}-builds`} className="hover:bg-transparent">
+                  <TableCell colSpan={5} className="whitespace-normal bg-muted/20 p-0">
+                    <ChampionBuildPanel role={role} championId={entry.champion_id} />
+                  </TableCell>
+                </TableRow>
+              ) : null}
+            </>
+          );
+        })}
       </TableBody>
     </Table>
   );

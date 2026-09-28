@@ -34,13 +34,13 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
-from lol_intel.counters.models import SOURCE_EUW, SOURCE_MAJOR, ChampionPatchBandRow
+from lol_intel.counters.models import ChampionPatchBandRow
 from lol_intel.counters.stats import round3, separates
 
 
 def _entry(row: ChampionPatchBandRow) -> dict[str, Any]:
     return {
-        "source": SOURCE_MAJOR if row.poolable is True else SOURCE_EUW,
+        "source": row.source,
         "region_sensitive": row.poolable is False,
         "n": int(row.n),
         "wins": int(row.wins),

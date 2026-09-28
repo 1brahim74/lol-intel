@@ -389,10 +389,20 @@ Rules both sides rely on:
 
 ## 4.2 Champion tier list, by band, with the patch-to-patch delta
 
-`GET /api/v1/counters/tier-list?role=TOP&band=HIGH`
+`GET /api/v1/counters/tier-list?role=TOP&band=HIGH&region=ALL`
 
-Every champion's win rate in one role and one skill band, ranked highest to lowest, each carrying
-whether -- and how much -- that rate moved from the last mature patch.
+Every champion's win rate in one role, one skill band and one server, ranked highest to lowest,
+each carrying whether -- and how much -- that rate moved from the last mature patch.
+
+`region` is optional and defaults to `"ALL"`. It is exactly one of `"ALL"`, `"EUW"`, `"KR"`, or
+`"SEA"`; anything else is `invalid_request`. `"ALL"` is unchanged from before this parameter
+existed: the region-pooled-or-EUW-fallback basis described below. A named server instead reads
+that one platform's own single-patch rows, unpooled -- there is no agreement test to run when only
+one region is being read, so `source` is the region's own name and `region_sensitive` is always
+`false` on that basis. **`"SEA"` only ever has rows in the `LOW` band**: the crawler scopes Mid and
+High to EUW and Korea alone (the same band-specific policy §4's own floors describe), so `"SEA"`
+with `band=MID` or `band=HIGH` is a `200` with `champions: []`, not an error -- there is nothing
+missing, that server was never sampled at that band.
 
 **This is the one counters endpoint that reads a genuinely single patch, not the served window.**
 Every other number in §4 is drawn from `counter_patch_window` (band-specific: five patches for LOW,
@@ -414,6 +424,7 @@ single-patch games than clear the windowed floor.
   "previous_patch": "16.18",
   "role": "TOP",
   "band": "HIGH",
+  "region": "ALL",
   "minimum_sample": 150,
   "refreshed_at": "2026-09-28T05:08:15Z",
   "champions": [
@@ -469,19 +480,106 @@ Rules both sides rely on:
 - An unserved patch (nothing has been promoted yet) is a **200** with `patch: null`,
   `previous_patch: null`, and `champions: []`, not an error.
 - `win_rate` and `ci95` follow §4's conventions: 3 decimals, rounded half-up.
-- `role` must be `TOP` or `MIDDLE` and `band` must be `LOW`, `MID`, or `HIGH`; anything else is
+- `role` must be `TOP` or `MIDDLE`, `band` must be `LOW`, `MID`, or `HIGH`, and `region` (optional)
+  must be `ALL`, `EUW`, `KR`, or `SEA`; anything else is `invalid_request` with HTTP 400.
+
+
+## 4.3 High-elo builds for one champion, any opponent, with runes
+
+`GET /api/v1/counters/champion-builds?role=TOP&champion_id=122`
+
+The builds a champion actually takes across the whole High band -- every lane opponent, not one --
+each carrying the rune page most of that build's own games ran. Where §4.1 answers "what do people
+build in this exact matchup", this answers "what does this champion build, full stop", and is what
+the tier list (§4.2) and the Counter Finder link to when a viewer opens a champion's build card.
+
+**Same clustering as §4.1, same floor, same everything except the opponent scope.** Games are
+grouped by their first legendary item and measured only inside their own group, for the identical
+reason §4.1 exists: a champion whose games split between two builds must not be averaged into a
+path neither build's players actually bought. `champion_games` plays `pair_games`'s role: the
+champion's own total High-band game count, so the reader can tell "the item backfill is behind"
+from "this champion is rarely played" the same way §4.1 already lets them.
+
+**Runes are measured, not reviewed.** Each build's `runes` is the keystone, both rune trees and
+every minor rune most common **among that specific build's own games** -- not a champion-wide
+average, and not the separately-maintained reviewed guide data any matchup page shows. A rune page
+is voted as a whole tuple together, never field by field, for the same reason an item core is: a
+build's keystone and its secondary tree must come from games that actually ran that keystone, not
+be assembled from whichever tree was independently most popular across different games.
+
+**200 OK**
+
+```json
+{
+  "patch": "16.19",
+  "role": "TOP",
+  "champion_id": 122,
+  "band": "HIGH",
+  "champion_games": 1842,
+  "games_with_items": 1780,
+  "minimum_sample": 25,
+  "builds_differ_significantly": false,
+  "builds": [
+    {
+      "core": [6631, 3742, 3161],
+      "games": 480,
+      "wins": 252,
+      "win_rate": 0.525,
+      "ci95": 0.045,
+      "share": 0.27,
+      "preferred": false,
+      "timeline": [
+        {"item_id": 1055, "kind": "completed", "median_minute": 0.2, "share": 0.923, "games": 443}
+      ],
+      "runes": {
+        "keystone_id": 8010,
+        "primary_style": 8000,
+        "sub_style": 8200,
+        "rune_ids": [8010, 9111, 9104, 8299, 8446, 8242],
+        "games": 260,
+        "share": 0.542
+      }
+    }
+  ],
+  "boots": [
+    {"item_id": 3047, "games": 950, "wins": 490, "win_rate": 0.516, "ci95": 0.032}
+  ],
+  "names": {"1055": "Doran's Blade", "3047": "Plated Steelcaps"},
+  "rune_names": {"8010": "Conqueror", "8000": "Precision", "8200": "Sorcery"}
+}
+```
+
+Rules both sides rely on, all of them §4.1's own except the last:
+
+- `core`, `games`, `wins`, `win_rate`, `ci95`, `share`, `preferred`, `timeline`, `boots`,
+  `builds_differ_significantly`, `games_with_items`, `minimum_sample` (High's floor, 25 games) and
+  their floor-gating behaviour are §4.1's, unchanged, just read with no opponent filter.
+- `champion_games` is this champion's own total High-band games on the patch, any opponent, and
+  `games_with_items` is the subset with a readable timeline -- lower than `champion_games` exactly
+  when the timeline backfill is behind, the same relationship `pair_games`/`games_with_items` have.
+- `runes` is `null` for a build whose games carry no rune data at all (a rare very-early corpus row,
+  or a game the crawler could not read runes from) -- an absence of evidence, not a fabricated page.
+  When present, `games` and `share` are that page's own sample within the build's games, because a
+  rune choice is a distribution like a build path is, not a certainty.
+- `rune_ids` is the whole ordered page (four primary selections, two secondary), so a build card can
+  draw every rune, not only the keystone and the two tree headers.
+- `names` and `rune_names` map every item id and every rune id in the response to its display name,
+  the same reason and the same shape §4.1's `names` exists: an id is unreadable on its own, and both
+  ship from a local Data Dragon cache generated once, never from a live Riot API call.
+- `role` must be `TOP` or `MIDDLE` and `champion_id` a positive integer; anything else is
   `invalid_request` with HTTP 400.
+- Not folded into another response and not cached, the same reasoning §4.1 gives: one indexed read
+  for one champion, asked for only when a viewer opens that card.
 
 
 ## What is deliberately not here
 
 - No rank, region, role, or match-ID inputs anywhere (master plan §10: the user types exactly a
   Riot ID and, later, a champion name).
-- No item-build, rune-build, or build-path fields. The counter response is win rate only, so
-  there is no build shape here to source. If one is added to this feature later it must come
-  exclusively from `band='HIGH'` (Master/Grandmaster/Challenger): LOW and MID stay inputs to the
-  win-rate gap and monotonicity stats, and no build figure may be drawn from mixed or lower
-  bands. A build path derived from a pool that includes LOW or MID is not an answer to "what do
-  the good players build".
+- No item-build or rune-build fields anywhere outside §4.1 and §4.3, and neither of those ever
+  draws one from LOW or MID: both are `band='HIGH'` (Master/Grandmaster/Challenger) only. LOW and
+  MID stay inputs to the win-rate gap and monotonicity stats in §4 itself, and no build or rune
+  figure may be drawn from a pool that includes them. A build path derived from mixed or lower
+  bands is not an answer to "what do the good players build".
 - No endpoint returns another player's data beyond what that player's own Riot ID lookup produced.
 - No laning-report or baseline endpoints — those are Phase 6.

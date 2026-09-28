@@ -47,6 +47,18 @@ BANDS: tuple[str, ...] = ("LOW", "MID", "HIGH")
 # empty.
 ROLES: tuple[str, ...] = ("TOP", "MIDDLE")
 
+# The tier list's server filter (contract 4.2). "ALL" is today's existing
+# behaviour: EUW+KR pooled when they agree, EUW alone otherwise (section 5.3).
+# The three named servers instead read one platform's raw single-patch rows
+# with no pooling and no agreement test -- there is nothing to agree or
+# disagree about when only one region is being read.
+#
+# SEA only ever has LOW-band rows: the crawl policy scopes Mid and High to
+# EUW/KR alone (band-specific counter_patch_window floors), and that is a
+# crawler decision this endpoint reports rather than one it can compensate for.
+REGIONS: tuple[str, ...] = ("ALL", "EUW", "KR", "SEA")
+REGION_PLATFORMS: dict[str, str] = {"EUW": "euw1", "KR": "kr", "SEA": "sg2"}
+
 # Served baseline names. These two strings reach the API response verbatim, and
 # the contract requires every baseline to name its source on screen, so they are
 # defined once here rather than spelled out in three places.
@@ -226,6 +238,12 @@ class ChampionPatchBandRow:
     """
 
     champion_id: int
+    # The basis this row is actually on: "MAJOR" or "EUW" for the pooled/
+    # served ("ALL" region) read, or the literal server name ("EUW", "KR",
+    # "SEA") for a single-region read. Read straight off the row rather than
+    # re-derived from `poolable`, so a single-region row can never be
+    # mislabelled with the wrong region's name.
+    source: str
     poolable: bool | None
     n: int
     wins: int
@@ -278,6 +296,27 @@ class AgreementCounts:
 
     compared: int
     poolable: int
+
+
+@dataclass(frozen=True, slots=True)
+class RuneRow:
+    """One game's rune page, for contract 4.3's champion builds.
+
+    `keystone_id`, `primary_style`, `sub_style` and `rune_ids` are nullable on
+    `lane_matchup` itself -- a very early corpus row, or a game the crawler
+    could not read runes from -- so this type carries that honestly rather
+    than substituting a fake id. `counters/champion_builds.py` joins this back
+    to a build by `match_id`, the same join key `cluster_builds` already
+    exposes for the purpose (`PurchaseRow.match_id`), and modes over the whole
+    tuple together so a reported page is never a keystone from one game
+    spliced onto rune choices from another.
+    """
+
+    match_id: str
+    keystone_id: int | None
+    primary_style: int | None
+    sub_style: int | None
+    rune_ids: tuple[int, ...] | None
 
 
 class CounterStore(Protocol):
@@ -372,6 +411,29 @@ class CounterStore(Protocol):
         same games the band's win rates are drawn from.
         """
 
+    def champion_purchases(
+        self, patch: str, role: str, champion_id: int
+    ) -> Sequence[Any]:
+        """Every purchase in every High game of this champion, any opponent
+        (contract 4.3).
+
+        Same shape and the same `cluster_builds` consumes it, minus the
+        opponent scope `pair_purchases` has: a champion's build is a fact
+        about the champion, not about which lane opponent happened to be
+        seeded into this particular game.
+        """
+
+    def champion_runes(
+        self, patch: str, role: str, champion_id: int
+    ) -> Sequence[RuneRow]:
+        """One row per High game of this champion: its keystone and rune
+        trees, joined back to a build by `match_id` (contract 4.3)."""
+
+    def champion_band_games(self, patch: str, role: str, champion_id: int, band: str) -> int:
+        """Games behind this champion in one band, any opponent -- the
+        champion builds' denominator, the same role `pair_band_games` plays
+        for a pair."""
+
     def pair_ready_opponent_ids(self, patch: str, role: str) -> Sequence[int]:
         """Enemy champion ids that have at least one servable pair.
 
@@ -392,13 +454,15 @@ class CounterStore(Protocol):
         """
 
     def champion_band_rows(
-        self, patch: str, role: str, band: str
+        self, patch: str, role: str, band: str, region: str = "ALL"
     ) -> Sequence[ChampionPatchBandRow]:
-        """Every champion's win rate in this one (patch, role, band).
+        """Every champion's win rate in this one (patch, role, band, region).
 
-        Served the same way every other champion-level number on this site is:
-        the region-pooled rate when EUW and KR agree (section 5.3), the EUW-only
-        rate and a region-sensitive flag when they do not or were never
-        compared. `counters/tierlist.py` turns two calls to this -- one per
-        patch -- into the tier list and its patch-to-patch delta.
+        `region="ALL"` is served the way every other champion-level number on
+        this site is: the region-pooled rate when EUW and KR agree (section
+        5.3), the EUW-only rate and a region-sensitive flag when they do not or
+        were never compared. A named region in `REGIONS` instead reads that one
+        platform's raw rows, unpooled -- `source` on the row says which.
+        `counters/tierlist.py` turns two calls to this -- one per patch -- into
+        the tier list and its patch-to-patch delta.
         """

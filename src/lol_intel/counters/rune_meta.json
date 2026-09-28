@@ -1,0 +1,339 @@
+{
+ "runes": {
+  "8000": {
+   "icon": "perk-images/Styles/7201_Precision.png",
+   "name": "Precision",
+   "style_id": 8000
+  },
+  "8005": {
+   "icon": "perk-images/Styles/Precision/PressTheAttack/PressTheAttack.png",
+   "name": "Press the Attack",
+   "style_id": 8000
+  },
+  "8008": {
+   "icon": "perk-images/Styles/Precision/LethalTempo/LethalTempoTemp.png",
+   "name": "Lethal Tempo",
+   "style_id": 8000
+  },
+  "8009": {
+   "icon": "perk-images/Styles/Precision/PresenceOfMind/PresenceOfMind.png",
+   "name": "Presence of Mind",
+   "style_id": 8000
+  },
+  "8010": {
+   "icon": "perk-images/Styles/Precision/Conqueror/Conqueror.png",
+   "name": "Conqueror",
+   "style_id": 8000
+  },
+  "8014": {
+   "icon": "perk-images/Styles/Precision/CoupDeGrace/CoupDeGrace.png",
+   "name": "Coup de Grace",
+   "style_id": 8000
+  },
+  "8017": {
+   "icon": "perk-images/Styles/Precision/CutDown/CutDown.png",
+   "name": "Cut Down",
+   "style_id": 8000
+  },
+  "8021": {
+   "icon": "perk-images/Styles/Precision/FleetFootwork/FleetFootwork.png",
+   "name": "Fleet Footwork",
+   "style_id": 8000
+  },
+  "8100": {
+   "icon": "perk-images/Styles/7200_Domination.png",
+   "name": "Domination",
+   "style_id": 8100
+  },
+  "8105": {
+   "icon": "perk-images/Styles/Domination/RelentlessHunter/RelentlessHunter.png",
+   "name": "Relentless Hunter",
+   "style_id": 8100
+  },
+  "8106": {
+   "icon": "perk-images/Styles/Domination/UltimateHunter/UltimateHunter.png",
+   "name": "Ultimate Hunter",
+   "style_id": 8100
+  },
+  "8112": {
+   "icon": "perk-images/Styles/Domination/Electrocute/Electrocute.png",
+   "name": "Electrocute",
+   "style_id": 8100
+  },
+  "8126": {
+   "icon": "perk-images/Styles/Domination/CheapShot/CheapShot.png",
+   "name": "Cheap Shot",
+   "style_id": 8100
+  },
+  "8128": {
+   "icon": "perk-images/Styles/Domination/DarkHarvest/DarkHarvest.png",
+   "name": "Dark Harvest",
+   "style_id": 8100
+  },
+  "8135": {
+   "icon": "perk-images/Styles/Domination/TreasureHunter/TreasureHunter.png",
+   "name": "Treasure Hunter",
+   "style_id": 8100
+  },
+  "8137": {
+   "icon": "perk-images/Styles/Domination/SixthSense/SixthSense.png",
+   "name": "Sixth Sense",
+   "style_id": 8100
+  },
+  "8139": {
+   "icon": "perk-images/Styles/Domination/TasteOfBlood/GreenTerror_TasteOfBlood.png",
+   "name": "Taste of Blood",
+   "style_id": 8100
+  },
+  "8140": {
+   "icon": "perk-images/Styles/Domination/GrislyMementos/GrislyMementos.png",
+   "name": "Grisly Mementos",
+   "style_id": 8100
+  },
+  "8141": {
+   "icon": "perk-images/Styles/Domination/DeepWard/DeepWard.png",
+   "name": "Deep Ward",
+   "style_id": 8100
+  },
+  "8143": {
+   "icon": "perk-images/Styles/Domination/SuddenImpact/SuddenImpact.png",
+   "name": "Sudden Impact",
+   "style_id": 8100
+  },
+  "8200": {
+   "icon": "perk-images/Styles/7202_Sorcery.png",
+   "name": "Sorcery",
+   "style_id": 8200
+  },
+  "8210": {
+   "icon": "perk-images/Styles/Sorcery/Transcendence/Transcendence.png",
+   "name": "Transcendence",
+   "style_id": 8200
+  },
+  "8214": {
+   "icon": "perk-images/Styles/Sorcery/SummonAery/SummonAery.png",
+   "name": "Summon Aery",
+   "style_id": 8200
+  },
+  "8224": {
+   "icon": "perk-images/Styles/Sorcery/NullifyingOrb/Axiom_Arcanist.png",
+   "name": "Axiom Arcanist",
+   "style_id": 8200
+  },
+  "8226": {
+   "icon": "perk-images/Styles/Sorcery/ManaflowBand/ManaflowBand.png",
+   "name": "Manaflow Band",
+   "style_id": 8200
+  },
+  "8229": {
+   "icon": "perk-images/Styles/Sorcery/ArcaneComet/ArcaneComet.png",
+   "name": "Arcane Comet",
+   "style_id": 8200
+  },
+  "8230": {
+   "icon": "perk-images/Styles/Sorcery/PhaseRush/StormraidersSurgeRuneIcon2.png",
+   "name": "Stormraider's Surge",
+   "style_id": 8200
+  },
+  "8232": {
+   "icon": "perk-images/Styles/Sorcery/Waterwalking/Waterwalking.png",
+   "name": "Waterwalking",
+   "style_id": 8200
+  },
+  "8233": {
+   "icon": "perk-images/Styles/Sorcery/AbsoluteFocus/AbsoluteFocus.png",
+   "name": "Absolute Focus",
+   "style_id": 8200
+  },
+  "8234": {
+   "icon": "perk-images/Styles/Sorcery/Celerity/CelerityTemp.png",
+   "name": "Celerity",
+   "style_id": 8200
+  },
+  "8236": {
+   "icon": "perk-images/Styles/Sorcery/GatheringStorm/GatheringStorm.png",
+   "name": "Gathering Storm",
+   "style_id": 8200
+  },
+  "8237": {
+   "icon": "perk-images/Styles/Sorcery/Scorch/Scorch.png",
+   "name": "Scorch",
+   "style_id": 8200
+  },
+  "8242": {
+   "icon": "perk-images/Styles/Sorcery/Unflinching/Unflinching.png",
+   "name": "Unflinching",
+   "style_id": 8400
+  },
+  "8275": {
+   "icon": "perk-images/Styles/Sorcery/NimbusCloak/6361.png",
+   "name": "Nimbus Cloak",
+   "style_id": 8200
+  },
+  "8299": {
+   "icon": "perk-images/Styles/Sorcery/LastStand/LastStand.png",
+   "name": "Last Stand",
+   "style_id": 8000
+  },
+  "8300": {
+   "icon": "perk-images/Styles/7203_Whimsy.png",
+   "name": "Inspiration",
+   "style_id": 8300
+  },
+  "8304": {
+   "icon": "perk-images/Styles/Inspiration/MagicalFootwear/MagicalFootwear.png",
+   "name": "Magical Footwear",
+   "style_id": 8300
+  },
+  "8306": {
+   "icon": "perk-images/Styles/Inspiration/HextechFlashtraption/HextechFlashtraption.png",
+   "name": "Hextech Flashtraption",
+   "style_id": 8300
+  },
+  "8313": {
+   "icon": "perk-images/Styles/Inspiration/PerfectTiming/AlchemistCabinet.png",
+   "name": "Triple Tonic",
+   "style_id": 8300
+  },
+  "8316": {
+   "icon": "perk-images/Styles/Inspiration/JackOfAllTrades/JackofAllTrades2.png",
+   "name": "Jack Of All Trades",
+   "style_id": 8300
+  },
+  "8321": {
+   "icon": "perk-images/Styles/Inspiration/CashBack/CashBack2.png",
+   "name": "Cash Back",
+   "style_id": 8300
+  },
+  "8345": {
+   "icon": "perk-images/Styles/Inspiration/BiscuitDelivery/BiscuitDelivery.png",
+   "name": "Biscuit Delivery",
+   "style_id": 8300
+  },
+  "8347": {
+   "icon": "perk-images/Styles/Inspiration/CosmicInsight/CosmicInsight.png",
+   "name": "Cosmic Insight",
+   "style_id": 8300
+  },
+  "8351": {
+   "icon": "perk-images/Styles/Inspiration/GlacialAugment/GlacialAugment.png",
+   "name": "Glacial Augment",
+   "style_id": 8300
+  },
+  "8352": {
+   "icon": "perk-images/Styles/Inspiration/TimeWarpTonic/TimeWarpTonic.png",
+   "name": "Time Warp Tonic",
+   "style_id": 8300
+  },
+  "8360": {
+   "icon": "perk-images/Styles/Inspiration/UnsealedSpellbook/UnsealedSpellbook.png",
+   "name": "Unsealed Spellbook",
+   "style_id": 8300
+  },
+  "8369": {
+   "icon": "perk-images/Styles/Inspiration/FirstStrike/FirstStrike.png",
+   "name": "First Strike",
+   "style_id": 8300
+  },
+  "8400": {
+   "icon": "perk-images/Styles/7204_Resolve.png",
+   "name": "Resolve",
+   "style_id": 8400
+  },
+  "8401": {
+   "icon": "perk-images/Styles/Resolve/MirrorShell/MirrorShell.png",
+   "name": "Shield Bash",
+   "style_id": 8400
+  },
+  "8410": {
+   "icon": "perk-images/Styles/Resolve/ApproachVelocity/ApproachVelocity.png",
+   "name": "Approach Velocity",
+   "style_id": 8300
+  },
+  "8429": {
+   "icon": "perk-images/Styles/Resolve/Conditioning/Conditioning.png",
+   "name": "Conditioning",
+   "style_id": 8400
+  },
+  "8437": {
+   "icon": "perk-images/Styles/Resolve/GraspOfTheUndying/GraspOfTheUndying.png",
+   "name": "Grasp of the Undying",
+   "style_id": 8400
+  },
+  "8439": {
+   "icon": "perk-images/Styles/Resolve/VeteranAftershock/VeteranAftershock.png",
+   "name": "Aftershock",
+   "style_id": 8400
+  },
+  "8444": {
+   "icon": "perk-images/Styles/Resolve/SecondWind/SecondWind.png",
+   "name": "Second Wind",
+   "style_id": 8400
+  },
+  "8446": {
+   "icon": "perk-images/Styles/Resolve/Demolish/Demolish.png",
+   "name": "Demolish",
+   "style_id": 8400
+  },
+  "8451": {
+   "icon": "perk-images/Styles/Resolve/Overgrowth/Overgrowth.png",
+   "name": "Overgrowth",
+   "style_id": 8400
+  },
+  "8453": {
+   "icon": "perk-images/Styles/Resolve/Revitalize/Revitalize.png",
+   "name": "Revitalize",
+   "style_id": 8400
+  },
+  "8463": {
+   "icon": "perk-images/Styles/Resolve/FontOfLife/FontOfLife.png",
+   "name": "Font of Life",
+   "style_id": 8400
+  },
+  "8465": {
+   "icon": "perk-images/Styles/Resolve/Guardian/Guardian.png",
+   "name": "Guardian",
+   "style_id": 8400
+  },
+  "8473": {
+   "icon": "perk-images/Styles/Resolve/BonePlating/BonePlating.png",
+   "name": "Bone Plating",
+   "style_id": 8400
+  },
+  "8992": {
+   "icon": "perk-images/Styles/Sorcery/DeathfireTouch/DEATHFIRE_TOUCH_KEYSTONE.png",
+   "name": "Deathfire Touch",
+   "style_id": 8200
+  },
+  "9101": {
+   "icon": "perk-images/Styles/Precision/AbsorbLife/AbsorbLife.png",
+   "name": "Absorb Life",
+   "style_id": 8000
+  },
+  "9103": {
+   "icon": "perk-images/Styles/Precision/LegendBloodline/LegendBloodline.png",
+   "name": "Legend: Bloodline",
+   "style_id": 8000
+  },
+  "9104": {
+   "icon": "perk-images/Styles/Precision/LegendAlacrity/LegendAlacrity.png",
+   "name": "Legend: Alacrity",
+   "style_id": 8000
+  },
+  "9105": {
+   "icon": "perk-images/Styles/Precision/LegendHaste/LegendHaste.png",
+   "name": "Legend: Haste",
+   "style_id": 8000
+  },
+  "9111": {
+   "icon": "perk-images/Styles/Precision/Triumph.png",
+   "name": "Triumph",
+   "style_id": 8000
+  },
+  "9923": {
+   "icon": "perk-images/Styles/Domination/HailOfBlades/HailOfBlades.png",
+   "name": "Hail of Blades",
+   "style_id": 8100
+  }
+ }
+}

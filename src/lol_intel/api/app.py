@@ -29,9 +29,11 @@ from lol_intel.api.deps import ApiDeps, StoreSession
 from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
 from lol_intel.counters.models import (
     BANDS,
+    REGIONS,
     ROLES,
 )
 from lol_intel.counters.serve import (
+    build_champion_builds_response,
     build_counters_response,
     build_item_timeline_response,
     build_provisional_matchup_response,
@@ -311,22 +313,23 @@ def create_app(
     def get_tier_list(
         role: str = Query(...),
         band: str = Query(...),
+        region: str = Query("ALL"),
     ) -> dict[str, Any]:
-        """Every champion's win rate in one role and band, with its delta from
-        the mature patch before this one.
+        """Every champion's win rate in one role, band and server, with its
+        delta from the mature patch before this one.
 
         A literal path segment ("tier-list"), not a champion id, so it is
         registered ahead of the `{enemy_champion_id}` routes below for a
         reader's sake even though FastAPI's int converter would never confuse
         the two. Cached and rate-limited the same way `get_counters` is: the
-        whole roster for one role and band is the same read for every visitor,
-        and there are only six such reads (two roles times three bands) to
-        ever hold at once.
+        whole roster for one role, band and server is the same read for every
+        visitor, and there are only 24 such reads (two roles, three bands,
+        four servers) to ever hold at once.
         """
-        if role not in ROLES or band not in BANDS:
+        if role not in ROLES or band not in BANDS or region not in REGIONS:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
 
-        cache_key = ("tier-list", role, band)
+        cache_key = ("tier-list", role, band, region)
         cached = response_cache.get(cache_key)
         if cached is not None:
             return cached
@@ -348,7 +351,7 @@ def create_app(
                 if session.counter_store is None:
                     raise ApiError(500, "internal_error", _INTERNAL_ERROR)
                 body = build_tier_list_response(
-                    session.counter_store, role=role, band=band
+                    session.counter_store, role=role, band=band, region=region
                 )
                 body["refreshed_at"] = _utc_timestamp(
                     session.counter_store.last_refresh_at()
@@ -357,6 +360,32 @@ def create_app(
             response_cache.abandon(cache_key)
             raise
         response_cache.fulfill(cache_key, body)
+        return body
+
+    @app.get("/api/v1/counters/champion-builds")
+    def get_champion_builds(
+        role: str = Query(...),
+        champion_id: int = Query(..., ge=1),
+    ) -> dict[str, Any]:
+        """Contract 4.3: the builds and runes this champion actually takes,
+        high elo, any lane opponent.
+
+        A literal path segment for the same reason `tier-list` is one. Neither
+        folded into another response nor cached, the same reasoning
+        `get_counter_items` gives: one indexed read, asked for only when a
+        viewer opens this card.
+        """
+        if role not in ROLES:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        with deps.stores() as session:
+            if session.counter_store is None:
+                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+            body = build_champion_builds_response(
+                session.counter_store, role=role, champion_id=champion_id
+            )
+            body["refreshed_at"] = _utc_timestamp(
+                session.counter_store.last_refresh_at()
+            )
         return body
 
     @app.get("/api/v1/counters/{enemy_champion_id}/items")

@@ -29,7 +29,7 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), raw_samples=(), pair_ready=(54, 266), refreshed_at=None, pair_games=0, purchases=(), previous_patch=None, band_rows_by_patch=None):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), raw_samples=(), pair_ready=(54, 266), refreshed_at=None, pair_games=0, purchases=(), previous_patch=None, band_rows_by_patch=None, champion_purchases=(), champion_runes=(), champion_games=0):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
@@ -44,6 +44,10 @@ class FakeCounterStore:
         self.previous_patch = previous_patch
         self.band_rows_by_patch = band_rows_by_patch or {}
         self.champion_band_reads = 0
+        self.last_region = None
+        self._champion_purchases = champion_purchases
+        self._champion_runes = champion_runes
+        self.champion_games = champion_games
 
     def serving_patch(self):
         return self.patch
@@ -78,11 +82,21 @@ class FakeCounterStore:
     def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
 
+    def champion_purchases(self, patch, role, champion_id):
+        return self._champion_purchases
+
+    def champion_runes(self, patch, role, champion_id):
+        return self._champion_runes
+
+    def champion_band_games(self, patch, role, champion_id, band):
+        return self.champion_games
+
     def previous_serving_patch(self, patch):
         return self.previous_patch
 
-    def champion_band_rows(self, patch, role, band):
+    def champion_band_rows(self, patch, role, band, region="ALL"):
         self.champion_band_reads += 1
+        self.last_region = region
         return self.band_rows_by_patch.get(patch, ())
 
 
@@ -166,8 +180,8 @@ def test_counter_shortcuts_follow_the_requested_role_and_band():
 
 def band_row(champion_id, wins, n, *, poolable=True):
     return ChampionPatchBandRow(
-        champion_id=champion_id, poolable=poolable, n=n, wins=wins,
-        win_rate=wins / n, ci95=0.02,
+        champion_id=champion_id, source="MAJOR" if poolable is True else "EUW",
+        poolable=poolable, n=n, wins=wins, win_rate=wins / n, ci95=0.02,
     )
 
 
@@ -197,12 +211,12 @@ def test_tier_list_endpoint_has_the_documented_shape():
     assert response.status_code == 200
     body = response.json()
     assert set(body) == {
-        "patch", "previous_patch", "role", "band", "minimum_sample",
+        "patch", "previous_patch", "role", "band", "region", "minimum_sample",
         "champions", "refreshed_at",
     }
-    assert (body["patch"], body["previous_patch"], body["role"], body["band"]) == (
-        "16.19", "16.18", "TOP", "HIGH",
-    )
+    assert (
+        body["patch"], body["previous_patch"], body["role"], body["band"], body["region"]
+    ) == ("16.19", "16.18", "TOP", "HIGH", "ALL")
     assert set(body["champions"][0]) == {
         "champion_id", "source", "region_sensitive", "n", "wins", "win_rate",
         "ci95", "previous", "delta", "delta_significant",
@@ -235,6 +249,32 @@ def test_repeat_tier_list_requests_are_served_from_the_bounded_cache():
     assert first.status_code == second.status_code == third.status_code == 200
     assert first.json() == second.json()
     assert store.champion_band_reads == 2
+
+
+def test_tier_list_region_is_validated_and_defaults_to_all():
+    with make_client(FakeCounterStore()) as http:
+        bad = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH&region=NA")
+        default = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH")
+        explicit = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH&region=SEA")
+    assert_error(bad)
+    assert default.json()["region"] == "ALL"
+    assert explicit.json()["region"] == "SEA"
+
+
+def test_a_different_region_is_a_different_cache_key():
+    store = FakeCounterStore(
+        patch="16.19",
+        band_rows_by_patch={"16.19": [band_row(122, 260, 500)]},
+    )
+    with make_client(store) as http:
+        euw = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH&region=EUW")
+        euw_again = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH&region=EUW")
+        kr = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH&region=KR")
+
+    assert euw.status_code == euw_again.status_code == kr.status_code == 200
+    assert euw.json() == euw_again.json()
+    assert store.champion_band_reads == 2
+    assert store.last_region == "KR"
 
 
 def test_provisional_matchup_endpoint_requires_an_explicit_request_and_returns_gap():
@@ -444,6 +484,73 @@ def test_the_builds_endpoint_has_the_documented_shape():
         "timeline",
     }
     assert set(body["boots"][0]) == {"item_id", "games", "wins", "win_rate", "ci95"}
+
+
+def test_the_champion_builds_endpoint_has_the_documented_shape():
+    from lol_intel.counters.builds import PurchaseRow
+    from lol_intel.counters.models import RuneRow
+
+    rows = []
+    runes = []
+    for index in range(30):
+        for item_id, minute in ((1055, 0.2), (6631, 10.8), (3047, 10.0)):
+            rows.append(
+                PurchaseRow(
+                    match_id=f"EUW1_{index}",
+                    win=index % 2 == 0,
+                    item_id=item_id,
+                    ts_ms=int(minute * 60_000),
+                )
+            )
+        runes.append(
+            RuneRow(
+                match_id=f"EUW1_{index}", keystone_id=8112, primary_style=8100,
+                sub_style=8200, rune_ids=(8112, 8126, 8139, 8106, 8234, 8236),
+            )
+        )
+    store = FakeCounterStore(
+        champion_purchases=rows, champion_runes=runes, champion_games=35,
+    )
+    with make_client(store) as http:
+        response = http.get(
+            "/api/v1/counters/champion-builds?role=TOP&champion_id=122"
+        )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {
+        "patch", "role", "champion_id", "band", "champion_games",
+        "games_with_items", "minimum_sample", "builds_differ_significantly",
+        "builds", "boots", "names", "rune_names", "refreshed_at",
+    }
+    assert (body["champion_games"], body["games_with_items"]) == (35, 30)
+    assert body["names"]["6631"] == "Stridebreaker"
+    assert set(body["builds"][0]) == {
+        "core", "games", "wins", "win_rate", "ci95", "share", "preferred",
+        "timeline", "runes",
+    }
+    assert set(body["builds"][0]["runes"]) == {
+        "keystone_id", "primary_style", "sub_style", "rune_ids", "games", "share",
+    }
+    assert body["rune_names"]["8112"] == "Electrocute"
+
+
+def test_the_champion_builds_endpoint_rejects_a_role_the_corpus_cannot_answer():
+    with make_client(FakeCounterStore()) as http:
+        response = http.get(
+            "/api/v1/counters/champion-builds?role=JUNGLE&champion_id=122"
+        )
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_request"
+
+
+def test_the_champion_builds_endpoint_rejects_a_non_positive_champion_id():
+    with make_client(FakeCounterStore()) as http:
+        response = http.get(
+            "/api/v1/counters/champion-builds?role=TOP&champion_id=0"
+        )
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_request"
 
 
 def test_the_item_timeline_rejects_a_role_the_corpus_cannot_answer():

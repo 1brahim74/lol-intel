@@ -31,6 +31,7 @@ from lol_intel.counters.builds import PurchaseRow
 from lol_intel.counters.models import (
     ACTIVE_PATCH_MIN_MATCHES,
     BANDS,
+    REGION_PLATFORMS,
     AgreementCounts,
     BandRow,
     ChampionPatchBandRow,
@@ -38,6 +39,7 @@ from lol_intel.counters.models import (
     MatchupRow,
     MatchupSampleRow,
     RawMatchupSampleRow,
+    RuneRow,
     SourceBands,
 )
 
@@ -112,9 +114,21 @@ LIMIT 1
 # `SQL_CHAMPION_ROWS` uses -- see migration 0015 for why this reads a
 # different view than that query does.
 SQL_CHAMPION_BAND_ROWS = """
-SELECT champion_id, poolable, n, wins, winrate, ci95
+SELECT champion_id, source, poolable, n, wins, winrate, ci95
 FROM agg_champion_served_band
 WHERE patch = %s AND role = %s AND band = %s
+ORDER BY champion_id
+"""
+
+# The tier list's per-server read (contract 4.2, region != "ALL"): one
+# platform's own rows, unpooled. There is no agreement test for a single
+# region, so `poolable` has no meaning here -- the caller sets `source` to the
+# region name and `poolable` to None itself rather than this query inventing a
+# verdict that was never computed.
+SQL_CHAMPION_BAND_ROWS_BY_PLATFORM = """
+SELECT champion_id, n, wins, winrate, ci95
+FROM agg_champion_band
+WHERE platform = %s AND patch = %s AND role = %s AND band = %s
 ORDER BY champion_id
 """
 
@@ -231,6 +245,53 @@ WHERE patch = %s AND role = %s AND champion_id = %s AND opponent_id = %s
   AND band::text = %s
 """
 
+# One champion's High-game purchases, any opponent (contract 4.3). Identical
+# to SQL_PAIR_PURCHASES minus the opponent_id scope: a champion's build is a
+# fact about the champion, not about which lane opponent this game happened
+# to seed.
+SQL_CHAMPION_PURCHASES = """
+SELECT lm.match_id, lm.win, ie.item_id, ie.ts_ms
+FROM counter_patch_window w
+JOIN lane_matchup lm
+  ON lm.patch = ANY(w.member_patches)
+ AND lm.platform = ANY(w.platforms)
+ AND lm.band = 'HIGH'
+JOIN match m ON m.match_id = lm.match_id AND m.is_corpus
+JOIN item_event ie
+  ON ie.match_id = lm.match_id
+ AND ie.participant_id = lm.participant_id
+WHERE w.band = 'HIGH' AND w.patch = %s
+  AND lm.role = %s AND lm.champion_id = %s
+ORDER BY lm.match_id, ie.ts_ms, ie.item_id
+"""
+
+# One row per game (not per purchase): the rune page that game's champion ran.
+# Read from `lane_matchup` directly rather than `item_event` -- runes are not
+# purchases, they never had an ITEM_PURCHASED event to key off of. `perk_ids`
+# is the full ordered page (four primary selections, two secondary) so a build
+# card can draw every rune, not only the keystone and the two tree headers.
+SQL_CHAMPION_RUNES = """
+SELECT lm.match_id, lm.keystone_id, lm.primary_style, lm.sub_style, lm.perk_ids
+FROM counter_patch_window w
+JOIN lane_matchup lm
+  ON lm.patch = ANY(w.member_patches)
+ AND lm.platform = ANY(w.platforms)
+ AND lm.band = 'HIGH'
+JOIN match m ON m.match_id = lm.match_id AND m.is_corpus
+WHERE w.band = 'HIGH' AND w.patch = %s
+  AND lm.role = %s AND lm.champion_id = %s
+"""
+
+# The champion builds' denominator: every High game of this champion, any
+# opponent, summed across the band's platforms -- the same windowed basis
+# SQL_PAIR_BAND_GAMES uses for a pair, so "games_with_items" and this total
+# are always measured on the same footing.
+SQL_CHAMPION_BAND_GAMES = """
+SELECT coalesce(sum(n), 0)::bigint
+FROM agg_counter_window_champion_band
+WHERE patch = %s AND role = %s AND champion_id = %s AND band::text = %s
+"""
+
 
 def patch_sort_key(patch: str) -> tuple[int, int]:
     """Numeric components of a patch label, for tie-breaks only.
@@ -334,8 +395,30 @@ class PgCounterStore:
         return None if row is None else str(row[0])
 
     def champion_band_rows(
-        self, patch: str, role: str, band: str
+        self, patch: str, role: str, band: str, region: str = "ALL"
     ) -> Sequence[ChampionPatchBandRow]:
+        if region != "ALL":
+            platform = REGION_PLATFORMS[region]
+            with self._conn.cursor() as cur:
+                cur.execute(
+                    SQL_CHAMPION_BAND_ROWS_BY_PLATFORM,
+                    (platform, patch, role, band),
+                )
+                rows = cur.fetchall()
+            self._conn.commit()
+            return [
+                ChampionPatchBandRow(
+                    champion_id=int(champion_id),
+                    source=region,
+                    poolable=None,
+                    n=int(n),
+                    wins=int(wins),
+                    win_rate=float(winrate),
+                    ci95=float(ci95),
+                )
+                for champion_id, n, wins, winrate, ci95 in rows
+            ]
+
         with self._conn.cursor() as cur:
             cur.execute(SQL_CHAMPION_BAND_ROWS, (patch, role, band))
             rows = cur.fetchall()
@@ -343,13 +426,14 @@ class PgCounterStore:
         return [
             ChampionPatchBandRow(
                 champion_id=int(champion_id),
+                source=str(source),
                 poolable=None if poolable is None else bool(poolable),
                 n=int(n),
                 wins=int(wins),
                 win_rate=float(winrate),
                 ci95=float(ci95),
             )
-            for champion_id, poolable, n, wins, winrate, ci95 in rows
+            for champion_id, source, poolable, n, wins, winrate, ci95 in rows
         ]
 
     def champion_rows(self, patch: str, role: str) -> Sequence[ChampionRow]:
@@ -456,6 +540,50 @@ class PgCounterStore:
             )
             for match_id, win, item_id, ts_ms in rows
         ]
+
+    def champion_purchases(
+        self, patch: str, role: str, champion_id: int
+    ) -> Sequence[PurchaseRow]:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_CHAMPION_PURCHASES, (patch, role, champion_id))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            PurchaseRow(
+                match_id=str(match_id),
+                win=bool(win),
+                item_id=int(item_id),
+                ts_ms=int(ts_ms),
+            )
+            for match_id, win, item_id, ts_ms in rows
+        ]
+
+    def champion_runes(
+        self, patch: str, role: str, champion_id: int
+    ) -> Sequence[RuneRow]:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_CHAMPION_RUNES, (patch, role, champion_id))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            RuneRow(
+                match_id=str(match_id),
+                keystone_id=None if keystone_id is None else int(keystone_id),
+                primary_style=None if primary_style is None else int(primary_style),
+                sub_style=None if sub_style is None else int(sub_style),
+                rune_ids=None if not rune_ids else tuple(int(i) for i in rune_ids),
+            )
+            for match_id, keystone_id, primary_style, sub_style, rune_ids in rows
+        ]
+
+    def champion_band_games(
+        self, patch: str, role: str, champion_id: int, band: str
+    ) -> int:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_CHAMPION_BAND_GAMES, (patch, role, champion_id, band))
+            row = cur.fetchone()
+        self._conn.commit()
+        return 0 if row is None else int(row[0] or 0)
 
     # ------------------------------------------------------------ internals --
     def _group(
