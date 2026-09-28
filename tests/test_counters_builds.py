@@ -7,7 +7,7 @@ sequence. Every case below is hand-written games, no database.
 
 from __future__ import annotations
 
-from lol_intel.counters.items import item_kind
+from lol_intel.counters.items import item_gold
 from lol_intel.counters.builds import (
     MAX_BOOTS,
     MIN_BUILD_GAMES,
@@ -90,9 +90,9 @@ def test_each_build_is_measured_only_inside_its_own_games():
 
 
 def test_the_strip_is_the_component_order_and_stops_at_three_items():
-    # A real game buys dozens of potions, wards, starters and parts of a fourth
-    # item on the way; the strip keeps the order that leads to the core and the
-    # boots, and ends at the third full item.
+    # A real game buys dozens of wards and parts of a fourth item on the way;
+    # the strip keeps the starting buy and the order that leads to the core and
+    # the boots, and ends at the third full item.
     RANDUINS = 3143
     rows = games(
         "g",
@@ -116,10 +116,10 @@ def test_the_strip_is_the_component_order_and_stops_at_three_items():
     # Components of the core are kept, in purchase order, with the finished items.
     assert LONG_SWORD in ids and 1001 in ids
     assert ids.index(LONG_SWORD) < ids.index(TRINITY) < ids.index(SHOJIN) < ids.index(DEADMANS)
-    # Starter, potion and the fourth item never appear.
-    assert DORANS not in ids and POTION not in ids and RANDUINS not in ids
+    # The opening buy leads the strip; the fourth item never appears.
+    assert ids[:2] == [DORANS, POTION] and RANDUINS not in ids
     assert ids[-1] == DEADMANS
-    assert [i for i in ids if item_kind(i) == "completed"] == [TRINITY, SHOJIN, DEADMANS]
+    assert [i for i in ids if item_gold(i) >= 2000] == [TRINITY, SHOJIN, DEADMANS]
 
 
 def test_a_part_few_players_bought_is_not_in_the_order():
@@ -224,10 +224,10 @@ def test_the_opener_is_not_the_fork():
 
     assert len(result["builds"]) == 2
     assert all(DORANS not in build["core"] for build in result["builds"])
-    # And the opener is not drawn in the strip either: it is not a slot anyone
-    # is building towards.
-    steps = {s["item_id"] for s in result["builds"][0]["timeline"]}
-    assert DORANS not in steps
+    # It still opens the strip -- it is part of the order, just not the fork the
+    # build is named after.
+    steps = [s["item_id"] for s in result["builds"][0]["timeline"]]
+    assert steps[0] == DORANS
 
 
 def test_a_legendary_with_no_recipe_still_names_its_build():

@@ -68,6 +68,8 @@ MAX_BOOTS = 3
 CORE_ITEMS = 3
 # Components below this share of a build's games are left out of its strip.
 MIN_STEP_SHARE = 0.3
+# Purchases inside this window are the starting buy, not part of the build.
+STARTER_WINDOW_MS = 90_000
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,9 +213,9 @@ def _cluster_timeline(
     """Per-item timing and share, measured only inside this build.
 
     The strip is the build's purchase order, and it stops at the third full item:
-    only the core items (at most CORE_ITEMS), the boots most of its games bought,
-    and the components that go into those are kept. A real game buys 30 other
-    things on the way -- starters, potions, wards, parts of a fourth item -- and
+    the starting buy, the core items (at most CORE_ITEMS), the boots most of its
+    games bought, and the components that go into those are kept. A real game
+    buys 30 other things on the way -- wards, parts of a fourth item -- and
     drawing them all buried the order the page exists to show.
     Alternative boots are answered by the separate `boots` list.
     """
@@ -243,11 +245,6 @@ def _cluster_timeline(
 
     steps: list[dict[str, Any]] = []
     for item_id, stamps in timings.items():
-        if int(item_id) not in kept:
-            continue
-        # A part bought in only a few games is one player's route, not the order.
-        if int(item_id) not in wanted and len(stamps) / len(cluster_games) < MIN_STEP_SHARE:
-            continue
         stamps.sort()
         middle = len(stamps) // 2
         median_ms = (
@@ -255,6 +252,25 @@ def _cluster_timeline(
             if len(stamps) % 2
             else (stamps[middle - 1] + stamps[middle]) // 2
         )
+        common = len(stamps) / len(cluster_games) >= MIN_STEP_SHARE
+        # The opening buy is the start of the order: the cheap finished item
+        # (Doran's, Cull) and the potions bought in the first minute and a half.
+        starter = (
+            common
+            and median_ms <= STARTER_WINDOW_MS
+            and (
+                item_kind(item_id) == "consumable"
+                or (
+                    item_kind(item_id) == "completed"
+                    and item_gold(item_id) < BUILD_ITEM_GOLD
+                )
+            )
+        )
+        if int(item_id) not in kept and not starter:
+            continue
+        # A part bought in only a few games is one player's route, not the order.
+        if int(item_id) not in wanted and not common:
+            continue
         steps.append(
             {
                 "item_id": int(item_id),
