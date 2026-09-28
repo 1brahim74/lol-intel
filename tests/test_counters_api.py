@@ -227,6 +227,21 @@ def test_tier_list_endpoint_has_the_documented_shape():
     )
 
 
+def test_tier_list_accepts_all_ranks_without_widening_other_endpoints():
+    store = FakeCounterStore(
+        patch="16.19",
+        band_rows_by_patch={"16.19": [band_row(122, 780, 1500)]},
+    )
+    with make_client(store) as http:
+        response = http.get("/api/v1/counters/tier-list?role=TOP&band=ALL")
+        counter_response = http.get("/api/v1/counters/58?role=TOP&band=ALL")
+
+    assert response.status_code == 200
+    assert response.json()["band"] == "ALL"
+    assert response.json()["champions"][0]["n"] == 1500
+    assert_error(counter_response)
+
+
 def test_tier_list_is_a_200_with_empty_champions_when_no_patch_is_served():
     with make_client(FakeCounterStore(patch=None)) as http:
         response = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH")

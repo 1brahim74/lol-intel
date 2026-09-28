@@ -21,8 +21,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   getTierList,
-  type CounterBand,
   type CounterRole,
+  type TierListBand,
   type TierListRegion,
   type TierListResponse,
 } from "@/lib/api";
@@ -36,13 +36,18 @@ const ROLE_OPTIONS: readonly SegmentedOption<CounterRole>[] = [
   { value: "MIDDLE", label: "Middle", hint: "the mid lane" },
 ];
 
-const BAND_OPTIONS: readonly SegmentedOption<CounterBand>[] = BAND_ORDER.map(
-  (band) => ({
+const BAND_OPTIONS: readonly SegmentedOption<TierListBand>[] = [
+  { value: "ALL", label: "All ranks", hint: "Gold through Challenger" },
+  ...BAND_ORDER.map((band) => ({
     value: band,
     label: BAND_LABELS[band],
     hint: BAND_TIERS[band],
-  })
-);
+  })),
+];
+
+function tierListBandLabel(band: TierListBand): string {
+  return band === "ALL" ? "All ranks" : bandLabel(band);
+}
 
 const SORT_OPTIONS: readonly SegmentedOption<"win_rate" | "delta">[] = [
   { value: "win_rate", label: "Win rate", hint: "this patch, highest first" },
@@ -51,15 +56,13 @@ const SORT_OPTIONS: readonly SegmentedOption<"win_rate" | "delta">[] = [
 
 /**
  * All four servers, pooled first because that is the existing, familiar
- * default. SEA is Singapore's platform (sg2) and, unlike EUW and KR, is only
- * ever crawled at Low -- its hint says so up front rather than only after a
- * viewer picks it and finds Mid or High empty.
+ * default. SEA is Singapore's platform (sg2).
  */
 const REGION_OPTIONS: readonly SegmentedOption<TierListRegion>[] = [
   { value: "ALL", label: "All servers", hint: "EUW + KR pooled" },
   { value: "EUW", label: "EUW", hint: "Europe West only" },
   { value: "KR", label: "KR", hint: "Korea only" },
-  { value: "SEA", label: "SEA", hint: "Singapore, Low only" },
+  { value: "SEA", label: "SEA", hint: "Singapore only" },
 ];
 
 type Phase = "loading" | "done" | "error";
@@ -115,7 +118,7 @@ function TierListErrorAlert({
 
 export default function TierListPage() {
   const [role, setRole] = useState<CounterRole>("TOP");
-  const [band, setBand] = useState<CounterBand>("HIGH");
+  const [band, setBand] = useState<TierListBand>("HIGH");
   const [region, setRegion] = useState<TierListRegion>("ALL");
   const [sortBy, setSortBy] = useState<"win_rate" | "delta">("win_rate");
   const [names, setNames] = useState<ChampionNameMap>({});
@@ -254,7 +257,8 @@ export default function TierListPage() {
             <div aria-busy={isStale} className="space-y-3">
               <div className="space-y-1">
                 <p className="text-sm text-muted-foreground">
-                  {roleLabel(data.role)} · {bandLabel(data.band)} · patch{" "}
+                  {roleLabel(data.role)} · {tierListBandLabel(data.band)} ·
+                  patch{" "}
                   {data.patch ?? "none"}
                   {isStale ? (
                     <span className="ml-2 italic motion-reduce:not-italic">
@@ -273,16 +277,11 @@ export default function TierListPage() {
                 <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
                   No patch has enough games yet to serve this list.
                 </p>
-              ) : data.region === "SEA" && data.band !== "LOW" ? (
-                <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
-                  SEA is only crawled at Low. Mid and High are read from EUW
-                  and Korea only, so there is nothing missing here to fix by
-                  waiting -- pick Low, or a different server, to see SEA.
-                </p>
               ) : data.champions.length === 0 ? (
                 <p className="rounded-lg border border-dashed px-3 py-4 text-sm text-muted-foreground">
                   No champion has cleared the {data.minimum_sample}-game floor
-                  for {bandLabel(data.band)} {roleLabel(data.role).toLowerCase()}{" "}
+                  for {tierListBandLabel(data.band)}{" "}
+                  {roleLabel(data.role).toLowerCase()}{" "}
                   on patch {data.patch} yet.
                 </p>
               ) : (

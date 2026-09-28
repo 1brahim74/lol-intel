@@ -387,22 +387,23 @@ Rules both sides rely on:
 - `role` must be `TOP` or `MIDDLE` and `champion_id` a positive integer; anything else is
   `invalid_request` with HTTP 400.
 
-## 4.2 Champion tier list, by band, with the patch-to-patch delta
+## 4.2 Champion tier list, by band or all ranks, with the patch-to-patch delta
 
 `GET /api/v1/counters/tier-list?role=TOP&band=HIGH&region=ALL`
 
-Every champion's win rate in one role, one skill band and one server, ranked highest to lowest,
-each carrying whether -- and how much -- that rate moved from the last mature patch.
+Every champion's win rate in one role, one skill-band choice and one server, ranked highest to
+lowest, each carrying whether -- and how much -- that rate moved from the last mature patch.
+`band=ALL` is the whole-ladder choice: it sums integer games and wins across LOW, MID and HIGH,
+then recomputes `win_rate` and `ci95` from those totals. It never averages the three band rates.
 
 `region` is optional and defaults to `"ALL"`. It is exactly one of `"ALL"`, `"EUW"`, `"KR"`, or
 `"SEA"`; anything else is `invalid_request`. `"ALL"` is unchanged from before this parameter
 existed: the region-pooled-or-EUW-fallback basis described below. A named server instead reads
 that one platform's own single-patch rows, unpooled -- there is no agreement test to run when only
 one region is being read, so `source` is the region's own name and `region_sensitive` is always
-`false` on that basis. **`"SEA"` only ever has rows in the `LOW` band**: the crawler scopes Mid and
-High to EUW and Korea alone (the same band-specific policy §4's own floors describe), so `"SEA"`
-with `band=MID` or `band=HIGH` is a `200` with `champions: []`, not an error -- there is nothing
-missing, that server was never sampled at that band.
+`false` on that basis. Production includes Singapore in `COUNTER_CORE_PLATFORMS`, so SEA fills
+LOW, MID and HIGH; a newly enabled slice can still return `champions: []` until its single-patch
+rows clear the normal sample floor.
 
 **This is the one counters endpoint that reads a genuinely single patch, not the served window.**
 Every other number in §4 is drawn from `counter_patch_window` (band-specific: five patches for LOW,
@@ -411,8 +412,8 @@ LOW or MID number exist at all on a young patch. That same pooling is the wrong 
 change last patch": comparing two windows that share four of their five patches would either hide a
 real swing inside the shared patches or invent one out of the one patch that differs. So `patch` and
 `previous_patch` here are always one real patch each, on the same region-pooled-or-EUW-fallback
-basis §4's `baseline_source`/`region_sensitive` already use (section 5.3), just scoped to one band
-instead of requiring all three. The consequence is real and stated on purpose: a LOW or MID
+basis §4's `baseline_source`/`region_sensitive` already use (section 5.3), scoped to one band or
+summed across all three for `band=ALL`. The consequence is real and stated on purpose: a LOW or MID
 champion list here is shorter than the equivalent §4 roster, because fewer champions clear 150
 single-patch games than clear the windowed floor.
 
@@ -476,11 +477,12 @@ Rules both sides rely on:
   the difference is correspondingly wide. That is the honest answer, not a defect in the endpoint.
 - `minimum_sample` (150) is the same per-band floor `agg_champion_band` enforces before a champion's
   raw single-patch row exists at all (migration 0005); a champion under it on either patch simply
-  has no row there, which is why `champions` can be empty for a band on a very young patch.
+  has no row there, which is why `champions` can be empty for a band on a very young patch. For
+  `band=ALL`, only rows that cleared that per-band floor contribute to the summed total.
 - An unserved patch (nothing has been promoted yet) is a **200** with `patch: null`,
   `previous_patch: null`, and `champions: []`, not an error.
 - `win_rate` and `ci95` follow §4's conventions: 3 decimals, rounded half-up.
-- `role` must be `TOP` or `MIDDLE`, `band` must be `LOW`, `MID`, or `HIGH`, and `region` (optional)
+- `role` must be `TOP` or `MIDDLE`, `band` must be `LOW`, `MID`, `HIGH`, or `ALL`, and `region` (optional)
   must be `ALL`, `EUW`, `KR`, or `SEA`; anything else is `invalid_request` with HTTP 400.
 
 

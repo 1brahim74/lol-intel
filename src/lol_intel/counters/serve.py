@@ -25,7 +25,8 @@ banker's-rounding `round()`), matching the sibling history endpoint: 15/16 is
 0.938, not 0.938 rounded down to 0.9375-then-0.938-again.
 
 Validation is the API's job, not this module's: `role` and `band` reach here
-already checked against `models.ROLES` and `models.BANDS`.
+already checked against the endpoint-specific sets in `models` (`BANDS` for
+the Counter Finder and `TIER_LIST_BANDS` for the tier list).
 """
 
 from __future__ import annotations
@@ -659,8 +660,12 @@ def build_tier_list_response(
     region: str = "ALL",
     patch: str | None = None,
 ) -> dict[str, Any]:
-    """One band's champions, ranked by win rate, each carrying its
+    """One band choice's champions, ranked by win rate, each carrying its
     patch-to-patch delta.
+
+    `band="ALL"` is the tier-list-only whole-ladder choice. The store sums
+    games and wins across LOW, MID and HIGH and recomputes the rate and
+    interval from those totals; it never averages the three band rates.
 
     `patch` is a test seam exactly like `build_item_timeline_response`'s: the
     live route always leaves it None and takes whatever `store.serving_patch()`

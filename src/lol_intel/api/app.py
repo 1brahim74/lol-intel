@@ -31,6 +31,7 @@ from lol_intel.counters.models import (
     BANDS,
     REGIONS,
     ROLES,
+    TIER_LIST_BANDS,
 )
 from lol_intel.counters.serve import (
     build_champion_builds_response,
@@ -323,10 +324,14 @@ def create_app(
         reader's sake even though FastAPI's int converter would never confuse
         the two. Cached and rate-limited the same way `get_counters` is: the
         whole roster for one role, band and server is the same read for every
-        visitor, and there are only 24 such reads (two roles, three bands,
-        four servers) to ever hold at once.
+        visitor, and there are only 32 such reads (two roles, four tier-list
+        band choices, four servers) to ever hold at once.
         """
-        if role not in ROLES or band not in BANDS or region not in REGIONS:
+        if (
+            role not in ROLES
+            or band not in TIER_LIST_BANDS
+            or region not in REGIONS
+        ):
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
 
         cache_key = ("tier-list", role, band, region)

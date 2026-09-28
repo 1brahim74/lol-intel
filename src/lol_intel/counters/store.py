@@ -42,6 +42,7 @@ from lol_intel.counters.models import (
     RuneRow,
     SourceBands,
 )
+from lol_intel.counters.stats import ci95, win_rate
 
 # The two corpus regions section 5.3 compares. Duplicated from the migration's
 # own constant on purpose: the views decide the basis, and this tuple exists to
@@ -129,6 +130,31 @@ SQL_CHAMPION_BAND_ROWS_BY_PLATFORM = """
 SELECT champion_id, n, wins, winrate, ci95
 FROM agg_champion_band
 WHERE platform = %s AND patch = %s AND role = %s AND band = %s
+ORDER BY champion_id
+"""
+
+# The tier list's "All ranks" read (contract 4.2, band="ALL"): every band's
+# games and wins for a champion, summed. `source` and `poolable` do not vary
+# by band for a given (patch, role, champion) -- section 5.3's agreement
+# verdict already requires all three bands to agree before it returns True or
+# False at all (migration 0005's agg_region_agreement) -- so any aggregate
+# over the three identical values returns that one value back.
+SQL_CHAMPION_ALL_BANDS_ROWS = """
+SELECT champion_id, max(source) AS source, bool_and(poolable) AS poolable,
+       sum(n)::bigint AS n, sum(wins)::bigint AS wins
+FROM agg_champion_served_band
+WHERE patch = %s AND role = %s
+GROUP BY champion_id
+ORDER BY champion_id
+"""
+
+# Same "All ranks" sum, for one named server -- no source/poolable columns to
+# carry, the caller sets `source` to the region name itself.
+SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM = """
+SELECT champion_id, sum(n)::bigint AS n, sum(wins)::bigint AS wins
+FROM agg_champion_band
+WHERE platform = %s AND patch = %s AND role = %s
+GROUP BY champion_id
 ORDER BY champion_id
 """
 
@@ -397,6 +423,9 @@ class PgCounterStore:
     def champion_band_rows(
         self, patch: str, role: str, band: str, region: str = "ALL"
     ) -> Sequence[ChampionPatchBandRow]:
+        if band == "ALL":
+            return self._champion_all_bands_rows(patch, role, region)
+
         if region != "ALL":
             platform = REGION_PLATFORMS[region]
             with self._conn.cursor() as cur:
@@ -434,6 +463,56 @@ class PgCounterStore:
                 ci95=float(ci95),
             )
             for champion_id, source, poolable, n, wins, winrate, ci95 in rows
+        ]
+
+    def _champion_all_bands_rows(
+        self, patch: str, role: str, region: str
+    ) -> Sequence[ChampionPatchBandRow]:
+        """band="ALL": every band summed, one row per champion.
+
+        The rate is recomputed from the summed wins over the summed games,
+        never averaged from three already-rounded per-band rates -- the same
+        rule every pooled number in this app follows (sum first, divide once).
+        That one arithmetic step is the reason this reaches into
+        `counters/stats.py` rather than only handing back a SQL column, the
+        same shared, tested formula `builds.py` uses for its own rates.
+        """
+        if region != "ALL":
+            platform = REGION_PLATFORMS[region]
+            with self._conn.cursor() as cur:
+                cur.execute(
+                    SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM, (platform, patch, role)
+                )
+                rows = cur.fetchall()
+            self._conn.commit()
+            return [
+                ChampionPatchBandRow(
+                    champion_id=int(champion_id),
+                    source=region,
+                    poolable=None,
+                    n=int(n),
+                    wins=int(wins),
+                    win_rate=win_rate(int(wins), int(n)),
+                    ci95=ci95(int(wins), int(n)),
+                )
+                for champion_id, n, wins in rows
+            ]
+
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_CHAMPION_ALL_BANDS_ROWS, (patch, role))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            ChampionPatchBandRow(
+                champion_id=int(champion_id),
+                source=str(source),
+                poolable=None if poolable is None else bool(poolable),
+                n=int(n),
+                wins=int(wins),
+                win_rate=win_rate(int(wins), int(n)),
+                ci95=ci95(int(wins), int(n)),
+            )
+            for champion_id, source, poolable, n, wins in rows
         ]
 
     def champion_rows(self, patch: str, role: str) -> Sequence[ChampionRow]:

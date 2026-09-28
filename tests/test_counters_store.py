@@ -36,6 +36,8 @@ from lol_intel.counters.store import (
     SQL_PREVIOUS_SERVING_PATCH,
     SQL_CHAMPION_BAND_ROWS,
     SQL_CHAMPION_BAND_ROWS_BY_PLATFORM,
+    SQL_CHAMPION_ALL_BANDS_ROWS,
+    SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM,
     SQL_CHAMPION_PURCHASES,
     SQL_CHAMPION_RUNES,
     SQL_CHAMPION_BAND_GAMES,
@@ -440,6 +442,38 @@ def test_champion_band_rows_for_a_named_region_read_the_raw_platform_view():
     assert conn.last_params == ("sg2", "16.18", "TOP", "LOW")
     assert (rows[0].source, rows[0].poolable) == ("SEA", None)
     assert (rows[0].n, rows[0].wins) == (210, 108)
+
+
+def test_all_ranks_sums_bands_and_recomputes_the_statistics():
+    assert "sum(n)::bigint AS n" in SQL_CHAMPION_ALL_BANDS_ROWS
+    assert "sum(wins)::bigint AS wins" in SQL_CHAMPION_ALL_BANDS_ROWS
+    assert "band = %s" not in SQL_CHAMPION_ALL_BANDS_ROWS
+
+    conn = StoreConn(all_rows=[(122, "MAJOR", True, 600, 330)])
+    rows = PgCounterStore(conn).champion_band_rows("16.18", "TOP", "ALL")
+
+    assert conn.last_params == ("16.18", "TOP")
+    assert conn.commits == 1
+    assert (rows[0].n, rows[0].wins) == (600, 330)
+    assert (rows[0].win_rate, rows[0].ci95) == (0.55, 0.04)
+
+
+def test_all_ranks_for_one_server_sums_that_platform_only():
+    assert "FROM agg_champion_band" in SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM
+    assert (
+        "WHERE platform = %s AND patch = %s AND role = %s"
+        in SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM
+    )
+    assert "band = %s" not in SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM
+
+    conn = StoreConn(all_rows=[(122, 240, 132)])
+    rows = PgCounterStore(conn).champion_band_rows(
+        "16.18", "TOP", "ALL", region="SEA"
+    )
+
+    assert conn.last_params == ("sg2", "16.18", "TOP")
+    assert (rows[0].source, rows[0].poolable) == ("SEA", None)
+    assert (rows[0].n, rows[0].wins, rows[0].win_rate) == (240, 132, 0.55)
 
 
 def test_agreement_counts_default_to_zero_when_there_is_no_row():

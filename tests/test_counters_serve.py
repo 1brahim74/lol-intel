@@ -715,6 +715,19 @@ def test_tier_list_passes_through_the_requested_role_and_band():
     assert (body["role"], body["band"]) == ("MIDDLE", "LOW")
 
 
+def test_tier_list_passes_all_ranks_to_both_patch_reads():
+    store = FakeStore(
+        patch="16.19",
+        previous_patch="16.18",
+        band_rows_by_patch={"16.19": [champ_row(122, 780, 1500)]},
+    )
+    body = build_tier_list_response(store, role="TOP", band="ALL", region="SEA")
+
+    assert body["band"] == "ALL"
+    assert body["region"] == "SEA"
+    assert store.last_region == "SEA"
+
+
 # ------------------------------------------ champion builds, high elo (4.3) --
 def champion_purchases_for(prefix, count, win_count, items):
     from lol_intel.counters.builds import PurchaseRow

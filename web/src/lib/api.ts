@@ -432,6 +432,9 @@ export type TierListSource = "MAJOR" | "EUW" | "KR" | "SEA";
  */
 export type TierListRegion = "ALL" | "EUW" | "KR" | "SEA";
 
+/** Tier-list-only band choice. Other counter endpoints still require one band. */
+export type TierListBand = CounterBand | "ALL";
+
 /**
  * One champion's win rate in one (patch, role, band) (contract §4.2). `source`
  * and `region_sensitive` are the same section 5.3 basis the Counter Finder
@@ -487,12 +490,7 @@ export interface TierListResponse {
    */
   previous_patch: string | null;
   role: CounterRole;
-  band: CounterBand;
-  /**
-   * `"SEA"` only ever has rows in the `LOW` band -- Mid and High are crawled
-   * from EUW and Korea alone -- so `"SEA"` with `band` `MID` or `HIGH` is a
-   * `200` with `champions: []`, not an error.
-   */
+  band: TierListBand;
   region: TierListRegion;
   minimum_sample: number;
   refreshed_at: string | null;
@@ -757,7 +755,7 @@ export async function getCounters(
 /** GET /api/v1/counters/tier-list?role=...&band=... */
 export async function getTierList(
   role: CounterRole,
-  band: CounterBand,
+  band: TierListBand,
   region: TierListRegion = "ALL",
   signal?: AbortSignal
 ): Promise<TierListResponse> {
@@ -1674,6 +1672,60 @@ const MOCK_TIER_LIST: Record<CounterRole, Record<CounterBand, MockTierListChampi
   },
 };
 
+/** Build the offline "All ranks" fixture with the same arithmetic as Postgres:
+ * sum integer wins and games across bands, then divide exactly once. */
+function mockAllRanksRoster(role: CounterRole): MockTierListChampion[] {
+  const totals = new Map<
+    number,
+    {
+      championId: number;
+      sawPoolable: boolean;
+      sawUnpoolable: boolean;
+      n: number;
+      wins: number;
+      previousN: number;
+      previousWins: number;
+    }
+  >();
+
+  for (const band of ["LOW", "MID", "HIGH"] as const) {
+    for (const row of MOCK_TIER_LIST[role][band]) {
+      const total = totals.get(row.championId) ?? {
+        championId: row.championId,
+        sawPoolable: false,
+        sawUnpoolable: false,
+        n: 0,
+        wins: 0,
+        previousN: 0,
+        previousWins: 0,
+      };
+      total.sawPoolable ||= row.poolable === true;
+      total.sawUnpoolable ||= row.poolable === false;
+      total.n += row.n;
+      total.wins += Math.round(row.winRate * row.n);
+      if (row.previousWinRate !== null) {
+        total.previousN += row.previousN;
+        total.previousWins += Math.round(row.previousWinRate * row.previousN);
+      }
+      totals.set(row.championId, total);
+    }
+  }
+
+  return Array.from(totals.values()).map((total) => ({
+    championId: total.championId,
+    poolable: total.sawUnpoolable
+      ? false
+      : total.sawPoolable
+        ? true
+        : null,
+    winRate: total.wins / total.n,
+    n: total.n,
+    previousWinRate:
+      total.previousN === 0 ? null : total.previousWins / total.previousN,
+    previousN: total.previousN,
+  }));
+}
+
 function mockTierListStat(
   region: TierListRegion,
   poolable: boolean | null,
@@ -1692,13 +1744,11 @@ function mockTierListStat(
 
 function mockGetTierList(
   role: CounterRole,
-  band: CounterBand,
+  band: TierListBand,
   region: TierListRegion
 ): TierListResponse {
-  // SEA is only ever crawled at Low, the same corpus policy the live API
-  // reports -- reachable offline so the empty state is not a backend-only path.
   const roster =
-    region === "SEA" && band !== "LOW" ? [] : MOCK_TIER_LIST[role][band];
+    band === "ALL" ? mockAllRanksRoster(role) : MOCK_TIER_LIST[role][band];
   const champions: TierListEntry[] = roster
     .map((row) => {
       const current = mockTierListStat(region, row.poolable, row.winRate, row.n);

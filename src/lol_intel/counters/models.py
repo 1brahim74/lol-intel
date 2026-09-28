@@ -41,6 +41,13 @@ from typing import Protocol, Sequence
 # check is an ordering over these three, not a membership test.
 BANDS: tuple[str, ...] = ("LOW", "MID", "HIGH")
 
+# The tier list's own band set (contract 4.2): `BANDS` plus "ALL", meaning
+# every band pooled together into one whole-ladder rate. Kept separate from
+# `BANDS` on purpose -- every other endpoint's `band` means one specific skill
+# population and must never silently accept a fourth value that means
+# something else entirely.
+TIER_LIST_BANDS: tuple[str, ...] = (*BANDS, "ALL")
+
 # Riot's `teamPosition` strings. The counters endpoint is TOP/MIDDLE only --
 # `lane_matchup` carries no other role by construction, so a JUNGLE request has
 # nothing to answer with and must be rejected as invalid rather than served
@@ -53,9 +60,9 @@ ROLES: tuple[str, ...] = ("TOP", "MIDDLE")
 # with no pooling and no agreement test -- there is nothing to agree or
 # disagree about when only one region is being read.
 #
-# SEA only ever has LOW-band rows: the crawl policy scopes Mid and High to
-# EUW/KR alone (band-specific counter_patch_window floors), and that is a
-# crawler decision this endpoint reports rather than one it can compensate for.
+# Which bands a named region contains is a deployment crawl-policy decision.
+# Production includes Singapore in `COUNTER_CORE_PLATFORMS`, so SEA fills LOW,
+# MID and HIGH; the endpoint itself simply reports whichever raw rows exist.
 REGIONS: tuple[str, ...] = ("ALL", "EUW", "KR", "SEA")
 REGION_PLATFORMS: dict[str, str] = {"EUW": "euw1", "KR": "kr", "SEA": "sg2"}
 
@@ -463,6 +470,10 @@ class CounterStore(Protocol):
         5.3), the EUW-only rate and a region-sensitive flag when they do not or
         were never compared. A named region in `REGIONS` instead reads that one
         platform's raw rows, unpooled -- `source` on the row says which.
-        `counters/tierlist.py` turns two calls to this -- one per patch -- into
-        the tier list and its patch-to-patch delta.
+        `band="ALL"` (`TIER_LIST_BANDS`) sums every band's own games and wins
+        for a champion and recomputes the rate from that sum, rather than
+        averaging three already-rounded rates -- the same reason every pooled
+        number in this app is summed wins over summed games, never a mean of
+        proportions. `counters/tierlist.py` turns two calls to this -- one per
+        patch -- into the tier list and its patch-to-patch delta.
         """
