@@ -1685,6 +1685,7 @@ function mockAllRanksRoster(role: CounterRole): MockTierListChampion[] {
       wins: number;
       previousN: number;
       previousWins: number;
+      bands: number;
     }
   >();
 
@@ -1698,7 +1699,9 @@ function mockAllRanksRoster(role: CounterRole): MockTierListChampion[] {
         wins: 0,
         previousN: 0,
         previousWins: 0,
+        bands: 0,
       };
+      total.bands += 1;
       total.sawPoolable ||= row.poolable === true;
       total.sawUnpoolable ||= row.poolable === false;
       total.n += row.n;
@@ -1711,7 +1714,7 @@ function mockAllRanksRoster(role: CounterRole): MockTierListChampion[] {
     }
   }
 
-  return Array.from(totals.values()).map((total) => ({
+  return Array.from(totals.values()).filter((total) => total.bands === 3).map((total) => ({
     championId: total.championId,
     poolable: total.sawUnpoolable
       ? false

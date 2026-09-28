@@ -145,6 +145,7 @@ SELECT champion_id, max(source) AS source, bool_and(poolable) AS poolable,
 FROM agg_champion_served_band
 WHERE patch = %s AND role = %s
 GROUP BY champion_id
+HAVING count(DISTINCT band) = 3
 ORDER BY champion_id
 """
 
@@ -155,6 +156,7 @@ SELECT champion_id, sum(n)::bigint AS n, sum(wins)::bigint AS wins
 FROM agg_champion_band
 WHERE platform = %s AND patch = %s AND role = %s
 GROUP BY champion_id
+HAVING count(DISTINCT band) = 3
 ORDER BY champion_id
 """
 

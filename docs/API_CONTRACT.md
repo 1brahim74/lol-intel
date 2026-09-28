@@ -394,7 +394,9 @@ Rules both sides rely on:
 Every champion's win rate in one role, one skill-band choice and one server, ranked highest to
 lowest, each carrying whether -- and how much -- that rate moved from the last mature patch.
 `band=ALL` is the whole-ladder choice: it sums integer games and wins across LOW, MID and HIGH,
-then recomputes `win_rate` and `ci95` from those totals. It never averages the three band rates.
+then recomputes `win_rate` and `ci95` from those totals. It never averages the three band rates,
+and a champion appears only after all three constituent rows clear the per-band floor; a partial
+ladder is not presented as all ranks.
 
 `region` is optional and defaults to `"ALL"`. It is exactly one of `"ALL"`, `"EUW"`, `"KR"`, or
 `"SEA"`; anything else is `invalid_request`. `"ALL"` is unchanged from before this parameter
@@ -478,7 +480,7 @@ Rules both sides rely on:
 - `minimum_sample` (150) is the same per-band floor `agg_champion_band` enforces before a champion's
   raw single-patch row exists at all (migration 0005); a champion under it on either patch simply
   has no row there, which is why `champions` can be empty for a band on a very young patch. For
-  `band=ALL`, only rows that cleared that per-band floor contribute to the summed total.
+  `band=ALL`, all three rows must clear that floor before the champion contributes at all.
 - An unserved patch (nothing has been promoted yet) is a **200** with `patch: null`,
   `previous_patch: null`, and `champions: []`, not an error.
 - `win_rate` and `ci95` follow §4's conventions: 3 decimals, rounded half-up.

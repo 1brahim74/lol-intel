@@ -448,6 +448,7 @@ def test_all_ranks_sums_bands_and_recomputes_the_statistics():
     assert "sum(n)::bigint AS n" in SQL_CHAMPION_ALL_BANDS_ROWS
     assert "sum(wins)::bigint AS wins" in SQL_CHAMPION_ALL_BANDS_ROWS
     assert "band = %s" not in SQL_CHAMPION_ALL_BANDS_ROWS
+    assert "HAVING count(DISTINCT band) = 3" in SQL_CHAMPION_ALL_BANDS_ROWS
 
     conn = StoreConn(all_rows=[(122, "MAJOR", True, 600, 330)])
     rows = PgCounterStore(conn).champion_band_rows("16.18", "TOP", "ALL")
@@ -465,6 +466,10 @@ def test_all_ranks_for_one_server_sums_that_platform_only():
         in SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM
     )
     assert "band = %s" not in SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM
+    assert (
+        "HAVING count(DISTINCT band) = 3"
+        in SQL_CHAMPION_ALL_BANDS_ROWS_BY_PLATFORM
+    )
 
     conn = StoreConn(all_rows=[(122, 240, 132)])
     rows = PgCounterStore(conn).champion_band_rows(
