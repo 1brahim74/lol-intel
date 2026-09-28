@@ -35,6 +35,7 @@ from lol_intel.counters.serve import (
     build_counters_response,
     build_item_timeline_response,
     build_provisional_matchup_response,
+    build_tier_list_response,
 )
 from lol_intel.counters.guides import guide_items, matchup_guide
 
@@ -305,6 +306,58 @@ def create_app(
         if guide is None:
             raise ApiError(404, "invalid_request", "No guide is available for this matchup.")
         return guide
+
+    @app.get("/api/v1/counters/tier-list")
+    def get_tier_list(
+        role: str = Query(...),
+        band: str = Query(...),
+    ) -> dict[str, Any]:
+        """Every champion's win rate in one role and band, with its delta from
+        the mature patch before this one.
+
+        A literal path segment ("tier-list"), not a champion id, so it is
+        registered ahead of the `{enemy_champion_id}` routes below for a
+        reader's sake even though FastAPI's int converter would never confuse
+        the two. Cached and rate-limited the same way `get_counters` is: the
+        whole roster for one role and band is the same read for every visitor,
+        and there are only six such reads (two roles times three bands) to
+        ever hold at once.
+        """
+        if role not in ROLES or band not in BANDS:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+
+        cache_key = ("tier-list", role, band)
+        cached = response_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        producer, event = response_cache.reserve(cache_key)
+        if not producer:
+            if event.wait(timeout=5.0):
+                cached = response_cache.get(cache_key)
+                if cached is not None:
+                    return cached
+            raise ApiError(503, "counters_unavailable", _COUNTERS_UNAVAILABLE)
+
+        if not request_limiter.allow():
+            response_cache.abandon(cache_key)
+            raise ApiError(429, "rate_limited", _COUNTERS_BUSY)
+
+        try:
+            with deps.stores() as session:
+                if session.counter_store is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                body = build_tier_list_response(
+                    session.counter_store, role=role, band=band
+                )
+                body["refreshed_at"] = _utc_timestamp(
+                    session.counter_store.last_refresh_at()
+                )
+        except Exception:
+            response_cache.abandon(cache_key)
+            raise
+        response_cache.fulfill(cache_key, body)
+        return body
 
     @app.get("/api/v1/counters/{enemy_champion_id}/items")
     def get_counter_items(

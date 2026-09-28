@@ -11,11 +11,13 @@ from lol_intel.counters.models import (
     RawMatchupSampleRow,
     SourceBands,
 )
+from lol_intel.counters.models import ChampionPatchBandRow
 from lol_intel.counters.serve import (
     _gap_lower_bound,
     build_counters_response,
     build_item_timeline_response,
     build_provisional_matchup_response,
+    build_tier_list_response,
 )
 
 
@@ -34,6 +36,8 @@ class FakeStore:
         purchases=(),
         pair_games=0,
         agreement=AgreementCounts(16, 15),
+        previous_patch=None,
+        band_rows_by_patch=None,
     ):
         self.patch = patch
         self.champions = list(champions)
@@ -44,6 +48,8 @@ class FakeStore:
         self.purchases = list(purchases)
         self.pair_games = pair_games
         self.agreement = agreement
+        self.previous_patch = previous_patch
+        self.band_rows_by_patch = band_rows_by_patch or {}
 
     def serving_patch(self):
         return self.patch
@@ -71,6 +77,12 @@ class FakeStore:
 
     def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
+
+    def previous_serving_patch(self, patch):
+        return self.previous_patch
+
+    def champion_band_rows(self, patch, role, band):
+        return self.band_rows_by_patch.get(patch, ())
 
 
 def bands(low, mid, high, *, n=2_000, ci95=0.02, source="MAJOR"):
@@ -614,3 +626,59 @@ def test_no_served_patch_asks_the_store_for_nothing():
     body = request_builds(FakeStore(patch=None))
     assert body["patch"] is None
     assert body["builds"] == []
+
+
+# --------------------------------------------------------------- tier list --
+def champ_row(champion_id, wins, n, *, poolable=True):
+    return ChampionPatchBandRow(
+        champion_id=champion_id,
+        poolable=poolable,
+        n=n,
+        wins=wins,
+        win_rate=wins / n,
+        ci95=0.02,
+    )
+
+
+def test_tier_list_has_no_served_patch_asks_the_store_for_nothing():
+    body = build_tier_list_response(FakeStore(patch=None), role="TOP", band="HIGH")
+    assert body == {
+        "patch": None,
+        "previous_patch": None,
+        "role": "TOP",
+        "band": "HIGH",
+        "minimum_sample": 150,
+        "champions": [],
+    }
+
+
+def test_tier_list_reads_both_patches_and_diffs_them():
+    store = FakeStore(
+        patch="16.19",
+        previous_patch="16.18",
+        band_rows_by_patch={
+            "16.19": [champ_row(122, 260, 500), champ_row(14, 240, 500)],
+            "16.18": [champ_row(122, 220, 500)],
+        },
+    )
+    body = build_tier_list_response(store, role="TOP", band="HIGH")
+    assert (body["patch"], body["previous_patch"]) == ("16.19", "16.18")
+    by_champ = {entry["champion_id"]: entry for entry in body["champions"]}
+    assert by_champ[122]["previous"]["win_rate"] == 0.44
+    # 14 has no row on 16.18 in this fixture: no delta, not an error.
+    assert by_champ[14]["previous"] is None
+
+
+def test_tier_list_with_no_mature_previous_patch_still_serves_the_current_one():
+    store = FakeStore(
+        patch="16.19", previous_patch=None,
+        band_rows_by_patch={"16.19": [champ_row(122, 260, 500)]},
+    )
+    body = build_tier_list_response(store, role="TOP", band="HIGH")
+    assert body["previous_patch"] is None
+    assert body["champions"][0]["previous"] is None
+
+
+def test_tier_list_passes_through_the_requested_role_and_band():
+    body = build_tier_list_response(FakeStore(patch="16.19"), role="MIDDLE", band="LOW")
+    assert (body["role"], body["band"]) == ("MIDDLE", "LOW")

@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from lol_intel.api.app import create_app
 from lol_intel.api.deps import ApiDeps, StoreSession, in_memory_store_provider
 from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
-from lol_intel.counters.models import AgreementCounts, BandRow, ChampionRow, MatchupRow, RawMatchupSampleRow, SourceBands
+from lol_intel.counters.models import AgreementCounts, BandRow, ChampionPatchBandRow, ChampionRow, MatchupRow, RawMatchupSampleRow, SourceBands
 from lol_intel.riot.clock import FakeClock
 from lol_intel.viewer.account import InMemoryPuuidCache
 from lol_intel.viewer.jobs import InlineJobRunner
@@ -29,7 +29,7 @@ def bands(low, mid, high, *, n=2_000, ci95=0.02):
 
 
 class FakeCounterStore:
-    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), raw_samples=(), pair_ready=(54, 266), refreshed_at=None, pair_games=0, purchases=()):
+    def __init__(self, patch="16.17", champions=(), matchups=(), agreement=AgreementCounts(1, 1), popular=(58, 266), samples=(), raw_samples=(), pair_ready=(54, 266), refreshed_at=None, pair_games=0, purchases=(), previous_patch=None, band_rows_by_patch=None):
         self.patch = patch
         self.champions = champions
         self.matchups = matchups
@@ -41,6 +41,9 @@ class FakeCounterStore:
         self.refreshed_at = refreshed_at
         self.pair_games = pair_games
         self.purchases = purchases
+        self.previous_patch = previous_patch
+        self.band_rows_by_patch = band_rows_by_patch or {}
+        self.champion_band_reads = 0
 
     def serving_patch(self):
         return self.patch
@@ -74,6 +77,13 @@ class FakeCounterStore:
 
     def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
+
+    def previous_serving_patch(self, patch):
+        return self.previous_patch
+
+    def champion_band_rows(self, patch, role, band):
+        self.champion_band_reads += 1
+        return self.band_rows_by_patch.get(patch, ())
 
 
 class CountingCounterStore(FakeCounterStore):
@@ -152,6 +162,79 @@ def test_counter_shortcuts_follow_the_requested_role_and_band():
         "champion_ids": [266, 58, 54],
         "pair_ready_champion_ids": [54, 266],
     }
+
+
+def band_row(champion_id, wins, n, *, poolable=True):
+    return ChampionPatchBandRow(
+        champion_id=champion_id, poolable=poolable, n=n, wins=wins,
+        win_rate=wins / n, ci95=0.02,
+    )
+
+
+def test_tier_list_validation_uses_the_shared_invalid_request_envelope():
+    with make_client(FakeCounterStore()) as http:
+        responses = [
+            http.get("/api/v1/counters/tier-list?role=JUNGLE&band=HIGH"),
+            http.get("/api/v1/counters/tier-list?role=TOP&band=MEDIUM"),
+            http.get("/api/v1/counters/tier-list?role=TOP"),
+            http.get("/api/v1/counters/tier-list?band=HIGH"),
+        ]
+    for response in responses:
+        assert_error(response)
+
+
+def test_tier_list_endpoint_has_the_documented_shape():
+    store = FakeCounterStore(
+        patch="16.19",
+        previous_patch="16.18",
+        band_rows_by_patch={
+            "16.19": [band_row(122, 260, 500), band_row(14, 240, 500)],
+            "16.18": [band_row(122, 220, 500)],
+        },
+    )
+    with make_client(store) as http:
+        response = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH")
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == {
+        "patch", "previous_patch", "role", "band", "minimum_sample",
+        "champions", "refreshed_at",
+    }
+    assert (body["patch"], body["previous_patch"], body["role"], body["band"]) == (
+        "16.19", "16.18", "TOP", "HIGH",
+    )
+    assert set(body["champions"][0]) == {
+        "champion_id", "source", "region_sensitive", "n", "wins", "win_rate",
+        "ci95", "previous", "delta", "delta_significant",
+    }
+    ranked = [entry["champion_id"] for entry in body["champions"]]
+    assert ranked == sorted(
+        ranked, key=lambda cid: -[e for e in body["champions"] if e["champion_id"] == cid][0]["win_rate"]
+    )
+
+
+def test_tier_list_is_a_200_with_empty_champions_when_no_patch_is_served():
+    with make_client(FakeCounterStore(patch=None)) as http:
+        response = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH")
+    assert response.status_code == 200
+    body = response.json()
+    assert (body["patch"], body["previous_patch"], body["champions"]) == (None, None, [])
+
+
+def test_repeat_tier_list_requests_are_served_from_the_bounded_cache():
+    store = FakeCounterStore(
+        patch="16.19",
+        band_rows_by_patch={"16.19": [band_row(122, 260, 500)]},
+    )
+    with make_client(store) as http:
+        first = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH")
+        second = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH")
+        # A different band is a different key and must read the store again.
+        third = http.get("/api/v1/counters/tier-list?role=TOP&band=LOW")
+
+    assert first.status_code == second.status_code == third.status_code == 200
+    assert first.json() == second.json()
+    assert store.champion_band_reads == 2
 
 
 def test_provisional_matchup_endpoint_requires_an_explicit_request_and_returns_gap():

@@ -416,6 +416,75 @@ export interface MatchupGuide {
   laning_plan: MatchupLaningPlan;
 }
 
+/**
+ * The section 5.3 basis a tier-list entry's number is served on (contract
+ * §4.2). Unlike the wider `BaselineSource`, this endpoint never serves the
+ * `"POLICY"` reviewed fallback -- every row here comes straight off a
+ * measured aggregate.
+ */
+export type TierListSource = "MAJOR" | "EUW";
+
+/**
+ * One champion's win rate in one (patch, role, band) (contract §4.2). `source`
+ * and `region_sensitive` are the same section 5.3 basis the Counter Finder
+ * shows on every candidate, and can differ from the current entry's own
+ * because the pooling verdict is decided per patch.
+ */
+export interface TierListStat {
+  source: TierListSource;
+  region_sensitive: boolean;
+  n: number;
+  wins: number;
+  win_rate: number;
+  ci95: number;
+}
+
+/**
+ * One champion's tier-list row (contract §4.2). `previous` is `null` for a
+ * champion with no row on `previous_patch` -- a new or reworked champion, or
+ * one that did not clear the floor last patch -- and `delta`/
+ * `delta_significant` are then `null` too, never a manufactured zero.
+ */
+export interface TierListEntry extends TierListStat {
+  champion_id: number;
+  previous: TierListStat | null;
+  /** `win_rate - previous.win_rate`, rounded to 3 decimals. Can be negative. */
+  delta: number | null;
+  /**
+   * True only when the 95% interval on the *difference* between the two win
+   * rates excludes zero. Expect `false` for most champions on a patch that
+   * just went live -- a fresh single patch's sample is small by construction.
+   */
+  delta_significant: boolean | null;
+}
+
+/**
+ * Every champion's win rate in one role and band, ranked highest to lowest,
+ * each carrying its patch-to-patch delta (contract §4.2).
+ *
+ * The one counters response that reads a genuinely single patch rather than
+ * the served window: `patch` and `previous_patch` are each one real patch, so
+ * a LOW or MID roster here is shorter than the equivalent Counter Finder one,
+ * because fewer champions clear 150 single-patch games than clear the
+ * windowed floor.
+ */
+export interface TierListResponse {
+  /** `null` when nothing has been promoted yet; `champions` is then `[]`. */
+  patch: string | null;
+  /**
+   * `null` either because no earlier patch is mature enough to compare
+   * against, or (routinely) because `patch` itself has none -- every entry's
+   * `previous` is then `null` too, for that reason rather than a database
+   * error.
+   */
+  previous_patch: string | null;
+  role: CounterRole;
+  band: CounterBand;
+  minimum_sample: number;
+  refreshed_at: string | null;
+  champions: TierListEntry[];
+}
+
 /** Most-played shortcut choices for the currently selected lane and skill band. */
 export interface CounterShortcutsResponse {
   patch: string | null;
@@ -607,6 +676,21 @@ export async function getCounters(
   const query = new URLSearchParams({ role, band });
   return request<CountersResponse>(
     `/counters/${encodeURIComponent(String(enemyChampionId))}?${query.toString()}`,
+    undefined,
+    signal
+  );
+}
+
+/** GET /api/v1/counters/tier-list?role=...&band=... */
+export async function getTierList(
+  role: CounterRole,
+  band: CounterBand,
+  signal?: AbortSignal
+): Promise<TierListResponse> {
+  if (IS_MOCK) return mockGetTierList(role, band);
+  const query = new URLSearchParams({ role, band });
+  return request<TierListResponse>(
+    `/counters/tier-list?${query.toString()}`,
     undefined,
     signal
   );
@@ -1431,6 +1515,131 @@ const MOCK_BOOTS_THREE: MatchupBootOption[] = [
   { item_id: 3111, games: 8, wins: 4, win_rate: 0.5, ci95: 0.35 },
   { item_id: 3006, games: 5, wins: 2, win_rate: 0.4, ci95: 0.43 },
 ];
+
+/**
+ * A hand-written champion, one row per (role, band): current win rate and
+ * sample, and the previous patch's, when the fixture wants a delta at all.
+ * `null` for `previousWinRate` is the "no previous row" state, exercised for
+ * one champion per role so the empty delta case is reachable offline.
+ */
+interface MockTierListChampion {
+  championId: number;
+  poolable: boolean | null;
+  winRate: number;
+  n: number;
+  previousWinRate: number | null;
+  previousN: number;
+}
+
+const MOCK_TIER_LIST: Record<CounterRole, Record<CounterBand, MockTierListChampion[]>> = {
+  TOP: {
+    HIGH: [
+      { championId: 122, poolable: true, winRate: 0.548, n: 1840, previousWinRate: 0.512, previousN: 5210 },
+      { championId: 86, poolable: true, winRate: 0.531, n: 2100, previousWinRate: 0.529, previousN: 5890 },
+      { championId: 24, poolable: false, winRate: 0.517, n: 640, previousWinRate: 0.503, previousN: 1980 },
+      { championId: 92, poolable: true, winRate: 0.505, n: 1500, previousWinRate: 0.512, previousN: 4100 },
+      { championId: 875, poolable: true, winRate: 0.498, n: 980, previousWinRate: null, previousN: 0 },
+      { championId: 54, poolable: true, winRate: 0.487, n: 2350, previousWinRate: 0.486, previousN: 6600 },
+      { championId: 23, poolable: null, winRate: 0.469, n: 410, previousWinRate: 0.512, previousN: 1250 },
+    ],
+    MID: [
+      { championId: 122, poolable: true, winRate: 0.532, n: 3600, previousWinRate: 0.519, previousN: 9200 },
+      { championId: 86, poolable: true, winRate: 0.518, n: 4100, previousWinRate: 0.517, previousN: 9800 },
+      { championId: 24, poolable: true, winRate: 0.509, n: 2200, previousWinRate: 0.501, previousN: 5400 },
+      { championId: 92, poolable: true, winRate: 0.497, n: 3000, previousWinRate: 0.505, previousN: 7100 },
+      { championId: 54, poolable: false, winRate: 0.489, n: 1600, previousWinRate: 0.492, previousN: 4300 },
+      { championId: 23, poolable: true, winRate: 0.481, n: 1900, previousWinRate: 0.478, previousN: 4700 },
+    ],
+    LOW: [
+      { championId: 86, poolable: true, winRate: 0.527, n: 8200, previousWinRate: 0.521, previousN: 21000 },
+      { championId: 122, poolable: true, winRate: 0.515, n: 7600, previousWinRate: 0.508, previousN: 19500 },
+      { championId: 24, poolable: true, winRate: 0.503, n: 4900, previousWinRate: 0.499, previousN: 12800 },
+      { championId: 92, poolable: true, winRate: 0.494, n: 6100, previousWinRate: 0.496, previousN: 15200 },
+      { championId: 54, poolable: true, winRate: 0.482, n: 5300, previousWinRate: 0.481, previousN: 13400 },
+      { championId: 23, poolable: false, winRate: 0.471, n: 3200, previousWinRate: 0.505, previousN: 8600 },
+    ],
+  },
+  MIDDLE: {
+    HIGH: [
+      { championId: 134, poolable: true, winRate: 0.537, n: 1760, previousWinRate: 0.516, previousN: 5210 },
+      { championId: 112, poolable: true, winRate: 0.523, n: 2340, previousWinRate: 0.521, previousN: 6600 },
+      { championId: 61, poolable: true, winRate: 0.512, n: 1420, previousWinRate: 0.529, previousN: 3900 },
+      { championId: 238, poolable: false, winRate: 0.501, n: 820, previousWinRate: 0.494, previousN: 2100 },
+      { championId: 103, poolable: true, winRate: 0.493, n: 1250, previousWinRate: null, previousN: 0 },
+      { championId: 55, poolable: true, winRate: 0.478, n: 1980, previousWinRate: 0.481, previousN: 5300 },
+    ],
+    MID: [
+      { championId: 134, poolable: true, winRate: 0.524, n: 3900, previousWinRate: 0.512, previousN: 9700 },
+      { championId: 112, poolable: true, winRate: 0.516, n: 4400, previousWinRate: 0.514, previousN: 10600 },
+      { championId: 61, poolable: true, winRate: 0.505, n: 2700, previousWinRate: 0.518, previousN: 6900 },
+      { championId: 238, poolable: true, winRate: 0.496, n: 3300, previousWinRate: 0.492, previousN: 8100 },
+      { championId: 55, poolable: false, winRate: 0.484, n: 2000, previousWinRate: 0.487, previousN: 5400 },
+    ],
+    LOW: [
+      { championId: 112, poolable: true, winRate: 0.519, n: 9100, previousWinRate: 0.514, previousN: 22800 },
+      { championId: 134, poolable: true, winRate: 0.511, n: 8300, previousWinRate: 0.503, previousN: 20500 },
+      { championId: 61, poolable: true, winRate: 0.5, n: 6200, previousWinRate: 0.511, previousN: 15900 },
+      { championId: 238, poolable: true, winRate: 0.492, n: 5400, previousWinRate: 0.489, previousN: 13700 },
+      { championId: 55, poolable: true, winRate: 0.479, n: 4600, previousWinRate: 0.482, previousN: 11800 },
+    ],
+  },
+};
+
+function mockTierListStat(
+  poolable: boolean | null,
+  winRate: number,
+  n: number
+): TierListStat {
+  return {
+    source: poolable === true ? "MAJOR" : "EUW",
+    region_sensitive: poolable === false,
+    n,
+    wins: Math.round(winRate * n),
+    win_rate: winRate,
+    ci95: Math.round(1.96 * Math.sqrt((winRate * (1 - winRate)) / n) * 1000) / 1000,
+  };
+}
+
+function mockGetTierList(role: CounterRole, band: CounterBand): TierListResponse {
+  const roster = MOCK_TIER_LIST[role][band];
+  const champions: TierListEntry[] = roster
+    .map((row) => {
+      const current = mockTierListStat(row.poolable, row.winRate, row.n);
+      const previous =
+        row.previousWinRate === null
+          ? null
+          : mockTierListStat(row.poolable, row.previousWinRate, row.previousN);
+      return {
+        champion_id: row.championId,
+        ...current,
+        previous,
+        delta:
+          previous === null
+            ? null
+            : Math.round((current.win_rate - previous.win_rate) * 1000) / 1000,
+        delta_significant:
+          previous === null
+            ? null
+            : Math.abs(current.win_rate - previous.win_rate) >
+              1.96 *
+                Math.sqrt(
+                  (current.win_rate * (1 - current.win_rate)) / current.n +
+                    (previous.win_rate * (1 - previous.win_rate)) / previous.n
+                ),
+      };
+    })
+    .sort((a, b) => b.win_rate - a.win_rate || a.champion_id - b.champion_id);
+
+  return {
+    patch: MOCK_COUNTER_PATCH,
+    previous_patch: "16.16",
+    role,
+    band,
+    minimum_sample: MOCK_MINIMUM_SAMPLE,
+    refreshed_at: "2026-01-01T00:00:00Z",
+    champions,
+  };
+}
 
 function mockGetProvisionalMatchup(
   enemyChampionId: number,

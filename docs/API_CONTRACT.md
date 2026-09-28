@@ -387,6 +387,92 @@ Rules both sides rely on:
 - `role` must be `TOP` or `MIDDLE` and `champion_id` a positive integer; anything else is
   `invalid_request` with HTTP 400.
 
+## 4.2 Champion tier list, by band, with the patch-to-patch delta
+
+`GET /api/v1/counters/tier-list?role=TOP&band=HIGH`
+
+Every champion's win rate in one role and one skill band, ranked highest to lowest, each carrying
+whether -- and how much -- that rate moved from the last mature patch.
+
+**This is the one counters endpoint that reads a genuinely single patch, not the served window.**
+Every other number in §4 is drawn from `counter_patch_window` (band-specific: five patches for LOW,
+three for MID, the newest one for HIGH -- see migration 0011), because that pooling is what lets a
+LOW or MID number exist at all on a young patch. That same pooling is the wrong basis for "did this
+change last patch": comparing two windows that share four of their five patches would either hide a
+real swing inside the shared patches or invent one out of the one patch that differs. So `patch` and
+`previous_patch` here are always one real patch each, on the same region-pooled-or-EUW-fallback
+basis §4's `baseline_source`/`region_sensitive` already use (section 5.3), just scoped to one band
+instead of requiring all three. The consequence is real and stated on purpose: a LOW or MID
+champion list here is shorter than the equivalent §4 roster, because fewer champions clear 150
+single-patch games than clear the windowed floor.
+
+**200 OK**
+
+```json
+{
+  "patch": "16.19",
+  "previous_patch": "16.18",
+  "role": "TOP",
+  "band": "HIGH",
+  "minimum_sample": 150,
+  "refreshed_at": "2026-09-28T05:08:15Z",
+  "champions": [
+    {
+      "champion_id": 122,
+      "source": "MAJOR",
+      "region_sensitive": false,
+      "n": 1842,
+      "wins": 967,
+      "win_rate": 0.525,
+      "ci95": 0.023,
+      "previous": {
+        "source": "MAJOR",
+        "region_sensitive": false,
+        "n": 5210,
+        "wins": 2687,
+        "win_rate": 0.516,
+        "ci95": 0.014
+      },
+      "delta": 0.009,
+      "delta_significant": false
+    }
+  ]
+}
+```
+
+Rules both sides rely on:
+
+- `champions` is sorted by `win_rate` descending, champion id ascending on a tie. Sorting by
+  `delta` instead is the frontend's job: the whole list is every champion played in one role, small
+  enough to re-sort client-side, and shipping it pre-sorted two ways would just be two opinions
+  about which one matters more.
+- `source` and `region_sensitive` are the same section 5.3 fields §4's `baseline_source` is:
+  `"MAJOR"` when EUW and KR were pooled, `"EUW"` and `region_sensitive: true` when they disagreed,
+  `"EUW"` and `region_sensitive: false` when there was no verdict to compare (a young patch, most
+  often). A champion's basis can differ between `patch` and `previous_patch` -- the agreement test
+  is run per patch -- so `previous` states its own `source` and `region_sensitive` rather than
+  inheriting the current entry's.
+- `previous` is `null`, and so are `delta` and `delta_significant`, when the champion has no row on
+  `previous_patch` -- a new or reworked champion, or one that simply did not clear the floor last
+  patch. `previous_patch` itself is `null` on the rare occasion no earlier patch is mature enough to
+  compare against (the corpus's first mature patch); every champion's `previous` is then `null` too,
+  for that reason rather than a database error.
+- `delta` is `win_rate - previous.win_rate`, rounded to 3 decimals half-up, and can be negative.
+  `delta_significant` is `true` only when the 95% interval on the *difference* between the two win
+  rates excludes zero -- the same test §4.1 uses to decide whether one build beats another, applied
+  here to "did this champion's rate actually move." **Expect `false` for most champions on a patch
+  that just went live**: a fresh single patch's sample is small by construction, and the interval on
+  the difference is correspondingly wide. That is the honest answer, not a defect in the endpoint.
+- `minimum_sample` (150) is the same per-band floor `agg_champion_band` enforces before a champion's
+  raw single-patch row exists at all (migration 0005); a champion under it on either patch simply
+  has no row there, which is why `champions` can be empty for a band on a very young patch.
+- An unserved patch (nothing has been promoted yet) is a **200** with `patch: null`,
+  `previous_patch: null`, and `champions: []`, not an error.
+- `win_rate` and `ci95` follow §4's conventions: 3 decimals, rounded half-up.
+- `role` must be `TOP` or `MIDDLE` and `band` must be `LOW`, `MID`, or `HIGH`; anything else is
+  `invalid_request` with HTTP 400.
+
+
 ## What is deliberately not here
 
 - No rank, region, role, or match-ID inputs anywhere (master plan §10: the user types exactly a

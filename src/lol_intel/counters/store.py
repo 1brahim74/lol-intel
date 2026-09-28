@@ -29,9 +29,11 @@ from typing import Any, Iterable, Sequence
 
 from lol_intel.counters.builds import PurchaseRow
 from lol_intel.counters.models import (
+    ACTIVE_PATCH_MIN_MATCHES,
     BANDS,
     AgreementCounts,
     BandRow,
+    ChampionPatchBandRow,
     ChampionRow,
     MatchupRow,
     MatchupSampleRow,
@@ -64,6 +66,56 @@ SQL_LAST_REFRESH_AT = """
 SELECT refreshed_at
 FROM counter_refresh_state
 WHERE singleton
+"""
+
+# "Mature" for a second, older patch, mirroring agg_serving_patch's own data-
+# driven fallback rule (migration 0005): 25,000 corpus matches
+# in every band, EUW and KR only. Real version order, not lexical, for the same
+# reason that view's comment gives ('16.9' sorts after '16.18' as text) -- the
+# regexp pulls the leading digits of each dot-separated part so ('16', '18')
+# compares as (16, 18), not as strings.
+#
+# `%s` appears three times on purpose: once to parse the given patch's own
+# version, once more for the same reason, and once to exclude it from
+# consideration. Unlike `agg_serving_patch`, there is no `patch_state`
+# override branch -- "previous" is never something an operator needs to
+# force, only something the data says.
+SQL_PREVIOUS_SERVING_PATCH = f"""
+WITH current_version AS (
+    SELECT
+        COALESCE(NULLIF(regexp_replace(split_part(%s, '.', 1), '[^0-9]', '', 'g'), ''), '0')::int AS major,
+        COALESCE(NULLIF(regexp_replace(split_part(%s, '.', 2), '[^0-9]', '', 'g'), ''), '0')::int AS minor
+),
+qualifying AS (
+    SELECT
+        m.patch,
+        max(m.game_start) AS last_game_start,
+        COALESCE(NULLIF(regexp_replace(split_part(m.patch, '.', 1), '[^0-9]', '', 'g'), ''), '0')::int AS major,
+        COALESCE(NULLIF(regexp_replace(split_part(m.patch, '.', 2), '[^0-9]', '', 'g'), ''), '0')::int AS minor
+    FROM match m
+    WHERE m.is_corpus
+      AND m.platform IN ('euw1', 'kr')
+      AND m.patch <> %s
+    GROUP BY m.patch
+    HAVING count(*) FILTER (WHERE m.band = 'LOW')  >= 25000
+       AND count(*) FILTER (WHERE m.band = 'MID')  >= 25000
+       AND count(*) FILTER (WHERE m.band = 'HIGH') >= 25000
+)
+SELECT q.patch
+FROM qualifying q, current_version c
+WHERE (q.major, q.minor) < (c.major, c.minor)
+ORDER BY q.last_game_start DESC NULLS LAST, q.major DESC, q.minor DESC, q.patch DESC
+LIMIT 1
+"""
+
+# One band, every champion who cleared it, on the same served basis
+# `SQL_CHAMPION_ROWS` uses -- see migration 0015 for why this reads a
+# different view than that query does.
+SQL_CHAMPION_BAND_ROWS = """
+SELECT champion_id, poolable, n, wins, winrate, ci95
+FROM agg_champion_served_band
+WHERE patch = %s AND role = %s AND band = %s
+ORDER BY champion_id
 """
 
 # Section 5.3's pass rate: the share of *compared* champions that cleared the
@@ -273,6 +325,32 @@ class PgCounterStore:
         return AgreementCounts(
             compared=int(row[0] or 0), poolable=int(row[1] or 0)
         )
+
+    def previous_serving_patch(self, patch: str) -> str | None:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_PREVIOUS_SERVING_PATCH, (patch, patch, patch))
+            row = cur.fetchone()
+        self._conn.commit()
+        return None if row is None else str(row[0])
+
+    def champion_band_rows(
+        self, patch: str, role: str, band: str
+    ) -> Sequence[ChampionPatchBandRow]:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_CHAMPION_BAND_ROWS, (patch, role, band))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [
+            ChampionPatchBandRow(
+                champion_id=int(champion_id),
+                poolable=None if poolable is None else bool(poolable),
+                n=int(n),
+                wins=int(wins),
+                win_rate=float(winrate),
+                ci95=float(ci95),
+            )
+            for champion_id, poolable, n, wins, winrate, ci95 in rows
+        ]
 
     def champion_rows(self, patch: str, role: str) -> Sequence[ChampionRow]:
         grouped = self._group(SQL_CHAMPION_ROWS, (patch, role))

@@ -213,6 +213,27 @@ class MatchupRow:
 
 
 @dataclass(frozen=True, slots=True)
+class ChampionPatchBandRow:
+    """One champion's win rate in one (patch, role, band), on its served basis.
+
+    The tier list's whole unit: unlike `ChampionRow`, this is scoped to a
+    single band rather than all three, because a tier list answers one band at
+    a time (the same relaxation `serve.py` already makes for a viewer asking a
+    single-band pair question -- see `_selected_pair_stat`). `wins` travels
+    with `n` and `win_rate` rather than being re-derived from the rounded rate,
+    because the patch-to-patch delta's significance test needs the real counts,
+    not a number that has already been rounded for display.
+    """
+
+    champion_id: int
+    poolable: bool | None
+    n: int
+    wins: int
+    win_rate: float
+    ci95: float
+
+
+@dataclass(frozen=True, slots=True)
 class MatchupSampleRow:
     """One (champion, platform, band) game count for the selected pair.
 
@@ -357,4 +378,27 @@ class CounterStore(Protocol):
         Exists so the page can point at the matchups that have pair data. Early
         in a patch this is empty, and that is the honest answer -- a viewer
         should not have to try champions one by one to discover it.
+        """
+
+    def previous_serving_patch(self, patch: str) -> str | None:
+        """The mature patch immediately before the given one, or None.
+
+        "Mature" is the same bar `serving_patch` itself uses to promote a patch
+        (section 9.1: ACTIVE_PATCH_MIN_MATCHES corpus matches in every band,
+        EUW and KR) applied to a second, strictly older patch -- so "last
+        patch" never means a patch that was itself too thin to trust. A patch
+        list has to keep growing for this to ever return a fresher answer, and
+        it does: nothing here is hardcoded to a version string.
+        """
+
+    def champion_band_rows(
+        self, patch: str, role: str, band: str
+    ) -> Sequence[ChampionPatchBandRow]:
+        """Every champion's win rate in this one (patch, role, band).
+
+        Served the same way every other champion-level number on this site is:
+        the region-pooled rate when EUW and KR agree (section 5.3), the EUW-only
+        rate and a region-sensitive flag when they do not or were never
+        compared. `counters/tierlist.py` turns two calls to this -- one per
+        patch -- into the tier list and its patch-to-patch delta.
         """

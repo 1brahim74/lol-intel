@@ -33,6 +33,8 @@ from lol_intel.counters.store import (
     SQL_RAW_MATCHUP_SAMPLE_ROWS,
     SQL_PAIR_BAND_GAMES,
     SQL_PAIR_READY_OPPONENT_IDS,
+    SQL_PREVIOUS_SERVING_PATCH,
+    SQL_CHAMPION_BAND_ROWS,
     SQL_SERVING_PATCH,
     PgCounterStore,
     _group_served_rows,
@@ -380,6 +382,48 @@ def test_serving_patch_is_none_when_no_patch_qualifies():
 def test_serving_patch_returns_the_label_the_view_selected():
     conn = StoreConn(one=("16.18",))
     assert PgCounterStore(conn).serving_patch() == "16.18"
+
+
+def test_previous_serving_patch_is_none_when_nothing_older_qualifies():
+    conn = StoreConn(one=None)
+    assert PgCounterStore(conn).previous_serving_patch("16.19") is None
+    assert conn.commits == 1
+
+
+def test_previous_serving_patch_passes_the_given_patch_three_times():
+    # Once to parse its own version for the comparison, once more for the
+    # same reason, and once to exclude it from the candidates -- the query
+    # must never silently re-derive "current" from a different source.
+    conn = StoreConn(one=("16.18",))
+    assert PgCounterStore(conn).previous_serving_patch("16.19") == "16.18"
+    assert conn.last_params == ("16.19", "16.19", "16.19")
+
+
+def test_the_previous_patch_query_excludes_the_given_patch_and_compares_real_versions():
+    assert "m.patch <> %s" in SQL_PREVIOUS_SERVING_PATCH
+    assert "(q.major, q.minor) < (c.major, c.minor)" in SQL_PREVIOUS_SERVING_PATCH
+    # No patch_state override: unlike agg_serving_patch, "previous" is purely
+    # data-driven, so this query names no such table.
+    assert "patch_state" not in SQL_PREVIOUS_SERVING_PATCH
+
+
+def test_champion_band_rows_read_the_per_band_served_view():
+    assert "FROM agg_champion_served_band" in SQL_CHAMPION_BAND_ROWS
+    assert "WHERE patch = %s AND role = %s AND band = %s" in SQL_CHAMPION_BAND_ROWS
+
+
+def test_champion_band_rows_carry_the_raw_win_count():
+    conn = StoreConn(
+        all_rows=[
+            (122, True, 340, 178, 0.523, 0.053),
+            (14, None, 210, 96, 0.457, 0.067),
+        ]
+    )
+    rows = PgCounterStore(conn).champion_band_rows("16.18", "TOP", "HIGH")
+    assert conn.last_params == ("16.18", "TOP", "HIGH")
+    assert [row.champion_id for row in rows] == [122, 14]
+    assert (rows[0].poolable, rows[0].n, rows[0].wins) == (True, 340, 178)
+    assert rows[1].poolable is None
 
 
 def test_agreement_counts_default_to_zero_when_there_is_no_row():

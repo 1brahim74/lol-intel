@@ -25,18 +25,24 @@ Three decisions live here, all of them judgement calls worth stating:
     advice.
 
 Everything here is a pure function over rows, so the whole thing is testable
-without a database.
+without a database. The proportion arithmetic (`_win_rate`, `_ci95`,
+`_separates`) lives in `counters/stats.py` now that a second feature needs the
+same tests; the names are re-imported under their old underscored spelling so
+nothing below has to change.
 """
 
 from __future__ import annotations
 
-import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Sequence
 
 from lol_intel.counters.items import item_gold, item_kind, item_recipe
+from lol_intel.counters.stats import ci95 as _ci95
+from lol_intel.counters.stats import round3 as _round3
+from lol_intel.counters.stats import separates as _separates
+from lol_intel.counters.stats import win_rate as _win_rate
 
 # Boots of Speed: everyone buys it, so it carries no information about which
 # boots the player chose. The choice is the tier-2 upgrade.
@@ -82,46 +88,12 @@ class PurchaseRow:
     ts_ms: int
 
 
-def _round3(value: float) -> float:
-    return float(Decimal(value).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
-
-
 def _minutes(ms: int) -> float:
     return float(
         (Decimal(int(ms)) / Decimal(60_000)).quantize(
             Decimal("0.1"), rounding=ROUND_HALF_UP
         )
     )
-
-
-def _win_rate(wins: int, games: int) -> float:
-    return 0.0 if games <= 0 else _round3(wins / games)
-
-
-def _ci95(wins: int, games: int) -> float:
-    """Half-width of the 95% interval on a proportion."""
-    if games <= 0:
-        return 0.0
-    p = wins / games
-    return _round3(1.96 * math.sqrt(p * (1 - p) / games))
-
-
-def _separates(
-    wins_a: int, games_a: int, wins_b: int, games_b: int
-) -> bool:
-    """True when the 95% interval on the difference excludes zero.
-
-    Deliberately a significance test and not the practical-equivalence test used
-    for pooling: the question here is "did we measure a difference at all", not
-    "are these two interchangeable".
-    """
-    if games_a <= 0 or games_b <= 0:
-        return False
-    p_a, p_b = wins_a / games_a, wins_b / games_b
-    se = math.sqrt(p_a * (1 - p_a) / games_a + p_b * (1 - p_b) / games_b)
-    if se <= 0:
-        return p_a != p_b
-    return abs(p_a - p_b) - 1.96 * se > 0
 
 
 def _games_from_rows(

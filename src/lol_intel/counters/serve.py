@@ -35,6 +35,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, Iterable, Mapping, Sequence
 
 from lol_intel.counters.builds import cluster_builds
+from lol_intel.counters.tierlist import build_tier_list
 from lol_intel.counters.items import item_kind, item_name, item_recipe
 from lol_intel.counters.models import (
     BANDS,
@@ -632,3 +633,41 @@ def _item_names(
         ids.update(int(item_id) for item_id in build["core"])
         ids.update(int(step["item_id"]) for step in build["timeline"])
     return {str(item_id): item_name(item_id) for item_id in sorted(ids)}
+
+
+def build_tier_list_response(
+    store: CounterStore, *, role: str, band: str, patch: str | None = None
+) -> dict[str, Any]:
+    """One band's champions, ranked by win rate, each carrying its
+    patch-to-patch delta.
+
+    `patch` is a test seam exactly like `build_item_timeline_response`'s: the
+    live route always leaves it None and takes whatever `store.serving_patch()`
+    returns. `previous_patch` can be None even when `patch` is not -- a brand
+    new patch's predecessor is still its predecessor, but a patch with no
+    mature patch before it (the corpus's very first one) has nothing to diff
+    against, and every entry's `delta` says so honestly rather than comparing
+    against an empty read.
+    """
+    selected_patch = patch if patch is not None else store.serving_patch()
+    body: dict[str, Any] = {
+        "patch": selected_patch,
+        "previous_patch": None,
+        "role": role,
+        "band": band,
+        "minimum_sample": MIN_BAND_SAMPLE,
+        "champions": [],
+    }
+    if selected_patch is None:
+        return body
+
+    previous_patch = store.previous_serving_patch(selected_patch)
+    body["previous_patch"] = previous_patch
+    current_rows = store.champion_band_rows(selected_patch, role, band)
+    previous_rows = (
+        store.champion_band_rows(previous_patch, role, band)
+        if previous_patch is not None
+        else ()
+    )
+    body["champions"] = build_tier_list(current_rows, previous_rows)
+    return body

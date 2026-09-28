@@ -16,11 +16,16 @@ const NAV_LINKS = [
     label: "Counter Finder",
     description: "compare lane matchups",
   },
+  {
+    href: "/tier-list",
+    label: "Tier List",
+    description: "ranked win rates by band",
+  },
 ] as const;
 
 /**
- * The only navigation on the site: the two views that exist. Kept as one
- * component so both pages describe the same pair of destinations.
+ * The only navigation on the site: every view that exists. Kept as one
+ * component so every page describes the same set of destinations.
  */
 export function SiteNav() {
   const pathname = usePathname();
