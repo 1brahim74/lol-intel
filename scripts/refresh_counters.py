@@ -4,19 +4,16 @@ Usage, from the repo root with `src` importable:
 
     PYTHONPATH=src python scripts/refresh_counters.py
 
-or, on the droplet (the image carries psycopg, `scripts/` and `PYTHONPATH=/app/src`,
+or, on the production server (the image carries psycopg, `scripts/` and `PYTHONPATH=/app/src`,
 and its env already holds `DATABASE_URL`):
 
     docker compose exec -T api python /app/scripts/refresh_counters.py
 
-Two crons, because the views do not cost the same. Win rates every five
-minutes; the item purchase timeline every thirty, since it reads item_event and
-its medians move with a patch rather than a minute:
+Install `deploy/lol-intel-refresh.cron` to refresh the aggregates every five
+minutes:
 
-    */5 * * * * cd /opt/lol-intel && docker compose exec -T api \
-        python /app/scripts/refresh_counters.py >> /var/log/lol-intel-refresh.log 2>&1
-    */30 * * * * cd /opt/lol-intel && docker compose exec -T api \
-        python /app/scripts/refresh_counters.py --include-slow >> /var/log/lol-intel-refresh.log 2>&1
+    sudo install -m 0644 deploy/lol-intel-refresh.cron \
+        /etc/cron.d/lol-intel-refresh
 
 Exit codes are deliberate. 0 means "refreshed" *and* "someone else was already
 refreshing" -- the second is a correct outcome for an overlapping cron, not a

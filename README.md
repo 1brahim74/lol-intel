@@ -3,9 +3,13 @@
 A laning-phase analysis tool for League of Legends: it compares your early game against
 patch-matched baselines from three skill bands and shows you where your game diverged.
 
-> **Status: Sprint 1 — building the crawler.** Nothing is user-facing yet. See
-> [`SPRINT_1_PLAN.md`](SPRINT_1_PLAN.md) for what exists, and
-> [`LoL_Laning_Intelligence_Plan_v4.md`](LoL_Laning_Intelligence_Plan_v4.md) for the full build plan.
+Production access, deployment, page-editing, and aggregate-refresh instructions live in
+[`docs/PRODUCTION_AWS.md`](docs/PRODUCTION_AWS.md). That runbook contains only non-secret access
+metadata; private keys and `.env` values must never be committed.
+
+> **Status: live at `laninglab.com` on AWS Lightsail.** Historical sprint plans
+> remain in the repository; use the production runbook above for current
+> operational facts.
 
 ---
 

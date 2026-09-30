@@ -1,5 +1,10 @@
 # Sprint 3 deployment runbook
 
+> **Historical document.** Production moved from the DigitalOcean host in this
+> file to AWS Lightsail. Do not run the old `root@167.71.199.67` commands.
+> Current access, deployment, page-editing, and refresh instructions are in
+> [`PRODUCTION_AWS.md`](PRODUCTION_AWS.md).
+
 Written for whoever deploys this (today: the project's one operator). Sprint 3's code is merged and
 tested offline; nothing here has run against the live droplet yet. Follow this top to bottom.
 
