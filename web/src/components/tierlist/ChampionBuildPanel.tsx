@@ -173,9 +173,12 @@ function BuildItemStrip({
 function BuildCard({
   build,
   names,
+  runeNames,
 }: {
   build: ChampionBuild;
   names: Record<string, string>;
+  /** Rune ids -> names (`rune_names`); item names are a different map. */
+  runeNames: Record<string, string>;
 }) {
   return (
     <div className="rounded-lg border bg-background/40 p-3">
@@ -216,7 +219,7 @@ function BuildCard({
         </span>
       </div>
       <BuildItemStrip build={build} names={names} />
-      <BuildRunes build={build} names={names} />
+      <BuildRunes build={build} names={runeNames} />
     </div>
   );
 }
@@ -325,6 +328,7 @@ export function ChampionBuildPanel({
               key={`${build.core.join("-")}-${index}`}
               build={build}
               names={data.names}
+              runeNames={data.rune_names}
             />
           ))}
         </>
