@@ -64,7 +64,7 @@ def build_payload(
     return {
         "host": parsed_origin.netloc,
         "key": key,
-        "keyLocation": f"{origin}/indexnow/{key}.txt",
+        "keyLocation": f"{origin}/{key}.txt",
         "urlList": clean_urls,
     }
 

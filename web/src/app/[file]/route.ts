@@ -7,6 +7,9 @@ export async function GET(
   const { file } = await context.params;
   const key = process.env.INDEXNOW_KEY;
 
+  // IndexNow requires the verification file at the origin root to authorize
+  // every URL on the host. Static named routes still take precedence over this
+  // single-segment fallback.
   if (!key || !KEY_PATTERN.test(key) || file !== `${key}.txt`) {
     return new Response("Not found\n", {
       status: 404,

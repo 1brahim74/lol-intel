@@ -160,8 +160,8 @@ successfully with 270 discovered URLs. The Bing CNAME is load-bearing and must
 remain in Spaceship DNS.
 
 IndexNow uses `INDEXNOW_KEY` from the server-local `.env`; never put its value in
-Git, logs, or chat. The frontend exposes the matching text response at
-`/indexnow/<key>.txt`, and the API image contains a submission command. Use the
+Git, logs, or chat. The frontend exposes the matching text response at the
+origin root as `/<key>.txt`, and the API image contains a submission command. Use the
 sitemap form once when enabling the integration, then submit only URLs that were
 actually added, changed, or deleted:
 

@@ -35,7 +35,7 @@ def test_build_payload_deduplicates_and_uses_server_key_location() -> None:
     assert payload == {
         "host": "laninglab.com",
         "key": KEY,
-        "keyLocation": f"https://laninglab.com/indexnow/{KEY}.txt",
+        "keyLocation": f"https://laninglab.com/{KEY}.txt",
         "urlList": [
             "https://laninglab.com/tier-list",
             "https://laninglab.com/counters",
