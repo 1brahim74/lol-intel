@@ -107,6 +107,9 @@ services:
       # Server Components use the private Compose network; browsers continue
       # to use the public same-origin URL compiled above.
       INTERNAL_API_BASE_URL: "http://api:8000"
+      # Server-local ownership token for the narrow IndexNow verification route.
+      # The API container receives the same value through env_file for submissions.
+      INDEXNOW_KEY: "${INDEXNOW_KEY:-}"
     expose: ["3000"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]

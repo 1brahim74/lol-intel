@@ -155,6 +155,25 @@ Bing Webmaster ownership remains account-level external state. After verifying
 it, submit the sitemap URL above. For either provider, inspect `/tier-list` to
 confirm its rendered HTML contains champion rows after a major frontend change.
 
+Bing ownership was verified by CNAME on 2026-10-04 and the sitemap processed
+successfully with 270 discovered URLs. The Bing CNAME is load-bearing and must
+remain in Spaceship DNS.
+
+IndexNow uses `INDEXNOW_KEY` from the server-local `.env`; never put its value in
+Git, logs, or chat. The frontend exposes the matching text response at
+`/indexnow/<key>.txt`, and the API image contains a submission command. Use the
+sitemap form once when enabling the integration, then submit only URLs that were
+actually added, changed, or deleted:
+
+```powershell
+ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
+  "cd /opt/lol-intel && sudo docker compose exec -T api python /app/scripts/submit_indexnow.py --core"
+```
+
+For a specific changed page, replace `--core` with `--url` followed by its
+canonical URL. A successful command prints only the URL count and HTTP status;
+it never prints the key.
+
 ## Counter refresh schedule
 
 The crawler writes live tables, while the tier list reads materialized aggregate
