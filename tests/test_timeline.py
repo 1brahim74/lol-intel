@@ -20,21 +20,18 @@ def test_all_fixtures_parse_and_compute_laning_end(filename, role, expected_end)
     timeline = json.loads((FIXTURES / filename).read_text())
     rows = parse_timeline(timeline, {1: role, 2: "MIDDLE", 3: "TOP", 4: "MIDDLE"})
 
-    assert rows.frames
     assert rows.item_events
     assert rows.laning_end_s[1] == expected_end
-    assert all(row.participant_id > 0 for row in rows.frames + rows.item_events)
-    assert len({(row.participant_id, row.minute) for row in rows.frames}) == len(rows.frames)
+    assert all(row.participant_id > 0 for row in rows.item_events)
 
 
-def test_ghost_events_and_item_undo_are_filtered_or_resolved():
+def test_ghost_purchases_and_item_undo_are_filtered_or_resolved():
     timeline = json.loads(
         (FIXTURES / "timeline_LOW_EUW1_7963243107.json").read_text()
     )
     rows = parse_timeline(timeline, {1: "TOP", 2: "MIDDLE", 3: "TOP", 4: "MIDDLE"})
 
     assert all(row.participant_id != 0 for row in rows.item_events)
-    assert all(row.actor_id != 0 for row in rows.lane_events if row.actor_id is not None)
     assert len(rows.item_events) < sum(
         event.get("type") == "ITEM_PURCHASED"
         for frame in timeline["info"]["frames"]
@@ -43,84 +40,19 @@ def test_ghost_events_and_item_undo_are_filtered_or_resolved():
     )
 
 
-def test_ward_actor_uses_creator_id():
-    timeline = json.loads(
-        (FIXTURES / "timeline_LOW_EUW1_7963243107.json").read_text()
-    )
-    rows = parse_timeline(timeline, {1: "TOP", 2: "MIDDLE", 3: "TOP", 4: "MIDDLE"})
-    wards = [row for row in rows.lane_events if row.event_type == "WARD_PLACED"]
+def test_match_id_is_set_even_when_no_items_exist():
+    """The store must not derive match_id from item_events[0].
 
-    assert wards
-    assert any(row.actor_id is not None for row in wards)
-
-
-def test_non_laner_participant_events_are_excluded():
-    """The bug this pins down: the old filter kept an event whenever *anyone*
-    was the actor, which is everyone, always. The LOW fixture has LEVEL_UP
-    events from participants 5-10 (jungler/bot/support on both teams) -- none
-    of those belong in a table meant to hold only the four tracked laners."""
-    timeline = json.loads(
-        (FIXTURES / "timeline_LOW_EUW1_7963243107.json").read_text()
-    )
-    laner_ids = {1, 2, 3, 4}
-    rows = parse_timeline(timeline, {1: "TOP", 2: "MIDDLE", 3: "TOP", 4: "MIDDLE"})
-
-    level_ups = [row for row in rows.lane_events if row.event_type == "LEVEL_UP"]
-    assert level_ups  # the laners do level up in this fixture
-    assert all(row.actor_id in laner_ids for row in level_ups)
-
-
-def test_turret_plate_destroyed_is_captured_by_lane_not_by_actor():
-    """Three things pinned down at once, all verified against the LOW
-    fixture's real events:
-
-    1. _actor_id() previously mapped this event type to `participantId`,
-       which doesn't exist on it -- only `killerId` does -- so every plate
-       silently vanished before this fix, regardless of who took it.
-    2. A plate a *non-laner* takes in a tracked lane must still count
-       (killerId=8, not one of {1,2,3,4}, on a MID_LANE plate).
-    3. A plate in an *untracked* lane must never count, even when the
-       killerId happens to collide with a tracked laner's id (killerId=4,
-       one of our four laners here, on a BOT_LANE plate).
+    Laner ids that match nothing in a particular timeline are rare but valid,
+    and lane-end values still need a canonical match id.
     """
-    raw = json.loads((FIXTURES / "timeline_LOW_EUW1_7963243107.json").read_text())
-    rows = parse_timeline(raw, {1: "TOP", 2: "MIDDLE", 3: "TOP", 4: "MIDDLE"})
-
-    plates = [
-        row for row in rows.lane_events if row.event_type == "TURRET_PLATE_DESTROYED"
-    ]
-    assert plates, "every real plate was being silently dropped before this fix"
-    assert any(row.actor_id == 8 for row in plates), (
-        "a non-laner's plate in a tracked lane must still be counted"
-    )
-
-    raw_plates_by_lane = {"TOP_LANE": 0, "MID_LANE": 0, "BOT_LANE": 0}
-    for fr in raw["info"]["frames"]:
-        for e in fr.get("events", ()):
-            if e.get("type") == "TURRET_PLATE_DESTROYED":
-                raw_plates_by_lane[e["laneType"]] += 1
-    assert raw_plates_by_lane["BOT_LANE"] > 0  # the fixture has one to exclude
-
-    # Exact count, not just "some excluded": every TOP/MID plate survives and
-    # nothing else does, regardless of whose id happened to do the killing.
-    assert len(plates) == raw_plates_by_lane["TOP_LANE"] + raw_plates_by_lane["MID_LANE"]
-
-
-def test_match_id_is_set_even_when_no_frames_or_items_exist():
-    """Regression: match_id used to be derived from frames[0]/item_events[0]
-    at the point of use (in PgTimelineStore.save_timeline), which IndexErrors
-    the moment both are empty. Laner ids that match nothing in this
-    particular timeline is a real, if rare, case -- and laning_end_s is
-    still computed unconditionally from `laners`, so there is always
-    something that needs match_id even when frames/items have nothing."""
     timeline = json.loads(
         (FIXTURES / "timeline_LOW_EUW1_7963243107.json").read_text()
     )
-    # No real participant has these ids, so no frame/item/lane_event survives
-    # the laner-membership filter -- but laning_end_s still gets computed.
+    # No real participant has these ids, so no item row survives the
+    # laner-membership filter -- but laning_end_s still gets computed.
     rows = parse_timeline(timeline, {97: "TOP", 98: "MIDDLE"})
 
-    assert rows.frames == ()
     assert rows.item_events == ()
     assert rows.match_id  # present regardless
     assert rows.laning_end_s  # still computed for the (unmatched) laners
@@ -157,11 +89,7 @@ class TestMatchIdIsTheCanonicalId:
         raw = json.loads((FIXTURES / "timeline_LOW_EUW1_7963243107.json").read_text())
         rows = parse_timeline(raw, {1: "TOP", 2: "MIDDLE", 3: "TOP", 4: "MIDDLE"})
 
-        for row in rows.frames:
-            assert row.match_id == "EUW1_7963243107"
         for row in rows.item_events:
-            assert row.match_id == "EUW1_7963243107"
-        for row in rows.lane_events:
             assert row.match_id == "EUW1_7963243107"
 
     def test_caller_supplied_match_id_wins(self):
@@ -174,4 +102,4 @@ class TestMatchIdIsTheCanonicalId:
         )
 
         assert rows.match_id == "EUW1_OVERRIDE"
-        assert all(r.match_id == "EUW1_OVERRIDE" for r in rows.frames)
+        assert all(r.match_id == "EUW1_OVERRIDE" for r in rows.item_events)

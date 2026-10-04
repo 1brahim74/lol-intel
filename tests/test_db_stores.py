@@ -29,7 +29,6 @@ from lol_intel.viewer.history import ViewerMatchRow
 from lol_intel.db.stores import (
     CLAIM_PENDING,
     GIVE_UP_ON_TRANSIENT,
-    INSERT_LANE_EVENT,
     INSERT_MATCH,
     INSERT_MATCHUP,
     INSERT_QUEUED,
@@ -495,9 +494,7 @@ class TestTimelineStore:
         conn = FakeConn()
         rows = TimelineRows(
             match_id="EUW1_1",
-            frames=(),
             item_events=(),
-            lane_events=(),
             laning_end_s={1: 652, 3: 840},
         )
 
@@ -511,7 +508,7 @@ class TestTimelineStore:
         conn = FakeConn()
         conn.raise_on_execute = True
         rows = TimelineRows(
-            match_id="EUW1_1", frames=(), item_events=(), lane_events=(),
+            match_id="EUW1_1", item_events=(),
             laning_end_s={1: 100},
         )
 
@@ -520,36 +517,6 @@ class TestTimelineStore:
 
         assert conn.rollbacks == 1
         assert conn.commits == 0
-
-    def test_lane_event_payload_is_wrapped_for_jsonb(self):
-        """psycopg3 has no default adapter for a plain dict against a JSONB
-        column -- passed bare, the first non-empty lane_events batch would
-        raise 'cannot adapt type dict' at the real database boundary, a
-        failure no in-memory double can otherwise catch. Skipped, not failed,
-        where psycopg isn't installed (this project's own local venv is
-        deliberately partial -- see lol-intel-local-dev-setup)."""
-        psycopg = pytest.importorskip("psycopg")
-        from psycopg.types.json import Jsonb
-
-        from lol_intel.crawler.timeline import LaneEventRow
-
-        conn = FakeConn()
-        row = LaneEventRow(
-            match_id="EUW1_1", ts_ms=1000, event_type="WARD_PLACED",
-            actor_id=1, victim_id=None, pos_x=100, pos_y=200,
-            payload={"wardType": "YELLOW_TRINKET"},
-        )
-        rows = TimelineRows(
-            match_id="EUW1_1", frames=(), item_events=(), lane_events=(row,),
-            laning_end_s={},
-        )
-
-        PgTimelineStore(conn).save_timeline(rows)
-
-        [params] = conn.params_for(INSERT_LANE_EVENT)
-        payload_param = params[-1]
-        assert isinstance(payload_param, Jsonb)
-
 
 class TestCorpusScopingOfQueueQueries:
     """Whether a crawl_queue query filters by corpus depends on the question it

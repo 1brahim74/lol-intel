@@ -34,7 +34,7 @@ from typing import Any, Iterable, Sequence
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.seeders import SeededPlayer
 from lol_intel.crawler.worker import LaneMatchupRow, MatchRow
-from lol_intel.crawler.timeline import ItemEventRow, LaneEventRow, TimelineFrameRow
+from lol_intel.crawler.timeline import ItemEventRow
 
 
 def normalise_dsn(database_url: str) -> str:
@@ -415,24 +415,9 @@ WHERE match_id = %s
 ORDER BY participant_id
 """
 
-INSERT_TIMELINE_FRAME = """
-INSERT INTO timeline_frame (
-    match_id, participant_id, minute, total_gold, current_gold, xp,
-    minions_killed, level, pos_x, pos_y
-) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-ON CONFLICT DO NOTHING
-"""
-
 INSERT_ITEM_EVENT = """
 INSERT INTO item_event (match_id, participant_id, ts_ms, item_id)
 VALUES (%s, %s, %s, %s)
-ON CONFLICT DO NOTHING
-"""
-
-INSERT_LANE_EVENT = """
-INSERT INTO lane_event (
-    match_id, ts_ms, event_type, actor_id, victim_id, pos_x, pos_y, payload
-) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
 ON CONFLICT DO NOTHING
 """
 
@@ -455,45 +440,15 @@ class PgTimelineStore:
             return {int(row[0]): row[1] for row in cur.fetchall()}
 
     def save_timeline(self, rows: Any) -> None:
-        # payload is JSONB, and psycopg3 -- unlike psycopg2 -- has no default
-        # adapter for a plain dict: passed bare, this raises "cannot adapt
-        # type 'dict'" on the very first non-empty lane_events batch. The same
-        # class of gotcha already documented below for perk_ids/final_items
-        # (list vs tuple), just for JSON instead of arrays.
-        #
-        # The import is gated on there being a row to wrap, not merely lazy --
-        # matching connect()'s own discipline of not requiring psycopg to be
-        # installed just to import this module, extended here to not even
-        # require it at call time when a match's timeline has no lane events
-        # for the four laners (a real, if uncommon, case).
-        lane_event_params: list[tuple]
-        if rows.lane_events:
-            from psycopg.types.json import Jsonb
-
-            lane_event_params = [
-                (r.match_id, r.ts_ms, r.event_type, r.actor_id, r.victim_id,
-                 r.pos_x, r.pos_y, Jsonb(r.payload))
-                for r in rows.lane_events
-            ]
-        else:
-            lane_event_params = []
-
         try:
             with self._conn.cursor() as cur:
-                cur.executemany(INSERT_TIMELINE_FRAME, [
-                    (r.match_id, r.participant_id, r.minute, r.total_gold, r.current_gold,
-                     r.xp, r.minions_killed, r.level, r.pos_x, r.pos_y) for r in rows.frames
-                ])
                 cur.executemany(INSERT_ITEM_EVENT, [
                     (r.match_id, r.participant_id, r.ts_ms, r.item_id) for r in rows.item_events
                 ])
-                cur.executemany(INSERT_LANE_EVENT, lane_event_params)
-                # rows.match_id is carried on TimelineRows itself, not derived
-                # from frames[0]/item_events[0] -- a match with empty frames
-                # and empty item rows (laner ids that matched nothing in this
-                # particular timeline) still has laning_end_s to write, and
-                # deriving match_id from either collection would IndexError
-                # on exactly that case.
+                # rows.match_id is carried on TimelineRows itself rather than
+                # derived from item_events[0]. A timeline can legitimately
+                # contain no purchases for the selected participant ids while
+                # still having lane-end values to persist.
                 cur.executemany(UPDATE_LANING_END, [
                     (end_s, rows.match_id, participant_id)
                     for participant_id, end_s in rows.laning_end_s.items()

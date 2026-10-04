@@ -132,5 +132,4 @@ def test_process_batch_uses_the_queued_match_id_not_the_payloads():
 
     [saved] = store.saved
     assert saved.match_id == queued().match_id  # "EUW1_7963243107"
-    assert all(r.match_id == queued().match_id for r in saved.frames)
-    assert all(r.match_id == queued().match_id for r in saved.lane_events)
+    assert all(r.match_id == queued().match_id for r in saved.item_events)
