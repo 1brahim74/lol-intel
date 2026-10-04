@@ -75,6 +75,8 @@ Resources:
     Type: AWS::IAM::Role
     Properties:
       RoleName: laninglab-restore-verifier-instance
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
       AssumeRolePolicyDocument:
         Version: "2012-10-17"
         Statement:
@@ -156,21 +158,29 @@ Resources:
                   set -Eeuo pipefail
                   BUCKET=__BUCKET__
                   STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-                  # InstanceInitiatedShutdownBehavior=terminate makes this a
-                  # hard cost ceiling if download or restore ever hangs.
-                  shutdown -h +360
+                  ERROR_LINE=
+                  LOG=/var/log/laninglab-restore-verifier.log
+                  exec > >(tee -a "$LOG") 2>&1
                   finish() {
                     code=$?
-                    trap - EXIT
+                    trap - EXIT ERR
                     status=passed
                     [ "$code" -eq 0 ] || status=failed
-                    printf '{"status":"%s","started_at":"%s","finished_at":"%s","backup_key":"%s","match_count":"%s","lane_count":"%s"}\n' \
-                      "$status" "$STARTED" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${KEY:-}" "${MATCHES:-}" "${LANES:-}" >/tmp/result.json
-                    aws s3 cp /tmp/result.json "s3://$BUCKET/verification/$(date -u +%Y-%m-%dT%H-%M-%SZ).json" --only-show-errors || true
+                    finished=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+                    result_stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+                    printf '{"status":"%s","started_at":"%s","finished_at":"%s","backup_key":"%s","match_count":"%s","lane_count":"%s","error_line":"%s"}\n' \
+                      "$status" "$STARTED" "$finished" "${KEY:-}" "${MATCHES:-}" "${LANES:-}" "$ERROR_LINE" >/tmp/result.json
+                    aws s3 cp "$LOG" "s3://$BUCKET/verification/logs/$result_stamp.log" --only-show-errors || true
+                    aws s3 cp /tmp/result.json "s3://$BUCKET/verification/$result_stamp.json" --only-show-errors || true
                     shutdown -h now || true
                     exit "$code"
                   }
+                  trap 'ERROR_LINE=$LINENO' ERR
                   trap finish EXIT
+                  # InstanceInitiatedShutdownBehavior=terminate turns this
+                  # systemd timer into a hard cost ceiling if any step hangs.
+                  systemd-run --unit=laninglab-restore-hard-stop --on-active=6h \
+                    /usr/sbin/shutdown -h now
                   dnf install -y docker
                   systemctl enable --now docker
                   KEY=$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix daily/ \

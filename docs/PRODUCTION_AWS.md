@@ -163,7 +163,8 @@ The frontend generates these crawler resources from tracked code:
   and pair-ready lists and rendered with direct matchup samples
 
 `www.laninglab.com` permanently redirects to the canonical apex domain. Caddy
-also adds the tracked security headers in `deploy/Caddyfile`.
+also adds the tracked security headers in `deploy/Caddyfile` and strips both
+application `Server` and framework `X-Powered-By` disclosure headers.
 
 The `sc-domain:laninglab.com` Google Search Console property was verified by
 DNS on 2026-10-04. Its sitemap was submitted and processed successfully with
