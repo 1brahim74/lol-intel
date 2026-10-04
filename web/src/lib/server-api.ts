@@ -14,6 +14,11 @@ const SERVER_API_BASE_URL = (
   "http://localhost:8000"
 ).replace(/\/+$/, "");
 
+// Aggregate reads are normally cached and fast, but the first read after an
+// API restart can spend several seconds warming PostgreSQL pages. Keep the
+// request bounded without turning that legitimate cold start into empty HTML.
+const SERVER_REQUEST_TIMEOUT_MS = 20_000;
+
 /**
  * Read the public tier-list snapshot for server rendering.
  *
@@ -33,7 +38,7 @@ export async function getServerTierList(
       `${SERVER_API_BASE_URL}/api/v1/counters/tier-list?${query.toString()}`,
       {
         next: { revalidate: 300 },
-        signal: AbortSignal.timeout(8_000),
+        signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
       }
     );
     if (!response.ok) return null;
@@ -57,7 +62,7 @@ export async function getServerChampionBuilds(
       `${SERVER_API_BASE_URL}/api/v1/counters/champion-builds?${query.toString()}`,
       {
         next: { revalidate: 300 },
-        signal: AbortSignal.timeout(8_000),
+        signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
       }
     );
     if (!response.ok) return null;
