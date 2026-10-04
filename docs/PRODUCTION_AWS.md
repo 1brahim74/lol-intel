@@ -250,7 +250,10 @@ first uploaded under `staging/` and is copied into `daily/` only after the full
 producer/uploader pipeline succeeds. Interrupted staging objects and multipart
 uploads are removed by the exit trap, with a one-day bucket lifecycle as a
 second cleanup boundary. Therefore the restore verifier never selects a
-partially uploaded archive as the newest daily backup.
+partially uploaded archive as the newest daily backup. While a counter
+materialized-view refresh is active, the backup automatically pauses `pg_dump`
+and resumes the same consistent snapshot afterward. Public aggregate freshness
+therefore has priority over backup throughput.
 
 The uploader credential is only in root-readable
 `/opt/lol-intel/.backup.env`. Never print or copy it into Git. Its IAM user can
