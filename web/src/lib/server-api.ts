@@ -2,7 +2,10 @@ import "server-only";
 
 import type {
   ChampionBuildsResponse,
+  CounterBand,
+  CounterShortcutsResponse,
   CounterRole,
+  CountersResponse,
   TierListBand,
   TierListRegion,
   TierListResponse,
@@ -43,6 +46,49 @@ export async function getServerTierList(
     );
     if (!response.ok) return null;
     return (await response.json()) as TierListResponse;
+  } catch {
+    return null;
+  }
+}
+
+/** Read the opponent shortcuts that seed indexable counter pages. */
+export async function getServerCounterShortcuts(
+  role: CounterRole,
+  band: CounterBand
+): Promise<CounterShortcutsResponse | null> {
+  const query = new URLSearchParams({ role, band });
+  try {
+    const response = await fetch(
+      `${SERVER_API_BASE_URL}/api/v1/counters/shortcuts?${query.toString()}`,
+      {
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+      }
+    );
+    if (!response.ok) return null;
+    return (await response.json()) as CounterShortcutsResponse;
+  } catch {
+    return null;
+  }
+}
+
+/** Read one opponent's published counter candidates for server rendering. */
+export async function getServerCounters(
+  enemyChampionId: number,
+  role: CounterRole,
+  band: CounterBand
+): Promise<CountersResponse | null> {
+  const query = new URLSearchParams({ role, band });
+  try {
+    const response = await fetch(
+      `${SERVER_API_BASE_URL}/api/v1/counters/${enemyChampionId}?${query.toString()}`,
+      {
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+      }
+    );
+    if (!response.ok) return null;
+    return (await response.json()) as CountersResponse;
   } catch {
     return null;
   }

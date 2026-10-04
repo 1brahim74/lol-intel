@@ -1,17 +1,22 @@
 import type { MetadataRoute } from "next";
 
 import { championName, championSlug, fetchChampionNames } from "@/lib/champions";
-import { getServerTierList } from "@/lib/server-api";
+import {
+  getServerCounterShortcuts,
+  getServerTierList,
+} from "@/lib/server-api";
 
 const SITE_URL = "https://laninglab.com";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const generatedAt = new Date();
-  const [names, top, middle] = await Promise.all([
+  const [names, top, middle, topOpponents, middleOpponents] = await Promise.all([
     fetchChampionNames(),
     getServerTierList("TOP", "HIGH", "ALL"),
     getServerTierList("MIDDLE", "HIGH", "ALL"),
+    getServerCounterShortcuts("TOP", "HIGH"),
+    getServerCounterShortcuts("MIDDLE", "HIGH"),
   ]);
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -52,5 +57,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  return [...staticPages, ...championPages];
+  const counterPages: MetadataRoute.Sitemap = [];
+  for (const [role, shortcuts] of [
+    ["top", topOpponents],
+    ["middle", middleOpponents],
+  ] as const) {
+    const ids = new Set([
+      ...(shortcuts?.champion_ids ?? []),
+      ...(shortcuts?.pair_ready_champion_ids ?? []),
+    ]);
+    for (const championId of ids) {
+      counterPages.push({
+        url: `${SITE_URL}/counters/${championSlug(championName(names, championId))}/${role}`,
+        lastModified: generatedAt,
+        changeFrequency: "daily",
+        priority: 0.8,
+      });
+    }
+  }
+
+  return [...staticPages, ...championPages, ...counterPages];
 }

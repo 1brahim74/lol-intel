@@ -138,6 +138,8 @@ The frontend generates these crawler resources from tracked code:
 - a server-rendered default tier list, cached against the API for five minutes
 - current Top and Middle champion detail URLs in the sitemap, each with a
   server-rendered win-rate snapshot, measured builds and rune pages
+- current Top and Middle opponent-counter URLs, seeded from the served shortcut
+  and pair-ready lists and rendered with direct matchup samples
 
 `www.laninglab.com` permanently redirects to the canonical apex domain. Caddy
 also adds the tracked security headers in `deploy/Caddyfile`.
