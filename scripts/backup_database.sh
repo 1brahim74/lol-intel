@@ -4,6 +4,7 @@ set -Eeuo pipefail
 APP_DIR=${APP_DIR:-/opt/lol-intel}
 BACKUP_ENV=${BACKUP_ENV:-$APP_DIR/.backup.env}
 AWS_CLI_IMAGE=${AWS_CLI_IMAGE:-amazon/aws-cli:2.29.0}
+staging_key=""
 
 exec 9>/var/lock/laninglab-db-backup.lock
 if ! flock -n 9; then
@@ -36,6 +37,28 @@ cleanup_backup_session() {
             "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'laninglab_backup' AND pid <> pg_backend_pid()" \
             >/dev/null 2>&1 || true
     )
+
+    # A stream can be interrupted after S3 has accepted bytes but before
+    # pg_dump has produced a complete archive. Never expose that object under
+    # daily/, where the restore verifier deliberately chooses the newest key.
+    # Clean both a completed staging object and any in-flight multipart upload.
+    if [ -n "${staging_key:-}" ]; then
+        upload_ids=$(docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+            s3api list-multipart-uploads --bucket "$BACKUP_BUCKET" \
+            --prefix "$staging_key" \
+            --query "Uploads[?Key=='$staging_key'].UploadId" --output text \
+            2>/dev/null || true)
+        for upload_id in $upload_ids; do
+            [ "$upload_id" != "None" ] || continue
+            docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+                s3api abort-multipart-upload --bucket "$BACKUP_BUCKET" \
+                --key "$staging_key" --upload-id "$upload_id" \
+                >/dev/null 2>&1 || true
+        done
+        docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+            s3api delete-object --bucket "$BACKUP_BUCKET" --key "$staging_key" \
+            >/dev/null 2>&1 || true
+    fi
 }
 trap cleanup_backup_session EXIT
 trap 'exit 130' INT
@@ -44,6 +67,7 @@ trap 'exit 143' TERM HUP
 cd "$APP_DIR"
 stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
 key="daily/laninglab-${stamp}.dump"
+staging_key="staging/laninglab-${stamp}.dump"
 db_size=$(docker compose exec -T postgres psql \
     -U "${POSTGRES_USER:-lolintel}" -d "${POSTGRES_DB:-lolintel}" -Atc \
     "SELECT pg_database_size(current_database())")
@@ -54,8 +78,18 @@ docker compose exec -T -e PGAPPNAME=laninglab_backup postgres pg_dump \
     -d "${POSTGRES_DB:-lolintel}" \
     --format=custom --compress=zstd:1 --no-owner --no-acl \
 | docker run --rm -i --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
-    s3 cp - "s3://${BACKUP_BUCKET}/${key}" \
+    s3 cp - "s3://${BACKUP_BUCKET}/${staging_key}" \
     --only-show-errors --expected-size "$db_size"
+
+docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+    s3api head-object --bucket "$BACKUP_BUCKET" --key "$staging_key" \
+    --query '{bytes:ContentLength,encrypted:ServerSideEncryption}' --output json
+
+# Publishing is a server-side copy. Only a dump whose complete producer and
+# uploader pipeline exited successfully can ever acquire a daily/ key.
+docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+    s3 cp "s3://${BACKUP_BUCKET}/${staging_key}" \
+    "s3://${BACKUP_BUCKET}/${key}" --sse AES256 --only-show-errors
 
 docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
     s3api head-object --bucket "$BACKUP_BUCKET" --key "$key" \

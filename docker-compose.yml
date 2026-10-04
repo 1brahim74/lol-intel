@@ -4,6 +4,10 @@ services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
+    # Aggregate refreshes use PostgreSQL parallel workers. Docker's 64 MB
+    # default /dev/shm is too small for their dynamic shared-memory segments
+    # and causes otherwise healthy refreshes to fail with ENOSPC.
+    shm_size: "512m"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lolintel}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lolintel}

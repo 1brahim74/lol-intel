@@ -50,6 +50,14 @@ Resources:
             ExpirationInDays: 400
             NoncurrentVersionExpiration:
               NoncurrentDays: 2
+          - Id: StagingCleanup
+            Prefix: staging/
+            Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+            ExpirationInDays: 1
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 1
 
   BackupUploader:
     Type: AWS::IAM::User
@@ -63,6 +71,7 @@ Resources:
               - Effect: Allow
                 Action:
                   - s3:ListBucket
+                  - s3:ListBucketMultipartUploads
                 Resource: !GetAtt BackupBucket.Arn
               - Effect: Allow
                 Action:
@@ -70,6 +79,9 @@ Resources:
                   - s3:GetObject
                   - s3:PutObject
                 Resource: !Sub "${BackupBucket.Arn}/*"
+              - Effect: Allow
+                Action: s3:DeleteObject
+                Resource: !Sub "${BackupBucket.Arn}/staging/*"
 
   RestoreVerifierRole:
     Type: AWS::IAM::Role
@@ -128,6 +140,9 @@ Resources:
                   - ec2:CreateTags
                 Resource: "*"
               - Effect: Allow
+                Action: ec2:DescribeInstances
+                Resource: "*"
+              - Effect: Allow
                 Action: iam:PassRole
                 Resource: !GetAtt RestoreVerifierRole.Arn
 
@@ -153,6 +168,14 @@ Resources:
 
           def handler(event, context):
               bucket = os.environ["BACKUP_BUCKET"]
+              ec2 = boto3.client("ec2")
+              active = ec2.describe_instances(Filters=[
+                  {"Name": "tag:Purpose", "Values": ["monthly-backup-restore-test"]},
+                  {"Name": "instance-state-name", "Values": ["pending", "running"]},
+              ])
+              for reservation in active["Reservations"]:
+                  for instance in reservation["Instances"]:
+                      return {"instance_id": instance["InstanceId"], "already_running": True}
               script = textwrap.dedent("""\
                   #!/bin/bash
                   set -Eeuo pipefail
@@ -203,11 +226,12 @@ Resources:
                   test "$LANES" -gt 0
                   docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT version_num FROM alembic_version'
               """).replace("__BUCKET__", bucket).lstrip()
-              response = boto3.client("ec2").run_instances(
+              response = ec2.run_instances(
                   ImageId=os.environ["AMI_ID"],
                   InstanceType=os.environ["INSTANCE_TYPE"],
                   MinCount=1,
                   MaxCount=1,
+                  ClientToken=event.get("id", context.aws_request_id),
                   IamInstanceProfile={"Name": os.environ["INSTANCE_PROFILE"]},
                   InstanceInitiatedShutdownBehavior="terminate",
                   UserData=script,

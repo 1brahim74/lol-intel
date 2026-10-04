@@ -20,6 +20,24 @@ PATCH_READY_GAMES = 25_000
 WEB_VITAL_TARGETS = {"LCP": 2500.0, "INP": 200.0, "CLS": 0.1}
 
 
+def _configured_ingestion_slices() -> set[tuple[str, str]]:
+    corpus_raw = os.environ.get(
+        "CORPUS_PLATFORMS", "euw1:europe,kr:asia,na1:americas,eun1:europe,sg2:sea"
+    )
+    core_raw = os.environ.get("COUNTER_CORE_PLATFORMS", "euw1,kr")
+    corpus = {
+        entry.split(":", 1)[0].strip()
+        for entry in corpus_raw.split(",")
+        if entry.strip()
+    }
+    core = {entry.strip() for entry in core_raw.split(",") if entry.strip()}
+    return {(platform, "LOW") for platform in corpus} | {
+        (platform, band)
+        for platform in core
+        for band in ("LOW", "MID", "HIGH")
+    }
+
+
 def _json(value: Any) -> Any:
     if isinstance(value, (datetime, Decimal)):
         return str(value)
@@ -61,7 +79,12 @@ def main() -> int:
                 ORDER BY platform, band
                 """
             )
-            ingestion = cur.fetchall()
+            expected_slices = _configured_ingestion_slices()
+            ingestion = [
+                row
+                for row in cur.fetchall()
+                if (row["platform"], row["band"]) in expected_slices
+            ]
             snapshot["ingestion"] = ingestion
             stale_slices = [
                 f"{row['platform']}/{row['band']}"
@@ -71,6 +94,13 @@ def main() -> int:
             if stale_slices:
                 snapshot["alerts"].append(
                     "ingestion_stale:" + ",".join(stale_slices)
+                )
+            present_slices = {(row["platform"], row["band"]) for row in ingestion}
+            missing_slices = sorted(expected_slices - present_slices)
+            if missing_slices:
+                snapshot["alerts"].append(
+                    "ingestion_missing:"
+                    + ",".join(f"{platform}/{band}" for platform, band in missing_slices)
                 )
 
             cur.execute(

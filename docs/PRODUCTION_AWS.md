@@ -245,7 +245,12 @@ is written to the Lightsail disk. `/etc/cron.d/lol-intel-backup` runs it daily a
 Sunday copies for 42 days, and first-of-month copies for 400 days.
 The backup script uses pipe-failure propagation and a named PostgreSQL session;
 if a run is cancelled or its uploader fails, its exit trap terminates that dump
-session instead of leaving an orphan scan consuming production I/O.
+session instead of leaving an orphan scan consuming production I/O. A dump is
+first uploaded under `staging/` and is copied into `daily/` only after the full
+producer/uploader pipeline succeeds. Interrupted staging objects and multipart
+uploads are removed by the exit trap, with a one-day bucket lifecycle as a
+second cleanup boundary. Therefore the restore verifier never selects a
+partially uploaded archive as the newest daily backup.
 
 The uploader credential is only in root-readable
 `/opt/lol-intel/.backup.env`. Never print or copy it into Git. Its IAM user can
@@ -258,6 +263,9 @@ each month. It launches an encrypted 200 GB disposable EC2 instance, restores
 the newest dump into PostgreSQL 16, verifies schema and non-empty core tables,
 writes a JSON result under `s3://.../verification/`, and terminates itself.
 The instance has no inbound service and exists only for the restore test.
+The launcher reuses an already-running verifier and passes the EventBridge event
+ID as EC2's idempotency token, so delivery retries cannot create duplicate
+restore instances.
 
 Check backup state without exposing credentials:
 
