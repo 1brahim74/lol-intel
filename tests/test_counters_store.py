@@ -22,6 +22,7 @@ from lol_intel.counters.refresh import (
     MATERIALIZED_VIEWS,
     SLOW_MATERIALIZED_VIEWS,
     REFRESH_LOCK_KEY,
+    SESSION_SETTINGS,
     refresh_counters,
 )
 from lol_intel.counters.store import (
@@ -608,6 +609,21 @@ def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
         "UPDATE counter_refresh_state" in statement
         for statement, _ in conn.executed
     )
+
+
+def test_refresh_uses_bounded_session_memory_without_changing_other_processes():
+    conn = RefreshConn(lock=True)
+    refresh_counters(conn)
+    statements = [statement for statement, _ in conn.executed]
+    assert list(SESSION_SETTINGS) == [
+        "SET work_mem = '64MB'",
+        "SET maintenance_work_mem = '64MB'",
+    ]
+    assert all(statement in statements for statement in SESSION_SETTINGS)
+    first_refresh = next(
+        i for i, statement in enumerate(statements) if statement.startswith("REFRESH")
+    )
+    assert all(statements.index(setting) < first_refresh for setting in SESSION_SETTINGS)
 
 
 def test_refresh_falls_back_to_a_blocking_refresh_on_an_unpopulated_view():

@@ -230,6 +230,12 @@ process prints `skipped: another refresh already holds the advisory lock`; that
 is expected and does not indicate data loss. The refresh is a separate one-shot
 container so rebuilding or replacing the API cannot interrupt it.
 
+Migration `0019` adds a corpus-only covering index for the aggregate joins, and
+the refresh connection receives bounded 64 MB work/maintenance memory. These
+settings avoid millions of cold heap reads and repeated disk spills without
+raising memory limits for the API, crawler, or PostgreSQL generally. A normal
+no-backup refresh must finish inside the 15-minute freshness alert window.
+
 ## Backups and restore verification
 
 The database streams directly to the private encrypted S3 bucket
@@ -237,6 +243,9 @@ The database streams directly to the private encrypted S3 bucket
 is written to the Lightsail disk. `/etc/cron.d/lol-intel-backup` runs it daily at
 02:30 Singapore time. S3 lifecycle policy retains daily copies for 14 days,
 Sunday copies for 42 days, and first-of-month copies for 400 days.
+The backup script uses pipe-failure propagation and a named PostgreSQL session;
+if a run is cancelled or its uploader fails, its exit trap terminates that dump
+session instead of leaving an orphan scan consuming production I/O.
 
 The uploader credential is only in root-readable
 `/opt/lol-intel/.backup.env`. Never print or copy it into Git. Its IAM user can

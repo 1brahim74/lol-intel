@@ -54,6 +54,16 @@ SLOW_MATERIALIZED_VIEWS: Sequence[str] = ()
 
 SQL_TRY_LOCK = "SELECT pg_try_advisory_lock(%s)"
 SQL_UNLOCK = "SELECT pg_advisory_unlock(%s)"
+SESSION_SETTINGS: Sequence[str] = (
+    # Production has millions of rows.  PostgreSQL's 4 MB defaults make the
+    # aggregate hash/sort spill repeatedly to the Lightsail disk, precisely
+    # when a cold cache or backup already has that disk busy.  These settings
+    # apply only to this one refresh connection; API and crawler sessions keep
+    # their conservative defaults.  Two parallel workers plus the leader stay
+    # comfortably below the 4 GB instance's memory ceiling.
+    "SET work_mem = '64MB'",
+    "SET maintenance_work_mem = '64MB'",
+)
 SQL_RECORD_REFRESH = """
 UPDATE counter_refresh_state
 SET refreshed_at = clock_timestamp()
@@ -101,6 +111,9 @@ def refresh_counters(conn: Any, *, include_slow: bool = False) -> dict[str, Any]
 
     refreshed: list[dict[str, Any]] = []
     try:
+        with conn.cursor() as cur:
+            for statement in SESSION_SETTINGS:
+                cur.execute(statement)
         views = tuple(MATERIALIZED_VIEWS)
         if include_slow:
             views += tuple(SLOW_MATERIALIZED_VIEWS)
