@@ -212,14 +212,23 @@ Resources:
                   aws s3 cp "s3://$BUCKET/$KEY" /var/tmp/laninglab.dump --only-show-errors
                   mkdir -p /var/lib/laninglab-restore
                   docker run -d --name pgverify -e POSTGRES_PASSWORD=verify \
-                    -v /var/lib/laninglab-restore:/var/lib/postgresql/data postgres:16-alpine
+                    -v /var/lib/laninglab-restore:/var/lib/postgresql/data \
+                    -v /var/tmp/laninglab.dump:/backup/laninglab.dump:ro \
+                    postgres:16-alpine \
+                    -c fsync=off \
+                    -c synchronous_commit=off \
+                    -c full_page_writes=off \
+                    -c max_wal_size=8GB \
+                    -c checkpoint_timeout=30min \
+                    -c maintenance_work_mem=512MB
                   for i in $(seq 1 120); do
                     docker exec pgverify pg_isready -U postgres && break
                     sleep 2
                   done
                   docker exec pgverify createdb -U postgres lolintel_verify
-                  docker exec -i pgverify pg_restore -U postgres -d lolintel_verify \
-                    --exit-on-error --no-owner --no-acl </var/tmp/laninglab.dump
+                  docker exec pgverify pg_restore -U postgres -d lolintel_verify \
+                    --jobs=4 --exit-on-error --no-owner --no-acl \
+                    /backup/laninglab.dump
                   MATCHES=$(docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT count(*) FROM match')
                   LANES=$(docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT count(*) FROM lane_matchup')
                   test "$MATCHES" -gt 0

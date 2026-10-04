@@ -265,7 +265,9 @@ writes a JSON result under `s3://.../verification/`, and terminates itself.
 The instance has no inbound service and exists only for the restore test.
 The launcher reuses an already-running verifier and passes the EventBridge event
 ID as EC2's idempotency token, so delivery retries cannot create duplicate
-restore instances.
+restore instances. The disposable PostgreSQL uses four parallel restore jobs
+and disables durability only inside that throwaway verifier; production
+PostgreSQL retains its normal durability settings.
 
 Check backup state without exposing credentials:
 
