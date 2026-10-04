@@ -202,7 +202,7 @@ Resources:
                   test "$MATCHES" -gt 0
                   test "$LANES" -gt 0
                   docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT version_num FROM alembic_version'
-              """).replace("__BUCKET__", bucket)
+              """).replace("__BUCKET__", bucket).lstrip()
               response = boto3.client("ec2").run_instances(
                   ImageId=os.environ["AMI_ID"],
                   InstanceType=os.environ["INSTANCE_TYPE"],
