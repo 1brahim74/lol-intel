@@ -157,6 +157,17 @@ def assert_error(response, status: int, code: str) -> None:
     assert isinstance(response.json()["message"], str)
 
 
+def test_healthcheck_is_public_and_does_not_call_riot():
+    client = ScriptedRiotClient()
+
+    with running_client(client) as http:
+        response = http.get("/api/healthz")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+    assert client.calls == []
+
+
 def test_lookup_job_and_history_end_to_end_have_contract_shapes():
     client = ScriptedRiotClient(
         ranked_ids=["m-1", "m-2"],

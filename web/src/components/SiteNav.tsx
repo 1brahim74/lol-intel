@@ -21,6 +21,11 @@ const NAV_LINKS = [
     label: "Tier List",
     description: "ranked win rates by band",
   },
+  {
+    href: "/methodology",
+    label: "Methodology",
+    description: "how the numbers are made",
+  },
 ] as const;
 
 /**

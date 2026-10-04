@@ -83,6 +83,12 @@ services:
     command: ["python", "-m", "lol_intel.api"]
     ports:
       - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/healthz', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
     # One worker only: jobs run in-process and startup marks every unfinished
     # job FAILED, so another worker could fail jobs genuinely running in this one.
     deploy:
@@ -97,7 +103,17 @@ services:
       args:
         NEXT_PUBLIC_API_BASE_URL: "${PUBLIC_SITE_ORIGIN:-http://localhost}"
     restart: unless-stopped
+    environment:
+      # Server Components use the private Compose network; browsers continue
+      # to use the public same-origin URL compiled above.
+      INTERNAL_API_BASE_URL: "http://api:8000"
     expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
     # No published ports: only the proxy below is reachable from outside.
 
   # The single public origin. /api/* goes to the API, everything else to the
@@ -112,7 +128,11 @@ services:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
-    depends_on: [api, web]
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
 
 volumes:
   pgdata:

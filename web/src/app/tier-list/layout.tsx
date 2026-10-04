@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Tier List · Laning Lab",
+  title: "LoL Tier List by Lane, Rank and Server",
   description:
-    "Every champion's win rate by skill band, ranked, with how much it moved since the last patch.",
+    "League of Legends champion win rates by lane, rank and server, including sample sizes, confidence intervals and movement from the previous patch.",
+  alternates: { canonical: "/tier-list" },
 };
 
 export default function TierListLayout({ children }: { children: ReactNode }) {

@@ -115,8 +115,36 @@ Invoke-WebRequest https://laninglab.com -Method Head
 Invoke-RestMethod "https://laninglab.com/api/v1/counters/tier-list?role=TOP&band=HIGH&region=ALL"
 ```
 
+The proxy waits for both the API and frontend health checks before routing a
+fresh Compose start. The public liveness endpoint is:
+
+```powershell
+Invoke-RestMethod "https://laninglab.com/api/healthz"
+```
+
 `PUBLIC_SITE_ORIGIN` is compiled into the Next.js bundle. A change to it needs
 `docker compose build web`; restarting the existing image is insufficient.
+`INTERNAL_API_BASE_URL=http://api:8000` is a runtime-only Compose setting used
+by Server Components. It must stay on the private service name; browsers never
+receive it.
+
+## Search visibility
+
+The frontend generates these crawler resources from tracked code:
+
+- `https://laninglab.com/robots.txt`
+- `https://laninglab.com/sitemap.xml`
+- canonical and Open Graph metadata on every public route
+- a server-rendered default tier list, cached against the API for five minutes
+
+`www.laninglab.com` permanently redirects to the canonical apex domain. Caddy
+also adds the tracked security headers in `deploy/Caddyfile`.
+
+Google Search Console and Bing Webmaster ownership are account-level external
+state, not deployment state. After a new domain verification, submit the
+sitemap URL above and inspect `/tier-list` to confirm its rendered HTML contains
+champion rows. Never add a private verification credential to this document;
+DNS or HTML verification tokens belong only in the provider configuration.
 
 ## Counter refresh schedule
 

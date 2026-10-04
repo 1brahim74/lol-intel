@@ -16,9 +16,50 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Laning Lab",
+  metadataBase: new URL("https://laninglab.com"),
+  title: {
+    default: "Laning Lab – LoL Tier Lists, Counters, Builds & Player History",
+    template: "%s | Laning Lab",
+  },
   description:
-    "Type a Riot ID and see your own Deep History: tilt curve and champion, role and hour splits.",
+    "Independent League of Legends statistics with lane-specific tier lists, counter picks, measured builds, runes, confidence intervals and player history.",
+  alternates: { canonical: "/" },
+  applicationName: "Laning Lab",
+  category: "games",
+  openGraph: {
+    type: "website",
+    siteName: "Laning Lab",
+    url: "/",
+    title: "Laning Lab – Evidence-based League of Legends statistics",
+    description:
+      "Lane-specific LoL tier lists, counter picks, builds and runes with sample sizes and confidence intervals.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Laning Lab – Evidence-based League of Legends statistics",
+    description:
+      "LoL tier lists, counters, builds and runes with sample sizes and confidence intervals.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+};
+
+const websiteStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Laning Lab",
+  url: "https://laninglab.com/",
+  description:
+    "Independent League of Legends statistics with transparent samples and confidence intervals.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -29,6 +70,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(websiteStructuredData),
+          }}
+        />
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

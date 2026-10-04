@@ -161,6 +161,11 @@ def create_app(
         _LOG.exception("uncaught API exception")
         return _error_response(500, "internal_error", _INTERNAL_ERROR)
 
+    @app.get("/api/healthz", include_in_schema=False)
+    def healthcheck() -> dict[str, str]:
+        """Cheap process-level liveness check for Compose and the proxy."""
+        return {"status": "ok"}
+
     @app.post("/api/v1/lookups", status_code=202)
     def start_lookup(payload: LookupRequest) -> JSONResponse:
         try:
