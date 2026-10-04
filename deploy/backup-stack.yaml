@@ -204,16 +204,25 @@ Resources:
                   # systemd timer into a hard cost ceiling if any step hangs.
                   systemd-run --unit=laninglab-restore-hard-stop --on-active=6h \
                     /usr/sbin/shutdown -h now
-                  dnf install -y docker
+                  dnf install -y docker zstd
                   systemctl enable --now docker
                   KEY=$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix daily/ \
-                    --query 'reverse(sort_by(Contents,&LastModified))[0].Key' --output text)
+                    --query 'reverse(sort_by(Contents[?ends_with(Key, `.base.tar.zst`)],&LastModified))[0].Key' --output text)
                   test "$KEY" != None
-                  aws s3 cp "s3://$BUCKET/$KEY" /var/tmp/laninglab.dump --only-show-errors
+                  aws s3 cp "s3://$BUCKET/$KEY" /var/tmp/laninglab.base.tar.zst --only-show-errors
+                  zstd -t /var/tmp/laninglab.base.tar.zst
                   mkdir -p /var/lib/laninglab-restore
-                  docker run -d --name pgverify -e POSTGRES_PASSWORD=verify \
+                  zstd -dc /var/tmp/laninglab.base.tar.zst | \
+                    tar -xf - -C /var/lib/laninglab-restore
+                  docker run --rm \
+                    -v /var/lib/laninglab-restore:/backup:ro \
+                    postgres:16-alpine pg_verifybackup /backup
+                  docker run --rm -u 0 \
                     -v /var/lib/laninglab-restore:/var/lib/postgresql/data \
-                    -v /var/tmp/laninglab.dump:/backup/laninglab.dump:ro \
+                    postgres:16-alpine \
+                    chown -R postgres:postgres /var/lib/postgresql/data
+                  docker run -d --name pgverify \
+                    -v /var/lib/laninglab-restore:/var/lib/postgresql/data \
                     postgres:16-alpine \
                     -c fsync=off \
                     -c synchronous_commit=off \
@@ -222,18 +231,15 @@ Resources:
                     -c checkpoint_timeout=30min \
                     -c maintenance_work_mem=512MB
                   for i in $(seq 1 120); do
-                    docker exec pgverify pg_isready -U postgres && break
+                    docker exec pgverify pg_isready -U lolintel -d lolintel && break
                     sleep 2
                   done
-                  docker exec pgverify createdb -U postgres lolintel_verify
-                  docker exec pgverify pg_restore -U postgres -d lolintel_verify \
-                    --jobs=4 --exit-on-error --no-owner --no-acl \
-                    /backup/laninglab.dump
-                  MATCHES=$(docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT count(*) FROM match')
-                  LANES=$(docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT count(*) FROM lane_matchup')
+                  docker exec pgverify pg_isready -U lolintel -d lolintel
+                  MATCHES=$(docker exec pgverify psql -U lolintel -d lolintel -Atc 'SELECT count(*) FROM match')
+                  LANES=$(docker exec pgverify psql -U lolintel -d lolintel -Atc 'SELECT count(*) FROM lane_matchup')
                   test "$MATCHES" -gt 0
                   test "$LANES" -gt 0
-                  docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT version_num FROM alembic_version'
+                  docker exec pgverify psql -U lolintel -d lolintel -Atc 'SELECT version_num FROM alembic_version'
               """).replace("__BUCKET__", bucket).lstrip()
               response = ec2.run_instances(
                   ImageId=os.environ["AMI_ID"],

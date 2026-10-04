@@ -10,13 +10,13 @@ set_backup_dump_signal() {
     signal=$1
     (
         cd "$APP_DIR"
-        docker compose exec -T postgres sh -lc "pkill -${signal} pg_dump" \
+        docker compose exec -T postgres sh -lc "pkill -${signal} pg_basebackup" \
             >/dev/null 2>&1 || true
     )
 }
 
-# A full dump and a materialized-view refresh both scan the largest tables.
-# Give the user-facing refresh strict priority: backpressure pg_dump while a
+# A physical backup and a materialized-view refresh both consume disk I/O.
+# Give the user-facing refresh strict priority: pause pg_basebackup while a
 # REFRESH statement is active, then continue the same consistent snapshot.
 # The uploader simply waits on its pipe; its multipart upload stays valid.
 monitor_refresh_priority() {
@@ -66,10 +66,10 @@ set +a
 : "${BACKUP_BUCKET:?BACKUP_BUCKET is required}"
 : "${AWS_DEFAULT_REGION:?AWS_DEFAULT_REGION is required}"
 
-# `docker compose exec` can be interrupted while the server-side pg_dump
-# session keeps running. Give that session a unique application name and reap
-# it on every exit path so a cancelled backup cannot keep scanning production
-# tables after its uploader and lock are gone.
+# `docker compose exec` can be interrupted while PostgreSQL's backup session
+# keeps running. Give that session a unique application name and reap it on
+# every exit path so a cancelled backup cannot keep reading production files
+# after its uploader and lock are gone.
 cleanup_backup_session() {
     # A priority monitor may have stopped the client. Resume it before
     # terminating the server-side session so no stopped child can survive.
@@ -111,18 +111,18 @@ trap 'exit 143' TERM HUP
 
 cd "$APP_DIR"
 stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
-key="daily/laninglab-${stamp}.dump"
-staging_key="staging/laninglab-${stamp}.dump"
+key="daily/laninglab-${stamp}.base.tar.zst"
+staging_key="staging/laninglab-${stamp}.base.tar.zst"
 db_size=$(docker compose exec -T postgres psql \
     -U "${POSTGRES_USER:-lolintel}" -d "${POSTGRES_DB:-lolintel}" -Atc \
     "SELECT pg_database_size(current_database())")
 
 echo "backup started: s3://${BACKUP_BUCKET}/${key} (database_bytes=${db_size})"
 set +e
-docker compose exec -T -e PGAPPNAME=laninglab_backup postgres pg_dump \
+docker compose exec -T -e PGAPPNAME=laninglab_backup postgres pg_basebackup \
     -U "${POSTGRES_USER:-lolintel}" \
-    -d "${POSTGRES_DB:-lolintel}" \
-    --format=custom --compress=zstd:1 --no-owner --no-acl \
+    -D - --format=tar --wal-method=fetch --checkpoint=fast \
+    --compress=client-zstd:1 --no-sync \
 | docker run --rm -i --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
     s3 cp - "s3://${BACKUP_BUCKET}/${staging_key}" \
     --only-show-errors --expected-size "$db_size" &
@@ -159,14 +159,14 @@ if [ "$day_of_week" = "7" ]; then
     docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
         s3api copy-object --bucket "$BACKUP_BUCKET" \
         --copy-source "${BACKUP_BUCKET}/${key}" \
-        --key "weekly/laninglab-${stamp}.dump" \
+        --key "weekly/laninglab-${stamp}.base.tar.zst" \
         --server-side-encryption AES256 >/dev/null
 fi
 if [ "$day_of_month" = "01" ]; then
     docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
         s3api copy-object --bucket "$BACKUP_BUCKET" \
         --copy-source "${BACKUP_BUCKET}/${key}" \
-        --key "monthly/laninglab-${stamp}.dump" \
+        --key "monthly/laninglab-${stamp}.base.tar.zst" \
         --server-side-encryption AES256 >/dev/null
 fi
 
