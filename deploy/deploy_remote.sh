@@ -9,7 +9,6 @@ esac
 cd /opt/lol-intel
 mkdir -p releases
 cp "/tmp/lol-intel-${revision}.tar" "releases/${revision}.tar"
-tar -xf "/tmp/lol-intel-${revision}.tar" -C /opt/lol-intel
 rm "/tmp/lol-intel-${revision}.tar"
 
 previous=""
@@ -30,7 +29,7 @@ docker compose up -d api viewer_worker crawler web
 # upstream is replaced so it cannot retain a dead container address.
 docker compose up -d --force-recreate proxy
 install -m 0644 deploy/lol-intel-refresh.cron /etc/cron.d/lol-intel-refresh
-install -m 0700 scripts/backup_database.sh /opt/lol-intel/scripts/backup_database.sh
+chmod 0700 scripts/backup_database.sh
 install -m 0644 deploy/lol-intel-backup.cron /etc/cron.d/lol-intel-backup
 systemctl restart cron
 

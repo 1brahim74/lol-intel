@@ -12,7 +12,7 @@ try {
         $archive "ubuntu@52.74.208.5:/tmp/lol-intel-$revision.tar"
     if ($LASTEXITCODE -ne 0) { throw "Archive upload failed." }
     ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" `
-        ubuntu@52.74.208.5 "sudo tar -xf /tmp/lol-intel-$revision.tar -C /opt/lol-intel && sudo sh /opt/lol-intel/deploy/deploy_remote.sh $revision"
+        ubuntu@52.74.208.5 "sudo tar -xf /tmp/lol-intel-$revision.tar -C /opt/lol-intel && sudo sed -i 's/\r$//' /opt/lol-intel/deploy/*.sh /opt/lol-intel/deploy/*.cron /opt/lol-intel/scripts/*.sh && sudo sh /opt/lol-intel/deploy/deploy_remote.sh $revision"
     if ($LASTEXITCODE -ne 0) { throw "Remote deployment failed." }
     & "$PSScriptRoot\smoke_production.ps1"
 } finally {

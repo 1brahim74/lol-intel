@@ -34,7 +34,7 @@ echo "backup started: s3://${BACKUP_BUCKET}/${key} (database_bytes=${db_size})"
 docker compose exec -T postgres pg_dump \
     -U "${POSTGRES_USER:-lolintel}" \
     -d "${POSTGRES_DB:-lolintel}" \
-    --format=custom --compress=3 --no-owner --no-acl \
+    --format=custom --compress=zstd:1 --no-owner --no-acl \
 | docker run --rm -i --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
     s3 cp - "s3://${BACKUP_BUCKET}/${key}" \
     --only-show-errors --expected-size "$db_size"

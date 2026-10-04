@@ -33,6 +33,8 @@ Resources:
           - Id: DailyRetention
             Prefix: daily/
             Status: Enabled
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
             ExpirationInDays: 14
             NoncurrentVersionExpiration:
               NoncurrentDays: 2
