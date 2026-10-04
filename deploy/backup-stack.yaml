@@ -1,0 +1,241 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Laning Lab encrypted database backups and monthly restore verification
+
+Parameters:
+  BackupBucketName:
+    Type: String
+  VerifierAmiId:
+    Type: AWS::EC2::Image::Id
+  VerifierInstanceType:
+    Type: String
+    Default: t3.xlarge
+
+Resources:
+  BackupBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref BackupBucketName
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: DailyRetention
+            Prefix: daily/
+            Status: Enabled
+            ExpirationInDays: 14
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 2
+          - Id: WeeklyRetention
+            Prefix: weekly/
+            Status: Enabled
+            ExpirationInDays: 42
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 2
+          - Id: MonthlyRetention
+            Prefix: monthly/
+            Status: Enabled
+            ExpirationInDays: 400
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 2
+
+  BackupUploader:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: laninglab-backup-uploader
+      Policies:
+        - PolicyName: UploadOnlyToBackupBucket
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                Resource: !GetAtt BackupBucket.Arn
+              - Effect: Allow
+                Action:
+                  - s3:AbortMultipartUpload
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub "${BackupBucket.Arn}/*"
+
+  RestoreVerifierRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: laninglab-restore-verifier-instance
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: VerifyBackupObjects
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt BackupBucket.Arn
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: !Sub "${BackupBucket.Arn}/*"
+
+  RestoreVerifierProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      InstanceProfileName: laninglab-restore-verifier
+      Roles: [!Ref RestoreVerifierRole]
+
+  LauncherRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: laninglab-restore-verifier-launcher
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: LaunchVerifier
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ec2:RunInstances
+                  - ec2:CreateTags
+                Resource: "*"
+              - Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt RestoreVerifierRole.Arn
+
+  RestoreVerifierLauncher:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: laninglab-monthly-restore-verifier
+      Runtime: python3.12
+      Handler: index.handler
+      Timeout: 60
+      Role: !GetAtt LauncherRole.Arn
+      Environment:
+        Variables:
+          BACKUP_BUCKET: !Ref BackupBucket
+          AMI_ID: !Ref VerifierAmiId
+          INSTANCE_TYPE: !Ref VerifierInstanceType
+          INSTANCE_PROFILE: !Ref RestoreVerifierProfile
+      Code:
+        ZipFile: |
+          import boto3
+          import os
+          import textwrap
+
+          def handler(event, context):
+              bucket = os.environ["BACKUP_BUCKET"]
+              script = textwrap.dedent("""\
+                  #!/bin/bash
+                  set -Eeuo pipefail
+                  BUCKET=__BUCKET__
+                  STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+                  # InstanceInitiatedShutdownBehavior=terminate makes this a
+                  # hard cost ceiling if download or restore ever hangs.
+                  shutdown -h +360
+                  finish() {
+                    code=$?
+                    trap - EXIT
+                    status=passed
+                    [ "$code" -eq 0 ] || status=failed
+                    printf '{"status":"%s","started_at":"%s","finished_at":"%s","backup_key":"%s","match_count":"%s","lane_count":"%s"}\n' \
+                      "$status" "$STARTED" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${KEY:-}" "${MATCHES:-}" "${LANES:-}" >/tmp/result.json
+                    aws s3 cp /tmp/result.json "s3://$BUCKET/verification/$(date -u +%Y-%m-%dT%H-%M-%SZ).json" --only-show-errors || true
+                    shutdown -h now || true
+                    exit "$code"
+                  }
+                  trap finish EXIT
+                  dnf install -y docker
+                  systemctl enable --now docker
+                  KEY=$(aws s3api list-objects-v2 --bucket "$BUCKET" --prefix daily/ \
+                    --query 'reverse(sort_by(Contents,&LastModified))[0].Key' --output text)
+                  test "$KEY" != None
+                  aws s3 cp "s3://$BUCKET/$KEY" /var/tmp/laninglab.dump --only-show-errors
+                  mkdir -p /var/lib/laninglab-restore
+                  docker run -d --name pgverify -e POSTGRES_PASSWORD=verify \
+                    -v /var/lib/laninglab-restore:/var/lib/postgresql/data postgres:16-alpine
+                  for i in $(seq 1 120); do
+                    docker exec pgverify pg_isready -U postgres && break
+                    sleep 2
+                  done
+                  docker exec pgverify createdb -U postgres lolintel_verify
+                  docker exec -i pgverify pg_restore -U postgres -d lolintel_verify \
+                    --exit-on-error --no-owner --no-acl </var/tmp/laninglab.dump
+                  MATCHES=$(docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT count(*) FROM match')
+                  LANES=$(docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT count(*) FROM lane_matchup')
+                  test "$MATCHES" -gt 0
+                  test "$LANES" -gt 0
+                  docker exec pgverify psql -U postgres -d lolintel_verify -Atc 'SELECT version_num FROM alembic_version'
+              """).replace("__BUCKET__", bucket)
+              response = boto3.client("ec2").run_instances(
+                  ImageId=os.environ["AMI_ID"],
+                  InstanceType=os.environ["INSTANCE_TYPE"],
+                  MinCount=1,
+                  MaxCount=1,
+                  IamInstanceProfile={"Name": os.environ["INSTANCE_PROFILE"]},
+                  InstanceInitiatedShutdownBehavior="terminate",
+                  UserData=script,
+                  BlockDeviceMappings=[{
+                      "DeviceName": "/dev/xvda",
+                      "Ebs": {"VolumeSize": 200, "VolumeType": "gp3", "Encrypted": True, "DeleteOnTermination": True},
+                  }],
+                  TagSpecifications=[{
+                      "ResourceType": "instance",
+                      "Tags": [
+                          {"Key": "Name", "Value": "laninglab-restore-verifier"},
+                          {"Key": "Purpose", "Value": "monthly-backup-restore-test"},
+                      ],
+                  }],
+              )
+              return {"instance_id": response["Instances"][0]["InstanceId"]}
+
+  MonthlyRestoreRule:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: laninglab-monthly-restore-verification
+      Description: Restore the newest Laning Lab database backup on disposable EC2
+      ScheduleExpression: cron(0 19 1 * ? *)
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt RestoreVerifierLauncher.Arn
+          Id: RestoreVerifierLauncher
+
+  AllowEventsInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref RestoreVerifierLauncher
+      Principal: events.amazonaws.com
+      SourceArn: !GetAtt MonthlyRestoreRule.Arn
+
+Outputs:
+  BackupBucket:
+    Value: !Ref BackupBucket
+  BackupUploader:
+    Value: !Ref BackupUploader
+  RestoreVerifierFunction:
+    Value: !Ref RestoreVerifierLauncher

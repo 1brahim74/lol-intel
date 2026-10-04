@@ -10,23 +10,9 @@
  * captured with them because the icon URL is version-scoped.
  */
 
-const VERSIONS_URL = "https://ddragon.leagueoflegends.com/api/versions.json";
+import championData from "@/data/champions.json";
+
 const CDN_BASE = "https://ddragon.leagueoflegends.com/cdn";
-
-function championDataUrl(version: string): string {
-  return `${CDN_BASE}/${version}/data/en_US/champion.json`;
-}
-
-interface DataDragonChampion {
-  id: string;
-  key: string;
-  name: string;
-  image?: { full?: string };
-}
-
-interface DataDragonChampionResponse {
-  data: Record<string, DataDragonChampion>;
-}
 
 export interface ChampionInfo {
   readonly name: string;
@@ -38,40 +24,19 @@ export interface ChampionInfo {
 export type ChampionNameMap = Readonly<Record<number, ChampionInfo>>;
 
 /**
- * Fetch the latest Data Dragon champion list and index it by numeric key.
- * Returns an empty map on any failure, so callers always fall back safely.
+ * Return the Data Dragon snapshot bundled at build time. Runtime rendering no
+ * longer depends on two third-party HTTP requests; the generator is rerun when
+ * Riot adds a champion or publishes a new art version.
  */
 export async function fetchChampionNames(): Promise<ChampionNameMap> {
-  try {
-    const versionsResponse = await fetch(VERSIONS_URL);
-    if (!versionsResponse.ok) return {};
-
-    const versions: unknown = await versionsResponse.json();
-    if (!Array.isArray(versions) || typeof versions[0] !== "string") return {};
-    const version = versions[0];
-
-    const championsResponse = await fetch(championDataUrl(version));
-    if (!championsResponse.ok) return {};
-
-    const payload = (await championsResponse.json()) as DataDragonChampionResponse;
-    if (!payload || typeof payload !== "object" || !payload.data) return {};
-
-    const map: Record<number, ChampionInfo> = {};
-    for (const champion of Object.values(payload.data)) {
-      const numericKey = Number(champion.key);
-      if (!Number.isFinite(numericKey)) continue;
-      // `image.full` is the canonical filename ("Ahri.png"); `id` is the same
-      // stem for every champion Riot ships, so it is a safe fallback.
-      const file = champion.image?.full ?? (champion.id ? `${champion.id}.png` : null);
-      map[numericKey] = {
-        name: champion.name,
-        iconUrl: file ? `${CDN_BASE}/${version}/img/champion/${file}` : null,
-      };
-    }
-    return map;
-  } catch {
-    return {};
+  const map: Record<number, ChampionInfo> = {};
+  for (const [key, champion] of Object.entries(championData.champions)) {
+    map[Number(key)] = {
+      name: champion.name,
+      iconUrl: `${CDN_BASE}/${championData.version}/img/champion/${champion.image}`,
+    };
   }
+  return map;
 }
 
 /** Resolve a champion id to a display name, falling back to `Champion {id}`. */

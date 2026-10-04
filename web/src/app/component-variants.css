@@ -1,0 +1,16 @@
+/* The two state variants used by the checked-in tooltip component. Keeping
+   them local avoids shipping the shadcn CLI and its code-generation dependency
+   tree as a production dependency merely to import a 16 KB utility sheet. */
+@custom-variant data-open {
+  &:where([data-state="open"]),
+  &:where([data-open]:not([data-open="false"])) {
+    @slot;
+  }
+}
+
+@custom-variant data-closed {
+  &:where([data-state="closed"]),
+  &:where([data-closed]:not([data-closed="false"])) {
+    @slot;
+  }
+}

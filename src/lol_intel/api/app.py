@@ -7,11 +7,11 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, Path, Query, Request
+from fastapi import FastAPI, Path, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, StrictBool, StrictStr
+from pydantic import BaseModel, Field, StrictBool, StrictStr
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from lol_intel.riot.client import RiotKeyError, RiotUnavailable
@@ -26,6 +26,7 @@ from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
 from lol_intel.api.deps import ApiDeps, StoreSession
+from lol_intel.api.rate_limit import PerClientTokenBucket
 from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
 from lol_intel.counters.models import (
     BANDS,
@@ -41,6 +42,7 @@ from lol_intel.counters.serve import (
     build_tier_list_response,
 )
 from lol_intel.counters.guides import guide_items, matchup_guide
+from lol_intel.metrics import WebVitalSample
 
 _LOG = logging.getLogger(__name__)
 
@@ -68,6 +70,13 @@ class ApiError(Exception):
 class LookupRequest(BaseModel):
     riot_id: StrictStr
     full_history: StrictBool = False
+
+
+class WebVitalRequest(BaseModel):
+    metric: str = Field(pattern="^(LCP|INP|CLS)$")
+    value: float = Field(ge=0, le=3_600_000)
+    rating: str = Field(pattern="^(good|needs-improvement|poor)$")
+    path: StrictStr = Field(min_length=1, max_length=200)
 
 
 def _error_response(status_code: int, code: str, message: str) -> JSONResponse:
@@ -102,6 +111,7 @@ def create_app(
     *,
     counters_cache: BoundedResponseCache | None = None,
     counters_limiter: TokenBucket | None = None,
+    api_limiter: PerClientTokenBucket | None = None,
 ) -> FastAPI:
     """Build an API from injected clients, caches, stores, and clock.
 
@@ -141,6 +151,24 @@ def create_app(
         allow_headers=["Content-Type"],
     )
 
+    @app.middleware("http")
+    async def public_api_rate_limit(request: Request, call_next):
+        if api_limiter is not None and request.url.path.startswith("/api/"):
+            if request.url.path != "/api/healthz":
+                forwarded = request.headers.get("x-forwarded-for", "")
+                client = forwarded.split(",", 1)[0].strip()
+                if not client:
+                    client = request.client.host if request.client else "unknown"
+                if not api_limiter.allow(client):
+                    response = _error_response(
+                        429,
+                        "rate_limited",
+                        "Too many requests. Please try again shortly.",
+                    )
+                    response.headers["Retry-After"] = "1"
+                    return response
+        return await call_next(request)
+
     @app.exception_handler(ApiError)
     async def api_error_handler(_: Request, exc: ApiError) -> JSONResponse:
         return _error_response(exc.status_code, exc.code, exc.message)
@@ -166,6 +194,21 @@ def create_app(
     def healthcheck() -> dict[str, str]:
         """Cheap process-level liveness check for Compose and the proxy."""
         return {"status": "ok"}
+
+    @app.post("/api/v1/metrics/web-vitals", status_code=204)
+    def record_web_vital(payload: WebVitalRequest) -> Response:
+        with deps.stores() as session:
+            if session.web_vital_store is None:
+                raise ApiError(503, "metrics_unavailable", _COUNTERS_UNAVAILABLE)
+            session.web_vital_store.record(
+                WebVitalSample(
+                    metric=payload.metric,
+                    value=payload.value,
+                    rating=payload.rating,
+                    path=payload.path,
+                )
+            )
+        return Response(status_code=204)
 
     @app.post("/api/v1/lookups", status_code=202)
     def start_lookup(payload: LookupRequest) -> JSONResponse:

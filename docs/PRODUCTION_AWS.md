@@ -73,6 +73,25 @@ python -m pytest
 
 ## Deploy a committed change
 
+The normal production deployment is one command from a clean tracked tree:
+
+```powershell
+.\scripts\deploy_production.ps1
+```
+
+It archives the current commit, builds and tags every application image with
+the commit, runs migrations, waits for health checks, recreates the proxy so it
+resolves fresh container addresses, installs tracked cron files, and runs the
+public smoke test. The previous release remains on the host. Roll it back with:
+
+```powershell
+.\scripts\rollback_production.ps1
+```
+
+Pass a recorded hexadecimal revision to roll back to a specific retained
+release. Database migrations must remain backward compatible with the previous
+image; the current migrations are additive for this reason.
+
 The following archives tracked files from the current commit. It cannot
 overwrite the server's untracked `.env` file. Using a temporary archive avoids
 PowerShell changing binary data in a pipeline.
@@ -98,7 +117,7 @@ For an API/backend change, rebuild the API and run migrations through Compose:
 
 ```powershell
 ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
-  "cd /opt/lol-intel && sudo docker compose build api migrate viewer_worker refresh && sudo docker compose run --rm migrate && sudo docker compose up -d api viewer_worker"
+  "cd /opt/lol-intel && sudo docker compose build api migrate viewer_worker refresh && sudo docker compose run --rm migrate && sudo docker compose up -d api viewer_worker && sudo docker compose up -d --force-recreate proxy"
 ```
 
 Rebuild or restart `crawler` only when crawler code or crawler configuration
@@ -209,6 +228,56 @@ Refreshes use a PostgreSQL advisory lock. If a manual run overlaps cron, one
 process prints `skipped: another refresh already holds the advisory lock`; that
 is expected and does not indicate data loss. The refresh is a separate one-shot
 container so rebuilding or replacing the API cannot interrupt it.
+
+## Backups and restore verification
+
+The database streams directly to the private encrypted S3 bucket
+`laninglab-production-backups-076429318998-ap-southeast-1`; no second 82 GB copy
+is written to the Lightsail disk. `/etc/cron.d/lol-intel-backup` runs it daily at
+02:30 Singapore time. S3 lifecycle policy retains daily copies for 14 days,
+Sunday copies for 42 days, and first-of-month copies for 400 days.
+
+The uploader credential is only in root-readable
+`/opt/lol-intel/.backup.env`. Never print or copy it into Git. Its IAM user can
+only list and read/write objects in this one backup bucket. Rotate it by
+creating a replacement access key, updating the file, testing a backup, and
+then deleting the old key.
+
+AWS EventBridge invokes `laninglab-monthly-restore-verifier` on the first day of
+each month. It launches an encrypted 200 GB disposable EC2 instance, restores
+the newest dump into PostgreSQL 16, verifies schema and non-empty core tables,
+writes a JSON result under `s3://.../verification/`, and terminates itself.
+The instance has no inbound service and exists only for the restore test.
+
+Check backup state without exposing credentials:
+
+```powershell
+aws s3 ls s3://laninglab-production-backups-076429318998-ap-southeast-1/daily/ `
+  --region ap-southeast-1
+aws s3 ls s3://laninglab-production-backups-076429318998-ap-southeast-1/verification/ `
+  --region ap-southeast-1
+```
+
+The infrastructure is declared in `deploy/backup-stack.yaml`; its
+CloudFormation stack is `laninglab-backups`. The bucket has a retain policy, so
+deleting the stack cannot delete the backup data accidentally.
+
+## Monitoring
+
+The hourly production monitor checks the public health endpoint, tier page,
+sitemap, aggregate age, container health, crawler and viewer-worker heartbeat,
+cron, disk thresholds, ingestion by platform/band, patch readiness, lookup job
+outcomes, Core Web Vitals p75, latest S3 backup, and monthly restore result.
+The database half of that snapshot is available as JSON:
+
+```powershell
+ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
+  "cd /opt/lol-intel && sudo docker compose exec -T api python /app/scripts/production_status.py"
+```
+
+It exits non-zero for an actionable condition. Web Vital samples are anonymous
+path/metric/value measurements retained in PostgreSQL for 30 days; alert
+targets are p75 LCP 2.5 s, INP 200 ms, and CLS 0.1.
 
 ## Current infrastructure notes
 

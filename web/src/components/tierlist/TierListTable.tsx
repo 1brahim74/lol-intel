@@ -2,11 +2,11 @@
 
 import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useState } from "react";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { InfoTooltip } from "@/components/InfoTooltip";
-import { ChampionBuildPanel } from "@/components/tierlist/ChampionBuildPanel";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -26,6 +26,18 @@ import {
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
 import { cn } from "cn";
+
+const ChampionBuildPanel = dynamic(
+  () =>
+    import("@/components/tierlist/ChampionBuildPanel").then(
+      (module) => module.ChampionBuildPanel
+    ),
+  {
+    loading: () => (
+      <p className="p-4 text-sm text-muted-foreground">Loading builds…</p>
+    ),
+  }
+);
 
 export type TierListSort = "win_rate" | "delta";
 

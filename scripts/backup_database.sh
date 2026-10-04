@@ -1,0 +1,63 @@
+#!/bin/sh
+set -eu
+
+APP_DIR=${APP_DIR:-/opt/lol-intel}
+BACKUP_ENV=${BACKUP_ENV:-$APP_DIR/.backup.env}
+AWS_CLI_IMAGE=${AWS_CLI_IMAGE:-amazon/aws-cli:2.29.0}
+
+exec 9>/var/lock/laninglab-db-backup.lock
+if ! flock -n 9; then
+    echo "backup skipped: another backup is running"
+    exit 0
+fi
+
+if [ ! -r "$BACKUP_ENV" ]; then
+    echo "backup failed: $BACKUP_ENV is missing or unreadable" >&2
+    exit 1
+fi
+
+set -a
+# shellcheck disable=SC1090
+. "$BACKUP_ENV"
+set +a
+: "${BACKUP_BUCKET:?BACKUP_BUCKET is required}"
+: "${AWS_DEFAULT_REGION:?AWS_DEFAULT_REGION is required}"
+
+cd "$APP_DIR"
+stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+key="daily/laninglab-${stamp}.dump"
+db_size=$(docker compose exec -T postgres psql \
+    -U "${POSTGRES_USER:-lolintel}" -d "${POSTGRES_DB:-lolintel}" -Atc \
+    "SELECT pg_database_size(current_database())")
+
+echo "backup started: s3://${BACKUP_BUCKET}/${key} (database_bytes=${db_size})"
+docker compose exec -T postgres pg_dump \
+    -U "${POSTGRES_USER:-lolintel}" \
+    -d "${POSTGRES_DB:-lolintel}" \
+    --format=custom --compress=3 --no-owner --no-acl \
+| docker run --rm -i --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+    s3 cp - "s3://${BACKUP_BUCKET}/${key}" \
+    --only-show-errors --expected-size "$db_size"
+
+docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+    s3api head-object --bucket "$BACKUP_BUCKET" --key "$key" \
+    --query '{bytes:ContentLength,encrypted:ServerSideEncryption}' --output json
+
+day_of_week=$(date -u +%u)
+day_of_month=$(date -u +%d)
+if [ "$day_of_week" = "7" ]; then
+    docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+        s3api copy-object --bucket "$BACKUP_BUCKET" \
+        --copy-source "${BACKUP_BUCKET}/${key}" \
+        --key "weekly/laninglab-${stamp}.dump" \
+        --server-side-encryption AES256 >/dev/null
+fi
+if [ "$day_of_month" = "01" ]; then
+    docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
+        s3api copy-object --bucket "$BACKUP_BUCKET" \
+        --copy-source "${BACKUP_BUCKET}/${key}" \
+        --key "monthly/laninglab-${stamp}.dump" \
+        --server-side-encryption AES256 >/dev/null
+fi
+
+echo "backup completed: s3://${BACKUP_BUCKET}/${key}"

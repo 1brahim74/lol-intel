@@ -104,6 +104,8 @@ class Settings(BaseSettings):
         120, alias="COUNTERS_REQUESTS_PER_MINUTE"
     )
     counters_request_burst: int = Field(30, alias="COUNTERS_REQUEST_BURST")
+    api_requests_per_minute: int = Field(600, alias="API_REQUESTS_PER_MINUTE")
+    api_request_burst: int = Field(120, alias="API_REQUEST_BURST")
 
     log_level: str = Field("INFO", alias="LOG_LEVEL")
 
@@ -132,7 +134,12 @@ class Settings(BaseSettings):
             raise ValueError("COUNTERS_CACHE_MAX_ENTRIES must be at least 1")
         return v
 
-    @field_validator("counters_requests_per_minute", "counters_request_burst")
+    @field_validator(
+        "counters_requests_per_minute",
+        "counters_request_burst",
+        "api_requests_per_minute",
+        "api_request_burst",
+    )
     @classmethod
     def _positive_counter_request_limit(cls, v: int) -> int:
         if v < 1:

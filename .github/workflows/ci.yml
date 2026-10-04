@@ -15,6 +15,8 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt
 
   frontend:
     runs-on: ubuntu-latest
@@ -32,5 +34,21 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
+      # Build-tool advisories are tracked by Dependabot; this gate blocks
+      # high/critical vulnerabilities that ship in the production image.
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
       - run: npm run build
+      - name: Smoke-test production server
+        run: |
+          npm start > /tmp/laninglab-next.log 2>&1 &
+          server_pid=$!
+          trap 'kill $server_pid || true' EXIT
+          for attempt in $(seq 1 30); do
+            curl --fail --silent http://127.0.0.1:3000/tier-list >/dev/null && break
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:3000/ >/dev/null
+          curl --fail --silent http://127.0.0.1:3000/tier-list | grep -q "Tier List"
+          curl --fail --silent http://127.0.0.1:3000/robots.txt | grep -q "sitemap.xml"
+          curl --fail --silent http://127.0.0.1:3000/sitemap.xml | grep -q "laninglab.com"

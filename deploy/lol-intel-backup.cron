@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# 02:30 Singapore time. flock inside the script prevents overlap.
+30 18 * * * root /opt/lol-intel/scripts/backup_database.sh >> /var/log/lol-intel-backup.log 2>&1

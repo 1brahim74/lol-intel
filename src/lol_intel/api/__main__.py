@@ -18,6 +18,7 @@ from lol_intel.viewer.jobs import QueueJobRunner
 
 from lol_intel.api.app import create_app
 from lol_intel.api.deps import ApiDeps, pg_store_provider
+from lol_intel.api.rate_limit import PerClientTokenBucket
 
 
 def build_viewer_client(settings: Settings) -> RiotClient:
@@ -68,6 +69,11 @@ def create_production_app(settings: Settings) -> FastAPI:
             clock=clock,
             capacity=settings.counters_request_burst,
             refill_per_second=settings.counters_requests_per_minute / 60.0,
+        ),
+        api_limiter=PerClientTokenBucket(
+            clock=clock,
+            capacity=settings.api_request_burst,
+            refill_per_second=settings.api_requests_per_minute / 60.0,
         ),
     )
 
