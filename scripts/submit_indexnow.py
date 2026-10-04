@@ -20,6 +20,7 @@ import httpx
 from lol_intel.seo.indexnow import sitemap_urls, submit_urls
 
 SITE_ORIGIN = "https://laninglab.com"
+SITEMAP_TIMEOUT_SECONDS = 60.0
 CORE_URLS = [
     f"{SITE_ORIGIN}/",
     f"{SITE_ORIGIN}/tier-list",
@@ -47,7 +48,9 @@ def main() -> int:
     if args.core:
         urls.extend(CORE_URLS)
     if args.sitemap:
-        response = httpx.get(args.sitemap, timeout=15.0)
+        # The sitemap is generated from live aggregate data. A cold production
+        # read can legitimately exceed the short timeout used for API calls.
+        response = httpx.get(args.sitemap, timeout=SITEMAP_TIMEOUT_SECONDS)
         response.raise_for_status()
         urls.extend(sitemap_urls(response.text))
     if not urls:
