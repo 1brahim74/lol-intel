@@ -136,6 +136,8 @@ The frontend generates these crawler resources from tracked code:
 - `https://laninglab.com/sitemap.xml`
 - canonical and Open Graph metadata on every public route
 - a server-rendered default tier list, cached against the API for five minutes
+- current Top and Middle champion detail URLs in the sitemap, each with a
+  server-rendered win-rate snapshot, measured builds and rune pages
 
 `www.laninglab.com` permanently redirects to the canonical apex domain. Caddy
 also adds the tracked security headers in `deploy/Caddyfile`.

@@ -1,33 +1,56 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://laninglab.com";
-const deployedAt = new Date();
+import { championName, championSlug, fetchChampionNames } from "@/lib/champions";
+import { getServerTierList } from "@/lib/server-api";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  return [
+const SITE_URL = "https://laninglab.com";
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const generatedAt = new Date();
+  const [names, top, middle] = await Promise.all([
+    fetchChampionNames(),
+    getServerTierList("TOP", "HIGH", "ALL"),
+    getServerTierList("MIDDLE", "HIGH", "ALL"),
+  ]);
+  const staticPages: MetadataRoute.Sitemap = [
     {
       url: `${SITE_URL}/`,
-      lastModified: deployedAt,
+      lastModified: generatedAt,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${SITE_URL}/tier-list`,
-      lastModified: deployedAt,
+      lastModified: top?.refreshed_at ?? generatedAt,
       changeFrequency: "daily",
       priority: 1,
     },
     {
       url: `${SITE_URL}/counters`,
-      lastModified: deployedAt,
+      lastModified: generatedAt,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/methodology`,
-      lastModified: deployedAt,
+      lastModified: generatedAt,
       changeFrequency: "monthly",
       priority: 0.6,
     },
   ];
+
+  const championPages: MetadataRoute.Sitemap = [];
+  for (const [role, data] of [["top", top], ["middle", middle]] as const) {
+    for (const entry of data?.champions ?? []) {
+      championPages.push({
+        url: `${SITE_URL}/champions/${championSlug(championName(names, entry.champion_id))}/${role}`,
+        lastModified: data?.refreshed_at ?? generatedAt,
+        changeFrequency: "daily",
+        priority: 0.7,
+      });
+    }
+  }
+
+  return [...staticPages, ...championPages];
 }

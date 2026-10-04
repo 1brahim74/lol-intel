@@ -86,3 +86,13 @@ export function championIconUrl(
 ): string | null {
   return map[championId]?.iconUrl ?? null;
 }
+
+/** Stable, human-readable path segment used by indexable champion pages. */
+export function championSlug(name: string): string {
+  return name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}

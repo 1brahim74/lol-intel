@@ -229,71 +229,21 @@ type PanelState =
   | { status: "ready"; data: ChampionBuildsResponse }
   | { status: "error" };
 
-export function ChampionBuildPanel({
-  role,
-  championId,
+/** Shared renderer for the expandable row and the indexable champion page. */
+export function ChampionBuildDetails({
+  data,
+  className = "p-3",
 }: {
-  role: CounterRole;
-  championId: number;
+  data: ChampionBuildsResponse;
+  className?: string;
 }) {
-  const [state, setState] = useState<PanelState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    const controller = new AbortController();
-    void getChampionBuilds(role, championId, controller.signal)
-      .then((data) => {
-        if (active) setState({ status: "ready", data });
-      })
-      .catch(() => {
-        if (active) setState({ status: "error" });
-      });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [role, championId, attempt]);
-
-  if (state.status === "loading") {
-    return (
-      <div className="space-y-2 p-3">
-        <p role="status" className="text-xs text-muted-foreground">
-          Loading measured builds…
-        </p>
-        <Skeleton className="h-24 w-full motion-reduce:animate-none" />
-      </div>
-    );
-  }
-
-  if (state.status === "error") {
-    return (
-      <div className="flex flex-wrap items-center gap-2 p-3">
-        <p className="text-xs text-muted-foreground">
-          The measured builds could not be loaded right now.
-        </p>
-        <Button
-          size="xs"
-          variant="outline"
-          onClick={() => {
-            setState({ status: "loading" });
-            setAttempt((n) => n + 1);
-          }}
-        >
-          Retry
-        </Button>
-      </div>
-    );
-  }
-
-  const data = state.data;
   const belowFloor = data.games_with_items < data.minimum_sample;
   const orderedBuilds = data.builds_differ_significantly
     ? [...data.builds].sort((a, b) => Number(b.preferred) - Number(a.preferred))
     : data.builds;
 
   return (
-    <div className="space-y-3 p-3">
+    <div className={`space-y-3 ${className}`}>
       <p className="text-xs tabular-nums text-muted-foreground">
         High elo (Master+), patch {data.patch ?? "none"} ·{" "}
         {formatSample(data.games_with_items)} of {formatSample(data.champion_games)}
@@ -370,4 +320,64 @@ export function ChampionBuildPanel({
       ) : null}
     </div>
   );
+}
+
+export function ChampionBuildPanel({
+  role,
+  championId,
+}: {
+  role: CounterRole;
+  championId: number;
+}) {
+  const [state, setState] = useState<PanelState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    void getChampionBuilds(role, championId, controller.signal)
+      .then((data) => {
+        if (active) setState({ status: "ready", data });
+      })
+      .catch(() => {
+        if (active) setState({ status: "error" });
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [role, championId, attempt]);
+
+  if (state.status === "loading") {
+    return (
+      <div className="space-y-2 p-3">
+        <p role="status" className="text-xs text-muted-foreground">
+          Loading measured builds…
+        </p>
+        <Skeleton className="h-24 w-full motion-reduce:animate-none" />
+      </div>
+    );
+  }
+
+  if (state.status === "error") {
+    return (
+      <div className="flex flex-wrap items-center gap-2 p-3">
+        <p className="text-xs text-muted-foreground">
+          The measured builds could not be loaded right now.
+        </p>
+        <Button
+          size="xs"
+          variant="outline"
+          onClick={() => {
+            setState({ status: "loading" });
+            setAttempt((n) => n + 1);
+          }}
+        >
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
+  return <ChampionBuildDetails data={state.data} />;
 }

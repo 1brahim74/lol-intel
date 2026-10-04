@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, ChevronRight } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
@@ -17,7 +18,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { CounterRole, TierListEntry } from "@/lib/api";
-import { championName, type ChampionNameMap } from "@/lib/champions";
+import {
+  championName,
+  championSlug,
+  type ChampionNameMap,
+} from "@/lib/champions";
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
 import { cn } from "cn";
@@ -147,19 +152,22 @@ export function TierListTable({
             <>
               <TableRow key={entry.champion_id}>
                 <TableCell>
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    onClick={() =>
-                      setExpandedChampionId(expanded ? null : entry.champion_id)
-                    }
-                    className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                  >
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-label={`${expanded ? "Hide" : "Show"} ${championName(names, entry.champion_id)} builds`}
+                      onClick={() =>
+                        setExpandedChampionId(expanded ? null : entry.champion_id)
+                      }
+                      className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
                     {expanded ? (
                       <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                     ) : (
                       <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                     )}
+                    </button>
                     <span className="w-6 text-right text-xs text-muted-foreground tabular-nums">
                       {index + 1}
                     </span>
@@ -168,10 +176,13 @@ export function TierListTable({
                       champions={names}
                       size={28}
                     />
-                    <span className="font-medium">
+                    <Link
+                      href={`/champions/${championSlug(championName(names, entry.champion_id))}/${role.toLowerCase()}`}
+                      className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
                       {championName(names, entry.champion_id)}
-                    </span>
-                  </button>
+                    </Link>
+                  </div>
                   {entry.region_sensitive ? (
                     <InfoTooltip label="Region-sensitive number" className="ml-1">
                       EUW and KR did not agree closely enough to pool for this

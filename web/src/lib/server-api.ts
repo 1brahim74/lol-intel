@@ -1,6 +1,7 @@
 import "server-only";
 
 import type {
+  ChampionBuildsResponse,
   CounterRole,
   TierListBand,
   TierListRegion,
@@ -37,6 +38,30 @@ export async function getServerTierList(
     );
     if (!response.ok) return null;
     return (await response.json()) as TierListResponse;
+  } catch {
+    return null;
+  }
+}
+
+/** Read one champion's measured high-elo build and rune snapshot. */
+export async function getServerChampionBuilds(
+  role: CounterRole,
+  championId: number
+): Promise<ChampionBuildsResponse | null> {
+  const query = new URLSearchParams({
+    role,
+    champion_id: String(championId),
+  });
+  try {
+    const response = await fetch(
+      `${SERVER_API_BASE_URL}/api/v1/counters/champion-builds?${query.toString()}`,
+      {
+        next: { revalidate: 300 },
+        signal: AbortSignal.timeout(8_000),
+      }
+    );
+    if (!response.ok) return null;
+    return (await response.json()) as ChampionBuildsResponse;
   } catch {
     return null;
   }
