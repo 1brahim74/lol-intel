@@ -144,11 +144,16 @@ The frontend generates these crawler resources from tracked code:
 `www.laninglab.com` permanently redirects to the canonical apex domain. Caddy
 also adds the tracked security headers in `deploy/Caddyfile`.
 
-Google Search Console and Bing Webmaster ownership are account-level external
-state, not deployment state. After a new domain verification, submit the
-sitemap URL above and inspect `/tier-list` to confirm its rendered HTML contains
-champion rows. Never add a private verification credential to this document;
-DNS or HTML verification tokens belong only in the provider configuration.
+The `sc-domain:laninglab.com` Google Search Console property was verified by
+DNS on 2026-10-04. Its sitemap was submitted and processed successfully with
+270 discovered pages on that date. The verification TXT record at the apex is
+load-bearing and must remain in Spaceship DNS. Never add its private value to
+this document or Git; verification tokens belong only in provider
+configuration.
+
+Bing Webmaster ownership remains account-level external state. After verifying
+it, submit the sitemap URL above. For either provider, inspect `/tier-list` to
+confirm its rendered HTML contains champion rows after a major frontend change.
 
 ## Counter refresh schedule
 
