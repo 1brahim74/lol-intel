@@ -52,6 +52,7 @@ import signal
 import sys
 import time
 from itertools import islice
+from pathlib import Path
 from types import FrameType
 
 from lol_intel.config import Settings, get_settings
@@ -120,6 +121,7 @@ CORPUS_B_CLAIM_SIZE = 25
 IDLE_SECONDS = 30
 
 _stopping = False
+HEARTBEAT = Path("/tmp/crawler-heartbeat")
 
 
 def _handle_signal(signum: int, frame: FrameType | None) -> None:
@@ -175,6 +177,7 @@ def run_forever(settings: Settings) -> int:
 
     cycle = 0
     while not _stopping:
+        HEARTBEAT.touch()
         cycle += 1
 
         # -- recover, before doing anything else (S2-A) -----------------------
@@ -249,6 +252,7 @@ def run_forever(settings: Settings) -> int:
                 # value that defines what the corpus is.
                 expected_queue_id=settings.queue_id,
             )
+            HEARTBEAT.touch()
             if report.total == 0:
                 break
             ingested += report.total
@@ -290,6 +294,7 @@ def run_forever(settings: Settings) -> int:
                 client, queue_store, timeline_store, region_map,
                 limit=CORPUS_B_CLAIM_SIZE,
             )
+            HEARTBEAT.touch()
             if done == 0:
                 break
             b_done += done

@@ -63,11 +63,51 @@ services:
     # Sprint 1 wires this up task by task; until S1-I it stays idle rather than
     # pretending to work.
     command: ["python", "-m", "lol_intel.crawler"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib,time,sys; p=pathlib.Path('/tmp/crawler-heartbeat'); sys.exit(0 if p.exists() and time.time()-p.stat().st_mtime < 900 else 1)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
     # replicas MUST stay 1 unless the rate limiter's Redis counters are proven
     # atomic across processes -- two crawlers share one Riot budget and would
     # silently double the request rate.
     deploy:
       replicas: 1
+
+  viewer_worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    command: ["python", "-m", "lol_intel.viewer_worker"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib,time,sys; p=pathlib.Path('/tmp/viewer-worker-heartbeat'); sys.exit(0 if p.exists() and time.time()-p.stat().st_mtime < 60 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+    # The startup recovery policy assumes a single owner for RUNNING jobs.
+    deploy:
+      replicas: 1
+
+  # Cron starts this profile-only one-shot container. It is deliberately not
+  # an `exec` inside api: API deployments can no longer kill a refresh midway.
+  refresh:
+    build: .
+    restart: "no"
+    profiles: ["operations"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["python", "/app/scripts/refresh_counters.py"]
 
   api:
     build: .
@@ -89,11 +129,6 @@ services:
       timeout: 5s
       retries: 6
       start_period: 10s
-    # One worker only: jobs run in-process and startup marks every unfinished
-    # job FAILED, so another worker could fail jobs genuinely running in this one.
-    deploy:
-      replicas: 1
-
   # Frontend image. NEXT_PUBLIC_API_BASE_URL is inlined by `next build`, so a new
   # PUBLIC_SITE_ORIGIN only takes effect after `docker compose build web` -- a
   # restart would keep serving the old baked-in bundle.

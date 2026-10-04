@@ -14,7 +14,7 @@ from lol_intel.riot.rate_limiter import (
     RedisWindowStore,
 )
 from lol_intel.viewer.caches import RedisPuuidCache, RedisRouteCache
-from lol_intel.viewer.jobs import ThreadJobRunner
+from lol_intel.viewer.jobs import QueueJobRunner
 
 from lol_intel.api.app import create_app
 from lol_intel.api.deps import ApiDeps, pg_store_provider
@@ -54,9 +54,10 @@ def create_production_app(settings: Settings) -> FastAPI:
             puuid_cache=RedisPuuidCache(redis_client),
             route_cache=RedisRouteCache(redis_client),
             stores=pg_store_provider(settings.database_url),
-            runner=ThreadJobRunner(max_workers=2),
+            runner=QueueJobRunner(),
             clock=clock,
             cors_origins=settings.api_cors_origins,
+            fail_unfinished_on_startup=False,
         ),
         counters_cache=BoundedResponseCache(
             clock=clock,
@@ -74,8 +75,6 @@ def create_production_app(settings: Settings) -> FastAPI:
 def main() -> None:
     import uvicorn
 
-    # One worker only: jobs run in-process and startup marks every unfinished
-    # job FAILED, so a second worker could fail a job genuinely running in the first.
     uvicorn.run(
         create_production_app(get_settings()),
         host="0.0.0.0",

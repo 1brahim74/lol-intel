@@ -660,7 +660,7 @@ class TestViewerMatchStore:
 
 class TestJobStore:
     def test_job_statement_placeholder_counts_match_parameters(self):
-        assert placeholders(INSERT_JOB) == 2
+        assert placeholders(INSERT_JOB) == 4
         assert placeholders(START_JOB) == 1
         assert placeholders(PROGRESS_JOB) == 3
         assert placeholders(FINISH_JOB) == 3

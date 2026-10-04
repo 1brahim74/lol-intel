@@ -37,6 +37,8 @@ class Job:
     created_at: datetime
     updated_at: datetime
     other_queue_games: bool = False
+    tag_line: str = ""
+    full_history: bool = False
 
 
 class InvalidJobTransition(Exception):
@@ -44,7 +46,9 @@ class InvalidJobTransition(Exception):
 
 
 class JobStore(Protocol):
-    def create(self, puuid: str) -> Job: ...
+    def create(
+        self, puuid: str, tag_line: str = "", full_history: bool = False
+    ) -> Job: ...
 
     def get(self, job_id: str) -> Job | None: ...
 
@@ -88,7 +92,9 @@ class InMemoryJobStore:
         self._next_creation_order = 0
         self._lock = threading.Lock()
 
-    def create(self, puuid: str) -> Job:
+    def create(
+        self, puuid: str, tag_line: str = "", full_history: bool = False
+    ) -> Job:
         with self._lock:
             job_id = str(self._new_id())
             now = _utc_now(self._clock)
@@ -103,6 +109,8 @@ class InMemoryJobStore:
                 created_at=now,
                 updated_at=now,
                 other_queue_games=False,
+                tag_line=tag_line,
+                full_history=full_history,
             )
             self._jobs[job_id] = job
             self._creation_order[job_id] = self._next_creation_order
@@ -216,6 +224,8 @@ class InMemoryJobStore:
             other_queue_games=changes.get(
                 "other_queue_games", job.other_queue_games
             ),
+            tag_line=changes.get("tag_line", job.tag_line),
+            full_history=changes.get("full_history", job.full_history),
         )
 
 
@@ -239,14 +249,16 @@ def run_lookup_job(
     puuid: str,
     tag_line: str,
     full_history: bool = False,
+    already_started: bool = False,
 ) -> None:
     """Run one lookup without allowing worker exceptions to escape."""
-    try:
-        job_store.start(job_id)
-    except Exception:
-        _LOG.exception("could not start lookup job %s", job_id)
-        _safe_fail(job_store, job_id, ERROR_INTERNAL)
-        return
+    if not already_started:
+        try:
+            job_store.start(job_id)
+        except Exception:
+            _LOG.exception("could not start lookup job %s", job_id)
+            _safe_fail(job_store, job_id, ERROR_INTERNAL)
+            return
 
     try:
         result = collect_history(
@@ -301,13 +313,23 @@ class ThreadJobRunner:
         self._executor.shutdown(wait=wait)
 
 
+class QueueJobRunner:
+    """Leave work in Postgres for the dedicated viewer worker."""
+
+    def submit(self, work: Callable[[], None]) -> None:
+        del work
+
+
 def submit_lookup(
     job_store: JobStore,
     runner: JobRunner,
     puuid: str,
     work: Callable[[str], None],
+    *,
+    tag_line: str = "",
+    full_history: bool = False,
 ) -> Job:
     """Create a queued snapshot before submitting the actual lookup."""
-    job = job_store.create(puuid)
+    job = job_store.create(puuid, tag_line, full_history)
     runner.submit(lambda: work(job.job_id))
     return job

@@ -123,10 +123,11 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        with deps.stores() as session:
-            unfinished = session.job_store.fail_unfinished(ERROR_INTERNAL)
-            if unfinished:
-                _LOG.info("marked %d unfinished lookup job(s) as failed", unfinished)
+        if deps.fail_unfinished_on_startup:
+            with deps.stores() as session:
+                unfinished = session.job_store.fail_unfinished(ERROR_INTERNAL)
+                if unfinished:
+                    _LOG.info("marked %d unfinished lookup job(s) as failed", unfinished)
         yield
         shutdown = getattr(deps.runner, "shutdown", None)
         if callable(shutdown):
@@ -203,7 +204,12 @@ def create_app(
 
         with deps.stores() as session:
             job = submit_lookup(
-                session.job_store, deps.runner, account.puuid, work
+                session.job_store,
+                deps.runner,
+                account.puuid,
+                work,
+                tag_line=account.tag_line,
+                full_history=payload.full_history,
             )
         return JSONResponse(
             status_code=202,

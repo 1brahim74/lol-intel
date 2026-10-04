@@ -98,12 +98,14 @@ For an API/backend change, rebuild the API and run migrations through Compose:
 
 ```powershell
 ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
-  "cd /opt/lol-intel && sudo docker compose build api migrate && sudo docker compose run --rm migrate && sudo docker compose up -d api"
+  "cd /opt/lol-intel && sudo docker compose build api migrate viewer_worker refresh && sudo docker compose run --rm migrate && sudo docker compose up -d api viewer_worker"
 ```
 
 Rebuild or restart `crawler` only when crawler code or crawler configuration
 changed. There must be only one crawler replica because all regions share its
-rate-limit coordination.
+rate-limit coordination. Long player-history jobs run in `viewer_worker`, not
+the API container. There must also be one viewer worker: it owns recovery of a
+job left `RUNNING` by an interrupted worker.
 
 After any deployment:
 
@@ -197,7 +199,7 @@ Run and verify a refresh manually:
 
 ```powershell
 ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
-  "cd /opt/lol-intel && sudo docker compose exec -T api python /app/scripts/refresh_counters.py"
+  "cd /opt/lol-intel && sudo docker compose --profile operations run --rm --no-deps refresh"
 
 ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
   "systemctl is-active cron; sudo tail -n 30 /var/log/lol-intel-refresh.log"
@@ -205,7 +207,8 @@ ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
 
 Refreshes use a PostgreSQL advisory lock. If a manual run overlaps cron, one
 process prints `skipped: another refresh already holds the advisory lock`; that
-is expected and does not indicate data loss.
+is expected and does not indicate data loss. The refresh is a separate one-shot
+container so rebuilding or replacing the API cannot interrupt it.
 
 ## Current infrastructure notes
 

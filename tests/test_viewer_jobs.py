@@ -91,8 +91,8 @@ class RecordingJobStore:
         self.inner = inner
         self.progress_calls = []
 
-    def create(self, puuid):
-        return self.inner.create(puuid)
+    def create(self, puuid, tag_line="", full_history=False):
+        return self.inner.create(puuid, tag_line, full_history)
 
     def get(self, job_id):
         return self.inner.get(job_id)

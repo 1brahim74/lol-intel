@@ -91,3 +91,4 @@ class ApiDeps:
     runner: JobRunner
     clock: Clock
     cors_origins: tuple[str, ...]
+    fail_unfinished_on_startup: bool = True

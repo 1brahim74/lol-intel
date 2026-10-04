@@ -619,15 +619,17 @@ class PgViewerMatchStore:
 # owns only the connection passed to it and never creates a shared one.
 
 INSERT_JOB = """
-INSERT INTO job (job_id, puuid, status, total, completed, error, route)
-VALUES (%s, %s, 'QUEUED', 0, 0, NULL, NULL)
+INSERT INTO job (
+    job_id, puuid, status, total, completed, error, route, tag_line, full_history
+)
+VALUES (%s, %s, 'QUEUED', 0, 0, NULL, NULL, %s, %s)
 RETURNING job_id, puuid, status, total, completed, error, route,
-          other_queue_games, created_at, updated_at
+          other_queue_games, tag_line, full_history, created_at, updated_at
 """
 
 SELECT_JOB = """
 SELECT job_id, puuid, status, total, completed, error, route,
-       other_queue_games, created_at, updated_at
+       other_queue_games, tag_line, full_history, created_at, updated_at
 FROM job
 WHERE job_id = %s
 """
@@ -663,7 +665,7 @@ RETURNING job_id
 
 LATEST_DONE_JOB = """
 SELECT job_id, puuid, status, total, completed, error, route,
-       other_queue_games, created_at, updated_at
+       other_queue_games, tag_line, full_history, created_at, updated_at
 FROM job
 WHERE puuid = %s AND status = 'DONE'
 ORDER BY created_at DESC
@@ -677,6 +679,31 @@ WHERE status IN ('QUEUED', 'RUNNING')
 RETURNING job_id
 """
 
+CLAIM_NEXT_JOB = """
+WITH next_job AS (
+    SELECT job_id
+    FROM job
+    WHERE status = 'QUEUED'
+    ORDER BY created_at, job_id
+    FOR UPDATE SKIP LOCKED
+    LIMIT 1
+)
+UPDATE job
+SET status = 'RUNNING', updated_at = now()
+FROM next_job
+WHERE job.job_id = next_job.job_id
+RETURNING job.job_id, job.puuid, job.status, job.total, job.completed,
+          job.error, job.route, job.other_queue_games, job.tag_line,
+          job.full_history, job.created_at, job.updated_at
+"""
+
+REQUEUE_RUNNING_JOBS = """
+UPDATE job
+SET status = 'QUEUED', updated_at = now()
+WHERE status = 'RUNNING'
+RETURNING job_id
+"""
+
 
 def _job_from_row(row: Sequence[Any]) -> Any:
     from lol_intel.viewer.jobs import Job
@@ -684,12 +711,22 @@ def _job_from_row(row: Sequence[Any]) -> Any:
     # The new column is selected immediately before the timestamps. Keep the
     # old nine-column shape readable for callers holding a pre-migration row;
     # PostgreSQL queries above always use the ten-column shape.
-    if len(row) >= 10:
+    if len(row) >= 12:
         other_queue_games = bool(row[7])
+        tag_line = row[8]
+        full_history = bool(row[9])
+        created_at = row[10]
+        updated_at = row[11]
+    elif len(row) >= 10:
+        other_queue_games = bool(row[7])
+        tag_line = ""
+        full_history = False
         created_at = row[8]
         updated_at = row[9]
     else:
         other_queue_games = False
+        tag_line = ""
+        full_history = False
         created_at = row[7]
         updated_at = row[8]
     return Job(
@@ -703,6 +740,8 @@ def _job_from_row(row: Sequence[Any]) -> Any:
         created_at=created_at,
         updated_at=updated_at,
         other_queue_games=other_queue_games,
+        tag_line=tag_line,
+        full_history=full_history,
     )
 
 
@@ -722,11 +761,13 @@ class PgJobStore:
     def __init__(self, conn: Any) -> None:
         self._conn = conn
 
-    def create(self, puuid: str) -> Any:
+    def create(
+        self, puuid: str, tag_line: str = "", full_history: bool = False
+    ) -> Any:
         job_id = uuid.uuid4()
         try:
             with self._conn.cursor() as cur:
-                cur.execute(INSERT_JOB, (job_id, puuid))
+                cur.execute(INSERT_JOB, (job_id, puuid, tag_line, full_history))
                 row = _first_returning_row(cur)
             self._conn.commit()
         except Exception:
@@ -787,6 +828,30 @@ class PgJobStore:
         try:
             with self._conn.cursor() as cur:
                 cur.execute(FAIL_UNFINISHED_JOBS, (error,))
+                rows = cur.fetchall()
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+        return len(rows)
+
+    def claim_next(self) -> Any | None:
+        """Atomically claim the oldest queued job across worker processes."""
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(CLAIM_NEXT_JOB)
+                row = _first_returning_row(cur)
+            self._conn.commit()
+        except Exception:
+            self._conn.rollback()
+            raise
+        return _job_from_row(row) if row is not None else None
+
+    def requeue_running(self) -> int:
+        """Recover jobs left RUNNING when the sole worker was interrupted."""
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(REQUEUE_RUNNING_JOBS)
                 rows = cur.fetchall()
             self._conn.commit()
         except Exception:
