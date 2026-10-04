@@ -8,6 +8,7 @@ redis==5.2.1
 
 # --- http ---
 httpx==0.28.1
+httpx2==2.13.1
 
 # --- config ---
 pydantic==2.10.4
