@@ -13,6 +13,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+      - run: bash -n scripts/backup_database.sh deploy/deploy_remote.sh deploy/rollback_remote.sh
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
       - run: pip install pip-audit

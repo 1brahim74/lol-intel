@@ -1,5 +1,5 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
 APP_DIR=${APP_DIR:-/opt/lol-intel}
 BACKUP_ENV=${BACKUP_ENV:-$APP_DIR/.backup.env}
@@ -23,6 +23,24 @@ set +a
 : "${BACKUP_BUCKET:?BACKUP_BUCKET is required}"
 : "${AWS_DEFAULT_REGION:?AWS_DEFAULT_REGION is required}"
 
+# `docker compose exec` can be interrupted while the server-side pg_dump
+# session keeps running. Give that session a unique application name and reap
+# it on every exit path so a cancelled backup cannot keep scanning production
+# tables after its uploader and lock are gone.
+cleanup_backup_session() {
+    (
+        cd "$APP_DIR"
+        docker compose exec -T postgres psql \
+            -U "${POSTGRES_USER:-lolintel}" \
+            -d "${POSTGRES_DB:-lolintel}" -Atc \
+            "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'laninglab_backup' AND pid <> pg_backend_pid()" \
+            >/dev/null 2>&1 || true
+    )
+}
+trap cleanup_backup_session EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+
 cd "$APP_DIR"
 stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
 key="daily/laninglab-${stamp}.dump"
@@ -31,7 +49,7 @@ db_size=$(docker compose exec -T postgres psql \
     "SELECT pg_database_size(current_database())")
 
 echo "backup started: s3://${BACKUP_BUCKET}/${key} (database_bytes=${db_size})"
-docker compose exec -T postgres pg_dump \
+docker compose exec -T -e PGAPPNAME=laninglab_backup postgres pg_dump \
     -U "${POSTGRES_USER:-lolintel}" \
     -d "${POSTGRES_DB:-lolintel}" \
     --format=custom --compress=zstd:1 --no-owner --no-acl \
