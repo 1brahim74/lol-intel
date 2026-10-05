@@ -11247,6 +11247,1068 @@
       "text": [
         "Charge W as he lands from E; you're unstoppable."
       ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Tether him with W as he winds up Q2; he's standing still and the root lands. Empowered with R, it roots for longer."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your empowered Q leaves a burning circle that slows her even when you can't see her in the shroud."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Shield yourself with E as she slams; your R-empowered E shield is bigger."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Tether her before she hops away; leaving range with W breaks your root."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Shield yourself with E as she hooks in; her second Q hits the shield."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Your Q outranges his. Use your E speed to step out of his Q circle."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your E speed kites him out of his E range."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your E speed outruns his Q slow. Poke him and walk away."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your W root and stuns you. Tether only after it's spent."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His W removes your root. Bait it before you commit your tether."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q removes your Q slow. Kite him with your E speed instead."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your W root holds Mini Gnar still for your Q."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Root him with W and he can't E away or into you."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Her W mist breaks your tether from outside. Tether her before she drops it."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your empowered Q's burning circle clears his turrets."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Your E speed lets you sidestep her E. Kite her away from walls."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "A rooted Irelia can't Q, so your W stops her dash chain cold."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "Root him with W and he can't Q away or onto you."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your Q trades evenly with his cannon. Root him when he leaps in with hammer Q."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable, so your root fails during it. Tether him after it ends."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your Q bullies her at levels 1 to 5 while she's melee."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Root him with W before he can run with E."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "When Skaarl dies, root Kled with W so he can't get back on."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "His R is unstoppable. Shield yourself with E as he lands instead of trying to root him."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Your E speed takes you out of range of his saplings."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Your E shield soaks his Q, his biggest hit."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your E speed counters his W slow, his only way to reach you."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His R makes him immune to your root and slows. Kite him with E speed until it ends."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable. Shield yourself with E instead of trying to root him."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "A rooted Pantheon can't leap with W. Root him before he reaches you."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Root her with W before she can tackle you with E."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Root her with W right after she vaults."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Root him and he can't E dash in."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Root him with W right after his leap."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "A rooted Riven can't Q dash, so root her before her combo."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your E shield soaks his flamethrower."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your E shield soaks his W punch, true damage included."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His E taunt is a dash. Root him and he can't cast it."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Root Singed with W instead of chasing him."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Kite his charged Q with your E speed."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Root him before he can start his E charge."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Root him with W and he can't fly away with E."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your E shield soaks his burst."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "Your Q outranges his blind. Poke him from outside it."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Root him outside his W zone so he can't walk back into it."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Root him and he can't spin in or out with E."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Root him with W before he can teleport away with R."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "His awakened E makes him immune to your root. Wait for it to end."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Root him and he can't charge with E."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Root her and she can't tumble."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His pool breaks your tether. Tether him after he's used it."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Rooting him while his Q is running gives it back. Wait for the stun to land."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Root him before he can leap with R."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Root the real Wukong before he can E to you."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your Q. Throw it once the wall is down."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Root him and he can't dash with his third Q."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q clears his ghouls."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Root him and he can't dash with E."
+      ]
+    },
+    {
+      "you": 43,
+      "you_name": "Karma",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Root him and he can't jump with E."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Use your W speed to stay out of his edge range early. At 6, R yourself when he commits to his empowered combo."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your R makes you invulnerable, so her R2 execute does nothing if you cast it as she dashes."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Your R makes you invulnerable, so her R slam deals no damage."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Farm with Q before 6; after it you're ranged and her poke stops winning trades."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Trapped in her R, cast your R; you're invulnerable for most of her zone."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Your R makes his R execute deal nothing. Hold it until he goes for the feast."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your E deals damage based on missing health, so it keeps hitting hard on his huge health pool late."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Your R blocks her vitals' true damage. Cast it when she's revealed all four."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your R makes you invulnerable to his R barrage. Stand in it if you need to."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your Q slow keeps Mini Gnar from kiting you, and your W speed gets you away from Mega."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Your R makes you invulnerable through his E and R burst combo."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q can't hit her inside her W mist from outside. Back off until it fades."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "At 6 your attacks become ranged, so clear his turrets from a distance."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Your W speed helps you sidestep her E. After 6 you outrange her tentacles."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Your R makes you invulnerable through her R and Q burst. Cast it when she's committed."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos, which are almost all of your damage. Walk away until it ends."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "He bullies you early, so farm with Q. After 6, your W speed kites his hammer form."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "Your R makes you invulnerable while he's All Out after his R."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Your W speed walks you out of her tether before it roots."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your R makes you invulnerable through his R storm."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Your Q slow kites Skaarl until Kled is dismounted."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your R makes his R deal no damage, though the knock-up still lands."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Your W speed gets you out of range of his saplings."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "In his Death Realm, cast your R; you're invulnerable for part of the 1v1."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your W speed counters his W slow. Both of you scale, but you out-range him late."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your Q slow does nothing during his R. Kite him with W speed."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Your R makes you invulnerable through his R and the follow-up."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "He'll stun you with W early. Save your R for his all-in at 6."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W can't stop you because you have no dashes. Kite her with W speed."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "She bullies you early. Heal with W and farm with Q; after 11 you out-scale her."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Your W heal and speed get you away after his E dash."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your R makes you invulnerable through his burst. Cast it as he leaps."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Your R makes her R wind slash deal nothing."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your R makes you invulnerable through his R. Use it when he burns you."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your R makes his R slam and W punch deal nothing."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His W blocks your autos, your main damage. Walk out of the zone."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your Q slow and range keep you out of his fling."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your Q slow kites him. Walk away from his charged Q."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your R makes you invulnerable while his R drags you."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "It's a scaling matchup on both sides. Farm safely with Q until your level spikes."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R and make himself invulnerable."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your W speed kites him. Back off before you take a third stack."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind stops your autos, almost all of your damage. Wait it out before trading."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His R steals your resistances. Kite him outside his W zone with your Q slow."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Wait out his R, then use yours if he turns on you."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your W speed gets you away right after his Gold Card."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your Q slow kites him while he's in E stance."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Your R makes his R execute fail. Cast it when he starts dragging you."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "You're both ranged after 6. Stay off walls so her E can't stun you."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "You both scale. Your E's missing-health damage finishes him once he's low."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Your R makes you invulnerable through his burst. Cast it after his Q stun."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your R makes his R deal no damage while he suppresses you."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your R makes his R deal no damage."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your Q and your ranged autos. Wait for it to drop."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Cast R as he snaps back from his E; the repeated damage deals nothing."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "At 11 your autos send out waves of fire that clear his ghouls."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Your R makes his R deal no damage."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your R makes his E and R deal no damage."
+      ]
     }
   ]
 }
