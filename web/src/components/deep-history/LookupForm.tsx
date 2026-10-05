@@ -86,11 +86,11 @@ export function LookupForm({
 
           <fieldset className="grid gap-3 border-t border-border pt-4 text-sm sm:grid-cols-2">
             <label className="flex cursor-pointer items-start gap-2.5">
-              <input type="checkbox" checked={fullHistory} onChange={(event) => onFullHistoryChange(event.target.checked)} className="mt-0.5 size-4 accent-[#55b7a8]" />
+              <input type="checkbox" checked={fullHistory} onChange={(event) => onFullHistoryChange(event.target.checked)} className="mt-0.5 size-4 accent-primary" />
               <span><span className="font-medium text-foreground">Fetch extended history</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">Up to 1,000 ranked games instead of 150. This can take substantially longer.</span></span>
             </label>
             <label className="flex cursor-pointer items-start gap-2.5">
-              <input type="checkbox" checked={rememberRiotId} onChange={(event) => onRememberRiotIdChange(event.target.checked)} className="mt-0.5 size-4 accent-[#55b7a8]" />
+              <input type="checkbox" checked={rememberRiotId} onChange={(event) => onRememberRiotIdChange(event.target.checked)} className="mt-0.5 size-4 accent-primary" />
               <span><span className="font-medium text-foreground">Remember this Riot ID</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">Saves the ID in this browser only. It does not sign you in.</span></span>
             </label>
           </fieldset>

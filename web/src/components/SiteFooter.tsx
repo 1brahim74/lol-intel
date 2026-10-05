@@ -13,7 +13,7 @@ const LEGAL_LINKS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-14 border-t border-border bg-[#090d12]">
+    <footer className="mt-14 border-t border-border bg-background">
       <div className="mx-auto grid w-full max-w-6xl gap-7 px-4 py-8 text-xs leading-5 text-muted-foreground sm:px-6 lg:grid-cols-[1fr_auto]">
         <div className="max-w-3xl space-y-3">
           <p className="font-semibold text-foreground">Laning Lab</p>

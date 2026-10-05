@@ -30,7 +30,7 @@ export function CookieConsent() {
   return (
     <aside
       aria-label="Privacy choices"
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl border border-border bg-[#10161e] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.45)] sm:p-5"
+      className="fixed inset-x-3 bottom-3 z-50 mx-auto max-w-3xl border border-border bg-card p-4 shadow-[0_18px_60px_rgba(0,0,0,0.45)] sm:p-5"
     >
       <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
         <div className="space-y-2">

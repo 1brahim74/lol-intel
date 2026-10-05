@@ -9,9 +9,9 @@ export default function OpenGraphImage() {
     <div
       style={{
         alignItems: "flex-start",
-        background: "#0b0f14",
-        border: "2px solid #27313d",
-        color: "#f2f5f8",
+        background: "#0a0a0a",
+        border: "2px solid #262626",
+        color: "#fafafa",
         display: "flex",
         flexDirection: "column",
         height: "100%",
@@ -20,13 +20,13 @@ export default function OpenGraphImage() {
         width: "100%",
       }}
     >
-      <div style={{ color: "#55b7a8", display: "flex", fontSize: 28, letterSpacing: 2 }}>
+      <div style={{ color: "#d4d4d4", display: "flex", fontSize: 28, letterSpacing: 2 }}>
         LEAGUE OF LEGENDS DATA
       </div>
       <div style={{ display: "flex", fontSize: 84, fontWeight: 700, marginTop: 24 }}>
         Laning Lab
       </div>
-      <div style={{ color: "#a8b2be", display: "flex", fontSize: 36, marginTop: 20 }}>
+      <div style={{ color: "#a1a1a1", display: "flex", fontSize: 36, marginTop: 20 }}>
         Player history, tier lists, counters, builds and runes.
       </div>
     </div>,

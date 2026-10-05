@@ -26,7 +26,7 @@ foreach ($url in @(
     "https://laninglab.com/sitemap.xml",
     "https://laninglab.com/robots.txt"
 )) {
-    $response = Invoke-WebRequest $url
+    $response = Invoke-WebRequest -UseBasicParsing $url
     if ($response.StatusCode -ne 200) { throw "$url returned $($response.StatusCode)" }
 }
 
@@ -36,7 +36,7 @@ if ($builds.champion_id -ne $championId -or -not $builds.patch) {
     throw "Champion-build smoke response is incomplete"
 }
 
-$page = Invoke-WebRequest "https://laninglab.com/tier-list"
+$page = Invoke-WebRequest -UseBasicParsing "https://laninglab.com/tier-list"
 $requiredHeaders = @(
     "Content-Security-Policy",
     "Strict-Transport-Security",

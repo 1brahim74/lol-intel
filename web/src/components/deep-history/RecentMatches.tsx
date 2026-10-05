@@ -58,7 +58,7 @@ function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNa
   const maxDamage = Math.max(1, ...participants.map((participant) => participant.damage_to_champions));
 
   return (
-    <div className="border-t border-border bg-[#0d1219]">
+    <div className="border-t border-border bg-black/40">
       <div className="border-b border-border px-4 py-3">
         <p className="data-label">Post-game scoreboard</p>
         <p className="mt-1 text-xs text-muted-foreground">Fetched on demand from Riot. Other players in this panel are not written to player-history storage.</p>
@@ -66,7 +66,7 @@ function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNa
       {detail.teams.map((team) => (
         <section key={team.team_id} aria-label={`${team.win ? "Winning" : "Losing"} team`}>
           <div className="flex items-center justify-between border-b border-border px-4 py-2">
-            <h3 className={team.win ? "font-semibold text-[#7dd3a7]" : "font-semibold text-[#ff9a9a]"}>{team.win ? "Victory" : "Defeat"}</h3>
+            <h3 className={team.win ? "font-semibold text-emerald-400" : "font-semibold text-rose-400"}>{team.win ? "Victory" : "Defeat"}</h3>
             <span className="text-xs text-muted-foreground">{team.team_id === 100 ? "Blue side" : team.team_id === 200 ? "Red side" : `Team ${team.team_id}`}</span>
           </div>
           <div className="overflow-x-auto">
@@ -98,7 +98,7 @@ function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNa
 function ScoreboardRow({ participant, championNames, maxDamage, won }: { participant: MatchParticipant; championNames: ChampionNameMap; maxDamage: number; won: boolean }) {
   const name = championName(championNames, participant.champion_id);
   return (
-    <tr className={participant.is_viewer ? "border-b border-border bg-[#1a3140]" : "border-b border-border last:border-b-0"}>
+    <tr className={participant.is_viewer ? "border-b border-border bg-accent" : "border-b border-border last:border-b-0"}>
       <td className="px-4 py-2">
         <div className="flex items-center gap-2">
           <ChampionIcon championId={participant.champion_id} champions={championNames} size={34} />
@@ -177,7 +177,7 @@ export function RecentMatches({
               <li key={match.match_id}>
                 <div className="grid gap-3 px-4 py-3 sm:grid-cols-[5rem_minmax(11rem,1fr)_minmax(10rem,1fr)_auto] sm:items-center">
                 <div>
-                  <p className={match.win ? "font-semibold text-[#7dd3a7]" : "font-semibold text-[#ff9a9a]"}>
+                  <p className={match.win ? "font-semibold text-emerald-400" : "font-semibold text-rose-400"}>
                     {match.win ? "Victory" : "Defeat"}
                   </p>
                   <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{duration(match.game_duration_s)}</p>

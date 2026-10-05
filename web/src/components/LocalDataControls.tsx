@@ -21,7 +21,7 @@ export function LocalDataControls() {
       <h3 className="font-semibold text-foreground">Delete browser data now</h3>
       <p>This removes the remembered Riot ID and privacy choice from this browser. The privacy banner will ask again on the next page load.</p>
       <Button type="button" variant="outline" onClick={clear}>Delete local data</Button>
-      {cleared ? <p role="status" className="text-sm text-[#7dd3a7]">Local data deleted.</p> : null}
+      {cleared ? <p role="status" className="text-sm text-emerald-400">Local data deleted.</p> : null}
     </div>
   );
 }
