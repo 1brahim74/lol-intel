@@ -3093,6 +3093,1086 @@
       "text": [
         "Use the passive dash after your Q to step out of his W stab line."
       ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Hook in with E as he starts Q2; the stun breaks his chain. Auto him first so your passive shield is up against his physical edges."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your W sweep hits her even inside the shroud. Aim the outer edge at the smoke to slow her and heal."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Auto her before she commits; your passive shield soaks a big part of her physical combo."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Nothing escapes your R zone, including her W hop. R her when she's out of W range of safety and finish her inside it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Hook in from a wall once his Q is spent. His W silence only reaches close, so your E stun lands before he can answer."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your recast Q converts to true damage, so his armor doesn't matter. Trade with Q1, auto, Q2, then hook out over a wall before bleed stacks build."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your empowered second Q is true damage and your R deals current-health damage, the best tools you have against his huge health pool."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your E stun and stuns you back. Hook in only after her W is spent (24 seconds at rank 1)."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Hook in from the river wall while he's farming with barrels; he has nothing to stop your E stun at levels 1 to 3."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Hook in after his Q is spent. Your W outer edge heals you, which out-sustains his poke in short trades."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your E catches Mini Gnar after he hops. Never hook into a wall next to Mega Gnar; his R stuns you against it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "If you hook first, your E stun lands before his body slam. Engage after his E is spent or from an angle he can't slam back."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Cast R before she drops her W mist. Inside your zone she can't walk the mist away from you."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Hook E over his turrets straight onto him. At 6, your R makes you untargetable as you jump in."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Use walls for your E engage, then fight her in the open; her tentacles grow from the same walls you hooked."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Auto her early in the fight so your passive shield soaks her Q dashes' physical damage."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your Q hits, since they're autos. Hook in only after his E ends."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "If his hammer E knocks you back, hook straight back in off a wall; he has no escape left."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "Your R zone traps him, but his W is unstoppable and rams through. Save R for after W is spent."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Hook out of her W tether with E before it roots you."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Bully her early with Q's true damage. Your R zone doesn't stop her R invulnerability, so don't R into it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your R zone keeps him in even when he uses E to run."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "When Skaarl dies, hook E straight onto Kled."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your empowered second Q is true damage, which goes straight through his W armor."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His W is an untargetable dash onto you; after it ends, your R zone keeps him from walking away."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Your R zone still works inside his Death Realm, so you keep your full kit there."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your Q's true damage cuts through his growing armor. Bully his stacking with Q early."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your E stun does nothing during his R, but your empowered second Q's true damage still works."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His Q pillar is terrain, so your E can hook onto it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E shield only blocks from the front. Hook in from the side with E."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your E dash. Don't hook in while it's up."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "She can't vault out of your R zone. Hook in from a wall, then R."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Auto him before he commits; your passive shield soaks his W burst."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your R zone stops him leaping away once you're both inside."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Auto her before she engages; your passive shield soaks a big part of her combo."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Against him your passive shield blocks magic damage. Auto him before trading so it's up."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your empowered second Q is true damage. Trade with it, then hook out before his W punch."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His W blocks your autos, including your Q hits. Step out of his zone before using Q."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your R zone traps him, so he can't run you through his poison trail."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your empowered second Q is true damage, which melts his stacked health."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your E needs walls, and his E stuns you against them. Keep your distance while his E is up."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your R zone stops his E flight. Nothing escapes it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "He can steal your R and lock you inside it. Use your R first."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your R zone stops his W dive escape."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your Q hits miss, since they're autos. While blinded, trade with W and E instead."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His Q steals your attack damage, but your empowered second Q's true damage still lands."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your R zone keeps him in, but his R keeps him alive. Don't R until his R is spent."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your R zone stops his R teleport. Nothing escapes it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your E stun does nothing during his awakened E. Hook in after it ends."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Auto him first; your passive shield soaks his W chain gun's physical damage."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your R zone stops her Q tumble out. Nothing escapes it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His W pool dodges your R. R after he's used it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't E-stun him during his Q; immobilizing him then resets his cooldown. Hook in after his stun lands."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your empowered second Q's true damage keeps pace with his healing better than anything else in your kit."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your E collides with the first champion it hits; his clone isn't one, so the stun lands on the real Wukong."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W doesn't block your E; it's a dash, not a projectile."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "When he goes into E, hook away to a wall and come back as he snaps to his body."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your R knocks his ghouls away from the zone, so you fight Yorick alone inside it."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Auto him first; your passive shield soaks his physical burst."
+      ]
+    },
+    {
+      "you": 164,
+      "you_name": "Camille",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your empowered second Q's true damage cuts through his big health pool."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Your W silence stops his Q chain mid-cast. Use it as he winds up Q2, then drop Q where he's standing."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your Q still hits her inside the shroud. Drop it in the middle of the smoke when she uses it to engage."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Your W silence stops both her abilities and the passive dashes that come with them. Cast it as she starts her combo."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your W silence stops her W hop, her only escape. Silence first, then Q where she's standing."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Silence her with W as she lands from E, and she can't follow up with her second Q."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "When his E pulls you to him, he's standing still next to you: drop Q at his feet right then."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your R is true damage, so his resistances don't matter. Feast him once he's low and his R has ended."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your Q knock-up and stuns you. Throw Q only after her W is spent."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your W silence stops him casting his W cleanse. Silence first, then Q, and he can't remove the knock-up."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Silence him with W as he walks in; he can't cast R during it, and your Q lands on a target that can't respond."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your W silence stops Mini Gnar's E hop, his way out of your Q."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Silence him before he can E away, then Q where he's stuck."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q and W can't affect her from outside her mist. Step into it before you cast them."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your E spikes deal max-health damage and kill his turrets quickly. Clear them before you trade with him."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Your passive heals you on every minion kill, which offsets her tentacle poke. Q her when she casts E; she's standing still."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Silence her with W after her E lands; she can't cast Q to follow you."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "Your E spikes are autos, and his E dodges them. Drop Q where he lands after his Q leap; he's stuck in place spinning."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your W silence stops him swapping forms, so he's stuck in hammer form next to you."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable, so your Q won't stop the ram. Silence him with W before he can start it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Silence her with W before she can tether you, and she has no way to root you."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your R can't kill her through her R invulnerability. Wait for it to end before you feast."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your W silence stops his E, his only escape. Silence, then Q."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Kled on foot has much less health; your R true damage finishes him the moment Skaarl dies."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "If he walks up to R, silence him with W first and he can't cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Your W silence stops his W root dash before he can cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Silence him with W before he can R you into his realm."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Silence him with W to stop him casting Q on a minion. Late, your R's true damage ignores his armor."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your Q knock-up does nothing during his R. Use W silence before he presses it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable, so silence him with W before he can cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Your W silence stops his W leap stun before he can cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Your W silence stops her casting W, the dash-stopping field."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Your W silence stops her E vault, her engage and her escape."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Your W silence stops his E dash and his empowered W. Silence him as he walks in with high fury."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your W silence stops him casting his empowered W, which would remove your Q knock-up."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Silence her with W between her Q casts and her combo stops halfway."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your W silence stops him casting, which also stops him building heat."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Silence him with W before his W punch, and he can't cash in the damage you dealt him."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Your W silence stops his E taunt before he can cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Drop Q ahead of him as he runs back to his poison; the delay means you have to aim where he'll be."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your W silence cancels his charging Q."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your W silence stops him starting his E charge."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your W silence stops his E flight, his only escape."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "Your W silence stops his E chain engage. Silence him as he walks into range."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your W silence stops his W dive before he can cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "Your E spikes are autos, so his blind makes them miss. Trade with Q and W while you're blinded."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His R drains the resistances your tankiness relies on. Feast him before he can cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your R can't kill him during his R. Wait until it ends, then feast."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your W silence cancels his R teleport channel."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Silence him with W before he can awaken E, and your Q knock-up lands."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Your W silence stops his E charge before he can cast it."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your W silence stops her Q tumble and her E."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your W silence stops him casting his W pool, his only escape. Silence, then Q."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't Q him while he's running at you with Q; knocking him up then gives his Q back. Q after his stun lands."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your W silence stops his E fear and his R. Silence him as he starts to commit."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your W silence stops his W clone, his escape."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Your W silence stops him casting his wind wall."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Your W silence stops him casting E."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your E spikes clear his ghouls fast, and your passive heals you for each one."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "His passive can revive him once, so don't spend R on his first life if the second will win the fight anyway."
+      ]
+    },
+    {
+      "you": 31,
+      "you_name": "Cho'Gath",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your W silence cancels his charging E."
+      ]
     }
   ]
 }
