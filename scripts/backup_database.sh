@@ -201,17 +201,15 @@ day_of_week=$(date -u +%u)
 day_of_month=$(date -u +%d)
 if [ "$day_of_week" = "7" ]; then
     docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
-        s3api copy-object --bucket "$BACKUP_BUCKET" \
-        --copy-source "${BACKUP_BUCKET}/${key}" \
-        --key "weekly/laninglab-${stamp}.base.tar.zst" \
-        --server-side-encryption AES256 >/dev/null
+        s3 cp "s3://${BACKUP_BUCKET}/${key}" \
+        "s3://${BACKUP_BUCKET}/weekly/laninglab-${stamp}.base.tar.zst" \
+        --sse AES256 --copy-props none --only-show-errors
 fi
 if [ "$day_of_month" = "01" ]; then
     docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
-        s3api copy-object --bucket "$BACKUP_BUCKET" \
-        --copy-source "${BACKUP_BUCKET}/${key}" \
-        --key "monthly/laninglab-${stamp}.base.tar.zst" \
-        --server-side-encryption AES256 >/dev/null
+        s3 cp "s3://${BACKUP_BUCKET}/${key}" \
+        "s3://${BACKUP_BUCKET}/monthly/laninglab-${stamp}.base.tar.zst" \
+        --sse AES256 --copy-props none --only-show-errors
 fi
 
 echo "backup completed: s3://${BACKUP_BUCKET}/${key}"

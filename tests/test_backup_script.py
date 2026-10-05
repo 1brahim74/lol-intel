@@ -32,3 +32,13 @@ def test_incomplete_backup_is_never_published_directly():
     # The upload-only IAM principal intentionally cannot read object tags.
     # Avoid the high-level CLI's extra GetObjectTagging call during publish.
     assert "--copy-props none" in SCRIPT
+
+
+def test_large_retention_copies_use_multipart_capable_tag_free_copy():
+    """CopyObject is limited to 5 GB; physical backups are tens of GB."""
+    retention = SCRIPT.split("day_of_week=$(date -u +%u)", 1)[1]
+    assert "s3api copy-object" not in retention
+    assert retention.count("s3 cp") == 2
+    assert retention.count("--copy-props none") == 2
+    assert "weekly/laninglab-${stamp}.base.tar.zst" in retention
+    assert "monthly/laninglab-${stamp}.base.tar.zst" in retention
