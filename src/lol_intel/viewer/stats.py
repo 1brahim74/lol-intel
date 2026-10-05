@@ -126,7 +126,7 @@ def by_hour(rows: Iterable[Any], tz_offset_minutes: int) -> list[dict[str, Any]]
     ]
 
 
-def _row_mode(row: Any) -> str | None:
+def _row_mode(row: Any) -> str:
     # Rows stored before queues were recorded are Ranked Solo/Duo.
     return mode_for_queue(getattr(row, "queue_id", 420))
 
@@ -162,9 +162,7 @@ def build_history(
         raise ValueError(f"unknown game mode: {mode}")
     mode_counts = {ALL_MODES: len(everything), **{key: 0 for key in MODE_KEYS}}
     for row in everything:
-        row_mode = _row_mode(row)
-        if row_mode is not None:
-            mode_counts[row_mode] += 1
+        mode_counts[_row_mode(row)] += 1
     materialized = (
         everything
         if mode == ALL_MODES

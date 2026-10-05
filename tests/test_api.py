@@ -78,6 +78,11 @@ class ScriptedRiotClient:
             if "queue=" in url:
                 queue = int(url.split("queue=", 1)[1].split("&", 1)[0])
                 return self.ranked_ids if queue == 420 else self.queue_ids.get(queue, [])
+            if "start=" in url:  # history collection: every queue at once
+                return [
+                    *self.ranked_ids,
+                    *(i for ids in self.queue_ids.values() for i in ids),
+                ]
             raise AssertionError(f"unexpected match-id URL: {url}")
 
         if method == "match-v5.getMatch":
@@ -406,8 +411,8 @@ def test_history_includes_every_tracked_mode_by_default_and_counts_each():
     assert body["mode"] == "all"
     assert body["game_count"] == 4
     assert body["mode_counts"] == {
-        "all": 4, "ranked_solo": 1, "ranked_flex": 0,
-        "aram": 2, "aram_mayhem": 0, "arena": 1,
+        "all": 4, "ranked_solo": 1, "ranked_flex": 0, "normal": 0,
+        "aram": 2, "aram_mayhem": 0, "arena": 1, "other": 0,
     }
     assert [m["match_id"] for m in body["recent_matches"]] == [
         "EUW1_40", "EUW1_30", "EUW1_20", "EUW1_10",
@@ -415,6 +420,32 @@ def test_history_includes_every_tracked_mode_by_default_and_counts_each():
     assert [m["mode"] for m in body["recent_matches"]] == [
         "aram", "ranked_solo", "aram", "arena",
     ]
+
+
+def test_normal_and_unknown_queue_games_are_collected_and_filterable():
+    client = ScriptedRiotClient(
+        ranked_ids=["EUW1_30"],
+        queue_ids={400: ["EUW1_50"], 490: ["EUW1_45"], 900: ["EUW1_10"]},
+        summaries={
+            "EUW1_30": summary("EUW1_30", queue=420, start_ms=1_700_000_030_000),
+            "EUW1_50": summary("EUW1_50", queue=400, start_ms=1_700_000_050_000),
+            "EUW1_45": summary("EUW1_45", queue=490, start_ms=1_700_000_045_000),
+            "EUW1_10": summary("EUW1_10", queue=900, start_ms=1_700_000_010_000, role=""),
+        },
+    )
+    with running_client(client) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        everything = http.get("/api/v1/players/p-viewer/history").json()
+        normals = http.get("/api/v1/players/p-viewer/history?mode=normal").json()
+        other = http.get("/api/v1/players/p-viewer/history?mode=other").json()
+
+    assert everything["game_count"] == 4
+    assert everything["mode_counts"]["normal"] == 2
+    assert everything["mode_counts"]["other"] == 1
+    assert normals["game_count"] == 2
+    assert {m["queue_id"] for m in normals["recent_matches"]} == {400, 490}
+    assert [m["queue_id"] for m in other["recent_matches"]] == [900]
 
 
 def test_history_mode_filter_applies_to_every_statistic_but_not_to_the_counts():

@@ -40,14 +40,15 @@ class HistoryClient:
         return value
 
 
-def summary(match_id: str, puuid: str = "p-viewer") -> dict:
+def summary(match_id: str, puuid: str = "p-viewer", queue: int = 420) -> dict:
     return {
         "metadata": {"matchId": match_id},
         "info": {
             "platformId": "EUW1",
-            "queueId": 420,
+            "queueId": queue,
             "gameStartTimestamp": 1_700_000_000_000,
             "gameDuration": 1800,
+            "gameEndTimestamp": 1_700_001_800_000,
             "participants": [
                 {
                     "puuid": puuid if i == 0 else f"other-{i}",
@@ -155,22 +156,23 @@ def test_inline_lookup_finishes_and_reports_each_summary_progress_step():
     assert recording.progress_calls == [(1, 3), (2, 3), (3, 3)]
 
 
-def test_other_queue_games_survive_on_a_successful_job():
-    class OtherQueueClient(HistoryClient):
+def test_an_account_with_no_ranked_games_still_collects_its_other_modes():
+    class NoRankedClient(HistoryClient):
         def get(self, *, region, method, url):
-            if method == "match-v5.getMatchIdsByPUUID":
-                return [] if "queue=" in url else ["normal-1"]
+            if method == "match-v5.getMatchIdsByPUUID" and "queue=" in url:
+                return []  # the ranked probes find nothing
             return super().get(region=region, method=method, url=url)
 
     clock = FakeClock()
     store = make_store(clock)
     job = store.create("p-viewer")
+    matches = InMemoryViewerMatchStore()
     run_lookup_job(
         job.job_id,
         job_store=store,
-        client=OtherQueueClient([], {"normal-1": summary("normal-1")}),
+        client=NoRankedClient(["normal-1"], {"normal-1": summary("normal-1", queue=400)}),
         route_cache=InMemoryRouteCache(clock),
-        match_store=InMemoryViewerMatchStore(),
+        match_store=matches,
         puuid="p-viewer",
         tag_line="EUW",
     )
@@ -178,9 +180,9 @@ def test_other_queue_games_survive_on_a_successful_job():
     result = store.get(job.job_id)
     assert result is not None
     assert result.status == DONE
-    assert result.other_queue_games is True
-    # Games exist (so a route resolves) but none are in a tracked mode.
     assert result.route == "europe"
+    assert result.other_queue_games is False
+    assert [row.queue_id for row in matches.rows.values()] == [400]
 
 
 def test_none_route_is_a_success_with_zero_progress():

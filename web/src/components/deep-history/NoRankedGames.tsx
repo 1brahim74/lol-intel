@@ -6,13 +6,11 @@ import {
 } from "@/components/ui/card";
 
 /**
- * "No tracked games" is a valid, expected outcome — not an error. This state is
+ * "No games" is a valid, expected outcome — not an error. This state is
  * deliberately calm: no destructive colour, no failure wording.
  *
- * `otherQueueGames` (contract §3) separates the two empty results a viewer
- * would otherwise read as "the site is broken": an account whose games are all
- * in modes Deep History does not track (Normals, Quickplay, URF...), and one
- * Riot returned no games for at all.
+ * Every game mode is collected, so `otherQueueGames` (contract §3) is now only
+ * true when Riot reported games for the account but returned none to collect.
  */
 export function NoRankedGames({
   otherQueueGames,
@@ -23,17 +21,16 @@ export function NoRankedGames({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>No tracked game modes in this account&apos;s recent games</CardTitle>
+          <CardTitle>No games could be collected for this account</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            This account does have recent games, but none in a mode Deep
-            History tracks: Ranked Solo/Duo, Ranked Flex, ARAM, ARAM Mayhem or
-            Arena. Normals, Quickplay and rotating modes are not included.
+            Riot knows this account has played, but returned no games we could
+            read. This is usually temporary.
           </p>
           <p>
-            The account and the Riot ID are fine. There is simply nothing in
-            those modes to analyse here yet.
+            The account and the Riot ID are fine. Try the lookup again in a
+            minute.
           </p>
         </CardContent>
       </Card>

@@ -1141,7 +1141,7 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       generated_at: new Date().toISOString(),
       game_count: 0,
       mode,
-      mode_counts: { all: 0, ranked_solo: 0, ranked_flex: 0, aram: 0, aram_mayhem: 0, arena: 0 },
+      mode_counts: { all: 0, ranked_solo: 0, ranked_flex: 0, normal: 0, aram: 0, aram_mayhem: 0, arena: 0, other: 0 },
       no_ranked_games: true,
       other_queue_games: job.otherQueueGames,
       tilt_curve: [],
@@ -1200,14 +1200,37 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
 
 const mockModeCounts: Record<GameModeFilter, number> = {
   all: 150,
-  ranked_solo: 130,
+  ranked_solo: 118,
   ranked_flex: 6,
+  normal: 12,
   aram: 9,
   aram_mayhem: 3,
   arena: 2,
+  other: 0,
 };
 
 const mockRecentMatches: RecentMatch[] = [
+      {
+        match_id: "EUW1_900003",
+        platform: "euw1",
+        champion_id: 64,
+        role: "JUNGLE",
+        queue_id: 400,
+        mode: "normal",
+        win: false,
+        game_start: new Date(Date.now() - 10 * 60_000).toISOString(),
+        game_duration_s: 1710,
+        kills: 5,
+        deaths: 7,
+        assists: 9,
+        total_cs: 141,
+        vision_score: 19,
+        gold_earned: 10950,
+        champion_level: 15,
+        item_ids: [6692, 3047, 3071, 3156, 3814, 3340],
+        summoner_spell_ids: [4, 11],
+        rune_ids: [],
+      },
       {
         match_id: "EUW1_900002",
         platform: "euw1",

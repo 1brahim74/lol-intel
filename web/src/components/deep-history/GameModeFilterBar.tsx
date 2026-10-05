@@ -30,6 +30,8 @@ export function GameModeFilterBar({
         {GAME_MODE_FILTERS.map(({ key, label }) => {
           const count = counts[key] ?? 0;
           const selected = key === mode;
+          // "Other modes" only appears when the player actually has such games.
+          if (key === "other" && count === 0 && !selected) return null;
           const empty = count === 0 && !selected;
           return (
             <Button

@@ -188,8 +188,8 @@ def test_build_history_empty_shape_and_validates_offset():
         "game_count": 0,
         "mode": "all",
         "mode_counts": {
-            "all": 0, "ranked_solo": 0, "ranked_flex": 0,
-            "aram": 0, "aram_mayhem": 0, "arena": 0,
+            "all": 0, "ranked_solo": 0, "ranked_flex": 0, "normal": 0,
+            "aram": 0, "aram_mayhem": 0, "arena": 0, "other": 0,
         },
         "no_ranked_games": True,
         "other_queue_games": False,
@@ -274,14 +274,16 @@ def _mode_rows():
         replace(base, match_id="a-2", queue_id=450, win=False, role="UNKNOWN"),
         replace(base, match_id="a-3", queue_id=450, win=False, role="UNKNOWN"),
         replace(base, match_id="x-1", queue_id=1700, win=True, role="UNKNOWN"),
+        replace(base, match_id="n-1", queue_id=400, win=True),
+        replace(base, match_id="o-1", queue_id=900, win=False, role="UNKNOWN"),
     ]
 
 
 def test_mode_counts_describe_the_full_history_whatever_the_filter():
     generated_at = datetime(2026, 9, 14, 3, 10, tzinfo=UTC)
     counts = {
-        "all": 7, "ranked_solo": 2, "ranked_flex": 1,
-        "aram": 3, "aram_mayhem": 0, "arena": 1,
+        "all": 9, "ranked_solo": 2, "ranked_flex": 1, "normal": 1,
+        "aram": 3, "aram_mayhem": 0, "arena": 1, "other": 1,
     }
 
     for mode in ("all", "aram", "arena", "aram_mayhem"):

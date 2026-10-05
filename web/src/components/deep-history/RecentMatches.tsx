@@ -176,7 +176,7 @@ export function RecentMatches({
       <div className="border-b border-border px-4 py-3">
         <h2 id="recent-matches-title" className="font-semibold">Recent matches</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Ranked Solo/Duo, Ranked Flex, ARAM, ARAM Mayhem and Arena. LP changes appear only after verified rank snapshots are available.
+          Every game mode. LP changes appear only after verified rank snapshots are available.
         </p>
       </div>
       {matches.length === 0 ? (

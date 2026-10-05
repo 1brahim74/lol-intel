@@ -48,9 +48,9 @@ export function LookupForm({
       <CardHeader>
         <CardTitle>Look up a Riot ID</CardTitle>
         <CardDescription>
-          Enter one Riot ID. Laning Lab fetches your recent Ranked, ARAM, ARAM
-          Mayhem and Arena games from Riot and stores only the fields needed
-          for this report.
+          Enter one Riot ID. Laning Lab fetches your recent games in every
+          mode (Ranked, Normal, ARAM, ARAM Mayhem, Arena and more) from Riot and
+          stores only the fields needed for this report.
         </CardDescription>
       </CardHeader>
       <CardContent>

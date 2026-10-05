@@ -294,10 +294,10 @@ export default function Home() {
           Player history with the evidence attached
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Enter a Riot ID to inspect recent matches across Ranked Solo/Duo,
-          Ranked Flex, ARAM, ARAM Mayhem and Arena, with champion and role
-          records, session trends, and time-of-day results. Filter by game mode
-          at any time. Every aggregate keeps its sample visible.
+          Enter a Riot ID to inspect recent matches in every game mode, with
+          champion and role records, session trends, and time-of-day results.
+          Filter by Ranked, Normal, ARAM, ARAM Mayhem or Arena at any time.
+          Every aggregate keeps its sample visible.
           <InfoTooltip label="What this site asks for" className="ml-1">
             This page asks for exactly one thing: your Riot ID. Rank, region and
             role are all derived.

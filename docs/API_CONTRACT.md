@@ -103,10 +103,12 @@ cap to 100 games; default is `false`. The caps keep a first lookup to about a mi
 bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
 
 `mode` narrows every statistic and `recent_matches` to one game mode. Values: `all` (default),
-`ranked_solo` (queue 420), `ranked_flex` (440), `aram` (450), `aram_mayhem` (2400), `arena`
-(1700 and 1710). Anything else is `400 invalid_request`. Deep History tracks only these queues;
-Normals, Quickplay, Swiftplay, URF and rotating modes are skipped. The tier list, counters and
-builds are unaffected: they stay Ranked Solo/Duo only.
+`ranked_solo` (queue 420), `ranked_flex` (440), `normal` (400 Draft, 430 Blind, 480 Swiftplay,
+490 Quickplay), `aram` (450), `aram_mayhem` (2400), `arena` (1700 and 1710), and `other`.
+Anything else is `400 invalid_request`. Every game is collected whatever its queue; a queue the
+server does not recognise (URF, Clash, bots, custom games, future modes) is `other`, so no game
+is silently dropped. The tier list, counters and builds are unaffected: they stay Ranked
+Solo/Duo only.
 
 **200 OK**
 
@@ -118,8 +120,8 @@ builds are unaffected: they stay Ranked Solo/Duo only.
   "game_count": 150,
   "mode": "all",
   "mode_counts": {
-    "all": 150, "ranked_solo": 130, "ranked_flex": 6,
-    "aram": 9, "aram_mayhem": 3, "arena": 2
+    "all": 150, "ranked_solo": 118, "ranked_flex": 6, "normal": 12,
+    "aram": 9, "aram_mayhem": 3, "arena": 2, "other": 0
   },
   "no_ranked_games": false,
   "other_queue_games": false,
@@ -173,7 +175,7 @@ Rules both sides rely on:
 - `game_count` counts games in the selected `mode`. `mode_counts` always counts the whole fetched
   history per mode, whatever the filter, so a client can show how many games each mode holds.
   The history covers the newest games the lookup fetched (40 by default, 100 with `full_history`),
-  merged across modes newest first.
+  across every mode, newest first.
 - `role` values are Riot's `teamPosition` strings: `TOP`, `JUNGLE`, `MIDDLE`, `BOTTOM`, `UTILITY`,
   or `UNKNOWN` when Riot left it empty. All roles are included here — the TOP/MID restriction
   applies to the laning report (Phase 6), not to Deep History.
@@ -190,14 +192,15 @@ Rules both sides rely on:
   `false` and just returns `game_count: 0`.
 - `other_queue_games` separates the two very different empty results, which a viewer reads as "the
   site is broken" unless they are told apart:
-  - `no_ranked_games: true` with `other_queue_games: true` — the account HAS match history, but
-    none of it is in a tracked mode (Normal Draft/Blind, Quickplay, Swiftplay, URF, rotating modes).
-    `route` is the account's route.
+  - `no_ranked_games: true` with `other_queue_games: true` — Riot reported games for the account
+    but returned none to collect. Every mode is collected, so this is rare. `route` is the
+    account's route.
   - `no_ranked_games: true` with `other_queue_games: false` — Riot returned no games at all for this
     account on any route.
   It is always `false` when tracked games exist, so the frontend only ever reads it in the empty
   state. Measured case that motivated it: an account with only Normal Draft games was told it had
-  "no ranked games to show yet", which read as a failure.
+  "no ranked games to show yet", which read as a failure; Normals are now collected like any
+  other mode.
 - Ordering is part of the contract, because the frontend renders lists in the order received:
   `tilt_curve` by `game_index` ascending; `by_champion` by `games` descending, ties by
   `champion_id` ascending; `by_role` by `games` descending, ties by `role` ascending; `by_hour` by

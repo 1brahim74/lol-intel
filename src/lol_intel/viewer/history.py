@@ -8,7 +8,7 @@ from typing import Any, Callable, Iterable, Protocol
 
 from lol_intel.crawler import worker
 from lol_intel.riot.client import RiotClient, RiotNotFound, RiotUnavailable
-from lol_intel.viewer.queues import TRACKED_QUEUE_IDS, mode_for_queue
+from lol_intel.viewer.queues import mode_for_queue
 from lol_intel.viewer.region import RouteCache, resolve_route_detail
 
 PAGE_SIZE = 100
@@ -134,7 +134,7 @@ def _rune_ids(participant: dict[str, Any]) -> tuple[int, ...]:
 
 
 def rows_from_summary(body: Any, target_puuid: str) -> list[ViewerMatchRow]:
-    """Turn a tracked-mode summary into one detail row for the requesting player."""
+    """Turn a match summary, from any mode, into one row for the requesting player."""
     if not isinstance(body, dict):
         raise RiotUnavailable(
             "unexpected match response: expected dict, "
@@ -168,9 +168,8 @@ def rows_from_summary(body: Any, target_puuid: str) -> list[ViewerMatchRow]:
         ) from exc
 
     # These checks intentionally happen before participant field extraction: a
-    # normal summary for another queue/remake is a valid response, but has no
-    # viewer-history rows to create.
-    if mode_for_queue(queue_id) is None or duration < worker.MIN_DURATION_S:
+    # remake is a valid response, but has no viewer-history rows to create.
+    if duration < worker.MIN_DURATION_S:
         return []
 
     for index, participant in enumerate(participants):
@@ -337,54 +336,13 @@ class CollectResult:
     other_queue_games: bool = False
 
 
-def _match_ids_url(
-    route: str, puuid: str, start: int, count: int, queue_id: int
-) -> str:
+def _match_ids_url(route: str, puuid: str, start: int, count: int) -> str:
+    # No `queue` parameter: every game counts, whatever its mode. A queue the
+    # mode table does not know lands in "other" instead of being skipped.
     return (
         f"https://{route}.api.riotgames.com/lol/match/v5/matches/"
-        f"by-puuid/{puuid}/ids?queue={queue_id}&start={start}&count={count}"
+        f"by-puuid/{puuid}/ids?start={start}&count={count}"
     )
-
-
-def _match_number(match_id: str) -> int:
-    """Platform match counter ("EUW1_7969390917" -> 7969390917); newer is larger."""
-    try:
-        return int(match_id.rsplit("_", 1)[1])
-    except (IndexError, ValueError):
-        return 0
-
-
-def _collect_match_ids(
-    client: RiotClient, route: str, puuid: str, cap: int
-) -> list[str]:
-    """Newest `cap` match ids across every tracked queue.
-
-    The id endpoint filters by one queue at a time, and asking for every queue
-    at once would spend a full match request on each Normal or Quickplay game
-    just to learn Deep History skips it. One cheap id request per tracked
-    queue costs far less. Ids are merged newest-first by their match counter,
-    which is exact within a platform (an account's games almost always are).
-    First-seen order breaks ties, so ids with no counter keep Riot's own order.
-    """
-    found: dict[str, None] = {}
-    for queue_id in TRACKED_QUEUE_IDS:
-        for start in range(0, cap, PAGE_SIZE):
-            count = min(PAGE_SIZE, cap - start)
-            body = client.get(
-                region=route,
-                method="match-v5.getMatchIdsByPUUID",
-                url=_match_ids_url(route, puuid, start, count, queue_id),
-            )
-            if not isinstance(body, list):
-                raise RiotUnavailable(
-                    "unexpected match-id response body: expected list, "
-                    f"got {type(body).__name__}"
-                )
-            for match_id in body[:count]:
-                found.setdefault(str(match_id), None)
-            if len(body) < count:
-                break
-    return sorted(found, key=_match_number, reverse=True)[:cap]
 
 
 def collect_history(
@@ -410,7 +368,22 @@ def collect_history(
         )
 
     cap = FULL_HISTORY_MAX_IDS if full_history else DEFAULT_MAX_IDS
-    match_ids = _collect_match_ids(client, route, puuid, cap)
+    match_ids: list[str] = []
+    for start in range(0, cap, PAGE_SIZE):
+        count = min(PAGE_SIZE, cap - start)
+        body = client.get(
+            region=route,
+            method="match-v5.getMatchIdsByPUUID",
+            url=_match_ids_url(route, puuid, start, count),
+        )
+        if not isinstance(body, list):
+            raise RiotUnavailable(
+                "unexpected match-id response body: expected list, "
+                f"got {type(body).__name__}"
+            )
+        match_ids.extend(body[:count])
+        if len(body) < count:
+            break
 
     total = len(match_ids)
     # Reuse is deliberately scoped to this viewer. We no longer save the other
@@ -453,7 +426,7 @@ def collect_history(
         total=total,
         fetched=fetched,
         reused=reused,
-        # The route exists because the account has games; none are in a tracked
-        # mode (Normals, Quickplay, URF...).
+        # A route only resolves for an account that has games, and every queue
+        # is collected, so this is only true for a route whose list came back empty.
         other_queue_games=total == 0,
     )

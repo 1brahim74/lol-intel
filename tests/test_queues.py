@@ -5,8 +5,8 @@ from pathlib import Path
 from lol_intel.viewer.queues import (
     ALL_MODES,
     MODE_KEYS,
-    ROLELESS_MODES,
-    TRACKED_QUEUE_IDS,
+    OTHER_MODE,
+    ROLE_MODES,
     VALID_FILTERS,
     mode_for_queue,
 )
@@ -14,26 +14,31 @@ from lol_intel.viewer.queues import (
 SRC = Path(__file__).resolve().parents[1] / "src" / "lol_intel"
 
 
-def test_each_tracked_queue_maps_to_one_mode():
+def test_each_known_queue_maps_to_its_mode():
     assert mode_for_queue(420) == "ranked_solo"
     assert mode_for_queue(440) == "ranked_flex"
     assert mode_for_queue(450) == "aram"
     assert mode_for_queue(2400) == "aram_mayhem"
     assert mode_for_queue(1700) == mode_for_queue(1710) == "arena"
-    assert all(mode_for_queue(queue) in MODE_KEYS for queue in TRACKED_QUEUE_IDS)
-    assert len(TRACKED_QUEUE_IDS) == len(set(TRACKED_QUEUE_IDS))
 
 
-def test_untracked_queues_have_no_mode():
-    # Normal Draft, Blind, Quickplay, Swiftplay, URF, Clash, Swarm.
-    for queue in (400, 430, 490, 480, 900, 700, 1810):
-        assert mode_for_queue(queue) is None
+def test_every_normal_queue_is_one_normal_mode():
+    # Draft Pick, Blind Pick, Swiftplay, Quickplay.
+    for queue in (400, 430, 480, 490):
+        assert mode_for_queue(queue) == "normal"
 
 
-def test_filters_are_all_plus_every_mode_and_rolelss_modes_are_known():
+def test_an_unknown_queue_is_other_and_never_dropped():
+    # URF, Clash, Swarm, bots, custom games (queue 0), and any future mode.
+    for queue in (900, 700, 1810, 830, 0, 99999):
+        assert mode_for_queue(queue) == OTHER_MODE
+
+
+def test_filters_are_all_plus_every_mode():
     assert VALID_FILTERS == {ALL_MODES, *MODE_KEYS}
-    assert ROLELESS_MODES <= set(MODE_KEYS)
-    assert "ranked_solo" not in ROLELESS_MODES and "ranked_flex" not in ROLELESS_MODES
+    assert OTHER_MODE in MODE_KEYS
+    assert ROLE_MODES <= set(MODE_KEYS)
+    assert {"aram", "aram_mayhem", "arena", OTHER_MODE}.isdisjoint(ROLE_MODES)
 
 
 def test_the_corpus_pipeline_never_imports_the_viewer_mode_list():

@@ -102,8 +102,8 @@ def test_rows_keep_only_requested_player_and_normalize_platform():
     assert rows[0].item_ids == (3006, 3071)
 
 
-@pytest.mark.parametrize("body", [summary(queue=400), summary(queue=480), summary(duration=200)])
-def test_untracked_queues_and_remakes_are_empty(body):
+@pytest.mark.parametrize("body", [summary(duration=200)])
+def test_remakes_are_empty(body):
     assert rows_from_summary(body, "p-0") == []
 
 
@@ -144,76 +144,62 @@ def test_collection_skips_404s_reports_progress_and_does_not_store_bystanders():
 def test_default_and_full_history_caps():
     class CappedClient:
         def __init__(self):
-            self.counts = {}
+            self.counts = []
 
         def get(self, *, region, method, url):
             if method == "match-v5.getMatchIdsByPUUID":
-                queue = int(url.split("queue=", 1)[1].split("&", 1)[0])
                 count = int(url.split("count=", 1)[1])
-                self.counts.setdefault(queue, []).append(count)
-                if queue != 420:
-                    return []
-                return [f"m-{len(self.counts[queue])}-{i}" for i in range(count)]
+                self.counts.append(count)
+                return [f"m-{len(self.counts)}-{i}" for i in range(count)]
             return summary("unused", puuids=["p-viewer"] + [f"x-{i}" for i in range(9)])
 
     clock = FakeClock()
-    for full, expected in ((False, 40), (True, 100)):
+    for full, expected in ((False, [40]), (True, [100])):
         client = CappedClient()
         result = collect_history(
             client, route_cache(clock), InMemoryViewerMatchStore(), "p-viewer", "EUW",
             full_history=full,
         )
-        assert result.total == expected
-        assert client.counts[420] == [expected]
+        assert result.total == expected[0]
+        assert client.counts == expected
 
 
-def test_collection_asks_every_tracked_queue_once_and_merges_newest_first():
-    by_queue = {
-        440: ["EUW1_250"],
-        450: ["EUW1_400", "EUW1_50"],
-        2400: [],
-        1700: ["EUW1_350"],
-        1710: [],
-    }
-    client = HistoryClient(["EUW1_300", "EUW1_100"], by_queue=by_queue)
+def test_collection_asks_for_every_queue_in_one_unfiltered_request():
+    client = HistoryClient(["m-1"], {"m-1": summary("m-1", puuids=["p-viewer"] + [f"x-{i}" for i in range(9)])})
 
-    from lol_intel.viewer.history import _collect_match_ids
-
-    merged = _collect_match_ids(client, "europe", "p-viewer", 5)
-
-    asked = sorted(
-        int(call[2].split("queue=", 1)[1].split("&", 1)[0])
-        for call in client.calls
+    collect_history(
+        client, route_cache(FakeClock()), InMemoryViewerMatchStore(), "p-viewer", "EUW"
     )
-    assert asked == [420, 440, 450, 1700, 1710, 2400]
-    assert merged == ["EUW1_400", "EUW1_350", "EUW1_300", "EUW1_250", "EUW1_100"]
-    assert _collect_match_ids(client, "europe", "p-viewer", 2) == ["EUW1_400", "EUW1_350"]
+
+    collection = [c for c in client.calls if c[1] == "match-v5.getMatchIdsByPUUID"]
+    assert len(collection) == 1
+    assert "queue=" not in collection[0][2]
+    assert "start=0&count=40" in collection[0][2]
 
 
-def test_every_tracked_mode_produces_a_viewer_row_with_its_queue():
-    for queue in (420, 440, 450, 2400, 1700, 1710):
+def test_every_mode_produces_a_viewer_row_with_its_queue():
+    for queue in (420, 440, 400, 430, 480, 490, 450, 2400, 1700, 1710, 900, 0):
         rows = rows_from_summary(summary(queue=queue), "p-0")
         assert [row.queue_id for row in rows] == [queue]
 
 
-def test_account_with_only_untracked_queue_games_is_reported_as_other_queue_games():
-    class NormalsOnlyClient(HistoryClient):
-        def ids_for(self, url):
-            return [] if "queue=" in url else ["normal-1"]
-
-    clock = FakeClock()
-    client = NormalsOnlyClient([])
+def test_collection_stores_normals_and_unknown_queues_instead_of_skipping_them():
+    client = HistoryClient(
+        ["m-1", "m-2", "m-3"],
+        {
+            "m-1": summary("m-1", queue=400, puuids=["p-viewer"] + [f"x-{i}" for i in range(9)]),
+            "m-2": summary("m-2", queue=2400, puuids=["p-viewer"] + [f"x-{i}" for i in range(9)]),
+            "m-3": summary("m-3", queue=900, puuids=["p-viewer"] + [f"x-{i}" for i in range(9)]),
+        },
+    )
+    store = InMemoryViewerMatchStore()
 
     result = collect_history(
-        client, InMemoryRouteCache(clock), InMemoryViewerMatchStore(),
-        "p-viewer", "EUW",
+        client, route_cache(FakeClock()), store, "p-viewer", "EUW"
     )
 
-    # The account does have games, so a route resolves; none are tracked.
-    assert result == CollectResult("europe", 0, 0, 0, True)
-    assert all(
-        "normal-1" in call[2] for call in client.calls if call[1] == "match-v5.getMatch"
-    )
+    assert (result.total, result.fetched) == (3, 3)
+    assert sorted(row.queue_id for row in store.rows.values()) == [400, 900, 2400]
 
 
 def test_missing_route_short_circuits_before_history_pages():
@@ -258,8 +244,7 @@ def test_pagination_stops_after_a_short_id_page(ids, expected_pages, monkeypatch
     assert result.total == len(ids)
     assert len([
         call for call in client.calls
-        if call[1] == "match-v5.getMatchIdsByPUUID" and "queue=420" in call[2]
-        and "start=" in call[2]
+        if call[1] == "match-v5.getMatchIdsByPUUID" and "start=" in call[2]
     ]) == expected_pages
 
 
