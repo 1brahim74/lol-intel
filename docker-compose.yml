@@ -175,6 +175,15 @@ services:
         condition: service_healthy
       web:
         condition: service_healthy
+    # API and web have their own end-to-end probes. This confirms the public
+    # proxy process is responsive and has a live configuration loaded, rather
+    # than merely leaving a running Caddy container in `docker compose ps`.
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
 
 volumes:
   pgdata:
