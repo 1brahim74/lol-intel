@@ -224,6 +224,24 @@ export function MatchupGuide({
             </div>
           ) : null}
 
+          {guide.lane_notes ? (
+            <div className="space-y-4">
+              {guide.lane_notes.notes.length > 0 ? (
+                <div className="rounded-md border border-amber-500/25 bg-amber-500/5 p-3">
+                  <p className="text-xs font-medium uppercase text-muted-foreground">This matchup</p>
+                  <ul className="mt-2 space-y-2">
+                    {guide.lane_notes.notes.map((note) => (
+                      <li key={note} className="text-sm leading-6">{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              <div>
+                <p className="text-xs font-medium uppercase text-muted-foreground">Playing against {enemyName}</p>
+                <p className="mt-2 text-sm leading-6">{guide.lane_notes.against}</p>
+              </div>
+            </div>
+          ) : (
           <div>
             <p className="text-xs font-medium uppercase text-muted-foreground">Laning plan</p>
             {guide.laning_plan ? (
@@ -251,6 +269,7 @@ export function MatchupGuide({
               <p className="mt-1 text-sm leading-6">{guide.tip}</p>
             )}
           </div>
+          )}
         </div>
       ) : null}
     </section>

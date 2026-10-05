@@ -489,6 +489,12 @@ export interface MatchupGuide {
   component_path: MatchupComponentPath;
   tip: string;
   laning_plan: MatchupLaningPlan;
+  /** Hand-written lane text; present once this opponent has been rewritten. */
+  lane_notes?: {
+    against: string;
+    /** Interactions specific to this exact pair; often empty. */
+    notes: string[];
+  };
 }
 
 /**
