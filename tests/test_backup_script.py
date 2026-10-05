@@ -12,6 +12,7 @@ def test_fetch_mode_reserves_required_wal():
     assert "BACKUP_WAL_KEEP_MB:-8192" in SCRIPT
     assert "ALTER SYSTEM SET wal_keep_size" in SCRIPT
     assert "SELECT pg_reload_conf()" in SCRIPT
+    assert "wal_keep_size = '${backup_wal_keep_mb}MB'; SELECT" not in SCRIPT
 
 
 def test_wal_setting_is_restored_by_the_exit_cleanup():

@@ -93,8 +93,9 @@ cleanup_backup_session() {
             cd "$APP_DIR"
             docker compose exec -T postgres psql \
                 -U "${POSTGRES_USER:-lolintel}" \
-                -d "${POSTGRES_DB:-lolintel}" -v ON_ERROR_STOP=1 -Atc \
-                "ALTER SYSTEM SET wal_keep_size = '${original_wal_keep_mb}MB'; SELECT pg_reload_conf()" \
+                -d "${POSTGRES_DB:-lolintel}" -v ON_ERROR_STOP=1 -At \
+                -c "ALTER SYSTEM SET wal_keep_size = '${original_wal_keep_mb}MB'" \
+                -c "SELECT pg_reload_conf()" \
                 >/dev/null 2>&1 || true
         )
     fi
@@ -145,8 +146,9 @@ esac
 if [ "$original_wal_keep_mb" -lt "$backup_wal_keep_mb" ]; then
     docker compose exec -T postgres psql \
         -U "${POSTGRES_USER:-lolintel}" -d "${POSTGRES_DB:-lolintel}" \
-        -v ON_ERROR_STOP=1 -Atc \
-        "ALTER SYSTEM SET wal_keep_size = '${backup_wal_keep_mb}MB'; SELECT pg_reload_conf()" \
+        -v ON_ERROR_STOP=1 -At \
+        -c "ALTER SYSTEM SET wal_keep_size = '${backup_wal_keep_mb}MB'" \
+        -c "SELECT pg_reload_conf()" \
         >/dev/null
     wal_keep_changed=1
 fi
