@@ -28,6 +28,7 @@ from datetime import datetime
 from typing import Any, Iterable, Sequence
 
 from lol_intel.counters.builds import PurchaseRow
+from lol_intel.counters.level_duels import LaneKillRow
 from lol_intel.counters.models import (
     ACTIVE_PATCH_MIN_MATCHES,
     BANDS,
@@ -265,6 +266,47 @@ WHERE w.band = 'HIGH' AND w.patch = %s
   AND lm.role = %s AND lm.champion_id = %s AND lm.opponent_id = %s
 ORDER BY lm.match_id, ie.ts_ms, ie.item_id
 """
+
+# Every recorded lane kill between one pair, from both sides, across every
+# band's counter window. Each kill lives on the killer's row, so reading both
+# orientations counts each exactly once. Pooled over bands because a per-level
+# split needs every fight available; the level dynamics of a matchup move far
+# less between ranks than its win rate does.
+_PAIR_WINDOW = """
+FROM counter_patch_window w
+JOIN lane_matchup lm
+  ON lm.patch = ANY(w.member_patches)
+ AND lm.platform = ANY(w.platforms)
+ AND lm.band = w.band
+JOIN match m ON m.match_id = lm.match_id AND m.is_corpus
+"""
+
+SQL_PAIR_LANE_KILLS = (
+    """
+SELECT lm.champion_id = %(champion)s, k.killer_level, k.victim_level, k.solo
+"""
+    + _PAIR_WINDOW
+    + """
+CROSS JOIN LATERAL unnest(
+    lm.lane_kill_levels, lm.lane_kill_opp_levels, lm.lane_kill_solo
+) AS k(killer_level, victim_level, solo)
+WHERE w.patch = %(patch)s AND lm.role = %(role)s
+  AND (lm.champion_id, lm.opponent_id) IN ((%(champion)s, %(opponent)s), (%(opponent)s, %(champion)s))
+  AND lm.lane_kill_levels IS NOT NULL
+"""
+)
+
+# Games of the pair whose timeline has been processed since lane kills were
+# recorded: the population the fights above come from.
+SQL_PAIR_LANE_KILL_GAMES = (
+    "SELECT count(*)::bigint"
+    + _PAIR_WINDOW
+    + """
+WHERE w.patch = %(patch)s AND lm.role = %(role)s
+  AND lm.champion_id = %(champion)s AND lm.opponent_id = %(opponent)s
+  AND lm.lane_kill_levels IS NOT NULL
+"""
+)
 
 SQL_PAIR_BAND_GAMES = """
 SELECT coalesce(sum(n), 0)::bigint
@@ -620,6 +662,26 @@ class PgCounterStore:
                 ts_ms=int(ts_ms),
             )
             for match_id, win, item_id, ts_ms in rows
+        ]
+
+    def pair_lane_kills(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> tuple[int, Sequence[LaneKillRow]]:
+        params = {
+            "patch": patch,
+            "role": role,
+            "champion": champion_id,
+            "opponent": opponent_id,
+        }
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_PAIR_LANE_KILL_GAMES, params)
+            games = int(cur.fetchone()[0] or 0)
+            cur.execute(SQL_PAIR_LANE_KILLS, params)
+            rows = cur.fetchall()
+        self._conn.commit()
+        return games, [
+            LaneKillRow(bool(mine), int(killer), int(victim), bool(solo))
+            for mine, killer, victim, solo in rows
         ]
 
     def champion_purchases(

@@ -82,6 +82,10 @@ class FakeCounterStore:
     def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
 
+    def pair_lane_kills(self, patch, role, champion_id, opponent_id):
+        self.lane_kill_request = (patch, role, champion_id, opponent_id)
+        return getattr(self, "lane_kill_games", 0), getattr(self, "lane_kills", ())
+
     def champion_purchases(self, patch, role, champion_id):
         return self._champion_purchases
 
@@ -580,3 +584,36 @@ def test_the_item_timeline_rejects_a_non_positive_champion_id():
         response = http.get("/api/v1/counters/126/items?role=TOP&champion_id=0")
     assert response.status_code == 400
     assert response.json()["error"] == "invalid_request"
+
+
+def test_level_duels_endpoint_splits_same_level_solo_kills_per_level():
+    from lol_intel.counters.level_duels import LaneKillRow
+
+    store = FakeCounterStore()
+    store.lane_kill_games = 400
+    store.lane_kills = (
+        [LaneKillRow(True, 3, 3, True)] * 15
+        + [LaneKillRow(False, 3, 3, True)] * 6
+        + [LaneKillRow(False, 6, 6, True)] * 4
+        + [LaneKillRow(True, 6, 5, True)] * 9  # level gap: not a fair 1v1
+        + [LaneKillRow(True, 2, 2, False)] * 9  # assisted: a gank
+    )
+    with make_client(store) as http:
+        response = http.get("/api/v1/counters/14/levels?role=TOP&champion_id=122")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert store.lane_kill_request == ("16.17", "TOP", 122, 14)
+    assert body["games"] == 400
+    assert body["minimum_fights"] == 20
+    assert body["levels"] == [
+        {"level": 3, "wins": 15, "losses": 6, "fights": 21, "enough": True},
+        {"level": 6, "wins": 0, "losses": 4, "fights": 4, "enough": False},
+    ]
+
+
+def test_level_duels_endpoint_rejects_unsupported_roles():
+    with make_client(FakeCounterStore()) as http:
+        response = http.get("/api/v1/counters/14/levels?role=JUNGLE&champion_id=122")
+
+    assert response.status_code == 400

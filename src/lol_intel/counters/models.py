@@ -409,6 +409,15 @@ class CounterStore(Protocol):
         against hand-written games rather than a database.
         """
 
+    def pair_lane_kills(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> tuple[int, Sequence[Any]]:
+        """Games with recorded lane kills, and every such kill, for one pair.
+
+        Rows are `LaneKillRow`s from both sides of the lane; the per-level
+        split is computed in `counters/level_duels.py`.
+        """
+
     def pair_band_games(
         self, patch: str, role: str, champion_id: int, opponent_id: int, band: str
     ) -> int:

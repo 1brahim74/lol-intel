@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { ItemTimeline } from "@/components/counters/ItemTimeline";
+import { LevelDuelChart } from "@/components/counters/LevelDuelChart";
 import { Button } from "@/components/ui/button";
 import {
   getMatchupGuide,
@@ -106,12 +107,16 @@ export function MatchupGuide({
   enemyChampionId,
   emphasis,
   matchupDifficulty,
+  championName,
+  enemyName,
 }: {
   role: CounterRole;
   championId: number;
   enemyChampionId: number;
   emphasis: CounterBand;
   matchupDifficulty: CounterCandidate["matchup_difficulty"];
+  championName: string;
+  enemyName: string;
 }) {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [open, setOpen] = useState(false);
@@ -153,6 +158,17 @@ export function MatchupGuide({
             emphasis={emphasis}
             reviewedItems={guide?.items}
             antiHealItem={guide?.anti_heal_item}
+          />
+        </div>
+      ) : null}
+      {open ? (
+        <div className="mt-4 rounded-lg border bg-background/40 p-3">
+          <LevelDuelChart
+            role={role}
+            championId={championId}
+            enemyChampionId={enemyChampionId}
+            championName={championName}
+            enemyName={enemyName}
           />
         </div>
       ) : null}

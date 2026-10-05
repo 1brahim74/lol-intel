@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from lol_intel.crawler.timeline import LANING_CAP_S, parse_timeline
+from lol_intel.crawler.timeline import LANING_CAP_S, LaneKill, parse_timeline
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -103,3 +103,68 @@ class TestMatchIdIsTheCanonicalId:
 
         assert rows.match_id == "EUW1_OVERRIDE"
         assert all(r.match_id == "EUW1_OVERRIDE" for r in rows.item_events)
+
+
+def _timeline(*events, outer_top_falls_ms=None):
+    frame_events = list(events)
+    if outer_top_falls_ms is not None:
+        frame_events.append({
+            "type": "BUILDING_KILL", "buildingType": "TOWER_BUILDING",
+            "towerType": "OUTER_TURRET", "laneType": "TOP_LANE",
+            "timestamp": outer_top_falls_ms,
+        })
+    frame_events.sort(key=lambda e: e["timestamp"])
+    return {"metadata": {"matchId": "EUW1_1"}, "info": {"frames": [{"events": frame_events}]}}
+
+
+def _level(pid, level, ms):
+    return {"type": "LEVEL_UP", "participantId": pid, "level": level, "timestamp": ms}
+
+
+def _kill(killer, victim, ms, assists=()):
+    event = {"type": "CHAMPION_KILL", "killerId": killer, "victimId": victim, "timestamp": ms}
+    if assists:
+        event["assistingParticipantIds"] = list(assists)
+    return event
+
+
+class TestLaneKills:
+    LANERS = {1: "TOP", 6: "TOP", 2: "MIDDLE", 7: "MIDDLE"}
+
+    def test_records_levels_at_the_moment_of_each_lane_opponent_kill(self):
+        rows = parse_timeline(_timeline(
+            _level(1, 2, 60_000), _level(6, 2, 65_000), _level(1, 3, 120_000),
+            _kill(1, 6, 130_000),
+            _level(6, 3, 140_000),
+            _kill(6, 1, 200_000, assists=(8,)),
+        ), self.LANERS)
+
+        assert rows.lane_kills[1] == (LaneKill(3, 2, True),)
+        assert rows.lane_kills[6] == (LaneKill(3, 3, False),)
+        # Laners who scored nothing still get an entry: processed, no kills.
+        assert rows.lane_kills[2] == () and rows.lane_kills[7] == ()
+
+    def test_ignores_kills_on_anyone_but_the_direct_lane_opponent(self):
+        rows = parse_timeline(_timeline(
+            _kill(1, 7, 100_000),  # top laner roams mid
+            _kill(8, 1, 110_000),  # jungler kills top laner
+            _kill(2, 7, 120_000),  # mid lane kill counts for mid
+        ), self.LANERS)
+
+        assert rows.lane_kills[1] == ()
+        assert rows.lane_kills[2] == (LaneKill(1, 1, True),)
+
+    def test_kills_after_the_lane_ends_are_not_lane_kills(self):
+        rows = parse_timeline(_timeline(
+            _kill(1, 6, 300_000),
+            _kill(1, 6, 500_000),
+            outer_top_falls_ms=400_000,
+        ), self.LANERS)
+
+        assert rows.laning_end_s[1] == 400
+        assert len(rows.lane_kills[1]) == 1
+
+    def test_same_team_laners_have_no_opponent(self):
+        rows = parse_timeline(_timeline(_kill(1, 3, 100_000)), {1: "TOP", 3: "TOP"})
+
+        assert rows.lane_kills == {1: (), 3: ()}

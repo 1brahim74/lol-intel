@@ -363,6 +363,28 @@ export interface MatchupBootOption {
  * internally coherent. `games_with_items` is the base every rate here rests on
  * and is lower than `pair_games` whenever the timeline backfill is behind.
  */
+/** One level of the same-level 1v1 chart (contract 4.4). */
+export interface LevelDuel {
+  level: number;
+  /** Solo kills the requested champion scored at this level. */
+  wins: number;
+  losses: number;
+  fights: number;
+  /** At least `minimum_fights`; below it the split is not shown as a winner. */
+  enough: boolean;
+}
+
+export interface LevelDuelsResponse {
+  patch: string | null;
+  role: CounterRole;
+  champion_id: number;
+  enemy_champion_id: number;
+  /** Pair games analysed since lane kills started being recorded. */
+  games: number;
+  minimum_fights: number;
+  levels: LevelDuel[];
+}
+
 export interface MatchupItemsResponse {
   /** `null` when no patch is served yet; every list below is then empty. */
   patch: string | null;
@@ -882,6 +904,21 @@ export async function getMatchupItems(
     `/counters/${encodeURIComponent(
       String(enemyChampionId)
     )}/items?${query.toString()}`,
+    undefined,
+    signal
+  );
+}
+
+/** GET /api/v1/counters/{enemy}/levels?role=…&champion_id=… — who wins the same-level 1v1. */
+export async function getLevelDuels(
+  enemyChampionId: number,
+  { role, championId }: { role: CounterRole; championId: number },
+  signal?: AbortSignal
+): Promise<LevelDuelsResponse> {
+  if (IS_MOCK) return mockGetLevelDuels(enemyChampionId, role, championId);
+  const query = new URLSearchParams({ role, champion_id: String(championId) });
+  return request<LevelDuelsResponse>(
+    `/counters/${encodeURIComponent(String(enemyChampionId))}/levels?${query.toString()}`,
     undefined,
     signal
   );
@@ -2051,6 +2088,29 @@ function mockGetProvisionalMatchup(
       high: makeBand(highGames, highWins, 25),
     },
     gap: mockRound3(highWins / highGames - lowWins / lowGames),
+  };
+}
+
+function mockGetLevelDuels(
+  enemyChampionId: number,
+  role: CounterRole,
+  championId: number
+): LevelDuelsResponse {
+  const split: Array<[number, number]> = [[9, 13], [14, 10], [22, 9], [18, 11], [8, 6], [16, 21], [12, 17], [5, 9]];
+  return {
+    patch: "16.19",
+    role,
+    champion_id: championId,
+    enemy_champion_id: enemyChampionId,
+    games: 1840,
+    minimum_fights: 20,
+    levels: split.map(([wins, losses], index) => ({
+      level: index + 1,
+      wins,
+      losses,
+      fights: wins + losses,
+      enough: wins + losses >= 20,
+    })),
   };
 }
 

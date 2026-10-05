@@ -30,6 +30,8 @@ from lol_intel.counters.store import (
     SQL_CHAMPION_ROWS,
     SQL_MATCHUP_ROWS,
     SQL_PAIR_PURCHASES,
+    SQL_PAIR_LANE_KILLS,
+    SQL_PAIR_LANE_KILL_GAMES,
     SQL_MATCHUP_SAMPLE_ROWS,
     SQL_RAW_MATCHUP_SAMPLE_ROWS,
     SQL_PAIR_BAND_GAMES,
@@ -812,3 +814,29 @@ def test_including_the_slow_views_is_a_no_op_while_there_are_none():
         f"REFRESH MATERIALIZED VIEW CONCURRENTLY {view}"
         for view in MATERIALIZED_VIEWS
     ]
+
+
+# ------------------------------------------------ level duels (4.4) --
+def test_lane_kill_reads_cover_both_sides_of_the_lane_in_every_band_window():
+    for sql in (SQL_PAIR_LANE_KILLS, SQL_PAIR_LANE_KILL_GAMES):
+        assert "FROM counter_patch_window w" in sql
+        assert "lm.band = w.band" in sql
+        assert "m.is_corpus" in sql
+    # Each kill is stored on the killer's row, so both orientations are read.
+    assert "((%(champion)s, %(opponent)s), (%(opponent)s, %(champion)s))" in SQL_PAIR_LANE_KILLS
+    # Only games processed since lane kills were recorded form the population.
+    assert "lm.lane_kill_levels IS NOT NULL" in SQL_PAIR_LANE_KILL_GAMES
+
+
+def test_pair_lane_kills_returns_games_and_typed_rows():
+    conn = StoreConn(one=(240,), all_rows=[(True, 3, 3, True), (False, 6, 5, False)])
+
+    games, rows = PgCounterStore(conn).pair_lane_kills("16.19", "TOP", 122, 14)
+
+    assert games == 240
+    assert [(r.by_champion, r.killer_level, r.victim_level, r.solo) for r in rows] == [
+        (True, 3, 3, True),
+        (False, 6, 5, False),
+    ]
+    assert conn.last_params == {"patch": "16.19", "role": "TOP", "champion": 122, "opponent": 14}
+    assert conn.commits == 1

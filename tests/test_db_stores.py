@@ -24,7 +24,7 @@ import pytest
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.seeders import SeededPlayer
 from lol_intel.crawler.worker import DEAD, TERMINAL_FAILURE_STATUSES, LaneMatchupRow, MatchRow
-from lol_intel.crawler.timeline import TimelineRows
+from lol_intel.crawler.timeline import LaneKill, TimelineRows
 from lol_intel.viewer.history import ViewerMatchRow
 from lol_intel.db.stores import (
     CLAIM_PENDING,
@@ -501,8 +501,30 @@ class TestTimelineStore:
         PgTimelineStore(conn).save_timeline(rows)  # must not raise
 
         params = conn.params_for(UPDATE_LANING_END)
-        assert set(params) == {(652, "EUW1_1", 1), (840, "EUW1_1", 3)}
+        assert sorted(params, key=lambda p: p[-1]) == [
+            (652, [], [], [], "EUW1_1", 1),
+            (840, [], [], [], "EUW1_1", 3),
+        ]
         assert conn.commits == 1
+
+    def test_save_timeline_writes_lane_kills_as_parallel_arrays(self):
+        conn = FakeConn()
+        rows = TimelineRows(
+            match_id="EUW1_1",
+            item_events=(),
+            laning_end_s={1: 600, 6: 600},
+            lane_kills={
+                1: (LaneKill(3, 3, True), LaneKill(6, 5, False)),
+                6: (),
+            },
+        )
+
+        PgTimelineStore(conn).save_timeline(rows)
+
+        assert sorted(conn.params_for(UPDATE_LANING_END), key=lambda p: p[-1]) == [
+            (600, [3, 6], [3, 5], [True, False], "EUW1_1", 1),
+            (600, [], [], [], "EUW1_1", 6),
+        ]
 
     def test_a_failed_save_rolls_back_and_reraises(self):
         conn = FakeConn()

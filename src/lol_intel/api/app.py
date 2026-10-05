@@ -42,6 +42,7 @@ from lol_intel.counters.serve import (
     build_tier_list_response,
 )
 from lol_intel.counters.guides import guide_items, matchup_guide
+from lol_intel.counters.level_duels import build_level_duel_response
 from lol_intel.metrics import WebVitalSample
 
 _LOG = logging.getLogger(__name__)
@@ -510,6 +511,31 @@ def create_app(
             body["refreshed_at"] = _utc_timestamp(
                 session.counter_store.last_refresh_at()
             )
+        return body
+
+    @app.get("/api/v1/counters/{enemy_champion_id}/levels")
+    def get_level_duels(
+        enemy_champion_id: int = Path(..., ge=1),
+        role: str = Query(...),
+        champion_id: int = Query(..., ge=1),
+    ) -> dict[str, Any]:
+        """Contract 4.4: who wins the same-level 1v1 in this lane, per level."""
+        if role not in ROLES:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        cache_key = ("level-duels", role, champion_id, enemy_champion_id)
+        cached = response_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        with deps.stores() as session:
+            if session.counter_store is None:
+                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+            body = build_level_duel_response(
+                session.counter_store,
+                role=role,
+                champion_id=champion_id,
+                enemy_champion_id=enemy_champion_id,
+            )
+        response_cache.set(cache_key, body)
         return body
 
     @app.get("/api/v1/counters/{enemy_champion_id}/provisional")

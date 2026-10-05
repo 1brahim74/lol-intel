@@ -1,7 +1,8 @@
 """Extract the timeline facts that the product actually serves.
 
 The Riot timeline response is intentionally reduced at ingestion time. The
-live product needs item purchases and each lane's end time; retaining every
+live product needs item purchases, each lane's end time, and the levels at
+which the two lane opponents killed each other; retaining every
 minute frame and ward/kill/level event produced two write-only tables that
 occupied most of the production database. Raw payload retention, if it is ever
 needed, belongs outside PostgreSQL instead of in the serving database.
@@ -9,7 +10,7 @@ needed, belongs outside PostgreSQL instead of in the serving database.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
 ROLE_TO_LANE = {"TOP": "TOP_LANE", "MIDDLE": "MID_LANE"}
@@ -25,6 +26,17 @@ class ItemEventRow:
 
 
 @dataclass(frozen=True, slots=True)
+class LaneKill:
+    """One kill a laner scored on their direct lane opponent before laning ended."""
+
+    killer_level: int
+    victim_level: int
+    # No assisting participants: the 1v1 the level chart is about. A kill with
+    # a jungler's help says more about the gank than about the matchup.
+    solo: bool
+
+
+@dataclass(frozen=True, slots=True)
 class TimelineRows:
     # Carried at the top level rather than derived from item_events[0]. A match
     # with no purchases for the selected laner ids still has derived lane-end
@@ -32,6 +44,10 @@ class TimelineRows:
     match_id: str
     item_events: tuple[ItemEventRow, ...]
     laning_end_s: dict[int, int]
+    # Keyed by the killer's participant id. Every laner in laning_end_s gets an
+    # entry, empty when they scored none, so "processed, no kills" is distinct
+    # from "never processed" once stored.
+    lane_kills: dict[int, tuple[LaneKill, ...]] = field(default_factory=dict)
 
 
 def _int(value: Any, default: int = 0) -> int:
@@ -56,6 +72,22 @@ def _laning_end(timeline: Mapping[str, Any], laners: Mapping[int, str]) -> dict[
         participant_id: min(first_by_lane.get(ROLE_TO_LANE.get(role, ""), LANING_CAP_S), LANING_CAP_S)
         for participant_id, role in laners.items()
     }
+
+
+def _lane_opponents(laners: Mapping[int, str]) -> dict[int, int]:
+    """Pair each laner with the same-role laner on the other team.
+
+    Participants 1-5 are one team and 6-10 the other. A role without exactly
+    one laner per side has no unambiguous opponent and is left out.
+    """
+    by_role: dict[str, list[int]] = {}
+    for participant_id, role in laners.items():
+        by_role.setdefault(role, []).append(participant_id)
+    opponents: dict[int, int] = {}
+    for ids in by_role.values():
+        if len(ids) == 2 and (ids[0] <= 5) != (ids[1] <= 5):
+            opponents[ids[0]], opponents[ids[1]] = ids[1], ids[0]
+    return opponents
 
 
 def parse_timeline(
@@ -99,6 +131,10 @@ def parse_timeline(
     )
     item_events: list[ItemEventRow] = []
     purchases: dict[int, list[ItemEventRow]] = {}
+    laning_end = _laning_end(timeline, laners)
+    opponents = _lane_opponents(laners)
+    levels: dict[int, int] = {}
+    lane_kills: dict[int, list[LaneKill]] = {pid: [] for pid in laning_end}
 
     for frame in info.get("frames", ()):
         for event in frame.get("events", ()):
@@ -108,6 +144,20 @@ def parse_timeline(
                 row = ItemEventRow(match_id, participant_id, _int(event.get("timestamp")), _int(event.get("itemId")))
                 item_events.append(row)
                 purchases.setdefault(participant_id, []).append(row)
+            elif event_type == "LEVEL_UP":
+                levels[participant_id] = _int(event.get("level"), 1)
+            elif event_type == "CHAMPION_KILL":
+                killer = _int(event.get("killerId"))
+                victim = _int(event.get("victimId"))
+                if (
+                    opponents.get(killer) == victim
+                    and _int(event.get("timestamp")) // 1000 <= laning_end[killer]
+                ):
+                    lane_kills[killer].append(LaneKill(
+                        levels.get(killer, 1),
+                        levels.get(victim, 1),
+                        not event.get("assistingParticipantIds"),
+                    ))
             elif event_type == "ITEM_UNDO" and participant_id in laner_ids:
                 before_id = _int(event.get("beforeId"))
                 prior = purchases.get(participant_id, [])
@@ -118,5 +168,8 @@ def parse_timeline(
                         break
 
     return TimelineRows(
-        match_id, tuple(item_events), _laning_end(timeline, laners),
+        match_id,
+        tuple(item_events),
+        laning_end,
+        {pid: tuple(kills) for pid, kills in lane_kills.items()},
     )

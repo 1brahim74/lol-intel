@@ -648,6 +648,36 @@ Rules both sides rely on, all of them §4.1's own except the last:
   for one champion, asked for only when a viewer opens that card.
 
 
+## 4.4 Who wins the same-level 1v1, per level
+
+`GET /api/v1/counters/{enemy_champion_id}/levels?role=TOP|MIDDLE&champion_id=…`
+
+Counts solo kills between the two lane opponents, before laning ended, while
+both were the same level. Kills with assists (ganks) and kills across a level
+gap are excluded. Pooled across every band's counter window, because a
+per-level split needs every fight available. Only games crawled after lane
+kills started being recorded (migration `0022`) contribute, so `games` starts
+at zero and grows.
+
+```json
+{
+  "patch": "16.19",
+  "role": "TOP",
+  "champion_id": 2,
+  "enemy_champion_id": 12,
+  "games": 1840,
+  "minimum_fights": 20,
+  "levels": [
+    {"level": 3, "wins": 22, "losses": 9, "fights": 31, "enough": true},
+    {"level": 5, "wins": 8, "losses": 6, "fights": 14, "enough": false}
+  ]
+}
+```
+
+`wins` are fights `champion_id` won. A level absent from `levels` has no
+recorded fights. Below `minimum_fights` (`enough: false`) the web shows the
+count but no winner. `400 invalid_request` for an unsupported role.
+
 ## What is deliberately not here
 
 - No rank, region, role, or match-ID inputs anywhere (master plan §10: the user types exactly a

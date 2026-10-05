@@ -423,7 +423,10 @@ ON CONFLICT DO NOTHING
 
 UPDATE_LANING_END = """
 UPDATE lane_matchup
-SET laning_end_s = %s
+SET laning_end_s = %s,
+    lane_kill_levels = %s::smallint[],
+    lane_kill_opp_levels = %s::smallint[],
+    lane_kill_solo = %s::boolean[]
 WHERE match_id = %s AND participant_id = %s
 """
 
@@ -450,8 +453,16 @@ class PgTimelineStore:
                 # contain no purchases for the selected participant ids while
                 # still having lane-end values to persist.
                 cur.executemany(UPDATE_LANING_END, [
-                    (end_s, rows.match_id, participant_id)
+                    (
+                        end_s,
+                        [k.killer_level for k in kills],
+                        [k.victim_level for k in kills],
+                        [k.solo for k in kills],
+                        rows.match_id,
+                        participant_id,
+                    )
                     for participant_id, end_s in rows.laning_end_s.items()
+                    for kills in (rows.lane_kills.get(participant_id, ()),)
                 ])
             self._conn.commit()
         except Exception:

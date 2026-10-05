@@ -362,6 +362,8 @@ export function CounterCard({
             enemyChampionId={enemyChampionId}
             emphasis={emphasis}
             matchupDifficulty={candidate.matchup_difficulty}
+            championName={name}
+            enemyName={enemyName}
           />
         </section>
       </CardContent>
