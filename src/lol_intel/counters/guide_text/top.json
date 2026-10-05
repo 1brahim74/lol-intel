@@ -9267,6 +9267,906 @@
       "text": [
         "His E knocks you up, but your tentacles keep slamming while you're in the air."
       ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Your W cuts physical damage heavily. Hold it through his Q3 edge, then release on him."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your Q can't target her inside the shroud, but your E blades still stun her if they cross through it."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Hold W through her R slam; it cuts the physical burst hard."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your Q can only follow her while she's visible. Land E before she hops away with W."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Channel W as she lands from her E; it cuts her physical burst."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "His W silence stops your Q chain mid-way. Stay out of its short range until he's used it."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your W cuts his Q damage. Dash out on a minion with Q before he reaches five stacks."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Fully stack your passive on minions before trading. His Q slow can't stop your dashes."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your E stun and stuns you back. Throw E only once W is spent."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your W cuts his Q crits, since they're physical. Hold it when he lines up a shot."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q silence stops your Q chain. Dash away before he reaches you, then come back once it's spent."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your E stun on Mega Gnar stops him casting R."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Land E on him after his body slam; the mark lets your Q reset off him."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q can't target her from outside her W mist. Walk in or wait for it to fade."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your Q can dash onto his turrets. Hop from turret to turret to reach him."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Your W cuts the physical damage of her tentacle slams. Hold it through her burst."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos but not your Q dash damage. Keep dashing while he spins."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "After his hammer E knocks you away, Q onto a minion to get straight back in."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable and rams through your E stun. Stun him after it ends."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Q onto a minion to dash out of her W tether before it roots you."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Bully her at levels 1 to 5 with Q resets; she can't fight back while melee."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your E stun stops his E, his only escape."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "When Skaarl dies, E-stun Kled and he can't get back on."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "His E cuts your attack speed, which your passive relies on. Trade with Q dashes instead of autos inside it."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His W is untargetable, so your Q can't follow it. Wait until he lands."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Inside his R, land E so your Q resets off him every dash."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "His W slows your movement and attack speed. Dash out with Q on a minion."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your E stun does nothing during his R, but your W still cuts his autos."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable, so your E won't stop it. Stun after his breath."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E blocks your Q dash damage from the front. Dash to his side or wait it out."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your Q dashes and grounds you. Don't dash in while it's up."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Chain Q through minions to reach her; she has only one vault to escape with."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Your W cuts his physical burst. Hold it through his empowered W combo."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your E stun stops his combo after he leaps."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Your W cuts her physical combo. Hold it through her third Q."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your W cuts less against his magic damage. Trade right after he overheats."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your W doesn't reduce true damage, so it won't save you from the middle of his W. Step out of the cone instead."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His W blocks your autos, but your Q dash isn't an auto."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Chain Q through minions to catch him; you never have to walk through his poison."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your E stun cancels his charging Q."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your E stun stops him starting his E charge."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Chain Q through minions to catch him where his E flight lands."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your W cuts his burst. Back off before you take a third stack."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your autos miss, but your Q still dashes and deals damage."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His Q steals your attack damage. Dash out of his W zone with Q and trade outside it."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your W cuts his crits. Hold it through his spin and release on him."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Dash in with Q right after he's used Gold Card; he has no escape."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your E stun does nothing during his awakened E. Stun him after it ends."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Your W cuts his chain gun damage. Hold it while he's firing."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Land E before she tumbles; the mark lets your Q follow her."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your Q can't target him in his pool. Wait for it to end."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't E-stun him while he's running at you with Q; it gives his Q back. Stun after his stun lands."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your E stun cancels his R."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Land your E stun on the real Wukong, not the clone he leaves with W."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your R and E blades. Throw them once the wall is down."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Channel W as he snaps back from E; it cuts the damage that repeats."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q resets on every ghoul it kills. Chain through them to reach him."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Your W cuts his physical burst. Hold it through his R."
+      ]
+    },
+    {
+      "you": 39,
+      "you_name": "Irelia",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your E stun cancels his charging E."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your Q can't target her in the shroud, but your E cuts her Q and E damage since they're area damage."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Start E as she starts her dash chain; the empowered autos after each dash are all dodged."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your Q can leap to a ward or minion. Use one near where she hopped to reach her."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Your E dodges his E spike autos, his main trade. Spin when he activates E."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your E dodges his E empowered auto, which hits harder the lower he is."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your E cuts barrel damage because it's area damage. Fight him while you're spinning."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Q to a minion to close the distance on Mini Gnar. Your E stun on Mega Gnar stops him casting R."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Your E dodges his W empowered auto and cuts his cask and slam damage."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your Q can leap onto one of his turrets. Use it to get inside the nest and reach him."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Your E dodges her autos, the damage her passive builds. Spin once she's fully stacked."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "After his hammer E knocks you away, Q straight back onto him or a nearby minion."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable, so your E stun won't stop it. Time the stun for after the ram."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Leap to a ward or minion with Q to break her W tether before it roots you."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your E cuts his R storm damage because it's area damage. Spin when he goes in."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your E cuts his E and R damage. You still get knocked up by R, but you take less."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Your E dodges his passive empowered auto, his healing hit."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Your E cuts his Q damage, his biggest hit. Spin when he swings it."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your E dodges his autos, but his E is true damage and isn't affected."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Your E cuts his W breath damage. Spin through it."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Your E dodges his empowered triple-hit auto after W."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your Q leap and grounds you. Don't leap while it's up."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Your E dodges all her autos, which are most of her damage."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your E dodges his Q empowered autos."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Your E dodges her autos between Q casts. Her Q is area damage, so it's only reduced."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your E cuts his flamethrower damage because it's area damage."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Your E dodges his Q empowered autos."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your Q leaps over his poison trail straight onto him."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your E cuts his charged Q damage, and your stun lands after."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your E dodges his Q empowered autos."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your Q leaps onto him where his E flight lands."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "Your E dodges his passive empowered autos."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your E dodges his autos, which are how he builds stacks on you."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "Your E dodges his autos and the poison they carry."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "His W chain gun fires attacks, and your E dodges them."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your Q can't target him in his pool. Wait for it to end."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your E dodges his autos, which are what heal him."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Your E dodges his autos and crits. His Q isn't an auto, so it still lands."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Your E dodges his autos. Spin when he snaps back from his E."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q can leap onto a ghoul to reposition."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your E cuts his W and E damage because they're area damage."
+      ]
     }
   ]
 }
