@@ -6063,6 +6063,1050 @@
       "text": [
         "You can't cleanse his E knock-up. Leave a barrel where he'll land."
       ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Silence him with Q between Q1 and Q2; he can't recast his Q for the duration and his chain falls apart."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your Q silence stops her combo mid-way, and your E spin still hits her inside the shroud."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Silence her with Q and she loses both her abilities and the passive dashes that come with them."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your Q removes her E slow, and the silence stops her W hop. Reach her with Q before she can cast it."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Press W as she hooks in; the tenacity shortens her E stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Silence him with Q so he can't throw his Q back at you, then spin."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your Q removes his W slow. Walk out of his E range, then Q back in when it's on cooldown."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Silence him with Q before he can recast W, so he can't heal back the damage you've dealt."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your Q and slows you. Bait W with your E spin first, then Q."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your Q silence stops him casting his W cleanse. Silence first, then spin."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your Q speed closes the distance Mini Gnar kites at, and the silence stops his E hop."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Silence him with Q so he can't E away. Tenacity from your W doesn't shorten knock-ups, so don't rely on it against his E."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your E spin clears his turrets fast. Clear them before chasing him."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Silence her with Q before she can cast E; without it she has no lane."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Press W when her E is coming; the tenacity shortens her stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your Q silence stops him swapping forms, trapping him in hammer form next to you."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "Press W when his second Q is coming; the tenacity shortens the stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Silence her with Q before she can tether you, and she has no way to root you."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Press W when he's about to stun you; the tenacity shortens it."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Silence Kled with Q to stop his E recast dash."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "If he walks up at 6, silence him with Q and he can't cast R."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Press W as he dashes in with his W; the tenacity shortens the root."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Your Q silence stops his E pull before he can cast it."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your Q removes his W slow, which is the only thing that keeps you near him."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your Q removes the slow from his axe, so it can't hold you in his range."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Silence him with Q before he can cast W."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Press W as he leaps with W; the tenacity shortens the stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Your Q isn't a dash, so her W can't stop it. Run her down while she sits in it."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Your Q removes the slow from her E vault. Run her down right after she uses it."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Press W as his W comes in; the tenacity shortens the stun, even the empowered one."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Silence him with Q so he can't cast his empowered W cleanse."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Silence her with Q between her Q casts and her combo stops halfway."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your Q removes his E harpoon slow."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Silence him with Q before his W punch, so he can't cash in what you dealt."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Press W as he taunts you; the tenacity shortens the taunt."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your Q removes the slow from his glue, so you can still walk out of it."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your Q silence cancels his charging Q."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your Q silence stops him starting his E charge."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your Q removes his W slow, and the silence stops his E flight."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R and execute you with it."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Press W when you have two stacks; the tenacity shortens his Q stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your Q miss, silence and all. Use E while blinded."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Your Q removes the slow from his E pillar."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Press W when he walks up with Gold Card; the tenacity shortens the stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Silence him with Q before he can awaken E."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Press W as he charges with E; the tenacity shortens his stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your Q silence stops her Q tumble and her E. Reach her with Q before she can cast them."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your Q silence stops his W pool, his only escape."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Press W as his Q reaches you; the tenacity shortens the stun."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Press W as he howls with E; the tenacity shortens the fear."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your Q silence stops his W clone escape."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Your Q silence stops his wind wall, and your R isn't a projectile anyway."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Your Q silence stops him casting E."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your E spin clears his ghouls in seconds."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Silence him with Q so he can't recast his Q knock-up."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your Q silence cancels his charging E."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Kite him as Mini Gnar; your Q slow keeps you out of his edge range. Transform once his Q is spent and R him into a wall."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Build rage before her all-in. Mega Gnar's W stun catches her the moment she leaves the shroud."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Her R is unstoppable, so your Mega R won't stop it. Kite her as Mini and R after she lands."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your E bounces off any unit for extra distance. Bounce off a minion to close the gap after she hops."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "She needs walls for her E, and your Mega R needs them too. Fight next to the wall and R her into it."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "His Q has a long delay; your E hop clears it easily. Kite him as Mini."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Never fight him as Mini inside his E range. Kite with Q and transform before he reaches you."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your W's third hit deals max-health damage, which scales with all the health he stacks."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your Mega R and stuns you. Bait it before you R."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your E hop clears a barrel's blast area. Bounce off a minion to get even further."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q removes your Q slow. Kite him before he uses it, and transform when he commits."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Your Mega R into a wall stuns him, and his W damage reduction doesn't stop it."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q can't hit her inside her W mist from outside. Back off until it fades."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your Q outranges his turrets. Poke him from max range."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Mini Gnar outranges her. Dodge her E with your E hop."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Mega Gnar's W stun stops her Q chain. Transform before she commits."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos. Poke with Q while he's spinning; it still counts toward your third-hit bonus."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Catch your Q boomerang to cut its cooldown; that's how you out-poke his cannon."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable and rams through your R. Use R after it ends."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Hop out of her W tether with E before it roots you."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your Q outranges her melee form at levels 1 to 5. Bully her before she becomes ranged."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your E hop gets you out of his R storm before the third mark."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Kite Skaarl as Mini. When Kled dismounts, transform and R him into a wall."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "His R is unstoppable, so your Mega R won't stop it. R him after he lands."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His W root is point-and-click. Transform after it ends and punish him."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Transform before his R lands; you stay Mega inside the Death Realm."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your Q poke stops his stacking. His W slow ruins your kite, so stay outside its range."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His R makes him immune to your Mega R stun. Kite him instead until it ends."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable, so your R won't stop it. Use R after his breath ends."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His W leap is point-and-click. Kite him as Mini from outside its range."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your E hop. Don't count on hopping out while it's up."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Catch your Q boomerang to keep its cooldown low; that's how you out-poke her."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "His E is his only way in. Kite him as Mini while it's on cooldown."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Mega Gnar's W stun stops his combo after he leaps."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Mega Gnar's W stun interrupts her combo between Q casts."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your Q outranges his flamethrower. Poke from outside the cone."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your Mega R into a wall stuns him before he can throw his W."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Hop out of his E taunt with your E."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Don't chase him. Your Q boomerang hits him on the way back as he runs."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Kite his charged Q with your E hop. His R is unstoppable, so your R won't stop it."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "His E drags you into walls; keep away from them. Your Mega R needs the same walls."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "It's a ranged duel. Your E bounces off his minions to dodge his W sneeze."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R and knock you into a wall with it."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Kite him with Q, and back off when you have two stacks."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your autos miss, but your Q still hits and still counts toward your third-hit bonus."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Kite him outside his W zone with Q."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your Q slow kites him. Your Mega R can't kill him during his R, so wait it out."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "He has no dash, so your Q boomerang and Mega W land easily."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Kite him with Q while he's in E stance."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Hop his E charge with your E."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "She stuns you against walls with E. Stay off them yourself until you're Mega."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Poke him with Q while he farms at levels 1 to 5."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't Mega-stun him while he's running at you with Q; it gives his Q back. Stun after his Q lands."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your E hop gets you out of range before his E fear goes off."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your Mega W stun lands on the real Wukong. Wait until the clone reveals itself, then commit."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your Q boomerang, both the throw and the return."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Kite him as Mini while he's in E; fight after he snaps back."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q boomerang clears his ghouls."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Hop out of his W pull's line with E."
+      ]
+    },
+    {
+      "you": 150,
+      "you_name": "Gnar",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your E hop gets you out of his E landing spot."
+      ]
     }
   ]
 }
