@@ -61,11 +61,14 @@ export function TiltCurveChart({ data }: { data: TiltCurveBucket[] }) {
                 dataKey="game_index"
                 tickLine={false}
                 axisLine={false}
-                tickMargin={8}
+                tickMargin={6}
+                // Tall enough for the tick numbers and the axis title below
+                // them, so the title no longer sits on top of the ticks.
+                height={46}
                 label={{
                   value: "Game number in session",
                   position: "insideBottom",
-                  offset: -4,
+                  offset: 0,
                 }}
               />
               <YAxis

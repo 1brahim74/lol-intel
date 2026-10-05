@@ -34,6 +34,13 @@ export function modeLabel(mode: GameModeFilter | null | undefined): string {
   return mode ? LABELS[mode] : "Other modes";
 }
 
+/** Short mode name for tight rows, e.g. "Solo/Duo" instead of "Ranked Solo/Duo". */
+export function modeShortLabel(mode: GameModeFilter | null | undefined): string {
+  if (mode === "ranked_solo") return "Solo/Duo";
+  if (mode === "ranked_flex") return "Flex";
+  return modeLabel(mode);
+}
+
 /** Modes with lanes, where a role and a vision score mean something. */
 export function modeHasRoles(mode: GameModeKey | null | undefined): boolean {
   return mode === "ranked_solo" || mode === "ranked_flex" || mode === "normal";

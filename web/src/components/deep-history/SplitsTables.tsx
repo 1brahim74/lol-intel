@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { InfoTooltip } from "@/components/InfoTooltip";
 import {
@@ -18,7 +22,12 @@ import type { ChampionBucket, HourBucket, RoleBucket } from "@/lib/api";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import { formatHour, roleLabel } from "@/lib/format";
 
+import { ShowMoreButton } from "./ShowMoreButton";
 import { WinRate } from "./WinRate";
+
+// Long tables show their most useful rows and keep the rest behind a button.
+const VISIBLE_CHAMPIONS = 10;
+const VISIBLE_HOURS = 8;
 
 function SampleSizeCell({ games, wins }: { games: number; wins: number }) {
   return (
@@ -36,10 +45,15 @@ export function ChampionTable({
   buckets: ChampionBucket[];
   championNames: ChampionNameMap;
 }) {
+  const [showAll, setShowAll] = useState(false);
+  const visible = showAll ? buckets : buckets.slice(0, VISIBLE_CHAMPIONS);
   return (
     <Card>
       <CardHeader>
         <CardTitle>By champion</CardTitle>
+        {buckets.length > VISIBLE_CHAMPIONS && !showAll ? (
+          <p className="text-xs text-muted-foreground">Most played {VISIBLE_CHAMPIONS} of {buckets.length}</p>
+        ) : null}
       </CardHeader>
       <CardContent>
         <Table>
@@ -51,7 +65,7 @@ export function ChampionTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {buckets.map((bucket) => (
+            {visible.map((bucket) => (
               <TableRow key={bucket.champion_id}>
                 <TableCell className="font-medium">
                   <span className="flex items-center gap-2">
@@ -64,12 +78,19 @@ export function ChampionTable({
                 </TableCell>
                 <SampleSizeCell games={bucket.games} wins={bucket.wins} />
                 <TableCell className="text-right">
-                  <WinRate winRate={bucket.win_rate} games={bucket.games} />
+                  <WinRate winRate={bucket.win_rate} games={bucket.games} stacked />
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+        <ShowMoreButton
+          expanded={showAll}
+          total={buckets.length}
+          limit={VISIBLE_CHAMPIONS}
+          noun="champions"
+          onToggle={() => setShowAll((value) => !value)}
+        />
       </CardContent>
     </Card>
   );
@@ -106,7 +127,7 @@ export function RoleTable({ buckets }: { buckets: RoleBucket[] }) {
                 </TableCell>
                 <SampleSizeCell games={bucket.games} wins={bucket.wins} />
                 <TableCell className="text-right">
-                  <WinRate winRate={bucket.win_rate} games={bucket.games} />
+                  <WinRate winRate={bucket.win_rate} games={bucket.games} stacked />
                 </TableCell>
               </TableRow>
             ))}
@@ -118,10 +139,22 @@ export function RoleTable({ buckets }: { buckets: RoleBucket[] }) {
 }
 
 export function HourTable({ buckets }: { buckets: HourBucket[] }) {
+  const [showAll, setShowAll] = useState(false);
+  // Collapsed, keep the busiest hours (the ones with real samples), still in
+  // clock order so the table reads as a day.
+  const visible = showAll
+    ? buckets
+    : [...buckets]
+        .sort((a, b) => b.games - a.games || a.hour - b.hour)
+        .slice(0, VISIBLE_HOURS)
+        .sort((a, b) => a.hour - b.hour);
   return (
     <Card>
       <CardHeader>
         <CardTitle>By hour of day</CardTitle>
+        {buckets.length > VISIBLE_HOURS && !showAll ? (
+          <p className="text-xs text-muted-foreground">Busiest {VISIBLE_HOURS} of {buckets.length} hours</p>
+        ) : null}
       </CardHeader>
       <CardContent>
         <Table>
@@ -133,19 +166,26 @@ export function HourTable({ buckets }: { buckets: HourBucket[] }) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {buckets.map((bucket) => (
+            {visible.map((bucket) => (
               <TableRow key={bucket.hour}>
                 <TableCell className="font-medium tabular-nums">
                   {formatHour(bucket.hour)}
                 </TableCell>
                 <SampleSizeCell games={bucket.games} wins={bucket.wins} />
                 <TableCell className="text-right">
-                  <WinRate winRate={bucket.win_rate} games={bucket.games} />
+                  <WinRate winRate={bucket.win_rate} games={bucket.games} stacked />
                 </TableCell>
               </TableRow>
             ))}
           </TableBody>
         </Table>
+        <ShowMoreButton
+          expanded={showAll}
+          total={buckets.length}
+          limit={VISIBLE_HOURS}
+          noun="hours"
+          onToggle={() => setShowAll((value) => !value)}
+        />
       </CardContent>
     </Card>
   );

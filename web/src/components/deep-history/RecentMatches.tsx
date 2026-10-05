@@ -8,7 +8,9 @@ import { getMatchDetail, type MatchDetail, type MatchParticipant, type RecentMat
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import { formatDateTime, roleLabel } from "@/lib/format";
 import { itemIconUrl, itemName } from "@/lib/game-assets";
-import { modeHasRoles, modeLabel } from "@/lib/gameModes";
+import { modeHasRoles, modeLabel, modeShortLabel } from "@/lib/gameModes";
+
+import { ShowMoreButton } from "./ShowMoreButton";
 
 function duration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -24,7 +26,7 @@ function formatCompact(value: number): string {
   return value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(value);
 }
 
-function ItemSlots({ itemIds, size }: { itemIds: number[]; size: 24 | 28 }) {
+function ItemSlots({ itemIds, size }: { itemIds: number[]; size: 20 | 22 | 24 | 28 }) {
   const slots = Array.from({ length: 6 }, (_, index) => itemIds[index] ?? null);
   return (
     <div className="flex gap-1" aria-label="Final items">
@@ -132,6 +134,16 @@ function ScoreboardRow({ participant, championNames, maxDamage, won, showGold, s
   );
 }
 
+// Show the newest few; the rest sit behind a button so a 20-game history does
+// not push every chart off the screen.
+const VISIBLE_MATCHES = 8;
+
+function shortDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 export function RecentMatches({
   matches,
   championNames,
@@ -142,6 +154,7 @@ export function RecentMatches({
   puuid: string;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [details, setDetails] = useState<Record<string, MatchDetail>>({});
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -171,6 +184,8 @@ export function RecentMatches({
     }
   }
 
+  const visible = showAll ? matches : matches.slice(0, VISIBLE_MATCHES);
+
   return (
     <section aria-labelledby="recent-matches-title" className="data-panel overflow-hidden">
       <div className="border-b border-border px-4 py-3">
@@ -184,52 +199,58 @@ export function RecentMatches({
           Detailed rows will fill when these matches are refreshed.
         </p>
       ) : (
-        <ol className="divide-y divide-border">
-          {matches.map((match) => {
-            const name = championName(championNames, match.champion_id);
-            return (
-              <li key={match.match_id}>
-                <div className="grid gap-3 px-4 py-3 sm:grid-cols-[5rem_minmax(11rem,1fr)_minmax(10rem,1fr)_auto] sm:items-center">
-                <div>
-                  <p className={match.win ? "font-semibold text-emerald-400" : "font-semibold text-rose-400"}>
-                    {match.win ? "Victory" : "Defeat"}
-                  </p>
-                  <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">{duration(match.game_duration_s)}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <ChampionIcon championId={match.champion_id} champions={championNames} size={40} />
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold">{name}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {modeLabel(match.mode)}
-                      {modeHasRoles(match.mode) ? ` · ${roleLabel(match.role)}` : ""} · level {match.champion_level || "n/a"}
+        <>
+          <ol className="divide-y divide-border">
+            {visible.map((match) => {
+              const name = championName(championNames, match.champion_id);
+              const open = expanded === match.match_id;
+              return (
+                <li key={match.match_id}>
+                  <div
+                    className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 px-3 py-2 sm:flex-nowrap ${match.win ? "border-l-emerald-500" : "border-l-rose-500"}`}
+                    title={`${modeLabel(match.mode)} · ${ratio(match)} KDA · ${match.platform.toUpperCase()} · ${match.match_id} · ${formatDateTime(match.game_start)}`}
+                  >
+                    <ChampionIcon championId={match.champion_id} champions={championNames} size={36} />
+                    <div className="min-w-0 flex-1 basis-40">
+                      <p className="truncate text-sm">
+                        <span className="font-semibold">{name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {` ${modeShortLabel(match.mode)}`}
+                          {modeHasRoles(match.mode) ? ` · ${roleLabel(match.role)}` : ""}
+                        </span>
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        <span className={match.win ? "text-emerald-400" : "text-rose-400"}>{match.win ? "Victory" : "Defeat"}</span>
+                        {` · ${duration(match.game_duration_s)} · ${shortDate(match.game_start)}`}
+                        {match.mode !== "arena" ? ` · ${match.total_cs} CS` : ""}
+                      </p>
+                    </div>
+                    <p className="w-[4.5rem] shrink-0 text-right text-sm font-medium tabular-nums text-foreground">
+                      {match.kills} / {match.deaths} / {match.assists}
                     </p>
+                    <ItemSlots itemIds={match.item_ids} size={20} />
+                    <Button type="button" size="xs" variant="outline" className="shrink-0" aria-expanded={open} onClick={() => void toggle(match.match_id)}>
+                      {open ? "Close" : "Scoreboard"}
+                    </Button>
                   </div>
-                </div>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs tabular-nums">
-                  <div><dt className="inline text-muted-foreground">KDA </dt><dd className="inline text-foreground">{match.kills} / {match.deaths} / {match.assists}</dd></div>
-                  <div><dt className="inline text-muted-foreground">Ratio </dt><dd className="inline text-foreground">{ratio(match)}</dd></div>
-                  {match.mode !== "arena" ? <div><dt className="inline text-muted-foreground">CS </dt><dd className="inline text-foreground">{match.total_cs}</dd></div> : null}
-                  {modeHasRoles(match.mode) ? <div><dt className="inline text-muted-foreground">Vision </dt><dd className="inline text-foreground">{match.vision_score}</dd></div> : null}
-                </dl>
-                <div className="sm:max-w-48 sm:justify-self-end"><ItemSlots itemIds={match.item_ids} size={28} /></div>
-                <div className="flex items-center justify-between gap-3 sm:col-span-4">
-                  <p className="text-xs text-muted-foreground">{formatDateTime(match.game_start)} · {match.platform.toUpperCase()} · {match.match_id}</p>
-                  <Button type="button" size="sm" variant="outline" aria-expanded={expanded === match.match_id} onClick={() => void toggle(match.match_id)}>
-                    {expanded === match.match_id ? "Close scoreboard" : "View scoreboard"}
-                  </Button>
-                </div>
-                </div>
-                {expanded === match.match_id ? (
-                  loading === match.match_id ? <p role="status" className="border-t border-border px-4 py-5 text-sm text-muted-foreground">Loading scoreboard…</p>
-                  : details[match.match_id] ? <Scoreboard detail={details[match.match_id]} championNames={championNames} />
-                  : error ? <p role="alert" className="border-t border-border px-4 py-5 text-sm text-destructive">{error}</p>
-                  : null
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
+                  {open ? (
+                    loading === match.match_id ? <p role="status" className="border-t border-border px-4 py-5 text-sm text-muted-foreground">Loading scoreboard…</p>
+                    : details[match.match_id] ? <Scoreboard detail={details[match.match_id]} championNames={championNames} />
+                    : error ? <p role="alert" className="border-t border-border px-4 py-5 text-sm text-destructive">{error}</p>
+                    : null
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+          <ShowMoreButton
+            expanded={showAll}
+            total={matches.length}
+            limit={VISIBLE_MATCHES}
+            noun="matches"
+            onToggle={() => setShowAll((value) => !value)}
+          />
+        </>
       )}
     </section>
   );

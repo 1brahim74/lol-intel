@@ -71,18 +71,23 @@ export function HistoryView({
           className={refreshing ? "space-y-5 opacity-60 transition-opacity" : "space-y-5 transition-opacity"}
           aria-busy={refreshing}
         >
-          <RecentMatches matches={history.recent_matches} championNames={championNames} puuid={history.puuid} />
-
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(20rem,0.8fr)]">
-            <TiltCurveChart data={history.tilt_curve} />
-            <ChampionTable
-              buckets={history.by_champion}
-              championNames={championNames}
-            />
-          </div>
-          <div className="grid gap-5 lg:grid-cols-2">
-            <RoleTable buckets={history.by_role} />
-            <HourTable buckets={history.by_hour} />
+          {/* Matches sit in the middle with a chart column on each side. Below
+              xl they stack with the matches first. */}
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,1fr)] xl:items-start">
+            <div className="order-2 min-w-0 space-y-5 xl:order-1">
+              <TiltCurveChart data={history.tilt_curve} />
+              <RoleTable buckets={history.by_role} />
+            </div>
+            <div className="order-1 min-w-0 xl:order-2">
+              <RecentMatches matches={history.recent_matches} championNames={championNames} puuid={history.puuid} />
+            </div>
+            <div className="order-3 min-w-0 space-y-5">
+              <ChampionTable
+                buckets={history.by_champion}
+                championNames={championNames}
+              />
+              <HourTable buckets={history.by_hour} />
+            </div>
           </div>
         </div>
       )}

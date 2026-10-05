@@ -126,6 +126,9 @@ export default function Home() {
 
   const busy =
     phase === "starting" || phase === "polling" || phase === "loading";
+  // The three-column results need more room than the lookup form does.
+  const showingHistory =
+    phase === "done" && history !== null && !history.no_ranked_games;
 
   async function loadHistory(puuid: string, token: number) {
     setPhase("loading");
@@ -286,7 +289,7 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-10">
+    <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-10 ${showingHistory ? "max-w-[90rem]" : "max-w-6xl"}`}>
       <SiteNav />
 
       <header className="space-y-2">

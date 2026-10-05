@@ -1176,6 +1176,12 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       { champion_id: 64, games: 19, wins: 11, win_rate: 0.579 },
       { champion_id: 222, games: 14, wins: 6, win_rate: 0.429 },
       { champion_id: 412, games: 9, wins: 5, win_rate: 0.556 },
+      ...Array.from({ length: 20 }, (_, index) => ({
+        champion_id: 20 + index,
+        games: 8 - Math.floor(index / 3),
+        wins: 4 - Math.floor(index / 5),
+        win_rate: 0.5,
+      })),
     ],
     by_role: [
       { role: "MIDDLE", games: 74, wins: 41, win_rate: 0.554 },
@@ -1191,6 +1197,12 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       { hour: 21, games: 38, wins: 17, win_rate: 0.447 },
       { hour: 22, games: 24, wins: 10, win_rate: 0.417 },
       { hour: 23, games: 12, wins: 5, win_rate: 0.417 },
+      ...[0, 1, 11, 12, 15, 16, 17, 19].map((hour, index) => ({
+        hour,
+        games: 9 - index,
+        wins: 4,
+        win_rate: 0.45,
+      })),
     ],
     recent_matches: mockRecentMatches.filter(
       (match) => mode === "all" || match.mode === mode
@@ -1315,6 +1327,18 @@ const mockRecentMatches: RecentMatch[] = [
         rune_ids: [],
       },
 ];
+
+// Pad the mock to a realistic history so the compact list and its expand
+// button can be previewed.
+mockRecentMatches.push(
+  ...Array.from({ length: 16 }, (_, index): RecentMatch => ({
+    ...mockRecentMatches[index % 3 + 1],
+    match_id: `EUW1_8${index}`,
+    champion_id: 30 + index,
+    win: index % 3 !== 0,
+    game_start: new Date(Date.now() - (30 + index * 5) * 3_600_000).toISOString(),
+  }))
+);
 
 /** GET /api/v1/players/{puuid}/matches/{match_id} */
 export async function getMatchDetail(
