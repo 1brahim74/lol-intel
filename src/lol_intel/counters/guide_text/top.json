@@ -1,7 +1,7 @@
 {
   "lane": "TOP",
   "checked_against_patch": "16.19.1",
-  "rules": "Hand-written. No ability descriptions; only what to track, when to trade, and what to avoid. Q/W/E/R notation. Every mechanical claim checked against the Data Dragon tooltip for the patch above.",
+  "rules": "Hand-written. No ability descriptions; only what to track, when to trade, and what to avoid. Q/W/E/R notation. Mechanical claims checked against the League of Legends Wiki ability details and the Data Dragon tooltips for the patch above.",
   "against": {
     "122": {
       "name": "Darius",
@@ -9,7 +9,7 @@
     },
     "86": {
       "name": "Garen",
-      "text": "Garen has no way to fight you except walking at you, and almost every trade starts with his Q (8 seconds). If he speeds toward you with Q, back off until he spends it on a minion; your slows won't stop it. His passive heals him to full if nothing touches him for a while, so a hit every few seconds keeps that from ever starting. E hits the closest enemy hardest, so fighting him beside your own minions takes less damage. At 6, R does more the lower you are. Leave before you're in range of it, not after."
+      "text": "Garen has no way to fight you except walking at you, and almost every trade starts with his Q (8 seconds). Activating Q cleanses slows already on him, so wait until after he presses it before using a new slow. His passive heals him if nothing touches him for a while, so periodic poke keeps it from starting. E hits the closest enemy hardest, so fighting beside your own minions takes less damage. At 6, R does more the lower you are. Leave before you're in range of it, not after."
     },
     "114": {
       "name": "Fiora",
@@ -65,11 +65,11 @@
     },
     "36": {
       "name": "Dr. Mundo",
-      "text": "Dr. Mundo shrugs off the first stun, root or knock-up you land and drops a canister instead. Spend something cheap on it before your real crowd control. His Q takes a percentage of your current health, so it hurts most when you're full; trade early, before he's poked you down. He wins long fights. The gray health from his W comes back if you stop hitting him, so either commit or don't start. At 6 his R heals him for a huge amount; buy anti-heal before then."
+      "text": "Dr. Mundo shrugs off the first immobilizing effect you land and drops a canister instead. Spend something cheap on it before your real crowd control. His Q takes a percentage of your current health, so it hurts most when you're full. W stores part of incoming damage as gray health, and recasting near you restores more of it; move away before the recast if you cannot finish the trade. At 6 his R heals him heavily, so use anti-heal when that regeneration is deciding fights."
     },
     "41": {
       "name": "Gangplank",
-      "text": "Gangplank's damage comes from barrels. Barrels lose health over time; hit one yourself when it's down to its last point and it's defused. Never stand inside a barrel's blast area when he can shoot it, because barrels with overlapping areas set each other off. His W removes your crowd control and heals him (22 seconds at rank 1), so bait it before you commit. He's weak at levels 1 to 3, before he has barrels out; that's the time to walk up and fight."
+      "text": "Gangplank's damage comes from barrels. Barrels lose health over time; hit one yourself when it reaches one health to defuse it. Never stand inside a barrel's blast area when he can shoot it, because overlapping barrels chain together. His W removes crowd control and heals him (22 seconds at rank 1), so bait it before committing. Contest his early barrel setup, but respect his passive burn and Q rather than treating level 1 as a free all-in."
     },
     "150": {
       "name": "Gnar",
@@ -105,7 +105,7 @@
     },
     "10": {
       "name": "Kayle",
-      "text": "Kayle is melee and weak until 6, then gets stronger with every level. Win lane early: walk up and fight at levels 1 to 5, especially after she's used Q (12 seconds at rank 1). Her R makes her invulnerable, so never spend your cooldowns into it; wait it out. Her W heals her and speeds her up, so don't chase far after she uses it."
+      "text": "Kayle has limited range until 6, then gets stronger with every level. Pressure her last-hits at levels 1 to 5, especially after Q is spent, but respect her passive attack-speed stacks in a long level-1 fight. Her R makes her invulnerable, so wait it out before spending finishing cooldowns. Her W heals and speeds her up, so don't chase far after she uses it."
     },
     "85": {
       "name": "Kennen",
@@ -141,15 +141,15 @@
     },
     "78": {
       "name": "Poppy",
-      "text": "Poppy's E only stuns you if it carries you into a wall. Fight her in the open middle of the lane and E is just a push. Her W stops your dashes and grounds you, so don't dash while it's active (20 seconds at rank 1). Her damage comes in short bursts, and her resistances double when she's low, so finishing her takes longer than it looks."
+      "text": "Poppy's E only stuns you if it carries you into a wall. Fight her in the open middle of the lane and E is just a push. Her W stops one dash from each enemy and grounds that target, so don't dash while it is active (20 seconds at rank 1). Her damage comes in short bursts, and her W passive grants extra armor and magic resistance whose bonus doubles while she is low."
     },
     "133": {
       "name": "Quinn",
-      "text": "Quinn is a ranged marksman with no hard crowd control. Her E is both her engage and her escape (12 seconds at rank 1); once she spends it on you, walk at her. Her Q stops on the first enemy it hits, so standing behind minions blocks it. When her bird marks you, her next auto hits harder; step back when you see the mark."
+      "text": "Quinn is a ranged marksman whose E knocks you back and is also her main escape (12 seconds at rank 1). Once she spends it, walk at her. Her Q stops on the first enemy it hits, so standing behind minions blocks it. When her bird marks you, her next auto hits harder; step back when you see the mark."
     },
     "107": {
       "name": "Rengar",
-      "text": "Rengar leaps from brush, so ward the lane bushes and stay away from them when he's missing. Watch his ferocity bar: at full, his E roots and his W heals and removes your crowd control. Trade when the bar is empty, back off when it's full. At 6 his R makes him invisible; play near your tower and keep a control ward down."
+      "text": "Rengar leaps from brush, so ward the lane bushes and stay away from them when he's missing. Watch his ferocity bar: at full, his E roots and his W heals and cleanses crowd control. Trade when the bar is empty, back off when it's full. At 6 his R grants camouflage rather than invisibility; stay near safety and watch for his warning indicator."
     },
     "92": {
       "name": "Riven",
@@ -221,7 +221,7 @@
     },
     "19": {
       "name": "Warwick",
-      "text": "Warwick heals off his autos once he's below half health, and three times as much below a quarter. Don't stop hitting a low Warwick; that's when he wins the fight back. His E cuts his damage taken and fears you when it ends, so walk away while it's active (15 seconds at rank 1). While his Q hold is latched on, he follows your dashes, so don't dash away mid-bite. At 6 his R reaches further the faster he's moving."
+      "text": "Warwick heals from autos once he is below half health, with much stronger healing below a quarter. Do not take a slow auto duel there: finish him with burst or disengage. His E reduces incoming damage and fears when it ends, so create distance while it is active (15 seconds at rank 1). A held Q follows your dash, so wait for the bite to finish before using your escape. At 6 his R reaches farther with movement speed."
     },
     "62": {
       "name": "Wukong",
@@ -598,7 +598,7 @@
       "enemy": 54,
       "enemy_name": "Malphite",
       "text": [
-        "Your R removes and blocks crowd control, including his R knock-up. Use it as he commits to R, or before a fight once he has it."
+        "Your R cleanses his R knock-up even after it lands, then keeps you immune to the crowd control. You can also activate it before his engage."
       ]
     },
     {
@@ -886,7 +886,7 @@
       "enemy": 19,
       "enemy_name": "Warwick",
       "text": [
-        "Your W stops his R leap, and he's grounded instead of suppressing you."
+        "His R leap is unstoppable, so W cannot knock him down. Sidestep the leap and save W for his movement after the channel ends."
       ]
     },
     {
@@ -1750,7 +1750,7 @@
       "enemy": 420,
       "enemy_name": "Illaoi",
       "text": [
-        "If her E pulls your spirit out, don't hop away; leaving its range marks you, and tentacles spawn on you. Stay near and kill the spirit with Q and E instead."
+        "If her E pulls your spirit out, do not stand beside it and let one tentacle hit both of you. Use W to dodge the slam, then leave the tether cleanly if you cannot force Illaoi away."
       ]
     },
     {
@@ -2263,7 +2263,7 @@
       "enemy": 57,
       "enemy_name": "Maokai",
       "text": [
-        "Auto him with your healing passive instead of chipping with Q. Save the three-cast chain for one full trade so his healing auto only recharges once."
+        "Each separate Q cast that hits reduces his passive's cooldown. Poke with your passive auto, and use the three-cast Q chain only when the full trade is worth recharging his heal."
       ]
     },
     {
@@ -2614,7 +2614,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "When Skaarl dies, R1 onto Kled. On foot he's too slow to escape your R2."
+        "Kled is briefly untargetable while Skaarl flees. Wait for the dismount animation to end, then R1 onto him and use R2 before he remounts."
       ]
     },
     {
@@ -2893,7 +2893,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "Your R reaches Kled the moment Skaarl dies, before he can get back on."
+        "Kled is briefly untargetable while Skaarl flees. Aim R after the dismount animation ends, before he can rebuild enough Courage to remount."
       ]
     },
     {
@@ -3064,7 +3064,7 @@
       "enemy": 62,
       "enemy_name": "Wukong",
       "text": [
-        "Your R goes to the farthest champion in its line, and his clone isn't a champion, so R always finds the real Wukong."
+        "His W clone can mislead your R line. Wait for the motionless clone to reveal which Wukong is real, then aim R through the real one."
       ]
     },
     {
@@ -3298,7 +3298,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "When Skaarl dies, hook E straight onto Kled."
+        "Kled is briefly untargetable while Skaarl flees. Hook onto him with E as soon as the dismount animation ends."
       ]
     },
     {
@@ -3586,7 +3586,7 @@
       "enemy": 62,
       "enemy_name": "Wukong",
       "text": [
-        "Your E collides with the first champion it hits; his clone isn't one, so the stun lands on the real Wukong."
+        "His W clone can intercept your E like a champion. Wait for the real Wukong to move before you hook in."
       ]
     },
     {
@@ -3613,7 +3613,7 @@
       "enemy": 83,
       "enemy_name": "Yorick",
       "text": [
-        "Your R knocks his ghouls away from the zone, so you fight Yorick alone inside it."
+        "Clear his ghouls before using R. Your R confines Yorick, but the ghouls can still enter the zone and keep attacking you."
       ]
     },
     {
@@ -3838,7 +3838,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "Kled on foot has much less health; your R true damage finishes him the moment Skaarl dies."
+        "Kled is briefly untargetable while Skaarl flees. Wait for the dismount animation to end, then use R on his smaller health bar."
       ]
     },
     {
@@ -4243,7 +4243,7 @@
       "enemy": 41,
       "enemy_name": "Gangplank",
       "text": [
-        "His W removes your E pull and your W slow. Bait it before committing."
+        "His W removes your W slow, but it cannot undo the displacement after your E has pulled him. Make him spend W before relying on the slow to keep him close."
       ]
     },
     {
@@ -4351,7 +4351,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "When Skaarl dies, pull Kled with E and R him while he's on foot."
+        "Kled is briefly untargetable while Skaarl flees. Once the dismount ends, pull him with E and use R on his smaller health bar."
       ]
     },
     {
@@ -4423,7 +4423,7 @@
       "enemy": 78,
       "enemy_name": "Poppy",
       "text": [
-        "Her W stops your R leap. Use R only after her W is spent."
+        "Her W does not knock you out of R's lunge. Keep away from walls, pull her with E, and use R when she is low enough to execute."
       ]
     },
     {
@@ -4882,7 +4882,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "Your passive soaks his Q yank, so his trap does nothing but damage."
+        "Your passive blocks the Q pull, but the second hit still slows and applies Grievous Wounds. Pick up the canister and disengage before trading into the debuffs."
       ]
     },
     {
@@ -5098,7 +5098,7 @@
       "enemy": 23,
       "enemy_name": "Tryndamere",
       "text": [
-        "Your Q slow keeps him off you, and his R can't out-sustain your regeneration."
+        "Kite his R with repeated Q slows instead of trading autos into it. Resume the fight after his undying window ends."
       ]
     },
     {
@@ -5413,7 +5413,7 @@
       "enemy": 98,
       "enemy_name": "Shen",
       "text": [
-        "Your W blocks his E taunt, but a taunt isn't an immobilizing effect, so he's only slowed, not stunned."
+        "Parry his E taunt with W. Taunt is an immobilizing effect, so hitting Shen with the stab stuns him back."
       ]
     },
     {
@@ -6907,7 +6907,7 @@
       "enemy": 98,
       "enemy_name": "Shen",
       "text": [
-        "Hop out of his E taunt with your E."
+        "Hop sideways with E before his taunt connects. Once the taunt lands, you cannot cast E until it ends."
       ]
     },
     {
@@ -7312,7 +7312,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "When Skaarl dies, slam Kled with E right away."
+        "Kled is briefly untargetable while Skaarl flees. Slam him with E as soon as the dismount animation ends."
       ]
     },
     {
@@ -7375,7 +7375,7 @@
       "enemy": 80,
       "enemy_name": "Pantheon",
       "text": [
-        "Your E slam cancels his E shield channel."
+        "His E keeps blocking frontal damage even if your E knocks him up. Wait it out or use R to turn him away before committing your burst."
       ]
     },
     {
@@ -7591,7 +7591,7 @@
       "enemy": 19,
       "enemy_name": "Warwick",
       "text": [
-        "Throw R to knock him off you and cancel his R."
+        "You cannot cast R after his suppression begins, and he is unstoppable during the leap. Keep E ready to sidestep the leap rather than trying to peel him after it lands."
       ]
     },
     {
@@ -7942,7 +7942,7 @@
       "enemy": 58,
       "enemy_name": "Renekton",
       "text": [
-        "Drop W when he dashes in with E; his W can't target you from outside the mist."
+        "Renekton can target you once his E carries him inside the mist. Save your own E to kite his second dash instead of relying on W after he enters."
       ]
     },
     {
@@ -7987,7 +7987,7 @@
       "enemy": 98,
       "enemy_name": "Shen",
       "text": [
-        "His E taunt can't reach you from outside your W mist."
+        "W protects you only while Shen remains outside the mist. Sidestep his E; if he dashes inside the circle, the taunt can hit you."
       ]
     },
     {
@@ -8185,7 +8185,7 @@
       "enemy": 154,
       "enemy_name": "Zac",
       "text": [
-        "Drop W as he jumps; his E can't hit you from outside the mist."
+        "W protects you only while Zac remains outside the mist. Move off his E landing spot, because once he lands inside the circle his knock-up can hit you."
       ]
     },
     {
@@ -8365,7 +8365,7 @@
       "enemy": 43,
       "enemy_name": "Karma",
       "text": [
-        "Your E stun lands before her W tether finishes. Stun her and the root never happens."
+        "Stunning Karma does not break an attached W tether. Use the stun window to walk out of its range before the root triggers."
       ]
     },
     {
@@ -8671,7 +8671,7 @@
       "enemy": 19,
       "enemy_name": "Warwick",
       "text": [
-        "Your E stun cancels his R."
+        "You cannot cast E after his R suppresses you. Keep the turret nest between you and sidestep the leap; a grenade already in flight can interrupt the channel after he lands."
       ]
     },
     {
@@ -8932,7 +8932,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "When Skaarl dies, throw E at Kled on foot."
+        "Kled is briefly untargetable while Skaarl flees. Throw E after the dismount animation ends so it can pull his spirit."
       ]
     },
     {
@@ -9220,7 +9220,7 @@
       "enemy": 62,
       "enemy_name": "Wukong",
       "text": [
-        "Your E only grabs champions, so it always pulls the real Wukong's spirit."
+        "His W clone can intercept E. Wait for the real Wukong to move before throwing it so the clone does not waste your cooldown."
       ]
     },
     {
@@ -9418,7 +9418,7 @@
       "enemy": 24,
       "enemy_name": "Jax",
       "text": [
-        "His E dodges your autos but not your Q dash damage. Keep dashing while he spins."
+        "His E dodges your autos and blocks the basic damage from Q. Dash away on a minion and wait for Counter Strike to end before re-engaging."
       ]
     },
     {
@@ -9607,7 +9607,7 @@
       "enemy": 98,
       "enemy_name": "Shen",
       "text": [
-        "His W blocks your autos, but your Q dash isn't an auto."
+        "His W blocks basic damage, including your Q hit. Wait outside the zone or dash to a different target until it expires."
       ]
     },
     {
@@ -9751,7 +9751,7 @@
       "enemy": 19,
       "enemy_name": "Warwick",
       "text": [
-        "Your E stun cancels his R."
+        "You cannot cast E while his R suppresses you, and he is unstoppable during the leap. Dodge the leap or stun him before he casts it."
       ]
     },
     {
@@ -9778,7 +9778,7 @@
       "enemy": 777,
       "enemy_name": "Yone",
       "text": [
-        "Channel W as he snaps back from E; it cuts the damage that repeats."
+        "Channel W during his physical combo, not at the snapback. His E repeats post-mitigation damage as true damage, which W cannot reduce."
       ]
     },
     {
@@ -9814,7 +9814,7 @@
       "enemy": 84,
       "enemy_name": "Akali",
       "text": [
-        "Your Q can't target her in the shroud, but your E cuts her Q and E damage since they're area damage."
+        "Your Q can't target her in the shroud. E reduces her area Q damage, but you still need to sidestep the single-target E shuriken and recast."
       ]
     },
     {
@@ -10147,7 +10147,7 @@
       "enemy": 777,
       "enemy_name": "Yone",
       "text": [
-        "Your E dodges his autos. Spin when he snaps back from his E."
+        "Use E while he is trading in spirit form to dodge his autos. The snapback damage is true damage and his return is displacement-immune, so E does not stop it."
       ]
     },
     {
@@ -10651,7 +10651,7 @@
       "enemy": 19,
       "enemy_name": "Warwick",
       "text": [
-        "Hammer E cancels his R."
+        "You cannot cast hammer E after his R suppresses you, and he is unstoppable during the leap. Keep range and sidestep the leap instead."
       ]
     },
     {
@@ -10678,7 +10678,7 @@
       "enemy": 777,
       "enemy_name": "Yone",
       "text": [
-        "Hammer E knocks him back as he snaps back from his E."
+        "His E return is displacement-immune, so hammer E cannot stop the snapback. Knock him away before he recasts, or punish him after he reaches his body."
       ]
     },
     {
@@ -11371,7 +11371,7 @@
       "enemy": 887,
       "enemy_name": "Gwen",
       "text": [
-        "Her W mist breaks your tether from outside. Tether her before she drops it."
+        "Her W mist prevents a new tether from outside, but it does not break one already attached. Start W first, stay in tether range, and let the root finish."
       ]
     },
     {
@@ -11452,7 +11452,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "When Skaarl dies, root Kled with W so he can't get back on."
+        "Kled is briefly untargetable while Skaarl flees. Root him after the dismount animation ends so he cannot rebuild Courage safely."
       ]
     },
     {
@@ -11713,7 +11713,7 @@
       "enemy": 8,
       "enemy_name": "Vladimir",
       "text": [
-        "His pool breaks your tether. Tether him after he's used it."
+        "His W pool does not break your W tether once it is attached. Start the tether before he pools, stay in range, and let the root catch him as the pool ends."
       ]
     },
     {
@@ -12136,7 +12136,7 @@
       "enemy": 72,
       "enemy_name": "Skarner",
       "text": [
-        "Your R makes you invulnerable while his R drags you."
+        "Cast R before his R suppresses and drags you; you cannot activate it after the suppression has begun."
       ]
     },
     {
@@ -12253,7 +12253,7 @@
       "enemy": 19,
       "enemy_name": "Warwick",
       "text": [
-        "Your R makes his R deal no damage while he suppresses you."
+        "Cast R before his R connects. You cannot activate it while suppressed, but pre-casting makes you invulnerable through the channel."
       ]
     },
     {
@@ -12309,6 +12309,606 @@
       "text": [
         "Your R makes his E and R deal no damage."
       ]
-    }
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Run through him with E as he winds up Q2; you dodge the edge and add a mark on the way."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your W hits every marked enemy near you, including her inside the shroud."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Her R is unstoppable, so your stun won't stop it. Stun her after she lands."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your E speed catches her after she hops. Mark her with Q first."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Use your E speed to get away as she hooks in, then stun her once she's committed."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Your Q outranges his. Stun him before he can walk into feast range."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your Q outranges his E pull. Kite him with your E speed."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "His passive soaks your first stun. Burn it with a cheap mark rotation, then go for the real one."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your third-mark stun and stuns you back. Hold the third mark until W is spent."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His W removes your stun. Bait it before you commit your R."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Stun him before he reaches you; once he's next to you, his Q silence stops your combo."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Stun Mini Gnar before he can hop away with E."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "A stunned Gragas can't cast E. Stun him before he slams."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q can't hit her inside her W mist from outside."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your Q outranges his turrets. Mark him from outside the nest."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Use your E speed to sidestep her E."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Stun her before she chains her Q through minions to you."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos and cuts your R damage. Back off until it pops."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your Q trades with his cannon. Stun him when he leaps in with hammer Q."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable, so your stun fails during it. Stun him after the ram."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Your E speed takes you out of her tether range."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your Q bullies her at levels 1 to 5 while she's melee."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Stun Kled after he's dismounted so he can't get back on."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "His R is unstoppable. Stun him after he lands."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "A stunned Maokai can't cast W. Stun him before he dashes in."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Stun him before he can cast his E pull."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your Q poke denies his stacks, and your E speed counters his W slow."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His R makes him immune to your stun. Kite with E until it ends."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable. Stun him after his breath ends."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E blocks your Q from the front. Mark him from the side."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Your E is a speed boost, not a dash, so her W can't stop it."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Mark her with Q, then stun her right after she vaults."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Stun him before he can E dash in."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Stun him as he lands from his leap."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Stun her between Q casts and her combo stops."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your Q outranges his flamethrower. Poke from outside the cone."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Stun him before he can throw his W."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Your stun cancels his R channel."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your Q marks him as he runs; you don't need to chase."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your stun cancels his charging Q."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Stun him before he can start his E charge."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your Q outranges his. Poke him every time he walks up to stack."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Stun him before he can dive with W."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind stops your autos and your W's fifth-hit bonus, but your Q still marks."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Your Q outranges him. Kite him outside his W zone."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Stun him before he spins in with E."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your stun cancels his R teleport channel."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "His awakened E makes him immune to your stun. Wait for it to end."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Stun him before he can charge with E."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your Q outranges her autos. Mark her from max range."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your Q can't hit him in his pool. Wait for it to end."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Stunning him while his Q is running gives it back. Wait for his stun to land first."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "You cannot cast while his R suppresses you. Start R before he lands so the storm can keep adding marks and stun him during the channel."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Stun the real Wukong; wait for the clone to reveal itself."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your Q. Throw it once the wall is down."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "His E return is displacement-immune. Stack marks during his trade, then trigger the stun after he has reached his body."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q clears his ghouls from range."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Stun him before he can stab with W."
+      ]
+    },
+    {
+      "you": 85,
+      "you_name": "Kennen",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your stun cancels his charging E."
+      ]
+    },
+    {"you": 240, "you_name": "Kled", "enemy": 266, "enemy_name": "Aatrox", "text": ["Use E to cross his Q edge, then land Q. The pull and Grievous Wounds make his healing weaker during your W attack chain."]},
+    {"you": 240, "you_name": "Kled", "enemy": 84, "enemy_name": "Akali", "text": ["A landed Q reveals her while the tether holds, even inside the shroud. Stay close for the pull instead of guessing where she moved."]},
+    {"you": 240, "you_name": "Kled", "enemy": 799, "enemy_name": "Ambessa", "text": ["Save E for the end of her dash chain. Hit Q after her W brace expires so your damage does not empower her slam."]},
+    {"you": 240, "you_name": "Kled", "enemy": 893, "enemy_name": "Aurora", "text": ["Q reveals Aurora during her W invisibility while the tether remains attached. Use E2 after her hop to stay close enough for the pull."]},
+    {"you": 240, "you_name": "Kled", "enemy": 164, "enemy_name": "Camille", "text": ["E through her after she hooks in, then use E2 when she tries to disengage. Do not waste both dashes before her second Q is ready."]},
+    {"you": 240, "you_name": "Kled", "enemy": 31, "enemy_name": "Cho'Gath", "text": ["E sideways out of his Q, then start your W attacks. Save Q for after his W silence so he cannot stop your follow-up dash."]},
+    {"you": 240, "you_name": "Kled", "enemy": 122, "enemy_name": "Darius", "text": ["Keep E2 available to leave before he reaches five stacks. Q applies Grievous Wounds on the pull, cutting the heal from his outer Q edge."]},
+    {"you": 240, "you_name": "Kled", "enemy": 36, "enemy_name": "Dr. Mundo", "text": ["Your W fourth hit scales with his maximum health, and Q applies Grievous Wounds after the pull. Use both in the same committed trade."]},
+    {"you": 240, "you_name": "Kled", "enemy": 114, "enemy_name": "Fiora", "text": ["Her W can parry the Q pull and stun you. Bait it with E1, then land Q and use E2 after the parry ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 41, "enemy_name": "Gangplank", "text": ["His W cannot move him back after Q pulls him, though it removes the slow. Force W first, then commit your E and W attacks."]},
+    {"you": 240, "you_name": "Kled", "enemy": 86, "enemy_name": "Garen", "text": ["His Q silence prevents E2 and other casts. Use E1 before he reaches you, then recast only after the silence ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 150, "enemy_name": "Gnar", "text": ["Land E1 before Mini Gnar hops so E2 follows his escape. When his rage is full, fight away from walls that empower Mega Gnar's R."]},
+    {"you": 240, "you_name": "Kled", "enemy": 79, "enemy_name": "Gragas", "text": ["Do not E straight into his body slam. Make him spend E, then use both of your dashes to keep him inside the Q tether."]},
+    {"you": 240, "you_name": "Kled", "enemy": 887, "enemy_name": "Gwen", "text": ["Q cannot hit Gwen while you remain outside her W mist. Enter the circle before throwing Q, then use E2 to follow her dash."]},
+    {"you": 240, "you_name": "Kled", "enemy": 74, "enemy_name": "Heimerdinger", "text": ["Do not E through a full turret nest. Clear a side first, then R or E from that angle after his E grenade misses."]},
+    {"you": 240, "you_name": "Kled", "enemy": 420, "enemy_name": "Illaoi", "text": ["Use E to dodge her E spirit pull. Q's Grievous Wounds helps against tentacle healing, but leave her R instead of extending the trade."]},
+    {"you": 240, "you_name": "Kled", "enemy": 39, "enemy_name": "Irelia", "text": ["E1 marks Irelia, letting E2 follow after she dashes through the wave. Avoid fighting beside low-health minions that give her more Q resets."]},
+    {"you": 240, "you_name": "Kled", "enemy": 24, "enemy_name": "Jax", "text": ["His E dodges all four W attacks. Do not trigger W into Counter Strike; wait for the stun to end, then spend the attack-speed window."]},
+    {"you": 240, "you_name": "Kled", "enemy": 126, "enemy_name": "Jayce", "text": ["Land E1 before his hammer E knocks you away. The mark lets E2 carry you back onto him after the knock-back."]},
+    {"you": 240, "you_name": "Kled", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is unstoppable and ignores the Q pull while charging. Hold your W attacks and E2 until the ram ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 43, "enemy_name": "Karma", "text": ["Use E to leave her W tether radius before the root. Re-engage with E2 only after the tether breaks."]},
+    {"you": 240, "you_name": "Kled", "enemy": 10, "enemy_name": "Kayle", "text": ["Force trades before level 6 with Q and the four W attacks. Stop attacking during her R, then use E2 or Q as invulnerability ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 85, "enemy_name": "Kennen", "text": ["E1 and Q reveal Kennen and keep you attached through his movement speed. Back off at two marks so his stun does not waste your W window."]},
+    {"you": 240, "you_name": "Kled", "enemy": 54, "enemy_name": "Malphite", "text": ["Break his passive shield with Q before spending your W attacks. Save E for after his E attack-speed slow expires."]},
+    {"you": 240, "you_name": "Kled", "enemy": 57, "enemy_name": "Maokai", "text": ["Maokai's W follows your dash and makes him untargetable. Wait for him to arrive, then Q and use E through him to begin the trade."]},
+    {"you": 240, "you_name": "Kled", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["E sideways around his E pull and isolated Q. Inside his R, Q's Grievous Wounds and your fourth W hit are the tools that can win the duel."]},
+    {"you": 240, "you_name": "Kled", "enemy": 75, "enemy_name": "Nasus", "text": ["Q him whenever he walks up to stack. Save E2 for his W slow; the dash still covers its distance even when your movement speed is reduced."]},
+    {"you": 240, "you_name": "Kled", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can use R to cleanse the Q pull and ignore its slow. Kite his R with E, then tether him after it ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 516, "enemy_name": "Ornn", "text": ["Ornn's W is unstoppable and ignores your Q pull while he breathes. Use E to leave the brittle follow-up, then trade after W ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 80, "enemy_name": "Pantheon", "text": ["His E blocks damage from the direction he faces. E through him before using your W attacks, or wait until the shield ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 78, "enemy_name": "Poppy", "text": ["Her W knocks down your E dash and grounds you. Walk at her with Q first and save E until the field expires."]},
+    {"you": 240, "you_name": "Kled", "enemy": 133, "enemy_name": "Quinn", "text": ["Land E1 before Quinn vaults; E2 follows her landing. Add Q after the vault so she cannot create distance before the pull."]},
+    {"you": 240, "you_name": "Kled", "enemy": 58, "enemy_name": "Renekton", "text": ["Do not start your four W attacks into an empowered W stun. Trade when his fury is low and keep E2 for his second dash."]},
+    {"you": 240, "you_name": "Kled", "enemy": 107, "enemy_name": "Rengar", "text": ["Q reveals Rengar while the tether holds. Throw it as he lands from a brush leap, then use E to stay away from the next bush."]},
+    {"you": 240, "you_name": "Kled", "enemy": 92, "enemy_name": "Riven", "text": ["E1 through her first Q and hold E2 for her escape. Start the W attacks after her E shield is spent."]},
+    {"you": 240, "you_name": "Kled", "enemy": 68, "enemy_name": "Rumble", "text": ["Use E to cross out of his Q cone. Commit the four W attacks immediately after he overheats and cannot cast."]},
+    {"you": 240, "you_name": "Kled", "enemy": 875, "enemy_name": "Sett", "text": ["E through Sett instead of standing in the center of his W. Keep away from your minions so his E cannot stun you on both sides."]},
+    {"you": 240, "you_name": "Kled", "enemy": 98, "enemy_name": "Shen", "text": ["Shen's W blocks your four W attacks. Use Q and E while the zone is active, then spend the attack-speed window after it disappears."]},
+    {"you": 240, "you_name": "Kled", "enemy": 27, "enemy_name": "Singed", "text": ["Do not chase through poison. Land Q and let the tether pull him back, using E only to keep the shrinking tether from breaking."]},
+    {"you": 240, "you_name": "Kled", "enemy": 14, "enemy_name": "Sion", "text": ["E sideways out of his charged Q and use the recast to return. Save Q for after his W shield breaks so the pull starts a real trade."]},
+    {"you": 240, "you_name": "Kled", "enemy": 72, "enemy_name": "Skarner", "text": ["Stay away from walls while his E is ready. Your R is unstoppable during the charge, so it can carry you through his engage if cast before he grabs you."]},
+    {"you": 240, "you_name": "Kled", "enemy": 901, "enemy_name": "Smolder", "text": ["Land E1 before Smolder flies so E2 follows his landing. Use Q after the flight to keep him from walking out of your W attacks."]},
+    {"you": 240, "you_name": "Kled", "enemy": 517, "enemy_name": "Sylas", "text": ["His E chain stops on minions, so approach behind your wave. At 6 he can steal your R and gain its unstoppable charge and shield."]},
+    {"you": 240, "you_name": "Kled", "enemy": 223, "enemy_name": "Tahm Kench", "text": ["Your W fourth hit punishes his large health pool. Use E2 to disengage before his third passive stack enables the Q stun."]},
+    {"you": 240, "you_name": "Kled", "enemy": 17, "enemy_name": "Teemo", "text": ["Blind makes all four W attacks miss. Use Q and E while blinded, then spend the attack-speed window after the blind ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 48, "enemy_name": "Trundle", "text": ["His Q steals attack damage before your W chain. Start your four attacks first, then use E2 to leave his W zone."]},
+    {"you": 240, "you_name": "Kled", "enemy": 23, "enemy_name": "Tryndamere", "text": ["Do not spend the fourth W hit trying to kill him during R. Use both E casts to kite, then Q as the undying window ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 4, "enemy_name": "Twisted Fate", "text": ["He has no dash, so Q holds him for your W attacks. Do not E in while Gold Card is selected; make him spend it first."]},
+    {"you": 240, "you_name": "Kled", "enemy": 77, "enemy_name": "Udyr", "text": ["Awakened E makes Udyr immune to the Q pull and slow. Kite it with E, then tether him after the immunity ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 6, "enemy_name": "Urgot", "text": ["Use E sideways when Urgot charges E, then recast through him. Do not circle him long enough to trigger every shotgun leg."]},
+    {"you": 240, "you_name": "Kled", "enemy": 67, "enemy_name": "Vayne", "text": ["Land E1 before she tumbles so E2 follows her. Fight away from walls, then Q after her E knock-back is spent."]},
+    {"you": 240, "you_name": "Kled", "enemy": 8, "enemy_name": "Vladimir", "text": ["His W pool makes Q and your attacks miss. Force the pool with E, then tether him after it ends and spend all four W attacks."]},
+    {"you": 240, "you_name": "Kled", "enemy": 106, "enemy_name": "Volibear", "text": ["Do not pull him with Q while his Q run is active; immobilizing him refreshes it. Use E to avoid the stun, then tether him."]},
+    {"you": 240, "you_name": "Kled", "enemy": 19, "enemy_name": "Warwick", "text": ["Q's Grievous Wounds matters most below half health. Save E to dodge his R leap; you cannot cast it after the suppression begins."]},
+    {"you": 240, "you_name": "Kled", "enemy": 62, "enemy_name": "Wukong", "text": ["His W clone can absorb Q and E1. Wait for the motionless clone to identify itself, then tether the real Wukong."]},
+    {"you": 240, "you_name": "Kled", "enemy": 157, "enemy_name": "Yasuo", "text": ["His W blocks Q. Force the wall with E1, then throw Q after it disappears and use E2 to follow his minion dash."]},
+    {"you": 240, "you_name": "Kled", "enemy": 777, "enemy_name": "Yone", "text": ["Do not chase his spirit form with both E casts. Hold Q at his body and tether him after the displacement-immune return finishes."]},
+    {"you": 240, "you_name": "Kled", "enemy": 83, "enemy_name": "Yorick", "text": ["Clear ghouls before committing your W attacks. Save E to leave his W cage; fighting Yorick and the Maiden inside it wastes Skaarl's health."]},
+    {"you": 240, "you_name": "Kled", "enemy": 904, "enemy_name": "Zaahen", "text": ["Keep the first trade short before his passive stacks. Use E across his W line, then return with E2 only after the pull misses."]},
+    {"you": 240, "you_name": "Kled", "enemy": 154, "enemy_name": "Zac", "text": ["E out of Zac's landing circle while he charges. Q's Grievous Wounds reduces his blob healing during the trade; step on nearby blobs when safe."]}
   ]
 }
