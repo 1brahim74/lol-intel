@@ -16,9 +16,11 @@ www.{$PUBLIC_SITE_HOST:localhost} {
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' {$AD_CSP_SOURCES}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ddragon.leagueoflegends.com {$AD_CSP_SOURCES}; connect-src 'self' https://ddragon.leagueoflegends.com {$AD_CSP_SOURCES}; frame-src 'self' {$AD_CSP_SOURCES}; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
-		# AD_CSP_SOURCES is empty until AdSense is enabled, so the policy stays
-		# same-origin while no ads are served.
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' {$AD_CSP_SCRIPT_SOURCES}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://ddragon.leagueoflegends.com {$AD_CSP_SOURCES}; connect-src 'self' https://ddragon.leagueoflegends.com {$AD_CSP_SOURCES}; frame-src 'self' {$AD_CSP_SOURCES}; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+		# The AD_CSP_* values are empty until AdSense is enabled, so the policy
+		# stays same-origin while no ads are served. Scripts get a narrower host
+		# list than images and frames: a *.google.com script source would allow
+		# Google-hosted JSONP endpoints to run as page scripts.
 		-Server
 		-X-Powered-By
 	}

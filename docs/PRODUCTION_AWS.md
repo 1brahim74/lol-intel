@@ -280,7 +280,7 @@ saved for players who never requested a lookup.
 
 ## Advertising
 
-Ads are off until three server `.env` values are set. While they are empty, no
+Ads are off until four server `.env` values are set. While they are empty, no
 ad script loads, `/ads.txt` returns 404, the policy pages say the site has no
 advertising cookies, and the content security policy stays same-origin.
 
@@ -288,10 +288,14 @@ advertising cookies, and the content security policy stays same-origin.
 | --- | --- |
 | `ADSENSE_CLIENT` | Publisher id from AdSense, `ca-pub-` plus 16 digits |
 | `ADSENSE_SIDE_SLOT` | Numeric id of a 160×600 display ad unit created in AdSense |
-| `AD_CSP_SOURCES` | `https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.adtrafficquality.google https://*.gstatic.com` |
+| `AD_CSP_SOURCES` | Image, frame, and connection hosts: `https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.adtrafficquality.google https://*.gstatic.com` |
+| `AD_CSP_SCRIPT_SOURCES` | Script hosts only: `https://pagead2.googlesyndication.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google` |
 
 The first two are compiled into the web bundle, so set them, then deploy
-normally; the deployment rebuilds `web` and recreates `proxy`. Then confirm
+normally; the deployment rebuilds `web` and recreates `proxy`. Then open a
+statistics page on a wide screen and confirm the browser console shows no
+Content-Security-Policy violations; add only the specific script host a
+violation names, never a `*.google.com` script wildcard. Also confirm
 `https://laninglab.com/ads.txt` shows the publisher line and the privacy page
 shows its Advertising section.
 
@@ -300,7 +304,9 @@ tier list, counters, champion, and methodology pages; they never appear on the
 lookup or scoreboard, and narrower screens never download the ad script. In
 AdSense, keep Auto ads off (their anchor and vignette formats would cover the
 page) and publish a GDPR message under Privacy & messaging so EEA, UK, and
-Swiss visitors receive Google's certified consent prompt.
+Swiss visitors receive Google's certified consent prompt. Publish that
+message before setting the `.env` values: the ad script is what shows it, and
+without a published message ads would load without consent where it is required.
 
 ## Backups and restore verification
 

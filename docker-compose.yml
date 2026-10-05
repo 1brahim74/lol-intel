@@ -180,6 +180,7 @@ services:
     environment:
       PUBLIC_SITE_HOST: "${PUBLIC_SITE_HOST:-localhost}"
       AD_CSP_SOURCES: "${AD_CSP_SOURCES:-}"
+      AD_CSP_SCRIPT_SOURCES: "${AD_CSP_SCRIPT_SOURCES:-}"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
