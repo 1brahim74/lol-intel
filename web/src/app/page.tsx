@@ -230,12 +230,13 @@ export default function Home() {
 
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Laning Lab
+          League of Legends stats, with the sample attached
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Type one Riot ID and see your own Deep History: a tilt curve and
-          champion, role and hour splits. Every number shows the sample it came
-          from.
+          Explore LoL tier lists, lane counter picks, champion builds and runes,
+          or type one Riot ID to see your own Deep History: a tilt curve and
+          champion, role and hour splits. Every statistic shows the patch and
+          sample it came from.
           <InfoTooltip label="What this site asks for" className="ml-1">
             This page asks for exactly one thing: your Riot ID. Rank, region and
             role are all derived.

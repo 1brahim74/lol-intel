@@ -90,6 +90,29 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
       name: "Laning Lab",
       url: "https://laninglab.com",
     },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "LoL Stats",
+          item: "https://laninglab.com/",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "LoL Tier List",
+          item: "https://laninglab.com/tier-list",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: `${name} ${lane} build and runes`,
+          item: canonical,
+        },
+      ],
+    },
     about: { "@type": "Thing", name: `${name} in League of Legends` },
     dateModified: builds?.refreshed_at ?? tierList?.refreshed_at ?? undefined,
   };

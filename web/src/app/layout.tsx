@@ -19,11 +19,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://laninglab.com"),
   title: {
-    default: "Laning Lab – LoL Tier Lists, Counters, Builds & Player History",
+    default: "LoL Stats, Tier Lists, Counters & Builds | Laning Lab",
     template: "%s | Laning Lab",
   },
   description:
-    "Independent League of Legends statistics with lane-specific tier lists, counter picks, measured builds, runes, confidence intervals and player history.",
+    "Free League of Legends stats by patch, lane, rank and server. Explore LoL tier lists, counter picks, champion builds, runes and player match history.",
   alternates: { canonical: "/" },
   applicationName: "Laning Lab",
   category: "games",
@@ -31,15 +31,15 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Laning Lab",
     url: "/",
-    title: "Laning Lab – Evidence-based League of Legends statistics",
+    title: "LoL Stats, Tier Lists, Counters & Builds | Laning Lab",
     description:
-      "Lane-specific LoL tier lists, counter picks, builds and runes with sample sizes and confidence intervals.",
+      "League of Legends stats by patch, lane, rank and server, with tier lists, counters, builds, runes and player history.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Laning Lab – Evidence-based League of Legends statistics",
+    title: "LoL Stats, Tier Lists, Counters & Builds | Laning Lab",
     description:
-      "LoL tier lists, counters, builds and runes with sample sizes and confidence intervals.",
+      "League of Legends stats with tier lists, counters, builds, runes and player history.",
   },
   robots: {
     index: true,
@@ -58,9 +58,11 @@ const websiteStructuredData = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "Laning Lab",
+  alternateName: ["Laning Lab LoL Stats", "LaningLab"],
   url: "https://laninglab.com/",
+  inLanguage: "en",
   description:
-    "Independent League of Legends statistics with transparent samples and confidence intervals.",
+    "League of Legends statistics with tier lists, counter picks, champion builds, runes, player history, transparent samples and confidence intervals.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

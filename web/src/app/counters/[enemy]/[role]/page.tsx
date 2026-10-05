@@ -102,6 +102,29 @@ export default async function OpponentCounterPage({
       name: "Laning Lab",
       url: "https://laninglab.com",
     },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "LoL Stats",
+          item: "https://laninglab.com/",
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "LoL Counter Picks",
+          item: "https://laninglab.com/counters",
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: `${enemyName} ${lane} counters`,
+          item: canonical,
+        },
+      ],
+    },
     mainEntity: {
       "@type": "ItemList",
       itemListElement: recommendations.map((candidate, index) => ({

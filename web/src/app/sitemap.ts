@@ -21,7 +21,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: `${SITE_URL}/`,
-      lastModified: generatedAt,
       changeFrequency: "weekly",
       priority: 0.8,
     },
@@ -33,13 +32,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${SITE_URL}/counters`,
-      lastModified: generatedAt,
+      lastModified: top?.refreshed_at ?? middle?.refreshed_at ?? generatedAt,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${SITE_URL}/methodology`,
-      lastModified: generatedAt,
       changeFrequency: "monthly",
       priority: 0.6,
     },
@@ -58,9 +56,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const counterPages: MetadataRoute.Sitemap = [];
-  for (const [role, shortcuts] of [
-    ["top", topOpponents],
-    ["middle", middleOpponents],
+  for (const [role, shortcuts, roleData] of [
+    ["top", topOpponents, top],
+    ["middle", middleOpponents, middle],
   ] as const) {
     const ids = new Set([
       ...(shortcuts?.champion_ids ?? []),
@@ -69,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const championId of ids) {
       counterPages.push({
         url: `${SITE_URL}/counters/${championSlug(championName(names, championId))}/${role}`,
-        lastModified: generatedAt,
+        lastModified: roleData?.refreshed_at ?? generatedAt,
         changeFrequency: "daily",
         priority: 0.8,
       });
