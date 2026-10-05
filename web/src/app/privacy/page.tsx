@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage, LegalSection } from "@/components/LegalPage";
+import { ADS_ENABLED } from "@/lib/ads";
+import { OPERATOR } from "@/lib/operator";
 
 export const metadata: Metadata = { title: "Privacy policy", description: "How Laning Lab collects, uses, retains and deletes player lookup and performance data.", alternates: { canonical: "/privacy" } };
 
@@ -9,7 +11,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy policy" summary="This policy describes the current public lookup service. Riot account linking is not live and will receive a separate review before release.">
       <LegalSection title="Who operates the service">
-        <p>Laning Lab is an independently operated service based in Singapore. The legal operator name, service address, and working privacy contact must be published before account creation or Riot Sign On is enabled.</p>
+        <p>Laning Lab is operated by {OPERATOR.name}, an individual based in {OPERATOR.location}, who is responsible for the personal data described here under Singapore&apos;s Personal Data Protection Act. Contact for privacy questions and requests: <a href={`mailto:${OPERATOR.email}`} className="text-foreground underline underline-offset-4">{OPERATOR.email}</a>.</p>
       </LegalSection>
       <LegalSection title="Data used for a player report">
         <p>When you submit a Riot ID, Laning Lab resolves it through Riot to a PUUID and regional route. For Ranked Solo/Duo matches it stores the match identifier, platform, champion, role, result, start time, duration, KDA, CS, vision score, gold, level, final item identifiers, summoner spell identifiers, and rune identifiers. It does not store chat, friends, passwords, payment details, precise location, or the identities of teammates for the player report.</p>
@@ -26,8 +28,14 @@ export default function PrivacyPage() {
         <p>New player collection keeps only the requested player&apos;s row, not all ten participants. Public lookup data is limited to fields used in the visible report. Completed or failed lookup jobs are deleted after 90 days, player match details after 365 days, and optional performance samples after 30 days.</p>
       </LegalSection>
       <LegalSection title="Service providers and transfers">
-        <p>The service uses AWS Lightsail and Amazon S3 in Singapore for hosting and encrypted backups, Riot Games APIs and Data Dragon for game data and static assets, and the domain&apos;s DNS provider. The browser does not load advertising, behavioural analytics, payment, review, chat, or social-login SDKs.</p>
+        <p>The service uses AWS Lightsail and Amazon S3 in Singapore for hosting and encrypted backups, Riot Games APIs and Data Dragon for game data and static assets, and the domain&apos;s DNS provider. {ADS_ENABLED ? "On wide screens, statistics pages also load Google AdSense, described below. The browser does not load behavioural analytics, payment, review, chat, or social-login SDKs." : "The browser does not load advertising, behavioural analytics, payment, review, chat, or social-login SDKs."}</p>
       </LegalSection>
+      {ADS_ENABLED ? (
+        <LegalSection title="Advertising">
+          <p>Ads appear only at the sides of statistics pages on wide screens, never on player lookups. They are served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website and other websites. Google&apos;s use of advertising cookies enables it and its partners to serve ads based on visits to this site and other sites on the internet.</p>
+          <p>You can opt out of personalised advertising in <a href="https://www.google.com/settings/ads" className="text-foreground underline underline-offset-4">Google Ads Settings</a>, and opt out of some third-party vendors&apos; use of cookies at <a href="https://www.aboutads.info/choices/" className="text-foreground underline underline-offset-4">aboutads.info</a>. Where the law requires consent, such as in the EEA, the UK, and Switzerland, Google asks for it through a separate consent message before personalised ads are shown. Your Riot ID, PUUID, and match history are never shared with advertisers.</p>
+        </LegalSection>
+      ) : null}
       <LegalSection title="Your choices and rights">
         <p>You may refuse optional performance measurement and reopen Privacy choices from the footer. You may also ask for access, correction, withdrawal, or deletion as described on the <Link href="/data-rights" className="text-foreground underline underline-offset-4">data rights page</Link>. Some public match data may later be collected again if another visitor requests a fresh report.</p>
       </LegalSection>

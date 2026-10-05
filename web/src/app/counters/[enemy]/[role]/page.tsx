@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
+import { SideRailAds } from "@/components/ads/SideRailAds";
 import { SiteNav } from "@/components/SiteNav";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -138,6 +139,7 @@ export default async function OpponentCounterPage({
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
       <SiteNav />
+      <SideRailAds />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ADS_ENABLED } from "@/lib/ads";
 import {
   OPEN_CONSENT_EVENT,
   readPrivacyConsent,
@@ -36,7 +37,7 @@ export function CookieConsent() {
         <div className="space-y-2">
           <h2 className="text-base font-semibold">Choose performance measurement</h2>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            Laning Lab does not use advertising cookies. With your permission,
+            {ADS_ENABLED ? "Ads are served by Google, which asks separately where the law requires it." : "Laning Lab does not use advertising cookies."} With your permission,
             it records anonymous page-performance measurements such as loading
             speed and layout stability. Choosing necessary only keeps those
             measurements off. Your choice is saved in this browser.

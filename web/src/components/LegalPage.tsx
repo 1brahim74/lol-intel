@@ -5,10 +5,13 @@ import { SiteNav } from "@/components/SiteNav";
 export function LegalPage({
   title,
   summary,
+  effective = "5 October 2026",
   children,
 }: {
   title: string;
   summary: string;
+  /** Pass null for pages that are not policies, such as About. */
+  effective?: string | null;
   children: ReactNode;
 }) {
   return (
@@ -17,7 +20,7 @@ export function LegalPage({
       <header className="border-b border-border pb-6">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">{summary}</p>
-        <p className="mt-3 text-xs text-muted-foreground">Effective 5 October 2026</p>
+        {effective ? <p className="mt-3 text-xs text-muted-foreground">Effective {effective}</p> : null}
       </header>
       <article className="legal-copy space-y-8 text-sm leading-7 text-muted-foreground">{children}</article>
     </main>

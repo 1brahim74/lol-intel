@@ -1,11 +1,13 @@
 import Link from "next/link";
 
 import { CookieSettingsButton } from "@/components/CookieConsent";
+import { ADS_ENABLED } from "@/lib/ads";
 
 const LEGAL_LINKS = [
+  ["About", "/about"],
+  ["Contact", "/contact"],
   ["Privacy", "/privacy"],
   ["Terms", "/terms"],
-  ["Refunds", "/refunds"],
   ["Cookies", "/cookies"],
   ["Data rights", "/data-rights"],
   ["Licences", "/licenses"],
@@ -25,8 +27,9 @@ export function SiteFooter() {
             Riot Games, Inc.
           </p>
           <p>
-            The service is currently free. It has no paid plan, checkout,
-            sponsored ranking, or user reviews.
+            {ADS_ENABLED
+              ? "The service is free and supported by a few labelled ads at the sides of wide screens. It has no paid plan, checkout, or sponsored ranking."
+              : "The service is currently free. It has no paid plan, checkout, sponsored ranking, or user reviews."}
           </p>
         </div>
         <nav aria-label="Legal and privacy" className="lg:text-right">

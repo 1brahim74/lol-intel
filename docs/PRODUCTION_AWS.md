@@ -278,6 +278,30 @@ other nine players in a scoreboard are fetched from Riot on demand and never
 persisted. Migration `0021` removed the legacy rows earlier collection had
 saved for players who never requested a lookup.
 
+## Advertising
+
+Ads are off until three server `.env` values are set. While they are empty, no
+ad script loads, `/ads.txt` returns 404, the policy pages say the site has no
+advertising cookies, and the content security policy stays same-origin.
+
+| `.env` value | Meaning |
+| --- | --- |
+| `ADSENSE_CLIENT` | Publisher id from AdSense, `ca-pub-` plus 16 digits |
+| `ADSENSE_SIDE_SLOT` | Numeric id of a 160×600 display ad unit created in AdSense |
+| `AD_CSP_SOURCES` | `https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.adtrafficquality.google https://*.gstatic.com` |
+
+The first two are compiled into the web bundle, so set them, then deploy
+normally; the deployment rebuilds `web` and recreates `proxy`. Then confirm
+`https://laninglab.com/ads.txt` shows the publisher line and the privacy page
+shows its Advertising section.
+
+Ads render only as fixed side rails on screens at least 1360 px wide on the
+tier list, counters, champion, and methodology pages; they never appear on the
+lookup or scoreboard, and narrower screens never download the ad script. In
+AdSense, keep Auto ads off (their anchor and vignette formats would cover the
+page) and publish a GDPR message under Privacy & messaging so EEA, UK, and
+Swiss visitors receive Google's certified consent prompt.
+
 ## Backups and restore verification
 
 The database streams directly to the private encrypted S3 bucket

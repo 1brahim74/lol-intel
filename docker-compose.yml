@@ -151,6 +151,9 @@ services:
       context: ./web
       args:
         NEXT_PUBLIC_API_BASE_URL: "${PUBLIC_SITE_ORIGIN:-http://localhost}"
+        # Empty values keep ads, ads.txt, and ad policy text switched off.
+        NEXT_PUBLIC_ADSENSE_CLIENT: "${ADSENSE_CLIENT:-}"
+        NEXT_PUBLIC_ADSENSE_SIDE_SLOT: "${ADSENSE_SIDE_SLOT:-}"
     restart: unless-stopped
     environment:
       # Server Components use the private Compose network; browsers continue
@@ -176,6 +179,7 @@ services:
     ports: ["80:80", "443:443"]
     environment:
       PUBLIC_SITE_HOST: "${PUBLIC_SITE_HOST:-localhost}"
+      AD_CSP_SOURCES: "${AD_CSP_SOURCES:-}"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
