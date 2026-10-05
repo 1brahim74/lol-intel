@@ -57,7 +57,7 @@ export async function generateMetadata({
   const data = await getServerCounters(Number(enemyIdText), role, "LOW");
   const patch = data?.patch ? `Patch ${data.patch}` : "Current Patch";
   const lane = `${roleLabel(role)} Lane`;
-  const title = `${info.name} ${lane} Counters – ${patch}`;
+  const title = `${info.name} ${lane} Counters | ${patch}`;
   const description = `Measured League of Legends counters to ${info.name} in ${lane.toLowerCase()}, with matchup win rates, samples, confidence intervals and rank-band differences.`;
   const canonical = `/counters/${enemySlug}/${roleParam}`;
 

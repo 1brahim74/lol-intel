@@ -41,6 +41,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    ...["privacy", "terms", "refunds", "cookies", "data-rights", "licenses"].map(
+      (path) => ({
+        url: `${SITE_URL}/${path}`,
+        changeFrequency: "monthly" as const,
+        priority: 0.3,
+      })
+    ),
   ];
 
   const championPages: MetadataRoute.Sitemap = [];

@@ -152,11 +152,12 @@ class RiotClient:
                 if retries > self._max_retries:
                     raise RiotUnavailable(
                         f"transport error after {self._max_retries} retries: "
-                        f"{url} ({exc})"
+                        f"{method} on {region} ({type(exc).__name__})"
                     ) from exc
                 wait = self._backoff_seconds(retries - 1)
                 self._log(
-                    f"transport error on {method} ({region}): {exc}; retry "
+                    f"transport error on {method} ({region}): "
+                    f"{type(exc).__name__}; retry "
                     f"{retries}/{self._max_retries} in {wait:.1f}s"
                 )
                 self._clock.sleep(wait)
@@ -172,7 +173,7 @@ class RiotClient:
                 return response.body
 
             if status == 404:
-                raise RiotNotFound(f"404 {url}")
+                raise RiotNotFound(f"404 from {method} on {region}")
 
             if status == 403:
                 raise RiotKeyError(
@@ -186,7 +187,8 @@ class RiotClient:
                 throttles += 1
                 if throttles > self._max_throttle_retries:
                     raise RiotUnavailable(
-                        f"429 persisted after {throttles} waits: {url}. "
+                        f"429 persisted after {throttles} waits on {method} "
+                        f"({region}). "
                         "The limiter is out of step with Riot's count."
                     )
                 wait = self._retry_after_seconds(response)
@@ -207,7 +209,8 @@ class RiotClient:
                 retries += 1
                 if retries > self._max_retries:
                     raise RiotUnavailable(
-                        f"{status} after {self._max_retries} retries: {url}"
+                        f"{status} after {self._max_retries} retries on "
+                        f"{method} ({region})"
                     )
                 wait = self._backoff_seconds(retries - 1)
                 self._log(
@@ -217,7 +220,7 @@ class RiotClient:
                 self._clock.sleep(wait)
                 continue
 
-            raise RiotBadRequest(f"{status} {url}")
+            raise RiotBadRequest(f"{status} from {method} on {region}")
 
     # ------------------------------------------------------------ policies --
     def _retry_after_seconds(self, response: RiotResponse) -> float:

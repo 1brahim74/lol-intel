@@ -496,20 +496,43 @@ SELECT_VIEWER_MATCH_IDS = """
 SELECT match_id
 FROM viewer_match
 WHERE puuid = %s AND match_id = ANY(%s)
+  AND details_collected = true
 """
 
 INSERT_VIEWER_MATCH = """
 INSERT INTO viewer_match (
     match_id, puuid, platform, champion_id, role, win, game_start,
-    game_duration_s
+    game_duration_s, kills, deaths, assists, total_cs, vision_score,
+    gold_earned, champion_level, item_ids, summoner_spell_ids, rune_ids,
+    details_collected
 )
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-ON CONFLICT (match_id, puuid) DO NOTHING
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (match_id, puuid) DO UPDATE SET
+    platform = EXCLUDED.platform,
+    champion_id = EXCLUDED.champion_id,
+    role = EXCLUDED.role,
+    win = EXCLUDED.win,
+    game_start = EXCLUDED.game_start,
+    game_duration_s = EXCLUDED.game_duration_s,
+    kills = EXCLUDED.kills,
+    deaths = EXCLUDED.deaths,
+    assists = EXCLUDED.assists,
+    total_cs = EXCLUDED.total_cs,
+    vision_score = EXCLUDED.vision_score,
+    gold_earned = EXCLUDED.gold_earned,
+    champion_level = EXCLUDED.champion_level,
+    item_ids = EXCLUDED.item_ids,
+    summoner_spell_ids = EXCLUDED.summoner_spell_ids,
+    rune_ids = EXCLUDED.rune_ids,
+    details_collected = true,
+    fetched_at = now()
 """
 
 SELECT_VIEWER_MATCH_ROWS = """
 SELECT match_id, puuid, platform, champion_id, role, win, game_start,
-       game_duration_s
+       game_duration_s, kills, deaths, assists, total_cs, vision_score,
+       gold_earned, champion_level, item_ids, summoner_spell_ids, rune_ids,
+       details_collected
 FROM viewer_match
 WHERE puuid = %s
 ORDER BY game_start DESC
@@ -545,6 +568,17 @@ class PgViewerMatchStore:
                 row.win,
                 row.game_start,
                 row.game_duration_s,
+                row.kills,
+                row.deaths,
+                row.assists,
+                row.total_cs,
+                row.vision_score,
+                row.gold_earned,
+                row.champion_level,
+                list(row.item_ids),
+                list(row.summoner_spell_ids),
+                list(row.rune_ids),
+                row.details_collected,
             )
             for row in rows
         ]
@@ -565,7 +599,17 @@ class PgViewerMatchStore:
             cur.execute(SELECT_VIEWER_MATCH_ROWS, (puuid,))
             rows = cur.fetchall()
         self._conn.commit()
-        return [ViewerMatchRow(*row) for row in rows]
+        return [
+            ViewerMatchRow(
+                *row[:8],
+                *row[8:15],
+                tuple(row[15] or ()),
+                tuple(row[16] or ()),
+                tuple(row[17] or ()),
+                bool(row[18]),
+            )
+            for row in rows
+        ]
 
 
 # --------------------------------------------------------------- job --

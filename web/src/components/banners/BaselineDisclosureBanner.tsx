@@ -14,7 +14,7 @@ export function BaselineDisclosureBanner() {
       <AlertTitle>Comparisons use named benchmarks</AlertTitle>
       <AlertDescription>
         When comparisons arrive in a later release, they are against named
-        benchmark data from the EUW and KR corpus — not &ldquo;players at your
+        benchmark data from the EUW and KR corpus, not &ldquo;players at your
         rank&rdquo;. Rank names are not equivalent across regions, so every
         comparison names the region and band it uses, beside the sample size.
       </AlertDescription>

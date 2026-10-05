@@ -53,8 +53,8 @@ function BaselineBadge({
       <>
         <Badge variant="outline">Pooled EUW + KR</Badge>
         <InfoTooltip label="What pooled means">
-          EUW and KR agree in every band — the whole 95% interval on their
-          difference sits inside a 5 percentage-point margin — so their games
+          EUW and KR agree in every band. The whole 95% interval on their
+          difference sits inside a 5 percentage-point margin, so their games
           are pooled. Pooling is what makes these intervals as tight as they
           are.
         </InfoTooltip>
@@ -126,7 +126,7 @@ function GapFigure({
         Curve:{" "}
         {profile.monotonic
           ? "rises from Low to High without dipping past the intervals."
-          : "does not rise smoothly — at least one band sits below the band beneath it by more than its interval allows."}
+          : "does not rise smoothly. At least one band sits below the band beneath it by more than its interval allows."}
       </p>
     </div>
   );
@@ -207,12 +207,12 @@ export function CounterCard({
         <section aria-labelledby={pairSectionId} className="space-y-2">
           <h3 id={pairSectionId} className="text-sm font-medium tracking-tight">
             {showPairGap
-              ? `Pair gap — against ${enemyName}`
+              ? `Pair gap against ${enemyName}`
               : hasPairResult
-                ? `Pair result — against ${enemyName}`
+                ? `Pair result against ${enemyName}`
                 : hasSelectedResult
-                  ? `Pair result — against ${enemyName}`
-                : `Matchup guide — against ${enemyName}`}
+                  ? `Pair result against ${enemyName}`
+                : `Matchup guide against ${enemyName}`}
           </h3>
 
           {hasPairResult ? (

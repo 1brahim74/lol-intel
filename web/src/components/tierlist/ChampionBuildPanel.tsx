@@ -286,7 +286,7 @@ export function ChampionBuildDetails({
       {data.boots.length > 0 ? (
         <div>
           <p className="text-xs font-medium uppercase text-muted-foreground">
-            Boots — separate from the item core
+            Boots, separate from the item core
           </p>
           <ul className="mt-2 flex flex-wrap gap-2">
             {data.boots.map((boot) => (

@@ -12,9 +12,13 @@ from typing import Any
 import psycopg
 from psycopg.rows import dict_row
 
+from lol_intel.db.retention import RETENTION_RULES, expired_condition
 from lol_intel.db.stores import normalise_dsn
 
 REFRESH_MAX_SECONDS = 15 * 60
+# The pruner runs daily; two days of slack tolerates one missed run before
+# expired personal data becomes an alert.
+PRIVACY_GRACE_DAYS = 2
 INGEST_MAX_SECONDS = 3 * 60 * 60
 PATCH_READY_GAMES = 25_000
 WEB_VITAL_TARGETS = {"LCP": 2500.0, "INP": 200.0, "CLS": 0.1}
@@ -36,6 +40,20 @@ def _configured_ingestion_slices() -> set[tuple[str, str]]:
         for platform in core
         for band in ("LOW", "MID", "HIGH")
     }
+
+
+def privacy_retention_query() -> str:
+    """One row of booleans: does any row outlive its window plus cron slack?"""
+    checks = ", ".join(
+        f"EXISTS (SELECT 1 FROM {rule.table} "
+        f"WHERE {expired_condition(rule, PRIVACY_GRACE_DAYS)}) AS {rule.name}"
+        for rule in RETENTION_RULES
+    )
+    return f"SELECT {checks}"
+
+
+def privacy_retention_overdue(row: dict[str, bool]) -> list[str]:
+    return [rule.name for rule in RETENTION_RULES if row[rule.name]]
 
 
 def _json(value: Any) -> Any:
@@ -162,6 +180,14 @@ def main() -> int:
                 """
             )
             snapshot["lookup_jobs_24h"] = cur.fetchall()
+
+            cur.execute(privacy_retention_query())
+            overdue = privacy_retention_overdue(cur.fetchone())
+            snapshot["privacy_retention_overdue"] = overdue
+            if overdue:
+                snapshot["alerts"].append(
+                    "privacy_retention_overdue:" + ",".join(overdue)
+                )
 
     if snapshot["alerts"]:
         snapshot["status"] = "alert"

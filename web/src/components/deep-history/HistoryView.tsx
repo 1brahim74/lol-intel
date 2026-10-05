@@ -3,34 +3,57 @@ import type { ChampionNameMap } from "@/lib/champions";
 import { formatDateTime, routeLabel } from "@/lib/format";
 
 import { ChampionTable, HourTable, RoleTable } from "./SplitsTables";
+import { RecentMatches } from "./RecentMatches";
 import { TiltCurveChart } from "./TiltCurveChart";
 
 /** Everything shown once a lookup is DONE and the history has been fetched. */
 export function HistoryView({
   history,
   championNames,
+  riotId,
 }: {
   history: PlayerHistory;
   championNames: ChampionNameMap;
+  riotId: string;
 }) {
+  const wins = history.by_role.reduce((total, bucket) => total + bucket.wins, 0);
+  const losses = Math.max(0, history.game_count - wins);
+  const winRate = history.game_count > 0 ? wins / history.game_count : 0;
+
   return (
-    <div className="space-y-6">
-      <p className="text-sm text-muted-foreground">
-        {history.game_count} ranked games · {routeLabel(history.route)} ·
-        generated {formatDateTime(history.generated_at)}
-      </p>
+    <div className="space-y-5">
+      <section className="data-panel overflow-hidden" aria-labelledby="player-heading">
+        <div className="grid gap-5 border-b border-border px-5 py-5 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className="data-label">Player history</p>
+            <h2 id="player-heading" className="mt-1 break-all text-2xl font-semibold tracking-tight sm:text-3xl">{riotId}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {routeLabel(history.route)} · refreshed {formatDateTime(history.generated_at)}
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground">Public lookup · no account login required</p>
+        </div>
+        <dl className="grid grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0">
+          <div className="p-4"><dt className="data-label">Ranked games</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{history.game_count}</dd></div>
+          <div className="p-4"><dt className="data-label">Record</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{wins}W {losses}L</dd></div>
+          <div className="p-4"><dt className="data-label">Win rate</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{(winRate * 100).toFixed(1)}%</dd></div>
+          <div className="p-4"><dt className="data-label">Rank and LP</dt><dd className="mt-1 text-sm font-semibold">Not tracked yet</dd><p className="mt-1 text-xs text-muted-foreground">Requires verified snapshots</p></div>
+        </dl>
+      </section>
 
-      <TiltCurveChart data={history.tilt_curve} />
+      <RecentMatches matches={history.recent_matches} championNames={championNames} puuid={history.puuid} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(20rem,0.8fr)]">
+        <TiltCurveChart data={history.tilt_curve} />
         <ChampionTable
           buckets={history.by_champion}
           championNames={championNames}
         />
-        <RoleTable buckets={history.by_role} />
       </div>
-
-      <HourTable buckets={history.by_hour} />
+      <div className="grid gap-5 lg:grid-cols-2">
+        <RoleTable buckets={history.by_role} />
+        <HourTable buckets={history.by_hour} />
+      </div>
     </div>
   );
 }

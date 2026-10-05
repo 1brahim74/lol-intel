@@ -395,7 +395,7 @@ function BootsRow({
   return (
     <div className="mt-3">
       <p className="flex flex-wrap items-center gap-1 text-xs font-medium uppercase text-muted-foreground">
-        Boots — separate from the item core
+        Boots, separate from the item core
         <InfoTooltip label="Why boots are a separate choice">
           Boots are chosen independently of the item core, so their games and
           win rates are counted on their own.

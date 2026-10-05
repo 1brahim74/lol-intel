@@ -573,8 +573,9 @@ class TestCorpusBClaimOrder:
 
 class TestViewerMatchStore:
     def test_statement_shape_and_conflict_clause(self):
-        assert INSERT_VIEWER_MATCH.count("%s") == 8
-        assert "ON CONFLICT (match_id, puuid) DO NOTHING" in INSERT_VIEWER_MATCH
+        assert INSERT_VIEWER_MATCH.count("%s") == 19
+        assert "ON CONFLICT (match_id, puuid) DO UPDATE" in INSERT_VIEWER_MATCH
+        assert "details_collected = true" in INSERT_VIEWER_MATCH
         assert SELECT_VIEWER_MATCH_IDS.count("%s") == 2
 
     def test_known_empty_ids_run_no_query(self):
@@ -606,6 +607,7 @@ class TestViewerMatchStore:
         )
         conn = FakeConn(rows=[(
             "m-1", "p-1", "euw1", 1, "TOP", True, game_start, 1800,
+            0, 0, 0, 0, 0, 0, 0, [], [], [], True,
         )])
 
         assert PgViewerMatchStore(conn).rows_for("p-1") == [expected]

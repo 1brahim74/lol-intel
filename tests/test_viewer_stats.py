@@ -192,6 +192,7 @@ def test_build_history_empty_shape_and_validates_offset():
         "by_champion": [],
         "by_role": [],
         "by_hour": [],
+        "recent_matches": [],
     }
     with pytest.raises(ValueError):
         build_history(
@@ -227,6 +228,7 @@ def test_build_history_rows_shape_format_and_puuid_validation():
         "by_champion",
         "by_role",
         "by_hour",
+        "recent_matches",
     }
     assert result["game_count"] == 2
     assert result["no_ranked_games"] is False

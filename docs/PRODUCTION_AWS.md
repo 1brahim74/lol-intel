@@ -236,6 +236,48 @@ settings avoid millions of cold heap reads and repeated disk spills without
 raising memory limits for the API, crawler, or PostgreSQL generally. A normal
 no-backup refresh must finish inside the 15-minute freshness alert window.
 
+## Privacy maintenance
+
+`scripts/prune_personal_data.py` enforces the retention windows published in
+`docs/PRIVACY_DATA_MAP.md`. The windows themselves live in
+`src/lol_intel/db/retention.py`; the pruner deletes by them and the monitor
+alerts from them, so change the code and the data map together.
+
+| Table | Deleted when |
+| --- | --- |
+| `viewer_match` | `fetched_at` older than 365 days |
+| `job` | `created_at` older than 90 days and status `DONE` or `FAILED` |
+| `web_vital_sample` | `created_at` older than 30 days |
+
+`deploy/lol-intel-privacy.cron` runs it daily at 03:10 Singapore time as the
+profile-only `privacy_maintenance` one-shot container. `deploy_remote.sh`
+installs it to `/etc/cron.d/lol-intel-privacy` on every deployment. Run and
+verify it manually:
+
+```powershell
+ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
+  "cd /opt/lol-intel && sudo docker compose --profile operations run --rm --no-deps privacy_maintenance"
+
+ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
+  "test -f /etc/cron.d/lol-intel-privacy && sudo tail -n 20 /var/log/lol-intel-privacy.log"
+```
+
+A healthy run prints one `privacy maintenance complete:` line with per-table
+counts. `skipped: privacy maintenance already running` means an overlapping run
+holds the transaction-scoped advisory lock; that is expected. Any
+`privacy maintenance failed:` line is actionable. All deletes run in one
+transaction, so a failure removes nothing and the next run retries.
+
+The production snapshot alerts `privacy_retention_overdue:<rules>` when any row
+outlives its window by more than two days, which is one missed daily run of
+slack. Investigate the log above, fix the cause, then run the job manually and
+confirm the alert clears.
+
+Viewer collection stores only the requested player's participant row; the
+other nine players in a scoreboard are fetched from Riot on demand and never
+persisted. Migration `0021` removed the legacy rows earlier collection had
+saved for players who never requested a lookup.
+
 ## Backups and restore verification
 
 The database streams directly to the private encrypted S3 bucket
@@ -298,7 +340,10 @@ deleting the stack cannot delete the backup data accidentally.
 The hourly production monitor checks the public health endpoint, tier page,
 sitemap, aggregate age, container health, crawler and viewer-worker heartbeat,
 cron, disk thresholds, ingestion by platform/band, patch readiness, lookup job
-outcomes, Core Web Vitals p75, latest S3 backup, and monthly restore result.
+outcomes, Core Web Vitals p75, privacy retention, latest S3 backup, and monthly
+restore result. Host-side it should also flag a missing
+`/etc/cron.d/lol-intel-privacy` or a `privacy maintenance failed` line in
+`/var/log/lol-intel-privacy.log` since the previous check.
 The database half of that snapshot is available as JSON:
 
 ```powershell

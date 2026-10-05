@@ -43,7 +43,8 @@ sed -i 's/\r$//' deploy/*.sh deploy/*.cron scripts/*.sh
 chmod 0700 scripts/backup_database.sh
 install -m 0644 deploy/lol-intel-refresh.cron /etc/cron.d/lol-intel-refresh
 install -m 0644 deploy/lol-intel-backup.cron /etc/cron.d/lol-intel-backup
-for service in api crawler viewer_worker refresh migrate web; do
+install -m 0644 deploy/lol-intel-privacy.cron /etc/cron.d/lol-intel-privacy
+for service in api crawler viewer_worker refresh privacy_maintenance migrate web; do
     image="lol-intel-${service}"
     docker image inspect "${image}:${revision}" >/dev/null 2>&1 || continue
     docker tag "${image}:${revision}" "${image}:latest"

@@ -14,14 +14,14 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, StrictBool, StrictStr
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from lol_intel.riot.client import RiotKeyError, RiotUnavailable
+from lol_intel.riot.client import RiotKeyError, RiotNotFound, RiotUnavailable
 from lol_intel.viewer.account import (
     AccountNotFound,
     InvalidRiotId,
     lookup_account,
     parse_riot_id,
 )
-from lol_intel.viewer.history import ViewerMatchStore
+from lol_intel.viewer.history import ViewerMatchStore, match_detail_from_summary
 from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
@@ -293,6 +293,43 @@ def create_app(
             ),
             other_queue_games=bool(job.other_queue_games),
         )
+
+    @app.get("/api/v1/players/{puuid}/matches/{match_id}")
+    def get_match_detail(puuid: str, match_id: str) -> dict[str, Any]:
+        """Fetch one expanded scoreboard on demand without persisting players."""
+        with deps.stores() as session:
+            job = session.job_store.latest_done(puuid)
+            known = session.match_store.known_match_ids(puuid, [match_id])
+        if job is None or job.route is None or match_id not in known:
+            raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
+
+        cache_key = ("viewer-match-detail", match_id, puuid)
+        cached = response_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        if not request_limiter.allow():
+            raise ApiError(429, "rate_limited", _COUNTERS_BUSY)
+
+        try:
+            body = deps.client.get(
+                region=job.route,
+                method="match-v5.getMatch",
+                url=(
+                    f"https://{job.route}.api.riotgames.com/lol/match/v5/"
+                    f"matches/{match_id}"
+                ),
+            )
+            detail = match_detail_from_summary(
+                body, expected_match_id=match_id, viewer_puuid=puuid
+            )
+        except RiotNotFound as exc:
+            raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND) from exc
+        except RiotUnavailable as exc:
+            raise ApiError(503, "riot_unavailable", _RIOT_UNAVAILABLE) from exc
+        except RiotKeyError as exc:
+            raise ApiError(500, "internal_error", _INTERNAL_ERROR) from exc
+        response_cache.set(cache_key, detail)
+        return detail
 
     @app.get("/api/v1/counters/shortcuts")
     def get_counter_shortcuts(

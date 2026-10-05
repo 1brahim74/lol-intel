@@ -25,6 +25,17 @@ class ViewerMatchRow:
     win: bool
     game_start: datetime
     game_duration_s: int
+    kills: int = 0
+    deaths: int = 0
+    assists: int = 0
+    total_cs: int = 0
+    vision_score: int = 0
+    gold_earned: int = 0
+    champion_level: int = 0
+    item_ids: tuple[int, ...] = ()
+    summoner_spell_ids: tuple[int, ...] = ()
+    rune_ids: tuple[int, ...] = ()
+    details_collected: bool = True
 
 
 class ViewerMatchStore(Protocol):
@@ -75,8 +86,50 @@ def _required_dict(value: Any, field: str) -> dict[str, Any]:
     return value
 
 
-def rows_from_summary(body: Any) -> list[ViewerMatchRow]:
-    """Turn a ranked solo/duo summary into one row for every participant."""
+def _integer(mapping: dict[str, Any], field: str, default: int = 0) -> int:
+    value = mapping.get(field, default)
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        return default
+
+
+def _positive_ids(values: Iterable[Any]) -> tuple[int, ...]:
+    ids: list[int] = []
+    for value in values:
+        try:
+            parsed = int(value)
+        except (TypeError, ValueError):
+            continue
+        if parsed > 0:
+            ids.append(parsed)
+    return tuple(ids)
+
+
+def _rune_ids(participant: dict[str, Any]) -> tuple[int, ...]:
+    perks = participant.get("perks")
+    if not isinstance(perks, dict):
+        return ()
+    styles = perks.get("styles")
+    if not isinstance(styles, list):
+        return ()
+    values: list[Any] = []
+    for style in styles:
+        if not isinstance(style, dict):
+            continue
+        selections = style.get("selections")
+        if not isinstance(selections, list):
+            continue
+        values.extend(
+            selection.get("perk")
+            for selection in selections
+            if isinstance(selection, dict)
+        )
+    return _positive_ids(values)
+
+
+def rows_from_summary(body: Any, target_puuid: str) -> list[ViewerMatchRow]:
+    """Turn a ranked summary into one detail row for the requesting player."""
     if not isinstance(body, dict):
         raise RiotUnavailable(
             "unexpected match response: expected dict, "
@@ -120,10 +173,11 @@ def rows_from_summary(body: Any) -> list[ViewerMatchRow]:
         if participant.get("gameEndedInEarlySurrender") is True:
             return []
 
-    rows: list[ViewerMatchRow] = []
     for index, participant_value in enumerate(participants):
         participant = _required_dict(participant_value, f"participants[{index}]")
         participant_puuid = _required(participant, "puuid")
+        if participant_puuid != target_puuid:
+            continue
         champion_id = _required(participant, "championId")
         win = _required(participant, "win")
         if not isinstance(participant_puuid, str) or not participant_puuid:
@@ -136,7 +190,7 @@ def rows_from_summary(body: Any) -> list[ViewerMatchRow]:
             raise RiotUnavailable(
                 f"unexpected match response: invalid participants[{index}].championId"
             ) from exc
-        rows.append(
+        return [
             ViewerMatchRow(
                 match_id=match_id,
                 puuid=participant_puuid,
@@ -146,9 +200,100 @@ def rows_from_summary(body: Any) -> list[ViewerMatchRow]:
                 win=bool(win),
                 game_start=started,
                 game_duration_s=duration,
+                kills=_integer(participant, "kills"),
+                deaths=_integer(participant, "deaths"),
+                assists=_integer(participant, "assists"),
+                total_cs=(
+                    _integer(participant, "totalMinionsKilled")
+                    + _integer(participant, "neutralMinionsKilled")
+                ),
+                vision_score=_integer(participant, "visionScore"),
+                gold_earned=_integer(participant, "goldEarned"),
+                champion_level=_integer(participant, "champLevel"),
+                item_ids=_positive_ids(
+                    participant.get(f"item{slot}", 0) for slot in range(7)
+                ),
+                summoner_spell_ids=_positive_ids(
+                    (participant.get("summoner1Id"), participant.get("summoner2Id"))
+                ),
+                rune_ids=_rune_ids(participant),
+                details_collected=True,
             )
+        ]
+    raise RiotUnavailable("unexpected match response: requesting player is absent")
+
+
+def match_detail_from_summary(
+    body: Any, *, expected_match_id: str, viewer_puuid: str
+) -> dict[str, Any]:
+    """Build an ephemeral scoreboard; callers must not persist this response."""
+    if not isinstance(body, dict):
+        raise RiotUnavailable("unexpected match response: expected dict")
+    metadata = _required_dict(_required(body, "metadata"), "metadata")
+    info = _required_dict(_required(body, "info"), "info")
+    match_id = _required(metadata, "matchId")
+    participants = _required(info, "participants")
+    if match_id != expected_match_id or not isinstance(participants, list):
+        raise RiotUnavailable("unexpected match response: invalid scoreboard")
+
+    teams: dict[int, dict[str, Any]] = {}
+    for index, participant_value in enumerate(participants):
+        participant = _required_dict(participant_value, f"participants[{index}]")
+        participant_puuid = participant.get("puuid")
+        try:
+            team_id = int(participant.get("teamId"))
+            champion_id = int(_required(participant, "championId"))
+        except (TypeError, ValueError) as exc:
+            raise RiotUnavailable("unexpected match response: invalid participant") from exc
+
+        game_name = participant.get("riotIdGameName")
+        tag_line = participant.get("riotIdTagline")
+        riot_id = (
+            f"{game_name}#{tag_line}"
+            if isinstance(game_name, str) and game_name and isinstance(tag_line, str) and tag_line
+            else None
         )
-    return rows
+        entry = {
+            "puuid": participant_puuid if participant_puuid == viewer_puuid else None,
+            "riot_id": riot_id,
+            "is_viewer": participant_puuid == viewer_puuid,
+            "champion_id": champion_id,
+            "champion_level": _integer(participant, "champLevel"),
+            "role": participant.get("teamPosition") or "UNKNOWN",
+            "kills": _integer(participant, "kills"),
+            "deaths": _integer(participant, "deaths"),
+            "assists": _integer(participant, "assists"),
+            "damage_to_champions": _integer(participant, "totalDamageDealtToChampions"),
+            "gold_earned": _integer(participant, "goldEarned"),
+            "total_cs": (
+                _integer(participant, "totalMinionsKilled")
+                + _integer(participant, "neutralMinionsKilled")
+            ),
+            "vision_score": _integer(participant, "visionScore"),
+            "item_ids": list(
+                _positive_ids(participant.get(f"item{slot}", 0) for slot in range(7))
+            ),
+            "summoner_spell_ids": list(
+                _positive_ids(
+                    (participant.get("summoner1Id"), participant.get("summoner2Id"))
+                )
+            ),
+            "rune_ids": list(_rune_ids(participant)),
+        }
+        team = teams.setdefault(
+            team_id,
+            {"team_id": team_id, "win": bool(participant.get("win")), "participants": []},
+        )
+        team["participants"].append(entry)
+
+    return {
+        "match_id": match_id,
+        "game_start": datetime.fromtimestamp(
+            int(_required(info, "gameStartTimestamp")) / 1000, tz=timezone.utc
+        ).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "game_duration_s": worker.duration_seconds(info),
+        "teams": [teams[key] for key in sorted(teams)],
+    }
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,9 +353,8 @@ def collect_history(
             break
 
     total = len(match_ids)
-    # Per-viewer is enough to reuse another viewer's fetch: save_many() writes
-    # a row for all ten participants, so any game already fetched for someone
-    # else in it is already known under this puuid too.
+    # Reuse is deliberately scoped to this viewer. We no longer save the other
+    # nine players from a match merely because one Riot ID was looked up.
     known = store.known_match_ids(puuid, match_ids) if match_ids else set()
     reused = 0
     fetched = 0
@@ -237,7 +381,7 @@ def collect_history(
                     "unexpected match summary body: expected dict, "
                     f"got {type(body).__name__}"
                 )
-            store.save_many(rows_from_summary(body))
+            store.save_many(rows_from_summary(body, puuid))
             fetched += 1
         finally:
             completed += 1

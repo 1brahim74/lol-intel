@@ -37,7 +37,7 @@ const ERROR_MESSAGES: Record<ApiErrorCode, FriendlyError> = {
     description: "Your games were not ready to read. Try the lookup again.",
   },
   riot_unavailable: {
-    title: "Riot's servers are having trouble — try again shortly",
+    title: "Riot's servers are having trouble. Try again shortly",
     description:
       "Riot kept failing after several retries. Nothing is wrong with your Riot ID.",
   },

@@ -23,8 +23,8 @@ export const BAND_LABELS: Record<CounterBand, string> = {
 
 /** The rank groups each band is built from (master plan §5.1.1). */
 export const BAND_TIERS: Record<CounterBand, string> = {
-  LOW: "Gold–Platinum",
-  MID: "Emerald–Diamond",
+  LOW: "Gold to Platinum",
+  MID: "Emerald to Diamond",
   HIGH: "Master and above",
 };
 

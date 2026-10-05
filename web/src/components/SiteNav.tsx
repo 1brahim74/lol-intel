@@ -36,8 +36,8 @@ export function SiteNav() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Sections" className="border-b pb-3">
-      <ul className="flex flex-wrap items-center gap-1">
+    <nav aria-label="Sections" className="border-b border-border">
+      <ul className="flex flex-wrap items-stretch gap-x-5">
         {NAV_LINKS.map((link) => {
           const current =
             link.href === "/"
@@ -50,10 +50,10 @@ export function SiteNav() {
                 href={link.href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "inline-flex items-baseline gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none",
+                  "relative inline-flex min-h-11 items-center gap-2 border-b-2 px-0 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/60 motion-reduce:transition-none",
                   current
-                    ? "bg-muted font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "border-primary font-semibold text-foreground"
+                    : "border-transparent text-muted-foreground hover:border-border hover:text-foreground"
                 )}
               >
                 <span>{link.label}</span>

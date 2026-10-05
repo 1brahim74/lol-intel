@@ -21,9 +21,6 @@ export default function MethodologyPage() {
       <SiteNav />
 
       <header className="space-y-3">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-400">
-          Transparent by design
-        </p>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
           How Laning Lab makes its statistics
         </h1>
@@ -102,11 +99,6 @@ export default function MethodologyPage() {
         </section>
       </article>
 
-      <footer className="border-t pt-4 text-xs leading-5 text-muted-foreground">
-        Laning Lab is an independent project and is not endorsed by or
-        affiliated with Riot Games. Champion names, portraits and game data
-        originate from Riot&apos;s public services and Data Dragon.
-      </footer>
     </main>
   );
 }

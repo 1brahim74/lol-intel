@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+# 03:10 Singapore time, after the daily backup begins.
+10 19 * * * root cd /opt/lol-intel && /usr/bin/flock -n /var/lock/lol-intel-privacy.lock /usr/bin/docker compose --profile operations run --rm --no-deps privacy_maintenance >> /var/log/lol-intel-privacy.log 2>&1

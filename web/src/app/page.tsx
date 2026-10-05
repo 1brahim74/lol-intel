@@ -37,6 +37,7 @@ import {
 import { RIOT_ID_REASON_MESSAGE, validateRiotId } from "@/lib/riotId";
 
 const POLL_INTERVAL_MS = 1500;
+const REMEMBERED_RIOT_ID_KEY = "laninglab-remembered-riot-id-v1";
 
 /**
  * Give up when a job's `status` and `completed` have not changed for this long.
@@ -78,10 +79,30 @@ export default function Home() {
   const [history, setHistory] = useState<PlayerHistory | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [championNames, setChampionNames] = useState<ChampionNameMap>({});
+  const [fullHistory, setFullHistory] = useState(false);
+  const [rememberRiotId, setRememberRiotId] = useState(false);
+  const [submittedRiotId, setSubmittedRiotId] = useState("");
 
   // Bumped whenever a new lookup starts or the component unmounts, so in-flight
   // work from a previous lookup is ignored.
   const runTokenRef = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const remembered = window.localStorage.getItem(REMEMBERED_RIOT_ID_KEY);
+        if (remembered) {
+          setRiotId(remembered);
+          setRememberRiotId(true);
+        }
+      } catch {
+        // Storage can be disabled; lookup remains fully usable without it.
+      }
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -124,9 +145,19 @@ export default function Home() {
     setHistory(null);
     setJob(null);
     setPhase("starting");
+    setSubmittedRiotId(validation.normalized);
+    try {
+      if (rememberRiotId) {
+        window.localStorage.setItem(REMEMBERED_RIOT_ID_KEY, validation.normalized);
+      } else {
+        window.localStorage.removeItem(REMEMBERED_RIOT_ID_KEY);
+      }
+    } catch {
+      // Remembering the ID is optional and must never block a lookup.
+    }
 
     try {
-      const started = await startLookup(validation.normalized);
+      const started = await startLookup(validation.normalized, fullHistory);
       if (runTokenRef.current !== token) return;
 
       const initialJob: JobStatusResponse = {
@@ -225,18 +256,17 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-10">
       <SiteNav />
 
       <header className="space-y-2">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          League of Legends stats, with the sample attached
+          Player history with the evidence attached
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Explore LoL tier lists, lane counter picks, champion builds and runes,
-          or type one Riot ID to see your own Deep History: a tilt curve and
-          champion, role and hour splits. Every statistic shows the patch and
-          sample it came from.
+          Enter a Riot ID to inspect recent ranked matches, champion and role
+          records, session trends, and time-of-day results. Every aggregate
+          keeps its sample visible.
           <InfoTooltip label="What this site asks for" className="ml-1">
             This page asks for exactly one thing: your Riot ID. Rank, region and
             role are all derived.
@@ -255,6 +285,10 @@ export default function Home() {
         }}
         busy={busy}
         validationMessage={validationMessage}
+        fullHistory={fullHistory}
+        onFullHistoryChange={setFullHistory}
+        rememberRiotId={rememberRiotId}
+        onRememberRiotIdChange={setRememberRiotId}
       />
 
       <div className="space-y-3">
@@ -272,15 +306,11 @@ export default function Home() {
         ) : (
           <div className="space-y-4">
             <LaningScopeBanner />
-            <HistoryView history={history} championNames={championNames} />
+            <HistoryView history={history} championNames={championNames} riotId={submittedRiotId || riotId} />
           </div>
         )
       ) : null}
 
-      <footer className="mt-auto border-t pt-4 text-xs text-muted-foreground">
-        Laning Lab is an independent project and is not endorsed by or affiliated
-        with Riot Games. Champion data comes from Riot&apos;s public Data Dragon.
-      </footer>
     </main>
   );
 }

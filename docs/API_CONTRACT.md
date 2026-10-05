@@ -123,6 +123,27 @@ bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
   ],
   "by_hour": [
     { "hour": 21, "games": 17, "wins": 7, "win_rate": 0.412 }
+  ],
+  "recent_matches": [
+    {
+      "match_id": "EUW1_123",
+      "platform": "euw1",
+      "champion_id": 103,
+      "role": "MIDDLE",
+      "win": true,
+      "game_start": "2026-09-14T02:20:00Z",
+      "game_duration_s": 1830,
+      "kills": 8,
+      "deaths": 3,
+      "assists": 11,
+      "total_cs": 221,
+      "vision_score": 24,
+      "gold_earned": 13240,
+      "champion_level": 17,
+      "item_ids": [6655, 3020, 3100],
+      "summoner_spell_ids": [4, 14],
+      "rune_ids": [8112, 8139, 8140, 8105, 8237, 8210]
+    }
   ]
 }
 ```
@@ -143,6 +164,10 @@ Rules both sides rely on:
 - `by_hour.hour` is `0`–`23` in the viewer's local time after applying `tz_offset_minutes`.
 - `by_champion` returns `champion_id` only. Mapping ids to names/icons is the frontend's job, from
   Data Dragon (Riot's public static data), never from a Riot API call.
+- `recent_matches` returns at most 20 newest Ranked Solo/Duo games. It includes
+  only the requested player's fields; teammate and opponent identities are not
+  persisted for viewer history. LP delta is deliberately absent because
+  Match-v5 does not provide it.
 - When `no_ranked_games` is `true`: `game_count` is `0` and every list is `[]`. `route` is `null`
   when no route had any ranked games at all (nothing was ever found to resolve); otherwise it is the
   route string.
@@ -159,6 +184,53 @@ Rules both sides rely on:
   `tilt_curve` by `game_index` ascending; `by_champion` by `games` descending, ties by
   `champion_id` ascending; `by_role` by `games` descending, ties by `role` ascending; `by_hour` by
   `hour` ascending.
+
+## 3.1 Expand one recent match
+
+`GET /api/v1/players/{puuid}/matches/{match_id}`
+
+The match must already belong to that player's stored recent history. The API
+then fetches the summary from Riot on demand and returns a two-team scoreboard.
+Other participants are returned to the requesting browser but are not written
+to `viewer_match`; the in-process response cache expires after 30 seconds.
+
+```json
+{
+  "match_id": "EUW1_123",
+  "game_start": "2026-09-14T02:20:00Z",
+  "game_duration_s": 1830,
+  "teams": [
+    {
+      "team_id": 100,
+      "win": true,
+      "participants": [
+        {
+          "puuid": null,
+          "riot_id": "Player#EUW",
+          "is_viewer": false,
+          "champion_id": 103,
+          "champion_level": 17,
+          "role": "MIDDLE",
+          "kills": 8,
+          "deaths": 3,
+          "assists": 11,
+          "damage_to_champions": 32036,
+          "gold_earned": 16300,
+          "total_cs": 251,
+          "vision_score": 18,
+          "item_ids": [6655, 3020, 3100],
+          "summoner_spell_ids": [4, 14],
+          "rune_ids": [8112, 8139, 8140, 8105, 8237, 8210]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Only the viewed player's own PUUID is returned; every other participant's
+`puuid` is `null`. `riot_id` may also be `null` when Riot omitted it. The route
+does not claim a carry score, historical rank badge, timeline, or LP delta.
 
 ## 4. Find counters against an enemy champion
 

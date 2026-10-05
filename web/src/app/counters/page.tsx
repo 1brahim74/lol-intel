@@ -597,12 +597,6 @@ export default function CountersPage() {
         </section>
       ) : null}
 
-      <footer className="mt-auto border-t pt-4 text-xs text-muted-foreground">
-        Laning Lab is an independent project and is not endorsed by or affiliated
-        with Riot Games. Champion names and portraits come from Riot&apos;s public
-        Data Dragon.
-        Counter figures come from ranked games only.
-      </footer>
     </main>
   );
 }

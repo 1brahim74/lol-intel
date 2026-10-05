@@ -113,6 +113,16 @@ services:
         condition: service_healthy
     command: ["python", "/app/scripts/refresh_counters.py"]
 
+  privacy_maintenance:
+    build: .
+    restart: "no"
+    profiles: ["operations"]
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["python", "/app/scripts/prune_personal_data.py"]
+
   api:
     build: .
     restart: unless-stopped

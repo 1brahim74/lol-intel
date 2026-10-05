@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getServerTierList("TOP", "HIGH", "ALL");
   const patch = data?.patch ? `Patch ${data.patch}` : "Current Patch";
-  const title = `LoL Top Lane Tier List – ${patch}, Master+`;
+  const title = `LoL Top Lane Tier List | ${patch}, Master+`;
   const description =
     "League of Legends top-lane champion win rates for Master and above, with sample sizes, 95% confidence intervals, builds, runes and patch movement.";
 

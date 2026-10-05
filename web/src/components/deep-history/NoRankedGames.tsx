@@ -27,7 +27,7 @@ export function NoRankedGames({
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            This account does have games — Normal, ARAM or Flex — but Deep
+            This account does have Normal, ARAM or Flex games, but Deep
             History only analyses Ranked Solo/Duo, because that is the queue
             every comparison in this project is built from.
           </p>

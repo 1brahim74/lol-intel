@@ -42,8 +42,8 @@ if [ -f .deploy-current ]; then
     previous=$(cat .deploy-current)
 fi
 
-docker compose build api crawler viewer_worker refresh migrate web
-for service in api crawler viewer_worker refresh migrate web; do
+docker compose build api crawler viewer_worker refresh privacy_maintenance migrate web
+for service in api crawler viewer_worker refresh privacy_maintenance migrate web; do
     image="lol-intel-${service}"
     docker image inspect "${image}:latest" >/dev/null 2>&1 || continue
     docker tag "${image}:latest" "${image}:${revision}"
@@ -60,6 +60,7 @@ done
 install -m 0644 deploy/lol-intel-refresh.cron /etc/cron.d/lol-intel-refresh
 chmod 0700 scripts/backup_database.sh
 install -m 0644 deploy/lol-intel-backup.cron /etc/cron.d/lol-intel-backup
+install -m 0644 deploy/lol-intel-privacy.cron /etc/cron.d/lol-intel-privacy
 systemctl restart cron
 
 if [ -n "$previous" ] && [ "$previous" != "$revision" ]; then

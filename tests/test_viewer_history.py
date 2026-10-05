@@ -52,6 +52,18 @@ def summary(match_id="EUW1_1", *, queue=420, duration=1800, puuids=None):
                     "championId": i + 1,
                     "teamPosition": "MIDDLE" if i == 0 else "",
                     "win": i % 2 == 0,
+                    "kills": 7,
+                    "deaths": 2,
+                    "assists": 9,
+                    "totalMinionsKilled": 180,
+                    "neutralMinionsKilled": 12,
+                    "visionScore": 20,
+                    "goldEarned": 12_000,
+                    "champLevel": 16,
+                    "item0": 3006,
+                    "item1": 3071,
+                    "summoner1Id": 4,
+                    "summoner2Id": 14,
                 }
                 for i, puuid in enumerate(puuids)
             ],
@@ -65,28 +77,30 @@ def route_cache(clock):
     return cache
 
 
-def test_rows_are_all_participants_and_normalize_platform():
-    rows = rows_from_summary(summary())
-    assert len(rows) == 10
+def test_rows_keep_only_requested_player_and_normalize_platform():
+    rows = rows_from_summary(summary(), "p-0")
+    assert len(rows) == 1
     assert rows[0].platform == "euw1"
     assert rows[0].role == "MIDDLE"
-    assert rows[1].role == "UNKNOWN"
     assert rows[0].game_start.tzinfo == timezone.utc
+    assert (rows[0].kills, rows[0].deaths, rows[0].assists) == (7, 2, 9)
+    assert rows[0].total_cs == 192
+    assert rows[0].item_ids == (3006, 3071)
 
 
 @pytest.mark.parametrize("body", [summary(queue=400), summary(duration=200)])
 def test_non_ranked_and_remake_summaries_are_empty(body):
-    assert rows_from_summary(body) == []
+    assert rows_from_summary(body, "p-0") == []
 
 
 def test_missing_field_is_anomaly():
     body = summary()
     del body["info"]["gameStartTimestamp"]
     with pytest.raises(RiotUnavailable, match="gameStartTimestamp"):
-        rows_from_summary(body)
+        rows_from_summary(body, "p-0")
 
 
-def test_collection_skips_404s_reports_progress_and_reuses_another_viewers_fetch():
+def test_collection_skips_404s_reports_progress_and_does_not_store_bystanders():
     clock = FakeClock()
     first = summary("m-1", puuids=["p-viewer"] + [f"other-{i}" for i in range(9)])
     client = HistoryClient(["m-1", "missing"], {"m-1": first, "missing": RiotNotFound("404")})
@@ -109,8 +123,8 @@ def test_collection_skips_404s_reports_progress_and_reuses_another_viewers_fetch
         client, second_cache, store, "other-0", "EUW",
     )
     after_summaries = len([c for c in client.calls if c[1] == "match-v5.getMatch"])
-    assert second.reused == 1
-    assert after_summaries == before_summaries
+    assert second.reused == 0
+    assert after_summaries == before_summaries + 1
 
 
 def test_default_and_full_history_caps():
@@ -258,7 +272,7 @@ def test_early_surrender_summary_has_no_rows():
     body = summary("m-1")
     body["info"]["participants"][4]["gameEndedInEarlySurrender"] = True
 
-    assert rows_from_summary(body) == []
+    assert rows_from_summary(body, "p-0") == []
 
 
 def test_remake_is_counted_as_fetched_but_saves_no_rows():
@@ -281,4 +295,4 @@ def test_non_dict_participant_is_an_anomalous_summary():
     body["info"]["participants"][0] = []
 
     with pytest.raises(RiotUnavailable, match=r"participants\["):
-        rows_from_summary(body)
+        rows_from_summary(body, "p-0")

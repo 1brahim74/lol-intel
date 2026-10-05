@@ -147,6 +147,32 @@ def build_history(
             raise ValueError("row puuid does not match the requested puuid")
 
     generated_utc = generated_at.astimezone(timezone.utc).replace(microsecond=0)
+    recent_matches = [
+        {
+            "match_id": row.match_id,
+            "platform": row.platform,
+            "champion_id": row.champion_id,
+            "role": row.role or "UNKNOWN",
+            "win": row.win,
+            "game_start": _utc_datetime(row.game_start)
+            .replace(microsecond=0)
+            .strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "game_duration_s": row.game_duration_s,
+            "kills": row.kills,
+            "deaths": row.deaths,
+            "assists": row.assists,
+            "total_cs": row.total_cs,
+            "vision_score": row.vision_score,
+            "gold_earned": row.gold_earned,
+            "champion_level": row.champion_level,
+            "item_ids": list(row.item_ids),
+            "summoner_spell_ids": list(row.summoner_spell_ids),
+            "rune_ids": list(row.rune_ids),
+        }
+        for row in sorted(
+            materialized, key=lambda item: (item.game_start, item.match_id), reverse=True
+        )[:20]
+    ]
     return {
         "puuid": puuid,
         "route": route,
@@ -158,4 +184,5 @@ def build_history(
         "by_champion": by_champion(materialized),
         "by_role": by_role(materialized),
         "by_hour": by_hour(materialized, tz_offset_minutes),
+        "recent_matches": recent_matches,
     }

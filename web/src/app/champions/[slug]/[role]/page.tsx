@@ -46,7 +46,7 @@ export async function generateMetadata({
   const builds = await getServerChampionBuilds(role, Number(championIdText));
   const patch = builds?.patch ? `Patch ${builds.patch}` : "Current Patch";
   const lane = `${roleLabel(role)} Lane`;
-  const title = `${info.name} ${lane} Build & Runes – ${patch}`;
+  const title = `${info.name} ${lane} Build & Runes | ${patch}`;
   const description = `Measured ${info.name} ${lane.toLowerCase()} builds, rune pages, item timings and win-rate confidence intervals from Master+ ranked games.`;
   const canonical = `/champions/${slug}/${roleParam}`;
 
@@ -143,9 +143,7 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
           className="rounded-xl"
         />
         <div className="space-y-1">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-400">
-            Master+ measured data
-          </p>
+          <p className="data-label">Master+ measured data</p>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             {name} {lane} build and runes
           </h1>

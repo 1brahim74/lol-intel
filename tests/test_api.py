@@ -101,7 +101,23 @@ def summary(
             "puuid": puuid if index == 0 else f"other-{index}",
             "championId": champion_id if index == 0 else index + 10,
             "teamPosition": role if index == 0 else "",
-            "win": win if index == 0 else index % 2 == 0,
+            "teamId": 100 if index < 5 else 200,
+            "win": win if index < 5 else not win,
+            "riotIdGameName": "Faker" if index == 0 else f"Player {index}",
+            "riotIdTagline": "EUW" if index == 0 else "TEST",
+            "kills": index + 1,
+            "deaths": index % 4,
+            "assists": index + 3,
+            "totalDamageDealtToChampions": 10_000 + index * 1_000,
+            "goldEarned": 9_000 + index * 500,
+            "totalMinionsKilled": 150 + index,
+            "neutralMinionsKilled": index,
+            "visionScore": 10 + index,
+            "champLevel": 14 + (index % 4),
+            "item0": 3006,
+            "item1": 3071,
+            "summoner1Id": 4,
+            "summoner2Id": 14,
         }
         for index in range(10)
     ]
@@ -212,11 +228,13 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
             "by_champion",
             "by_role",
             "by_hour",
+            "recent_matches",
         }
         body = history.json()
         assert body["game_count"] == 2
         assert body["route"] == "europe"
         assert body["other_queue_games"] is False
+        assert body["recent_matches"][0]["kills"] >= 1
         for bucket_list in (
             body["tilt_curve"],
             body["by_champion"],
@@ -225,6 +243,18 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
         ):
             assert bucket_list
             assert all("games" in bucket for bucket in bucket_list)
+
+        scoreboard = http.get(
+            f"/api/v1/players/{started.json()['puuid']}/matches/m-1"
+        )
+        assert scoreboard.status_code == 200
+        assert len(scoreboard.json()["teams"]) == 2
+        assert sum(len(team["participants"]) for team in scoreboard.json()["teams"]) == 10
+        assert sum(
+            participant["is_viewer"]
+            for team in scoreboard.json()["teams"]
+            for participant in team["participants"]
+        ) == 1
 
 
 def test_all_malformed_requests_and_routing_errors_use_the_contract_error_body():
@@ -322,7 +352,7 @@ def test_no_ranked_games_is_a_success_with_empty_history_and_no_route():
     assert body["game_count"] == 0
     assert body["route"] is None
     assert body["other_queue_games"] is False
-    for key in ("tilt_curve", "by_champion", "by_role", "by_hour"):
+    for key in ("tilt_curve", "by_champion", "by_role", "by_hour", "recent_matches"):
         assert body[key] == []
 
 
@@ -338,12 +368,13 @@ def test_other_queue_games_are_distinguished_from_no_games():
     assert set(body) == {
         "puuid", "route", "generated_at", "game_count", "no_ranked_games",
         "other_queue_games", "tilt_curve", "by_champion", "by_role", "by_hour",
+        "recent_matches",
     }
     assert body["no_ranked_games"] is True
     assert body["other_queue_games"] is True
     assert body["route"] is None
     assert body["game_count"] == 0
-    assert all(body[key] == [] for key in ("tilt_curve", "by_champion", "by_role", "by_hour"))
+    assert all(body[key] == [] for key in ("tilt_curve", "by_champion", "by_role", "by_hour", "recent_matches"))
 
 
 def test_timezone_offset_changes_by_hour_without_changing_the_games():

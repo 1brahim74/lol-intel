@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CookieConsent } from "@/components/CookieConsent";
+import { SiteFooter } from "@/components/SiteFooter";
 import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 
 import "./globals.css";
@@ -69,7 +71,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      // Dark theme by default. shadcn/ui is the design; no custom theming.
       className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
@@ -81,6 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <TooltipProvider>{children}</TooltipProvider>
+        <SiteFooter />
+        <CookieConsent />
       </body>
     </html>
   );
