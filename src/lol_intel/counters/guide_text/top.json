@@ -3550,7 +3550,7 @@
       "enemy": 8,
       "enemy_name": "Vladimir",
       "text": [
-        "His W pool dodges your R. R after he's used it."
+        "Vladimir can Pool as your Guillotine begins, so force W with E-Q pressure before committing R."
       ]
     },
     {
@@ -5206,7 +5206,7 @@
       "enemy": 154,
       "enemy_name": "Zac",
       "text": [
-        "Your passive soaks his E knock-up."
+        "Your passive blocks Zac's first E knock-up. Step on the dropped canister before he can, then sidestep the follow-up Q slam."
       ]
     },
     {
@@ -5962,7 +5962,7 @@
       "enemy": 6,
       "enemy_name": "Urgot",
       "text": [
-        "Your W removes his E stun."
+        "Orange removes Urgot's E stun. Cleanse immediately, then step away from the shotgun leg he turned toward you."
       ]
     },
     {
@@ -5971,7 +5971,7 @@
       "enemy": 67,
       "enemy_name": "Vayne",
       "text": [
-        "Your W removes her E wall stun."
+        "Orange removes Vayne's Condemn stun, but fight away from walls so the bolt cannot create her full follow-up window."
       ]
     },
     {
@@ -8014,7 +8014,7 @@
       "enemy": 901,
       "enemy_name": "Smolder",
       "text": [
-        "His Q can't target you from outside your W mist."
+        "Smolder Q cannot target you through the mist from outside. Stand near its far edge so he must enter before stacking or trading."
       ]
     },
     {
@@ -8023,7 +8023,7 @@
       "enemy": 517,
       "enemy_name": "Sylas",
       "text": [
-        "At 6 he can steal your R."
+        "Sylas can steal Gwen R and gain the full three needle casts. Hold your mist for his return fire and do not duel him at low health."
       ]
     },
     {
@@ -8104,7 +8104,7 @@
       "enemy": 8,
       "enemy_name": "Vladimir",
       "text": [
-        "His Q can't target you from outside your W mist."
+        "Vladimir Q cannot select you through the mist from outside. Use the circle to deny his empowered heal, then pressure when the red bar fades."
       ]
     },
     {
@@ -8626,7 +8626,7 @@
       "enemy": 6,
       "enemy_name": "Urgot",
       "text": [
-        "Your E stun stops him starting his E charge."
+        "Heimerdinger grenade interrupts Urgot's E before the dash. Hold it until his shield animation starts, then punish with charged turret fire."
       ]
     },
     {
@@ -9103,7 +9103,7 @@
       "enemy": 517,
       "enemy_name": "Sylas",
       "text": [
-        "At 6 he can steal your R."
+        "Sylas can steal Illaoi R and create his own tentacle slam. Keep E between you and him so he cannot pair the stolen ultimate with his heal."
       ]
     },
     {
@@ -9616,7 +9616,7 @@
       "enemy": 14,
       "enemy_name": "Sion",
       "text": [
-        "Your E stun cancels his charging Q."
+        "Irelia E cancels Sion's Q charge. Place the blades across his escape route, stun, then Q behind him before he starts again."
       ]
     },
     {
@@ -9625,7 +9625,7 @@
       "enemy": 72,
       "enemy_name": "Skarner",
       "text": [
-        "Your E stun stops him starting his E charge."
+        "Irelia E interrupts Skarner while he begins his charge. Stun before he gains a wall angle, then Q away from the terrain."
       ]
     },
     {
@@ -9643,7 +9643,7 @@
       "enemy": 517,
       "enemy_name": "Sylas",
       "text": [
-        "At 6 he can steal your R."
+        "Sylas can steal Irelia R and use its blades to start his chain combo. Save Q on a nearby minion to leave the marked zone."
       ]
     },
     {
@@ -9796,7 +9796,7 @@
       "enemy": 154,
       "enemy_name": "Zac",
       "text": [
-        "Your E stun cancels his charging E."
+        "Irelia E cancels Zac's slingshot charge. Place the second blade under his stationary body, then Q to a minion before his retaliation."
       ]
     },
     {
@@ -10030,7 +10030,7 @@
       "enemy": 98,
       "enemy_name": "Shen",
       "text": [
-        "Your E dodges his Q empowered autos."
+        "Counter Strike dodges Shen's empowered Q attacks. Stay outside his W afterward, then stun once the spirit-blade window ends."
       ]
     },
     {
@@ -10057,7 +10057,7 @@
       "enemy": 72,
       "enemy_name": "Skarner",
       "text": [
-        "Your E dodges his Q empowered autos."
+        "Counter Strike dodges Skarner's empowered Q attacks, but not the thrown rock. Hold E for melee range and sidestep the projectile first."
       ]
     },
     {
@@ -10111,7 +10111,7 @@
       "enemy": 8,
       "enemy_name": "Vladimir",
       "text": [
-        "Your Q can't target him in his pool. Wait for it to end."
+        "Jax Q cannot select Vladimir during Pool. Keep Counter Strike running over his path and leap only when he becomes targetable."
       ]
     },
     {
@@ -10975,7 +10975,7 @@
       "enemy": 78,
       "enemy_name": "Poppy",
       "text": [
-        "Her W stops your E dash. Don't dash while it's up."
+        "Poppy W knocks down K'Sante E. Force the field with Q pressure, then dash only after its anti-mobility zone disappears."
       ]
     },
     {
@@ -11083,7 +11083,7 @@
       "enemy": 517,
       "enemy_name": "Sylas",
       "text": [
-        "At 6 he can steal your R."
+        "Sylas can steal K'Sante R and isolate you with your own wall carry. Stay in open ground and keep W ready for his second engage."
       ]
     },
     {
@@ -11191,7 +11191,7 @@
       "enemy": 62,
       "enemy_name": "Wukong",
       "text": [
-        "Charge W as he casts R; you're unstoppable, so the knock-up fails."
+        "Charge W as Wukong reaches you with Cyclone; displacement immunity denies that cast's knock-up, letting you reposition before the second spin."
       ]
     },
     {
@@ -11623,7 +11623,7 @@
       "enemy": 517,
       "enemy_name": "Sylas",
       "text": [
-        "At 6 he can steal your R."
+        "Sylas can steal Karma R and empower any basic spell. Respect the Mantra heal or burst, and tether him only after his dash is spent."
       ]
     },
     {
@@ -11884,7 +11884,7 @@
       "enemy": 887,
       "enemy_name": "Gwen",
       "text": [
-        "Your Q can't hit her inside her W mist from outside. Back off until it fades."
+        "Kayle Q cannot affect Gwen through the mist from outside. Enter the circle before casting or wait and keep farming at range."
       ]
     },
     {
@@ -12289,7 +12289,7 @@
       "enemy": 904,
       "enemy_name": "Zaahen",
       "text": [
-        "Your R makes his R deal no damage."
+        "Kayle R prevents Zaahen's ultimate damage. Cast it as he descends, then punish while his large heal has no champion damage to draw from."
       ]
     },
     {
@@ -12496,7 +12496,7 @@
       "enemy": 10,
       "enemy_name": "Kayle",
       "text": [
-        "Your Q bullies her at levels 1 to 5 while she's melee."
+        "Kennen Q and ranged attacks punish Kayle before level six. Keep Lightning Rush for her speed boost so she cannot turn the poke into a long trade."
       ]
     },
     {
@@ -12622,7 +12622,7 @@
       "enemy": 68,
       "enemy_name": "Rumble",
       "text": [
-        "Your Q outranges his flamethrower. Poke from outside the cone."
+        "Kennen Q outranges Flamespitter. Keep throwing it from outside the cone and save Lightning Rush for his harpoon slow."
       ]
     },
     {
@@ -12685,7 +12685,7 @@
       "enemy": 517,
       "enemy_name": "Sylas",
       "text": [
-        "At 6 he can steal your R."
+        "Sylas can steal Kennen R and combine it with his dash for an easy stun. Keep Lightning Rush available to leave before the third mark."
       ]
     },
     {
@@ -12766,7 +12766,7 @@
       "enemy": 8,
       "enemy_name": "Vladimir",
       "text": [
-        "Your Q can't hit him in his pool. Wait for it to end."
+        "Kennen Q passes over Vladimir while he is pooled. Hold the shuriken, stay beside his exit, then apply the final lightning mark as he surfaces."
       ]
     },
     {
@@ -12802,7 +12802,7 @@
       "enemy": 157,
       "enemy_name": "Yasuo",
       "text": [
-        "His W blocks your Q. Throw it once the wall is down."
+        "Yasuo Wind Wall deletes Kennen Q. Pressure from an angle, force the wall with an ordinary shuriken, then build the three-mark stun after it falls."
       ]
     },
     {
@@ -14981,6 +14981,126 @@
     {"you": 83, "you_name": "Yorick", "enemy": 157, "enemy_name": "Yasuo", "text": ["Yasuo's Wind Wall blocks E, so cast from an angle after the wall. He can dash through individual ghouls; cage only when his nearby targets have already been used."]},
     {"you": 83, "you_name": "Yorick", "enemy": 777, "enemy_name": "Yone", "text": ["Mark Yone's real body when he enters spirit form and save W for the return point. Clear his shield first, then let Maiden's mark and ghouls punish the forced arrival."]},
     {"you": 83, "you_name": "Yorick", "enemy": 904, "enemy_name": "Zaahen", "text": ["Do not feed Zaahen Determination stacks by sending ghouls one at a time. Mark and cage him for a full summon burst, then preserve Maiden to pressure the revived health bar."]},
-    {"you": 83, "you_name": "Yorick", "enemy": 154, "enemy_name": "Zac", "text": ["W interrupts Zac's E charge if the ring edge displaces him, but he can leap across an existing cage. Step on blobs, mark him after landing, and use ghouls to clear passive pieces."]}
+    {"you": 83, "you_name": "Yorick", "enemy": 154, "enemy_name": "Zac", "text": ["W interrupts Zac's E charge if the ring edge displaces him, but he can leap across an existing cage. Step on blobs, mark him after landing, and use ghouls to clear passive pieces."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 122, "enemy_name": "Darius", "text": ["E inside Darius's outer Q, use Q1 to heal, then leave before five bleed stacks. R's reduction does not blunt his true-damage execute, so never treat the cast as protection from Guillotine."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 86, "enemy_name": "Garen", "text": ["Use Q1 before Garen silences you, then E away from the rest of his spin. Your R reduction does not reduce his true-damage ultimate; disengage before reaching its threshold."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 114, "enemy_name": "Fiora", "text": ["Never spend Q2's knock-up attack into Riposte. Bait it with Q1 or E, then pull Fiora off her next vital and use the empowered attack after W is gone."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges both empowered Q attacks, so use E and W while it spins. Q1-heal and Q2-knock up only after the dodge and stun have ended."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 58, "enemy_name": "Renekton", "text": ["Do not let Renekton break your health bar with an empowered stun before Determination builds. E after his second dash, Q1-heal, then pull him back when fury is low."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 875, "enemy_name": "Sett", "text": ["E through Sett so Haymaker's center misses, then pull him away from the outer shield value. Do not rely on R reduction against the true damage in the center line."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 164, "enemy_name": "Camille", "text": ["Stay off walls and E across Camille's outer W. Use Q2 after her adaptive shield expires, and cast R before her burst without expecting it to reduce Q's true-damage conversion."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 39, "enemy_name": "Irelia", "text": ["Fight away from low-health minions so Irelia cannot dash around your W line. Pull after her last Q, then Q2-knock up and build Determination while her passive is unstacked."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 54, "enemy_name": "Malphite", "text": ["Use E's outer edge for magic percent-health damage against Malphite's armor, then Q1-heal after his attack-speed slow fades. R's passive armor penetration matters more as the lane progresses."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 106, "enemy_name": "Volibear", "text": ["Trade with Q1 and E, then pull Volibear away before his second W bite. Save Q2 to interrupt the renewed chase after his first stun is spent."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 266, "enemy_name": "Aatrox", "text": ["E across Aatrox's sweet spots and use Q2 to interrupt the next cast. R through his third Q for reduction and healing, but disengage if his ultimate healing outlasts your Determination window."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 84, "enemy_name": "Akali", "text": ["Hold W until Akali appears from shroud; the delayed pull punishes her revealed position. E after her second dash, then Q2 before she can retreat into smoke again."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 799, "enemy_name": "Ambessa", "text": ["Lead W toward Ambessa's next passive dash and use E's edge where she will land. Q2 interrupts her rhythm, but do not give her a long shield cycle before your stacks are ready."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 893, "enemy_name": "Aurora", "text": ["Save E to follow Aurora's backward hop, then pull after invisibility ends. R's cast-time reduction can absorb her burst while you continue stacking Determination on nearby targets."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 31, "enemy_name": "Cho'Gath", "text": ["E sideways from Rupture, then Q2 after the silence cone. Use outer E for percent-health damage, but leave before Feast range because R cannot reduce its true damage."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 36, "enemy_name": "Dr. Mundo", "text": ["Use W's first pull attempt or Q2 to remove Mundo's canister, step on it, then continue the combo. Outer E and R penetration pressure his health, but do not fight through peak ultimate healing."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 41, "enemy_name": "Gangplank", "text": ["Hit Gangplank's barrel before starting Q1. Force orange with W or Q2, then use the remaining control after the cleanse and keep attacks flowing for Determination."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 150, "enemy_name": "Gnar", "text": ["E onto Mini Gnar after Hop, pull him back, and finish with Q2. Back off as rage fills; against Mega, save R reduction for the wall-stun follow-up."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 79, "enemy_name": "Gragas", "text": ["Do not line up E directly into Body Slam. Sidestep first, pull Gragas after the miss, and use Q2 before his cooldown cycle can disengage you again."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 887, "enemy_name": "Gwen", "text": ["Enter Gwen's mist before casting W or the pull cannot affect her. E across the center of her Q, Q1-heal, then use R reduction against the final needle sequence."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 74, "enemy_name": "Heimerdinger", "text": ["Do not dash through the full turret nest. Clear the upgraded turret, dodge grenade, then E to Heimerdinger and pull him away from the remaining guns before using Q attacks."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 420, "enemy_name": "Illaoi", "text": ["E sideways from Illaoi's spirit pull and take short Q1 trades. If she casts R, dash out immediately; your reduction and revive do not make the tentacle zone a winning duel."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 126, "enemy_name": "Jayce", "text": ["E around Jayce's accelerated Q, then hold Q2 until after his hammer knockback. Pull him back as he returns to ranged form and use Q1 to recover the poke."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 897, "enemy_name": "K'Sante", "text": ["Keep away from walls and do not E into K'Sante's charged W. Pull after the dash ends, use outer E for mixed damage, and reserve Q2 to interrupt his All Out follow-up."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 43, "enemy_name": "Karma", "text": ["E around Karma's Q and use Q1 to heal the poke. Pull only after her shield speed fades, then Q2 before the tether can complete."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 10, "enemy_name": "Kayle", "text": ["E-Q1 Kayle whenever she walks up before six and pull her from safety. After six, hold Q2 and R damage until invulnerability ends while using the cast reduction defensively."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not enter with two lightning marks. Pull Kennen after Lightning Rush, Q2-knock him up, then use R reduction if he commits the storm before your Determination is full."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 240, "enemy_name": "Kled", "text": ["E to break Kled's bear-trap tether, then pull after his second dash. Save Q2 for dismounted Kled so he loses time and attacks while rebuilding Courage."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 57, "enemy_name": "Maokai", "text": ["Maokai's root follows your E once targeted, so dash before he casts it. Q1-heal after his Q, then pull and use outer E while his control is unavailable."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["E across Mordekaiser's isolated Q and save Q2 for inside Realm of Death. R reduction and healing buy time, but do not stand in his passive after your control ends."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 75, "enemy_name": "Nasus", "text": ["Use Q1 and outer E whenever Nasus approaches a stack, then pull him away. Wither ruins your attack sequence, so disengage before it ramps and never duel through his R."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse your pull or Q2 knock-up, then ignores both controls. Dash away and save R reduction for his immune window; resume the combo only after it ends."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 516, "enemy_name": "Ornn", "text": ["E inside Ornn's W cone and do not Q2 into the unstoppable cast. Pull him away from terrain, then use outer E magic damage and R penetration against his defenses."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 80, "enemy_name": "Pantheon", "text": ["E through Pantheon so Aegis Assault faces away, then Q1 from the open side. Hold Q2 for after his empowered leap, and use W to pull him off his retreat."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W knocks down your E, so force the field with Q pressure before dashing. Fight away from walls, pull after her charge, and use Q2 only once her interruption is gone."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 133, "enemy_name": "Quinn", "text": ["Save E for after Quinn's Vault so you immediately close the space she creates. Pull her landing, Q2-knock her up, and Q1-heal through the marked attack."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 107, "enemy_name": "Rengar", "text": ["Stay away from brush and use Q1 before Rengar's burst. Force empowered W with the pull, then Q2 only after his cleanse is gone and Determination can keep building."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 92, "enemy_name": "Riven", "text": ["Riven can dash around W and outer E, so cast during her stun or third-Q recovery. Q2 after her shield expires, then use R reduction against the ultimate finish."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 68, "enemy_name": "Rumble", "text": ["E through Flamespitter, Q1-heal, and pull Rumble when he overheats. Save your next dash for leaving Equalizer rather than extending a trade on top of it."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 98, "enemy_name": "Shen", "text": ["Shen's W blocks both Q attacks, so wait outside it and use E or W damage instead. Q2 after the zone ends, and interrupt his global R channel with the knock-up or pull."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 27, "enemy_name": "Singed", "text": ["Grounding prevents E, so leave Singed's adhesive before trying to dash. Pull him back for one Q1-Q2 sequence, then stop chasing through poison regardless of your revive status."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 14, "enemy_name": "Sion", "text": ["E behind Sion's charged Q or interrupt it with Q2. Pull him out of the windup, then use R to absorb his return damage and preserve health for the passive form."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 72, "enemy_name": "Skarner", "text": ["Fight away from terrain and sidestep Skarner's rock. Do not Q2 or pull during his displacement-immune charge; punish after it ends with outer E and the full attack chain."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 901, "enemy_name": "Smolder", "text": ["Hold E until Smolder spends flight, then land the outer edge and pull him back. Q2 the landing point, but stop the chase when his mother's heal reverses the trade."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 517, "enemy_name": "Sylas", "text": ["Sidestep Sylas's chain before using E. Q2 interrupts his second approach, but keep R from him before objective fights because its reduction and healing scale with multiple targets."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 223, "enemy_name": "Tahm Kench", "text": ["E sideways from tongue lash and never allow three stacks. Pull after Tahm's dive, wait out the gray-health shield, then use Q2 and R once the stored health decays."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 17, "enemy_name": "Teemo", "text": ["Blind makes both empowered Q attacks miss, so use E and W until it ends. Dash around mushrooms, then deliver Q1 and Q2 together before Teemo can blind again."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 48, "enemy_name": "Trundle", "text": ["Do not take the full attack chain inside Trundle's W or during his R stat drain. E around the pillar, use R reduction, then Q1-heal after your defenses return."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 23, "enemy_name": "Tryndamere", "text": ["Use W pull and Q2 knock-up to control Tryndamere after his spin. Hold R reduction for his critical attacks during Undying Rage, then E away until it ends."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 4, "enemy_name": "Twisted Fate", "text": ["Dash after Twisted Fate spends Gold Card, then pull and Q2 before his next card cycle. Either control interrupts a nearby R channel, while Q1 heals his lane poke."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 77, "enemy_name": "Udyr", "text": ["Do not attack through awakened W healing. Use outer E and Q1, then back away; wait for awakened E's brief crowd-control immunity to end before pulling or using Q2."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 6, "enemy_name": "Urgot", "text": ["E sideways from Urgot's charge and circle without triggering every shotgun leg. Pull him off his lock-on path, then R before your health reaches the execute threshold."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 67, "enemy_name": "Vayne", "text": ["Keep away from walls and save E for after Vayne's Tumble. Pull her landing point, Q2 immediately, and use R reduction during her ultimate attack sequence."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 8, "enemy_name": "Vladimir", "text": ["Force Pool with W or Q2 before committing R. Use E to follow after he surfaces, then Q1-heal and finish the attack chain before empowered Q returns."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 19, "enemy_name": "Warwick", "text": ["Q2 interrupts Warwick's low-health attacks, but his held Q can follow your E. Use R through fear's damage window, then pull only after his reduction ends."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 62, "enemy_name": "Wukong", "text": ["Do not spend Q attacks or W on the stationary clone. Track the moving Wukong, use R during Cyclone, then pull and Q2 after the second knock-up is gone."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 157, "enemy_name": "Yasuo", "text": ["Your W stab and pull are not stopped by Wind Wall, but Yasuo can dash around the line. Use it after his last minion, then Q2 before his passive shield rebuilds."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 777, "enemy_name": "Yone", "text": ["Mark Yone's real body when he enters spirit form. Save W pull or Q2 for the forced return, then use outer E before he can rebuild his shield."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 83, "enemy_name": "Yorick", "text": ["Clear ghouls before dashing so they do not surround your landing. Use outer E to damage the pack, attack a cage segment, then pull Yorick away from Maiden before Q2."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 154, "enemy_name": "Zac", "text": ["W pull or Q2 interrupts Zac's E charge before launch. Step on blobs, use outer E for percent-health damage, then save quick Q attacks to destroy passive pieces."]},
+    {"you": 154, "you_name": "Zac", "enemy": 122, "enemy_name": "Darius", "text": ["Use E to land inside Darius's Q handle, then Q him to a minion and collect your blob. Bounce him away before five bleed stacks rather than extending for another W."]},
+    {"you": 154, "you_name": "Zac", "enemy": 86, "enemy_name": "Garen", "text": ["Garen's E clears passive bloblets quickly, so do not count on revival near him. Q him to a minion after the spin, collect each chunk, and bounce away before execute range."]},
+    {"you": 154, "you_name": "Zac", "enemy": 114, "enemy_name": "Fiora", "text": ["Fiora can Riposte E's knock-up and stun you, so land beside her or bait W with Q first. Pick up chunks while denying rear vitals, then bounce after her dash."]},
+    {"you": 154, "you_name": "Zac", "enemy": 24, "enemy_name": "Jax", "text": ["Your first Q arm still tags Jax during Counter Strike, but the follow-up attack is dodged. Wait out the spin, slam him into a minion, then W while collecting chunks."]},
+    {"you": 154, "you_name": "Zac", "enemy": 58, "enemy_name": "Renekton", "text": ["Renekton can stun you out of E's charge, so channel outside his dash range. Land after he spends fury, Q him to the wave, and sustain through the return with chunks."]},
+    {"you": 154, "you_name": "Zac", "enemy": 875, "enemy_name": "Sett", "text": ["Do not group with your wave where Sett can center-stun E. Land behind him, Q him to a minion, then bounce sideways from Haymaker's true-damage line."]},
+    {"you": 154, "you_name": "Zac", "enemy": 164, "enemy_name": "Camille", "text": ["Camille can stun you out of E charge if you channel near her wall. Start from fog, land after her shield is spent, and use R to break her repeated Q timing."]},
+    {"you": 154, "you_name": "Zac", "enemy": 39, "enemy_name": "Irelia", "text": ["Do not leave low passive bloblets where Irelia can reset Q through them. Land after her stun misses, slam her away from marked minions, and step on chunks immediately."]},
+    {"you": 154, "you_name": "Zac", "enemy": 54, "enemy_name": "Malphite", "text": ["Your magic percent-health damage ignores Malphite's armor stacking better than attacks do. Q him to a minion after his E, then collect chunks while his attack-speed slow is irrelevant to W."]},
+    {"you": 154, "you_name": "Zac", "enemy": 106, "enemy_name": "Volibear", "text": ["Volibear's stun interrupts E charge, so begin out of vision. Land outside his E circle, Q-slam him, then use R before he can apply a second W bite."]},
+    {"you": 154, "you_name": "Zac", "enemy": 266, "enemy_name": "Aatrox", "text": ["Aatrox Q interrupts E while you charge, so channel from fog or after his third swing. Land inside the sweet spot, then use Q and R to deny his healing rhythm."]},
+    {"you": 154, "you_name": "Zac", "enemy": 84, "enemy_name": "Akali", "text": ["W damages Akali in shroud without requiring a target, and Q's tether shows where she moves after a hit. Save E for after her second dash and collect chunks outside the smoke."]},
+    {"you": 154, "you_name": "Zac", "enemy": 799, "enemy_name": "Ambessa", "text": ["Ambessa can dash away from a visible E landing, so charge from fog and lead her next attack. Chain Q and the first R bounce before her passive movement resumes."]},
+    {"you": 154, "you_name": "Zac", "enemy": 893, "enemy_name": "Aurora", "text": ["Land E after Aurora spends her backward hop, then use W to cover the invisibility area. Q her when she reappears and bounce away from the edge of her R zone."]},
+    {"you": 154, "you_name": "Zac", "enemy": 31, "enemy_name": "Cho'Gath", "text": ["Cho'Gath's knock-up or silence interrupts E charge, so start from fog. W's percent-health damage pressures him, but leave before Feast range because chunks cannot save you from the execute."]},
+    {"you": 154, "you_name": "Zac", "enemy": 36, "enemy_name": "Dr. Mundo", "text": ["Your first E knock-up removes Mundo's passive canister instead of controlling him. Step on it, then Q-slam or R once the immunity is gone and keep collecting chunks through his ultimate."]},
+    {"you": 154, "you_name": "Zac", "enemy": 41, "enemy_name": "Gangplank", "text": ["Use Q to force Gangplank's orange before committing E from fog. Step on chunks while attacking barrels, then bounce him away from prepared chains after the cleanse is down."]},
+    {"you": 154, "you_name": "Zac", "enemy": 150, "enemy_name": "Gnar", "text": ["E onto Mini Gnar after Hop and Q him to the wave. Back away before Mega rage; his wall control interrupts your charge and can keep you from reaching chunks."]},
+    {"you": 154, "you_name": "Zac", "enemy": 79, "enemy_name": "Gragas", "text": ["Gragas can Body Slam you out of E charge, so start beyond his vision or wait for the dash. Q him to a minion, then use R after his displacement tools are gone."]},
+    {"you": 154, "you_name": "Zac", "enemy": 887, "enemy_name": "Gwen", "text": ["Land inside Gwen's mist or E will not affect her from outside. Q-slam after her dash, cross the center of her Q, and collect chunks between needle casts."]},
+    {"you": 154, "you_name": "Zac", "enemy": 74, "enemy_name": "Heimerdinger", "text": ["Do not E into the center of every turret. Use Q to slam Heimerdinger into one of his own guns after grenade misses, then W the cluster and retreat with chunk healing."]},
+    {"you": 154, "you_name": "Zac", "enemy": 420, "enemy_name": "Illaoi", "text": ["Charge E out of Illaoi's sight so she cannot line up a spirit pull. If she casts R, bounce out immediately and collect distant chunks instead of fighting among tentacles."]},
+    {"you": 154, "you_name": "Zac", "enemy": 126, "enemy_name": "Jayce", "text": ["Jayce's hammer knockback interrupts E charge, so wait for him to switch forms or launch from fog. Q him to a minion after the knockback and heal through ranged poke with chunks."]},
+    {"you": 154, "you_name": "Zac", "enemy": 897, "enemy_name": "K'Sante", "text": ["K'Sante's charged W resists your displacement, so do not spend E or R into it. Land after the dash ends, Q him away from walls, and use W before All Out lowers his health."]},
+    {"you": 154, "you_name": "Zac", "enemy": 43, "enemy_name": "Karma", "text": ["Charge E beyond Karma's Q vision and land after her shield speed is spent. Use Q's slow and slam to stop the tether chase, then collect chunks outside the empowered blast zone."]},
+    {"you": 154, "you_name": "Zac", "enemy": 10, "enemy_name": "Kayle", "text": ["E-Q Kayle whenever she walks up before six. After six, keep bouncing during her invulnerability without wasting W damage, then finish the sequence as it ends."]},
+    {"you": 154, "you_name": "Zac", "enemy": 85, "enemy_name": "Kennen", "text": ["Kennen's stun interrupts E charge, so do not start with lightning marks on you. Land after Lightning Rush, Q him to a minion, then bounce out before his storm stacks another stun."]},
+    {"you": 154, "you_name": "Zac", "enemy": 240, "enemy_name": "Kled", "text": ["Kled's bear trap exposes a stationary E charge, so break the tether first. Land after his second dash and chain Q-R on dismounted Kled before he rebuilds Courage."]},
+    {"you": 154, "you_name": "Zac", "enemy": 57, "enemy_name": "Maokai", "text": ["Maokai can root to you during the E landing and Q you away from chunks. Force his controls first with Q, then use a short E and bounce while his cooldowns are down."]},
+    {"you": 154, "you_name": "Zac", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Mordekaiser's R removes access to chunks left outside the realm, so collect before he casts it. Inside, use Q and R to deny passive uptime and E only after his pull."]},
+    {"you": 154, "you_name": "Zac", "enemy": 75, "enemy_name": "Nasus", "text": ["Your ability damage is not slowed by Wither's attack-speed reduction. Q Nasus away from stacks, W for percent-health damage, and save E to leave his R aura."]},
+    {"you": 154, "you_name": "Zac", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse a landed knock-up or slow, even suppression from other sources, then ignores all your displacement. Use E to escape and collect chunks until his immunity ends."]},
+    {"you": 154, "you_name": "Zac", "enemy": 516, "enemy_name": "Ornn", "text": ["Ornn's W is unstoppable, so he can resist E or R displacement during the cast. Wait it out, avoid the Brittle attack, then Q him to his own pillar or a minion."]},
+    {"you": 154, "you_name": "Zac", "enemy": 80, "enemy_name": "Pantheon", "text": ["Pantheon's stun interrupts E charge if he has vision. Launch from fog, land behind Aegis Assault, and Q him toward the open side before bouncing."]},
+    {"you": 154, "you_name": "Zac", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W knocks down E's leap, so force the field before charging. Fight away from walls, then Q-slam and bounce only after her charge and anti-dash zone are spent."]},
+    {"you": 154, "you_name": "Zac", "enemy": 133, "enemy_name": "Quinn", "text": ["Quinn can Vault to interrupt a visible E charge, so launch from fog or after she uses it. Q her landing to a minion, then bounce before she regains spacing."]},
+    {"you": 154, "you_name": "Zac", "enemy": 107, "enemy_name": "Rengar", "text": ["Keep E charge away from brush vision and land after Rengar leaps. Force empowered W with Q, then use R only after his cleanse is gone."]},
+    {"you": 154, "you_name": "Zac", "enemy": 92, "enemy_name": "Riven", "text": ["Riven's stun and third Q interrupt E charge, so wait out the sequence or start from fog. Q her after the last dash and bounce to deny the next shield timing."]},
+    {"you": 154, "you_name": "Zac", "enemy": 68, "enemy_name": "Rumble", "text": ["E behind Rumble so Flamespitter faces away, then Q him to a minion. Pick up chunks off the Equalizer line and bounce during overheat when he cannot cast another harpoon."]},
+    {"you": 154, "you_name": "Zac", "enemy": 98, "enemy_name": "Shen", "text": ["Shen's W does not stop your spell damage, though it can block Q's follow-up attack. Land after taunt, use W, and interrupt his global R channel with E, Q slam, or R."]},
+    {"you": 154, "you_name": "Zac", "enemy": 27, "enemy_name": "Singed", "text": ["Grounding disables E and Fling interrupts its charge, so launch before entering adhesive. Q Singed to a minion, take one W, then bounce away instead of chasing through poison."]},
+    {"you": 154, "you_name": "Zac", "enemy": 14, "enemy_name": "Sion", "text": ["Q or E interrupts Sion's charged Q, but do not channel E in front of him. A passive blob can obstruct his R path, and your area spells help clear his death form safely."]},
+    {"you": 154, "you_name": "Zac", "enemy": 72, "enemy_name": "Skarner", "text": ["Skarner can drag you away from chunks and into terrain. Wait out his displacement-immune E, then land, Q him away from the wall, and bounce before suppression range."]},
+    {"you": 154, "you_name": "Zac", "enemy": 901, "enemy_name": "Smolder", "text": ["Hold E until Smolder spends flight, then charge toward the landing point. Q him to the wave, but bounce sideways from his mother's center so he misses the heal."]},
+    {"you": 154, "you_name": "Zac", "enemy": 517, "enemy_name": "Sylas", "text": ["Sylas can interrupt E charge with his chain and steal your strong team-fight R. Bait the chain, land afterward, then Q him away before his low-health heal."]},
+    {"you": 154, "you_name": "Zac", "enemy": 223, "enemy_name": "Tahm Kench", "text": ["Keep chunks spread so Tahm cannot contest every pickup. E after his dive, Q him to a minion, and wait out the gray-health shield before spending the remaining bounces."]},
+    {"you": 154, "you_name": "Zac", "enemy": 17, "enemy_name": "Teemo", "text": ["Blind makes Q's follow-up attack miss, so wait it out or use W and E first. Your chunks reveal safe ground as you move, but sweep the E landing zone for mushrooms before charging."]},
+    {"you": 154, "you_name": "Zac", "enemy": 48, "enemy_name": "Trundle", "text": ["Trundle's pillar displacement interrupts E charge, so wait until it is down or launch from fog. Q him away from his W zone and do not brawl during R's stat drain."]},
+    {"you": 154, "you_name": "Zac", "enemy": 23, "enemy_name": "Tryndamere", "text": ["Q Tryndamere after his spin, then use R's first knockback to waste Undying Rage. E away as it expires and heal from chunks rather than offering more critical attacks."]},
+    {"you": 154, "you_name": "Zac", "enemy": 4, "enemy_name": "Twisted Fate", "text": ["Gold Card interrupts E charge, so launch from fog or after he throws it. Land behind him, Q-slam toward your side, and interrupt a nearby R channel with any displacement."]},
+    {"you": 154, "you_name": "Zac", "enemy": 77, "enemy_name": "Udyr", "text": ["Udyr's E stun interrupts a visible E charge, and awakened E ignores your knock-ups briefly. Wait out the immunity, then Q-slam, W, and collect chunks before awakened W healing begins."]},
+    {"you": 154, "you_name": "Zac", "enemy": 6, "enemy_name": "Urgot", "text": ["Urgot can buffer his charge through your landing control, so aim E beside rather than directly in front. Q him away from shotgun legs and leave before the execute threshold."]},
+    {"you": 154, "you_name": "Zac", "enemy": 67, "enemy_name": "Vayne", "text": ["Vayne's Condemn interrupts E charge, so launch from fog or after she uses it. Land after Tumble, Q her to a minion, and bounce away from walls."]},
+    {"you": 154, "you_name": "Zac", "enemy": 8, "enemy_name": "Vladimir", "text": ["Force Pool with Q before charging a full E. Land as Vladimir resurfaces, W for percent-health damage, then bounce away before empowered Q restores the trade."]},
+    {"you": 154, "you_name": "Zac", "enemy": 19, "enemy_name": "Warwick", "text": ["Warwick's fear interrupts E charge, so start outside its range. Q him away from low-health targets, then use R to deny attacks while you collect chunks."]},
+    {"you": 154, "you_name": "Zac", "enemy": 62, "enemy_name": "Wukong", "text": ["Do not Q the stationary clone or launch E at the first body you see. Track the moving Wukong, land after stealth ends, then use R between his two Cyclone casts."]},
+    {"you": 154, "you_name": "Zac", "enemy": 157, "enemy_name": "Yasuo", "text": ["Yasuo's Wind Wall blocks Q's first arm, and tornado interrupts E charge. Launch from another angle after tornado, then use W and R because the wall cannot stop their area damage."]},
+    {"you": 154, "you_name": "Zac", "enemy": 777, "enemy_name": "Yone", "text": ["Mark Yone's real body when he uses E. Charge your own E toward the return point, then Q-slam and W as he is forced back."]},
+    {"you": 154, "you_name": "Zac", "enemy": 83, "enemy_name": "Yorick", "text": ["Yorick's wall edge interrupts E charge if it appears under you, but a launched E crosses the cage. Land on him, W the ghouls, then Q him away from Maiden."]},
+    {"you": 154, "you_name": "Zac", "enemy": 904, "enemy_name": "Zaahen", "text": ["Zaahen's pull or Q2 interrupts E charge, so bait them before launching. Use Q and R to deny Determination stacks, then save W and rapid attacks for his revived health bar."]}
   ]
 }
