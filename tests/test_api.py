@@ -49,6 +49,7 @@ class ScriptedRiotClient:
         puuid: str = "p-viewer",
         ranked_ids: list[str] | None = None,
         queue_ids: dict[int, list[str]] | None = None,
+        league_entries: Any = None,
         probe_routes: dict[str, list[str]] | None = None,
         summaries: dict[str, Any] | None = None,
         account_result: Any = None,
@@ -56,6 +57,7 @@ class ScriptedRiotClient:
         self.puuid = puuid
         self.ranked_ids = ranked_ids if ranked_ids is not None else []
         self.queue_ids = queue_ids or {}
+        self.league_entries = league_entries if league_entries is not None else []
         self.probe_routes = (
             probe_routes if probe_routes is not None else {"europe": ["probe"]}
         )
@@ -84,6 +86,11 @@ class ScriptedRiotClient:
                     *(i for ids in self.queue_ids.values() for i in ids),
                 ]
             raise AssertionError(f"unexpected match-id URL: {url}")
+
+        if method == "league-v4.getLeagueEntriesByPUUID":
+            if isinstance(self.league_entries, BaseException):
+                raise self.league_entries
+            return self.league_entries
 
         if method == "match-v5.getMatch":
             match_id = url.rsplit("/", 1)[-1]
@@ -240,6 +247,7 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
             "by_role",
             "by_hour",
             "recent_matches",
+            "rank",
         }
         body = history.json()
         assert body["game_count"] == 2
@@ -379,7 +387,7 @@ def test_other_queue_games_are_distinguished_from_no_games():
     assert set(body) == {
         "puuid", "route", "generated_at", "game_count", "mode", "mode_counts",
         "no_ranked_games", "other_queue_games", "tilt_curve", "by_champion",
-        "by_role", "by_hour", "recent_matches",
+        "by_role", "by_hour", "recent_matches", "rank",
     }
     assert body["no_ranked_games"] is True
     assert body["other_queue_games"] is True
@@ -420,6 +428,62 @@ def test_history_includes_every_tracked_mode_by_default_and_counts_each():
     assert [m["mode"] for m in body["recent_matches"]] == [
         "aram", "ranked_solo", "aram", "arena",
     ]
+
+
+def _ranked_client(**kwargs):
+    return ScriptedRiotClient(
+        ranked_ids=["EUW1_30"],
+        summaries={"EUW1_30": summary("EUW1_30")},
+        **kwargs,
+    )
+
+
+def test_history_includes_current_solo_and_flex_rank():
+    entries = [
+        {"queueType": "RANKED_FLEX_SR", "tier": "IRON", "rank": "II", "leaguePoints": 81, "wins": 6, "losses": 9, "hotStreak": False},
+        {"queueType": "RANKED_SOLO_5x5", "tier": "GOLD", "rank": "IV", "leaguePoints": 0, "wins": 152, "losses": 158, "hotStreak": True},
+        {"queueType": "RANKED_TFT", "tier": "SILVER", "rank": "I", "leaguePoints": 5, "wins": 1, "losses": 1},
+    ]
+    with running_client(_ranked_client(league_entries=entries)) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        body = http.get("/api/v1/players/p-viewer/history").json()
+
+    assert body["rank"] == {
+        "solo": {"tier": "GOLD", "division": "IV", "lp": 0, "wins": 152, "losses": 158, "hot_streak": True},
+        "flex": {"tier": "IRON", "division": "II", "lp": 81, "wins": 6, "losses": 9, "hot_streak": False},
+    }
+
+
+def test_an_unranked_account_has_empty_rank_entries():
+    with running_client(_ranked_client(league_entries=[])) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        body = http.get("/api/v1/players/p-viewer/history").json()
+
+    assert body["rank"] == {"solo": None, "flex": None}
+
+
+def test_the_history_still_loads_when_riot_cannot_report_rank():
+    with running_client(_ranked_client(league_entries=RiotUnavailable("down"))) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        response = http.get("/api/v1/players/p-viewer/history")
+
+    assert response.status_code == 200
+    assert response.json()["rank"] is None
+    assert response.json()["game_count"] == 1
+
+
+def test_rank_is_looked_up_once_per_cache_window_not_per_mode_switch():
+    client = _ranked_client(league_entries=[])
+    with running_client(client) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        for mode in ("all", "ranked_solo", "aram", "normal"):
+            assert http.get(f"/api/v1/players/p-viewer/history?mode={mode}").status_code == 200
+
+    assert len([c for c in client.calls if c[1] == "league-v4.getLeagueEntriesByPUUID"]) == 1
 
 
 def test_normal_and_unknown_queue_games_are_collected_and_filterable():

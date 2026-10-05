@@ -5,7 +5,9 @@ import { modeLabel, type GameModeFilter } from "@/lib/gameModes";
 
 import { GameModeFilterBar } from "./GameModeFilterBar";
 import { ChampionTable, HourTable, RoleTable } from "./SplitsTables";
+import { RankCards } from "./RankCards";
 import { RecentMatches } from "./RecentMatches";
+import { RecentSummary } from "./RecentSummary";
 import { TiltCurveChart } from "./TiltCurveChart";
 
 /** Everything shown once a lookup is DONE and the history has been fetched. */
@@ -43,22 +45,24 @@ export function HistoryView({
           </div>
           <p className="text-xs text-muted-foreground">Public lookup · no account login required</p>
         </div>
-        <dl className="grid grid-cols-2 divide-x divide-y divide-border sm:grid-cols-4 sm:divide-y-0">
+        <dl className="grid grid-cols-3 divide-x divide-border">
           <div className="p-4"><dt className="data-label">{history.mode === "all" ? "Games" : `${modeLabel(history.mode)} games`}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{history.game_count}</dd></div>
           <div className="p-4"><dt className="data-label">Record</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{wins}W {losses}L</dd></div>
           <div className="p-4"><dt className="data-label">Win rate</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{(winRate * 100).toFixed(1)}%</dd></div>
-          <div className="p-4"><dt className="data-label">Rank and LP</dt><dd className="mt-1 text-sm font-semibold">Not tracked yet</dd><p className="mt-1 text-xs text-muted-foreground">Requires verified snapshots</p></div>
         </dl>
-        <GameModeFilterBar
-          mode={mode}
-          counts={history.mode_counts}
-          onChange={onModeChange}
-          busy={refreshing}
-        />
-        {filterError ? (
-          <p role="alert" className="border-t border-border px-5 py-3 text-sm text-destructive">{filterError}</p>
-        ) : null}
       </section>
+
+      <RankCards rank={history.rank} />
+
+      <GameModeFilterBar
+        mode={mode}
+        counts={history.mode_counts}
+        onChange={onModeChange}
+        busy={refreshing}
+      />
+      {filterError ? (
+        <p role="alert" className="data-panel px-5 py-3 text-sm text-destructive">{filterError}</p>
+      ) : null}
 
       {history.game_count === 0 ? (
         <section className="data-panel px-5 py-8 text-sm text-muted-foreground" role="status">
@@ -78,7 +82,8 @@ export function HistoryView({
               <TiltCurveChart data={history.tilt_curve} />
               <RoleTable buckets={history.by_role} />
             </div>
-            <div className="order-1 min-w-0 xl:order-2">
+            <div className="order-1 min-w-0 space-y-3 xl:order-2">
+              <RecentSummary matches={history.recent_matches} championNames={championNames} />
               <RecentMatches matches={history.recent_matches} championNames={championNames} puuid={history.puuid} />
             </div>
             <div className="order-3 min-w-0 space-y-5">

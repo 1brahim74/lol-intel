@@ -24,6 +24,7 @@ from lol_intel.viewer.account import (
 from lol_intel.viewer.history import ViewerMatchStore, match_detail_from_summary
 from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.queues import VALID_FILTERS
+from lol_intel.viewer.rank import fetch_rank, platform_of
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
 from lol_intel.api.deps import ApiDeps, StoreSession
@@ -288,7 +289,7 @@ def create_app(
             if job is None:
                 raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
             rows = session.match_store.rows_for(puuid)
-        return build_history(
+        body = build_history(
             puuid,
             job.route,
             rows,
@@ -299,6 +300,27 @@ def create_app(
             other_queue_games=bool(job.other_queue_games),
             mode=mode,
         )
+        # Current rank is a convenience beside the history: when Riot cannot
+        # answer, the history still loads and the page says rank is unavailable.
+        body["rank"] = current_rank(puuid, platform_of(rows))
+        return body
+
+    def current_rank(puuid: str, platform: str | None) -> dict[str, Any] | None:
+        if platform is None:
+            return None
+        cache_key = ("viewer-rank", puuid)
+        cached = response_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        if not request_limiter.allow():
+            return None
+        try:
+            rank = fetch_rank(deps.client, platform, puuid)
+        except (RiotUnavailable, RiotKeyError):
+            _LOG.warning("rank lookup failed for a history request")
+            return None
+        response_cache.set(cache_key, rank)
+        return rank
 
     @app.get("/api/v1/players/{puuid}/matches/{match_id}")
     def get_match_detail(puuid: str, match_id: str) -> dict[str, Any]:

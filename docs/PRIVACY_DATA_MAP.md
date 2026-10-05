@@ -25,7 +25,7 @@ friends, email, password, precise location, or payment details.
 
 | Provider or package | Browser contact | Data/purpose | Decision |
 |---|---|---|---|
-| Riot Games APIs | Server-side | Account resolution and match/rank data | Required; registered product and policy compliance |
+| Riot Games APIs | Server-side | Account resolution and match/rank data | Required; registered product and policy compliance | Current rank (League-v4) is fetched on demand and not stored.
 | Riot Data Dragon CDN | Yes, for small game images | Static champion/item/rune assets; receives normal HTTP metadata | Allowed; consider first-party mirroring if browser disclosure changes |
 | AWS Lightsail / S3 | Server infrastructure | Hosting and encrypted backup | Required processor/infrastructure |
 | Domain/DNS provider | DNS requests | Domain resolution | Required infrastructure |

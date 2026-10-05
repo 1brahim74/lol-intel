@@ -43,3 +43,18 @@ export function routeLabel(route: string): string {
   if (!route) return "Unknown";
   return route.charAt(0).toUpperCase() + route.slice(1);
 }
+
+/** Relative age of a game, e.g. "7 hours ago". */
+export function timeAgo(isoString: string, now: number = Date.now()): string {
+  const then = new Date(isoString).getTime();
+  if (Number.isNaN(then)) return "";
+  const minutes = Math.max(0, Math.round((now - then) / 60_000));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 30) return `${days} day${days === 1 ? "" : "s"} ago`;
+  const months = Math.floor(days / 30);
+  return `${months} month${months === 1 ? "" : "s"} ago`;
+}

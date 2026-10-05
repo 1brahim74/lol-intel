@@ -6,9 +6,11 @@ import { ChampionIcon } from "@/components/ChampionIcon";
 import { Button } from "@/components/ui/button";
 import { getMatchDetail, type MatchDetail, type MatchParticipant, type RecentMatch } from "@/lib/api";
 import { championName, type ChampionNameMap } from "@/lib/champions";
-import { formatDateTime, roleLabel } from "@/lib/format";
-import { itemIconUrl, itemName } from "@/lib/game-assets";
-import { modeHasRoles, modeLabel, modeShortLabel } from "@/lib/gameModes";
+import { ChevronDown } from "lucide-react";
+
+import { formatDateTime, roleLabel, timeAgo } from "@/lib/format";
+import { itemIconUrl, itemName, runeIcon, spellIcon } from "@/lib/game-assets";
+import { modeHasRoles, modeLabel } from "@/lib/gameModes";
 
 function duration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -24,8 +26,9 @@ function formatCompact(value: number): string {
   return value >= 1000 ? `${(value / 1000).toFixed(1)}k` : String(value);
 }
 
-function ItemSlots({ itemIds, size }: { itemIds: number[]; size: 20 | 22 | 24 | 28 }) {
-  const slots = Array.from({ length: 6 }, (_, index) => itemIds[index] ?? null);
+function ItemSlots({ itemIds, size }: { itemIds: number[]; size: 20 | 22 | 24 | 28 | 32 }) {
+  // Six build slots, plus the trinket when Riot reports a seventh item.
+  const slots = Array.from({ length: Math.max(6, itemIds.length) }, (_, index) => itemIds[index] ?? null);
   return (
     <div className="flex gap-1" aria-label="Final items">
       {slots.map((itemId, index) =>
@@ -71,7 +74,7 @@ function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNa
       {detail.teams.map((team) => (
         <section key={team.team_id} aria-label={`${team.win ? "Winning" : "Losing"} team`}>
           <div className="flex items-center justify-between border-b border-border px-4 py-2">
-            <h3 className={team.win ? "font-semibold text-emerald-400" : "font-semibold text-rose-400"}>
+            <h3 className={team.win ? "font-semibold text-blue-400" : "font-semibold text-red-400"}>
               {arena && team.placement ? placeLabel(team.placement) : team.win ? "Victory" : "Defeat"}
             </h3>
             <span className="text-xs text-muted-foreground">
@@ -123,7 +126,7 @@ function ScoreboardRow({ participant, championNames, maxDamage, won, showGold, s
         </div>
       </td>
       <td className="px-3 py-2 tabular-nums"><p className="font-medium text-foreground">{participant.kills} / {participant.deaths} / {participant.assists}</p><p className="text-muted-foreground">{ratio(participant)} ratio</p></td>
-      <td className="w-32 px-3 py-2 tabular-nums"><p>{formatCompact(participant.damage_to_champions)}</p><div className="mt-1 h-1.5 bg-muted"><div className={won ? "h-full bg-primary" : "h-full bg-destructive"} style={{ width: `${Math.max(3, (participant.damage_to_champions / maxDamage) * 100)}%` }} /></div></td>
+      <td className="w-32 px-3 py-2 tabular-nums"><p>{formatCompact(participant.damage_to_champions)}</p><div className="mt-1 h-1.5 bg-muted"><div className={won ? "h-full bg-blue-500" : "h-full bg-red-500"} style={{ width: `${Math.max(3, (participant.damage_to_champions / maxDamage) * 100)}%` }} /></div></td>
       {showGold ? <td className="px-3 py-2 text-right tabular-nums">{formatCompact(participant.gold_earned)}</td> : null}
       {showCs ? <td className="px-3 py-2 text-right tabular-nums">{participant.total_cs}</td> : null}
       {showVision ? <td className="px-3 py-2 text-right tabular-nums">{participant.vision_score}</td> : null}
@@ -132,10 +135,113 @@ function ScoreboardRow({ participant, championNames, maxDamage, won, showGold, s
   );
 }
 
-function shortDate(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+function kdaLabel(match: Pick<RecentMatch, "kills" | "deaths" | "assists">): string {
+  return match.deaths === 0 ? "Perfect KDA" : `${ratio(match)}:1 KDA`;
+}
+
+function MatchCard({
+  match,
+  championNames,
+  open,
+  onToggle,
+  children,
+}: {
+  match: RecentMatch;
+  championNames: ChampionNameMap;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  const name = championName(championNames, match.champion_id);
+  const win = match.win;
+  const minutes = Math.max(1, match.game_duration_s / 60);
+  const keystone = runeIcon(match.rune_ids[0]);
+  const spells = match.summoner_spell_ids.map((id) => spellIcon(id)).filter((icon) => icon !== null);
+  const laneGame = modeHasRoles(match.mode);
+
+  return (
+    <div
+      className={`overflow-hidden rounded-md border border-l-4 ${win ? "border-blue-500/30 border-l-blue-500 bg-blue-500/10" : "border-red-500/30 border-l-red-500 bg-red-500/10"}`}
+      title={`${formatDateTime(match.game_start)} · ${match.platform.toUpperCase()} · ${match.match_id}`}
+    >
+      <div className="grid gap-x-5 gap-y-3 px-4 py-3 sm:grid-cols-[7rem_minmax(0,1fr)_auto]">
+        <div className="text-xs leading-5">
+          <p className={`font-semibold ${win ? "text-blue-400" : "text-red-400"}`}>{modeLabel(match.mode)}</p>
+          <p className="text-muted-foreground">{timeAgo(match.game_start)}</p>
+          <div className="my-1.5 h-px w-8 bg-border" aria-hidden="true" />
+          <p className="font-semibold text-foreground">{win ? "Victory" : "Defeat"}</p>
+          <p className="tabular-nums text-muted-foreground">{duration(match.game_duration_s)}</p>
+        </div>
+
+        <div className="min-w-0 space-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="relative shrink-0">
+              <ChampionIcon championId={match.champion_id} champions={championNames} size={56} className="rounded-full" />
+              <span className="absolute -bottom-1 -right-1 rounded-full bg-background px-1.5 text-[10px] font-medium tabular-nums ring-1 ring-border">
+                {match.champion_level || "?"}
+              </span>
+            </div>
+
+            {spells.length > 0 || keystone ? (
+              <div className="flex gap-1" aria-label="Summoner spells and keystone rune">
+                <div className="flex flex-col gap-1">
+                  {spells.map((icon) => (
+                    // eslint-disable-next-line @next/next/no-img-element -- small Riot CDN asset.
+                    <img key={icon.name} src={icon.url} alt={icon.name} title={icon.name} width={26} height={26} className="rounded-sm" />
+                  ))}
+                </div>
+                {keystone ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- small Riot CDN asset.
+                  <img src={keystone.url} alt={keystone.name} title={keystone.name} width={52} height={52} className="rounded-full bg-black/40 p-1" />
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="min-w-[8.5rem]">
+              <p className="truncate text-xs text-muted-foreground">
+                {name}
+                {laneGame ? ` · ${roleLabel(match.role)}` : ""}
+              </p>
+              <p className="text-lg font-semibold tabular-nums leading-tight text-foreground">
+                {match.kills} / <span className="text-red-400">{match.deaths}</span> / {match.assists}
+              </p>
+              <p className="text-xs tabular-nums text-muted-foreground">{kdaLabel(match)}</p>
+            </div>
+
+            <dl className="grid gap-0.5 text-xs tabular-nums">
+              {match.mode !== "arena" ? (
+                <div className="flex gap-1.5">
+                  <dt className="text-muted-foreground">CS</dt>
+                  <dd className="text-foreground">{match.total_cs} <span className="text-muted-foreground">({(match.total_cs / minutes).toFixed(1)}/min)</span></dd>
+                </div>
+              ) : null}
+              {laneGame ? (
+                <div className="flex gap-1.5">
+                  <dt className="text-muted-foreground">Vision</dt>
+                  <dd className="text-foreground">{match.vision_score}</dd>
+                </div>
+              ) : null}
+              {match.gold_earned > 0 ? (
+                <div className="flex gap-1.5">
+                  <dt className="text-muted-foreground">Gold</dt>
+                  <dd className="text-foreground">{formatCompact(match.gold_earned)}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+          <ItemSlots itemIds={match.item_ids} size={28} />
+        </div>
+
+        <div className="flex sm:items-center">
+          <Button type="button" size="sm" variant="outline" aria-expanded={open} onClick={onToggle}>
+            Scoreboard
+            <ChevronDown className={`transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
 }
 
 export function RecentMatches({
@@ -178,63 +284,30 @@ export function RecentMatches({
   }
 
   return (
-    <section aria-labelledby="recent-matches-title" className="data-panel overflow-hidden">
-      <div className="border-b border-border px-4 py-3">
-        <h2 id="recent-matches-title" className="font-semibold">Recent matches</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Every game mode. LP changes appear only after verified rank snapshots are available.
-        </p>
-      </div>
+    <section aria-labelledby="recent-matches-title">
+      <h2 id="recent-matches-title" className="sr-only">Recent matches</h2>
       {matches.length === 0 ? (
-        <p className="px-4 py-6 text-sm text-muted-foreground">
+        <p className="data-panel px-4 py-6 text-sm text-muted-foreground">
           Detailed rows will fill when these matches are refreshed.
         </p>
       ) : (
-        <>
-          <ol className="divide-y divide-border">
-            {matches.map((match) => {
-              const name = championName(championNames, match.champion_id);
-              const open = expanded === match.match_id;
-              return (
-                <li key={match.match_id}>
-                  <div
-                    className={`flex flex-wrap items-center gap-x-3 gap-y-2 border-l-2 px-3 py-2 sm:flex-nowrap ${match.win ? "border-l-emerald-500" : "border-l-rose-500"}`}
-                    title={`${modeLabel(match.mode)} · ${ratio(match)} KDA · ${match.platform.toUpperCase()} · ${match.match_id} · ${formatDateTime(match.game_start)}`}
-                  >
-                    <ChampionIcon championId={match.champion_id} champions={championNames} size={36} />
-                    <div className="min-w-0 flex-1 basis-40">
-                      <p className="truncate text-sm">
-                        <span className="font-semibold">{name}</span>
-                        <span className="text-xs text-muted-foreground">
-                          {` ${modeShortLabel(match.mode)}`}
-                          {modeHasRoles(match.mode) ? ` · ${roleLabel(match.role)}` : ""}
-                        </span>
-                      </p>
-                      <p className="truncate text-xs text-muted-foreground">
-                        <span className={match.win ? "text-emerald-400" : "text-rose-400"}>{match.win ? "Victory" : "Defeat"}</span>
-                        {` · ${duration(match.game_duration_s)} · ${shortDate(match.game_start)}`}
-                        {match.mode !== "arena" ? ` · ${match.total_cs} CS` : ""}
-                      </p>
-                    </div>
-                    <p className="w-[4.5rem] shrink-0 text-right text-sm font-medium tabular-nums text-foreground">
-                      {match.kills} / {match.deaths} / {match.assists}
-                    </p>
-                    <ItemSlots itemIds={match.item_ids} size={20} />
-                    <Button type="button" size="xs" variant="outline" className="shrink-0" aria-expanded={open} onClick={() => void toggle(match.match_id)}>
-                      {open ? "Close" : "Scoreboard"}
-                    </Button>
-                  </div>
+        <ol className="space-y-2">
+          {matches.map((match) => {
+            const open = expanded === match.match_id;
+            return (
+              <li key={match.match_id}>
+                <MatchCard match={match} championNames={championNames} open={open} onToggle={() => void toggle(match.match_id)}>
                   {open ? (
                     loading === match.match_id ? <p role="status" className="border-t border-border px-4 py-5 text-sm text-muted-foreground">Loading scoreboard…</p>
                     : details[match.match_id] ? <Scoreboard detail={details[match.match_id]} championNames={championNames} />
                     : error ? <p role="alert" className="border-t border-border px-4 py-5 text-sm text-destructive">{error}</p>
                     : null
                   ) : null}
-                </li>
-              );
-            })}
-          </ol>
-        </>
+                </MatchCard>
+              </li>
+            );
+          })}
+        </ol>
       )}
     </section>
   );

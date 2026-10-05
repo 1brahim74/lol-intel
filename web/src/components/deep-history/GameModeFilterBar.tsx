@@ -20,7 +20,7 @@ export function GameModeFilterBar({
   busy: boolean;
 }) {
   return (
-    <div className="border-t border-border px-5 py-4">
+    <div className="data-panel px-4 py-3">
       <p className="data-label" id="game-mode-filter-label">Game mode</p>
       <div
         role="group"

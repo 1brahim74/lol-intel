@@ -149,6 +149,22 @@ export interface MatchDetail {
   teams: MatchTeam[];
 }
 
+export interface RankEntry {
+  tier: string;
+  /** Null for Master and above, which have a single ladder. */
+  division: string | null;
+  lp: number;
+  wins: number;
+  losses: number;
+  hot_streak: boolean;
+}
+
+/** Current ranked standing; null when Riot could not be asked. Not stored. */
+export interface PlayerRank {
+  solo: RankEntry | null;
+  flex: RankEntry | null;
+}
+
 export interface PlayerHistory {
   puuid: string;
   route: string;
@@ -171,6 +187,7 @@ export interface PlayerHistory {
   by_role: RoleBucket[];
   by_hour: HourBucket[];
   recent_matches: RecentMatch[];
+  rank: PlayerRank | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1149,6 +1166,7 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       by_role: [],
       by_hour: [],
       recent_matches: [],
+      rank: null,
     };
   }
 
@@ -1207,6 +1225,10 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
     recent_matches: mockRecentMatches.filter(
       (match) => mode === "all" || match.mode === mode
     ),
+    rank: {
+      solo: { tier: "GOLD", division: "IV", lp: 0, wins: 152, losses: 158, hot_streak: false },
+      flex: { tier: "IRON", division: "II", lp: 81, wins: 6, losses: 9, hot_streak: false },
+    },
   };
 }
 
