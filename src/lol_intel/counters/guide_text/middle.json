@@ -470,6 +470,195 @@
       "text": [
         "Your W blocks his Q bolt and the split. Use it when he lines up Q."
       ]
+    },
+    {
+      "you": 8,
+      "you_name": "Vladimir",
+      "enemy": 238,
+      "enemy_name": "Zed",
+      "text": [
+        "Your W cancels his R. The mark does all its damage when it pops, and you're untargetable in the pool, so W just before it pops and it deals nothing. Never use W early when he has R."
+      ]
+    },
+    {
+      "you": 238,
+      "you_name": "Zed",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His W cancels your R mark if he pools just before it pops. Bait W first, or R only once it's on cooldown (28 seconds at rank 1)."
+      ]
+    },
+    {
+      "you": 105,
+      "you_name": "Fizz",
+      "enemy": 238,
+      "enemy_name": "Zed",
+      "text": [
+        "Your E cancels his R. Hop just before the mark pops; you're untargetable and it deals nothing."
+      ]
+    },
+    {
+      "you": 238,
+      "you_name": "Zed",
+      "enemy": 105,
+      "enemy_name": "Fizz",
+      "text": [
+        "His E dodges your R mark if he hops just before it pops. Bait E first, or R once it's on cooldown."
+      ]
+    },
+    {
+      "you": 127,
+      "you_name": "Lissandra",
+      "enemy": 238,
+      "enemy_name": "Zed",
+      "text": [
+        "R yourself just before his mark pops. You're in stasis, so it deals nothing, and you heal at the same time."
+      ]
+    },
+    {
+      "you": 238,
+      "you_name": "Zed",
+      "enemy": 127,
+      "enemy_name": "Lissandra",
+      "text": [
+        "At 6 she can R herself into stasis as your mark pops and take nothing. Bait her R first or keep the trade short."
+      ]
+    },
+    {
+      "you": 245,
+      "you_name": "Ekko",
+      "enemy": 238,
+      "enemy_name": "Zed",
+      "text": [
+        "Your R puts you in stasis as you rewind. Use it just before his mark pops and it deals nothing."
+      ]
+    },
+    {
+      "you": 238,
+      "you_name": "Zed",
+      "enemy": 245,
+      "enemy_name": "Ekko",
+      "text": [
+        "His R puts him in stasis and can cancel your mark pop. Don't commit R while his R is up."
+      ]
+    },
+    {
+      "you": 8,
+      "you_name": "Vladimir",
+      "enemy": 105,
+      "enemy_name": "Fizz",
+      "text": [
+        "Your W dodges his R. Pool just before the shark erupts and it misses you."
+      ]
+    },
+    {
+      "you": 105,
+      "you_name": "Fizz",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His W pool dodges your R shark if he times it. Throw R once W is on cooldown."
+      ]
+    },
+    {
+      "you": 127,
+      "you_name": "Lissandra",
+      "enemy": 105,
+      "enemy_name": "Fizz",
+      "text": [
+        "If his R fish sticks to you, R yourself just before the shark erupts. Stasis makes it miss."
+      ]
+    },
+    {
+      "you": 8,
+      "you_name": "Vladimir",
+      "enemy": 45,
+      "enemy_name": "Veigar",
+      "text": [
+        "Your W dodges his R; it's a missile that can't hit you while you're untargetable. Pool as he casts."
+      ]
+    },
+    {
+      "you": 127,
+      "you_name": "Lissandra",
+      "enemy": 45,
+      "enemy_name": "Veigar",
+      "text": [
+        "R yourself as his R flies at you; stasis makes it miss."
+      ]
+    },
+    {
+      "you": 238,
+      "you_name": "Zed",
+      "enemy": 45,
+      "enemy_name": "Veigar",
+      "text": [
+        "Your R makes you untargetable, so his R misses if you dash as it flies at you."
+      ]
+    },
+    {
+      "you": 8,
+      "you_name": "Vladimir",
+      "enemy": 134,
+      "enemy_name": "Syndra",
+      "text": [
+        "Your W dodges her R. The spheres can't hit you while you're untargetable, so pool as she casts it."
+      ]
+    },
+    {
+      "you": 105,
+      "you_name": "Fizz",
+      "enemy": 134,
+      "enemy_name": "Syndra",
+      "text": [
+        "Your E dodges her R spheres if you hop as they fly at you."
+      ]
+    },
+    {
+      "you": 8,
+      "you_name": "Vladimir",
+      "enemy": 18,
+      "enemy_name": "Tristana",
+      "text": [
+        "Your W dodges her R cannonball. Pool as she casts it and you're not knocked back either."
+      ]
+    },
+    {
+      "you": 105,
+      "you_name": "Fizz",
+      "enemy": 18,
+      "enemy_name": "Tristana",
+      "text": [
+        "Your E dodges her R cannonball. Hop as she fires it."
+      ]
+    },
+    {
+      "you": 8,
+      "you_name": "Vladimir",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your W dodges his Gold Card. When he walks up with gold locked in, pool as the card flies."
+      ]
+    },
+    {
+      "you": 105,
+      "you_name": "Fizz",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your E dodges his Gold Card. Hop as the card flies at you."
+      ]
+    },
+    {
+      "you": 8,
+      "you_name": "Vladimir",
+      "enemy": 63,
+      "enemy_name": "Brand",
+      "text": [
+        "His R can't bounce to you while you're in your W pool. Use W when it's bouncing toward you."
+      ]
     }
   ]
 }

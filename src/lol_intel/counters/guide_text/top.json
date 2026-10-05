@@ -897,6 +897,42 @@
       "text": [
         "Your W stops his E dash. Use it as he comes in, and his R has to walk to you."
       ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Don't R into her R; she's invulnerable and your execute does nothing. Wait for it to end."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Don't R into her R; she's invulnerable, and you lose the kill and the reset. Wait it out."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Your R makes you invulnerable. Use it as he casts R and his execute does nothing."
+      ]
+    },
+    {
+      "you": 10,
+      "you_name": "Kayle",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your R makes you invulnerable. Use it as he jumps with R, or before his bleed stacks get you to kill range."
+      ]
     }
   ]
 }
