@@ -10,8 +10,6 @@ import { formatDateTime, roleLabel } from "@/lib/format";
 import { itemIconUrl, itemName } from "@/lib/game-assets";
 import { modeHasRoles, modeLabel, modeShortLabel } from "@/lib/gameModes";
 
-import { ShowMoreButton } from "./ShowMoreButton";
-
 function duration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
@@ -134,10 +132,6 @@ function ScoreboardRow({ participant, championNames, maxDamage, won, showGold, s
   );
 }
 
-// Show the newest few; the rest sit behind a button so a 20-game history does
-// not push every chart off the screen.
-const VISIBLE_MATCHES = 8;
-
 function shortDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -154,7 +148,6 @@ export function RecentMatches({
   puuid: string;
 }) {
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [showAll, setShowAll] = useState(false);
   const [details, setDetails] = useState<Record<string, MatchDetail>>({});
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -184,8 +177,6 @@ export function RecentMatches({
     }
   }
 
-  const visible = showAll ? matches : matches.slice(0, VISIBLE_MATCHES);
-
   return (
     <section aria-labelledby="recent-matches-title" className="data-panel overflow-hidden">
       <div className="border-b border-border px-4 py-3">
@@ -201,7 +192,7 @@ export function RecentMatches({
       ) : (
         <>
           <ol className="divide-y divide-border">
-            {visible.map((match) => {
+            {matches.map((match) => {
               const name = championName(championNames, match.champion_id);
               const open = expanded === match.match_id;
               return (
@@ -243,13 +234,6 @@ export function RecentMatches({
               );
             })}
           </ol>
-          <ShowMoreButton
-            expanded={showAll}
-            total={matches.length}
-            limit={VISIBLE_MATCHES}
-            noun="matches"
-            onToggle={() => setShowAll((value) => !value)}
-          />
         </>
       )}
     </section>
