@@ -933,6 +933,1626 @@
       "text": [
         "Your R makes you invulnerable. Use it as he jumps with R, or before his bleed stacks get you to kill range."
       ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Don't swing Q into her shroud; she walks out of the sweet spots unseen. Wait for W to end, then land your W chain before her E recast gets her out."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Her W gets stronger if you hit her while she braces, so don't start your Q chain into it. At 6 her R is unstoppable, so your Q knock-ups won't stop it; hold Q until she lands."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your W chain is how you keep her in Q range. Land W, Q her while she's held, and don't chase once she's hopped away with W."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Fight in the middle of the lane, where her E has no wall to hook. When she does hook in, put Q1 on her landing spot; she can't dash out until E is back."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "He heals off every minion he kills, so poke trades are worth little; commit the full Q chain. Step out of his Q circle with E and punish while it's on cooldown."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Fight from the edge of your Q range, outside his E pull. Once he's thrown E (26 seconds at rank 1), walk up and land your edges before he can stack bleed on you."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "His passive ignores the first knock-up, so open with Q1 to use it up, then land Q2 and Q3 edges. Buy anti-heal early or he out-heals your chain."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your Q knock-ups and your W pull, and stuns you. Bait W with a Q1 that only hits the middle, then land your edges once it's spent."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His W removes your W pull, so bait it before you chain him. Walk up and Q him at levels 1 to 3, before barrels are out."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "When he speeds at you with Q, E backwards and hit the Q edge as he arrives. The silence never lands and he's eaten your whole combo."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Mini Gnar kites you, and your W chain is how you catch him. When his rage bar is full, stay off walls; Mega Gnar's R into a wall stuns you mid-chain."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "His E stops on the first enemy, so stand behind your minions. Once it's spent (14 seconds at rank 1), he's slow and your Q edges land easily."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q can't touch her from outside her W mist, so step inside it first. Trade before she has four autos stacked; your Q edges outrange her snips."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Never swing Q inside his turret nest. Pull him out with W and fight on your side of the lane, only after his E stun is spent."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Dodge her E with your E dash; it's her whole lane. Fight away from walls so tentacles can't spawn behind your Q swings."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Dodge the second blade of her E, then Q her while she's committed. Don't fight in a low-health wave; she resets Q off minions faster than your Q comes back."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos but not your Q, which only loses some damage. Step out of the stun radius before it pops, then finish the chain."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your W chain punishes his cannon poke, since he has to walk up to use it. His hammer E knocks you out of range, so bait it with Q1 before committing Q2 and Q3."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W makes him unstoppable, so your Q won't interrupt the ram; sidestep it with E, then Q. Count his Q hits, because the second-stack Q stuns."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Walk out of her W tether with E before it roots you. If she tries to run after poking, your W chain drags her back into Q range."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "She's weakest at levels 1 to 5, so Q her every time she walks up to last-hit. At 6 her R makes her invulnerable; stop swinging and wait it out."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "When you have two of his marks, E away so his third can't reach you. Land W first, then Q while he's slowed; he's slippery once his E is up."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "When Skaarl dies, Kled is on foot and weak; commit the full Q chain right then. Walk out of his Q trap instead of fighting next to him."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Break his passive shield before your Q edges; while it's up, his armor bonus from W triples. Before 6 he can't fight your full chain."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His healing auto recharges every time you hit him with an ability, and your Q is three of them. Only Q him when you're committing; poke with autos."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "His Q hits harder when you're alone, so keep your minions near you. At 6 his R pulls you into a 1v1, and your R's healing is what wins it, so save R for the Death Realm."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Hit him with a Q edge every time he walks up to stack Q on a minion. His W slows you out of range, so trade right after he's used it."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His R makes him immune to your knock-ups, so use Q for damage only while it's up. Stand between him and his thrown axe so the pickup costs him."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Don't stand between him and his pillar, because his E into it knocks you up mid-chain. His W makes him unstoppable; Q him after he's finished breathing fire."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E blocks your Q from the front, so walk behind him or wait it out. When his passive stacks are full, back off; his W stun breaks your Q chain."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your E dash, so don't use E to engage while it's up. Keep fights away from walls so her E can't stun you."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "She kites you, so wait for her E vault. Once it's spent she has no escape from your W chain and Q."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Trade when his fury bar is low, because an empowered W stuns you straight through Q2. Stay at Q edge range so his E has to commit to reach you."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Stay away from the lane bushes; he leaps from them. When his ferocity bar is full, his E roots, so don't step into its line."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Her E shield soaks up your Q1, so bait it out, then land Q2 and Q3. Her W stun is short-range; stand at your Q edge range, outside it."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Fight when his heat bar is low, or right after he overheats and can't cast. Stand outside his Q flamethrower cone while you swing."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "After a long Q chain he's stored a lot of damage, so sidestep his W instead of standing in front of it. Fight away from minions so his E only slows."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His E taunt dashes right through your Q wind-up, so bait it, then swing. Stay off the line between Shen and his blade."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Don't chase him through poison. Your W chain drags him back to you instead; land it and Q while he's slowed."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "His charged Q is slow; E to its side and Q him while he's stuck winding up. When he dies, walk away from the reanimated passive instead of trading."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Stay off walls while his E is up; it stuns you mid-chain. Once it's spent (22 seconds at rank 1), your edges land freely."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "He's weak early, so Q him every time he walks up for a stack. Once his E flight is spent (24 seconds at rank 1), land W and finish with Q."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "His E chain stops on minions, so stand behind them. His W heals more at low health; finish with a Q3 edge instead of letting him recover."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Back off at two stacks; at three his Q stuns you in the middle of your chain. His E heals back what you deal if you stop, so commit fully once you start."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His Q blinds your autos, but your Q is an ability and still hits. After he blinds you, trade with Q, not autos."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His Q steals your attack damage, and that weakens your Q too. Trade with Q before he's hit you, and fight outside his W zone."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Don't spend Q on him during his R; walk away and fight after it ends. Your Q edges hurt him most early, before his crit items."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "He's squishy and has no dash, so your W chain lands easily. Watch for gold above his head; that card stuns you out of your Q chain."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "When he switches to E stance, his next attack stuns, so back off until he wastes it. Awakened E makes him immune to your knock-ups."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Dodge his E charge with your E; it's his whole engage. If his R drill hits you and you're getting low, back off instead of fighting on."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Fight away from walls so her E can't stun you. Throw W right after she uses her Q tumble, while she has nothing to dash out of the chain with."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His W pool makes him untargetable, so a Q into it does nothing. Wait out the pool (28 seconds at rank 1), then commit the full chain."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "You can't stop his Q run, so space it with E instead of trading into it. Once his Q lands or misses, Q him while it's on cooldown."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Don't stop hitting him when he's low; that's when his healing spikes. When his E is about to fear you, dash away from the howl with your E."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "When two Wukongs appear, the one standing still is the clone; don't waste Q on it. At 6, E out after his first R knock-up."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Your W chain is a projectile, and his W blocks it; throw W once his wall is down. His third Q knocks you up mid-chain, so count his stacks."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "When he goes into E, back off rather than trading; Q him as he snaps back to his body. His third Q knocks you up, so count his hits."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q edges clear his ghouls in one or two swings, and without them he loses most of his damage. At 6, fight him away from the Maiden."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Keep trades short early, before his passive stacks build. Dodge his W pull with E; it's how he reaches you."
+      ]
+    },
+    {
+      "you": 266,
+      "you_name": "Aatrox",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "His E is a long charged jump, so when he starts charging, E out of the landing area and punish with Q. Kill his blobs when he dies so he can't come back."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Drop W as he winds up Q2 or Q3; he can't aim his edges at you inside the shroud. Step out of his W chain before it pulls you back."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Don't hit her while she's bracing with W; it makes her slam much stronger. At 6 her R is unstoppable and suppresses, so keep R2 to finish her afterwards."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "She has no hard crowd control before 6, so E onto her once she's spent W. Your R dashes get you through her R zone."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Fight away from walls so her E can't engage. When she does hook in, drop W and her second Q has nothing to hit."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Your Q poke wins short trades, but he heals off minions. Step out of his Q circle and out of W silence range before committing your E recast."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Never let him reach five stacks on you: Q and leave with E. At 6 your R2 does more the lower he is, so finish him from outside his E range."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "His Q takes a share of your current health, so poke him early while you're full, then leave. Buy anti-heal before you try to kill him."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your E and R and slows you. Bait it with Q first, then go in."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your Q poke wins lane before he has barrels out. Auto his barrels when they're low so he can't chain them on you."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q silence stops your whole combo, so drop W before he reaches you and he loses track of you. Poke with Q to stop his passive regeneration."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Engage with E when his rage bar is low, not full. Mega Gnar's R stuns you if you're near a wall."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "His E stops on the first target, and inside your shroud he's guessing. His W cuts his damage taken, so don't all-in right after he drinks."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your R can't target her while she's in W and you're outside the mist. Walk in before you use R, and poke her with Q when she has no stacks."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Only dive him when his E is down and he's away from his turrets. Pull him toward your side of the lane with poke first."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Dodge her E with your E backflip; it's her whole lane. Fight away from walls, where her tentacles can't reach you."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Dodge her E with your E backflip. Don't stand near a low-health wave; she dashes through it to reach you."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges autos but not your Q or E, so keep poking through it. Backflip out of the stun radius before it pops."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "He pokes from range, so close in under your shroud and E onto him. Bait his hammer E before you commit R."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His second Q stuns, so back off after he's hit two. At 6 his R knocks you through walls, so stay away from terrain."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Walk out of her W tether with E before it roots you. She can't aim her Q at you inside the shroud."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Bully her at levels 1 to 5 with Q. At 6 her R makes her invulnerable, so save R2 for after it ends."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "His third mark stuns, so back off at two. Use your shroud to dodge his Q, which is how he builds marks."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Walk away from his Q hook instead of staying next to him. When Skaarl dies, all-in with R."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "He's tanky, so trade with short Q pokes rather than full combos. At 6 his R knocks you up even in the shroud; keep E ready to leave after it."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His healing auto recharges each time your abilities hit him, so commit full combos instead of single Qs."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "His Q hits harder when you're isolated, so poke near your minions. At 6 his R pulls you into a 1v1 your shroud can't escape; only fight it at full health."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Poke him off his Q stacks with your Q. If he W-slows you, E away instead of staying in range."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Stay away when he's low; his healing spikes. Kite him with Q and E instead of standing in auto range."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Don't fight between him and his pillar. You out-damage him early, so poke and leave before his E."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E blocks your damage from the front, so wait it out. When his passive stacks are full, back off; his W stun stops your combo."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your E and R dashes. Don't dash in while it's up (20 seconds at rank 1)."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "She can't auto you inside your shroud. Walk up under W and E her after she's used her vault."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Don't engage when his fury bar is high. His E can follow your backflip, so leave with W instead."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Ward the bushes. When his ferocity bar is full, his E roots, so stay out of its line."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Her E shield soaks your poke, and her W stun is short-range, so backflip away. Bait her third Q before you use R."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your shroud makes his Q and E guesses. Fight right after he overheats, when he can't cast."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Don't stand in front of his W after trading; the middle is true damage. Fight away from minions so his E only slows."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Bait his E taunt before you commit E2. Poke him when his blade is far from you."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Don't chase him. Poke with Q, walk away, and stay out of his W glue so his fling can't root you."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Backflip away from his charged Q. He's slow, so poke freely, and walk away when he dies."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Stay off walls while his E is up. At 6 his R grabs you even in shroud, so stay out of the line in front of him."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "He's weak early, so bully him with Q. Your E catches him once his E flight is spent."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "His E chain stops on minions, so stand behind them. At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Back off when you have two stacks. His E stores your poke and heals it back, so commit fully once you start."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind only stops autos, and your damage is almost all abilities. Carry a sweeper for his mushrooms."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His Q steals attack damage, which barely matters to you. Kite out of his W zone and poke with Q."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Don't spend R2 into his R; he can't die. Your Q slow keeps you out of his spin."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "He can't target you with Gold Card while you're in your shroud. Drop W when he walks up with gold locked in."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "When he switches to E stance, back off; his next attack dashes to you and stuns. He can't find you inside the shroud."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Backflip away from his E charge. His W chain gun prioritizes whoever his abilities marked, so leave range after his Q hits."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "She can't auto you inside your shroud. Stay away from walls so her E can't stun you."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your R can't target him in his W pool. Hold R until the pool ends."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "His Q stun needs an auto on you, so drop W as he runs at you and it has nothing to hit."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Don't stop hitting a low Warwick. When he starts his E howl, leave with E before the fear."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "When two Wukongs appear, the one standing still is the clone; don't spend R1 on it."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your E shuriken, so throw it once his wall is down. Count his Q stacks; the third knocks you up."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "When he goes into E, back off; his damage repeats when he snaps back. Count his Q stacks."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Clear his ghouls with Q. His W cage blocks your path, so E out before it closes."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Keep trades short early, before his passive stacks build. Dodge his W pull."
+      ]
+    },
+    {
+      "you": 84,
+      "you_name": "Akali",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "When he starts charging E, backflip away from the landing spot. Kill his blobs when he dies."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Brace W as his Q3 comes down; being hit while bracing powers up your slam. His W chain pulls you back, so use your passive dash after an ability to leave the area."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Hold R until she's out of her shroud; you can't target her inside it. Brace W when she E-dashes in."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your R is unstoppable and reaches her even after she hops away with W. Before 6, trade right after she's used W."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Fight away from walls so her E can't engage. Brace W against her second Q; her damage powers your slam."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Use your passive dash to leave his Q circle the moment it appears. Once Q and W are spent, he can't stop you."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Brace W against his Q swing, but keep trades short; five bleed stacks beat your healing."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "You win short trades, but his healing outlasts yours in long ones. Buy anti-heal before you try to finish him."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your R suppression and stuns you instead. Only use R once her W is spent (24 seconds at rank 1)."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Walk up at levels 1 to 3, before he has barrels out. Use your passive dash to get out of a barrel's blast area."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Brace W when he Q-runs at you; his damage powers your slam, though the silence still lands. Hit him often enough to keep his regeneration off."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your R reaches Mini Gnar even while he kites you. When his rage bar is full, stay off walls."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "His E stops on the first enemy, so fight behind your minions. Brace W against his E if he does reach you."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your R can't target her while she's in W and you're outside the mist. Walk in first, then R."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Stay out of his turret nest. Your R blinks to him past the turrets once his E is spent."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Dodge her E with the passive dash after your Q. Fight away from walls."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Dodge the second blade of her E with your passive dash. Your R suppresses her and stops her Q chain."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos, including the empowered one after your passive dash. Trade with Q and W while he's in E."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Close the distance with the dash after your Q. Bait his hammer E before you commit."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable, so your R won't stop it. Dash out after his second Q hit; the next one stuns."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Dash out of her W tether with your passive before it roots you."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Bully her at levels 1 to 5. At 6 her R makes her invulnerable, so hold your R until it ends."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Back off when you have two marks. Your R reaches him even when he runs with E."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Walk out of his Q hook. When Skaarl dies, R Kled right away."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your R passive gives armor penetration, which cuts through his W. Break his passive shield before you commit."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His healing auto recharges every time your abilities hit him, and you chain a lot of them. Finish fast or don't start."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Fight near your minions so his Q isn't isolated. In his R, your ability healing is what wins the 1v1."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Trade right after he's used W; the slow ruins your chase. Poke him off his Q stacks."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His R makes him immune to your R suppression; hold R until it ends."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W makes him unstoppable, so don't R into it. Don't stand between him and his pillar."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E blocks your Q sweep from the front; dash behind him with your passive."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your dashes, but your R is a blink and still goes through. Don't use E or Q dashes into her W."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Your R is unstoppable and reaches her even after she vaults with E."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Trade when his fury bar is low. With high fury his W stun lasts longer."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Ward the bushes. When his ferocity bar is full, his E roots you."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Brace W against her third Q; her combo powers your slam."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Fight right after he overheats, when he can't cast. Stay out of his Q cone."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "The middle of his W cone is true damage, so dash sideways out of it after your Q."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His E taunt can't stop your R, which is unstoppable. Bait the taunt before you commit Q and E."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Don't chase him through poison; your R blinks to him instead."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Dash out of his charged Q with your passive. At 6 his R is unstoppable too, so don't try to R him out of it."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Stay off walls while his E is up. At 6 your R is unstoppable, so his E can't drag you out of it."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Bully him early. Your R reaches him once his E flight is spent."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R and suppress you with it. Use your R before he can hijack it, or keep your distance."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Back off when you have two stacks. His W dive is his engage; dash out of the landing spot."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind stops your empowered auto after the passive dash. While blinded, trade with Q and E instead."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His Q steals your attack damage. Fight him outside his W zone."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Don't R into his R; he can't die. Wait it out, then go in."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your R is unstoppable, so his Gold Card can't stop the blink. Go in first if he's locked gold."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "His awakened E makes him immune to your R; hold it until that ends."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Dodge his E charge with your passive dash; it's his whole engage."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Fight away from walls so her E can't stun you. Your R reaches her even after she tumbles."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His W pool dodges your R. Hold R until the pool is spent (28 seconds at rank 1)."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Your R is unstoppable, so his Q stun can't stop it. Before 6, trade after his Q is used."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Don't stop hitting a low Warwick; that's when he heals the most. Your R goes through his E fear."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "When two Wukongs appear, the one standing still is the clone. Don't waste R on it."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W can't block your R; it's a blink, not a projectile."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "When he goes into E, back off; his damage repeats when he snaps back."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q sweep clears his ghouls. Fight him away from the Maiden after 6."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Keep trades short early. Dodge his W pull with your passive dash."
+      ]
+    },
+    {
+      "you": 799,
+      "you_name": "Ambessa",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "When he charges E, dash out of the landing spot. Kill his blobs when he dies."
+      ]
     }
   ]
 }
