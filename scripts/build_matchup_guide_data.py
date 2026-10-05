@@ -568,68 +568,89 @@ def guide_difficulty(role: str, champion_id: int, opponent_id: int, spreadsheet_
 
 
 guides = {}
+
+
+def add_guide(role: str, owner: str, opponent: str, row, columns):
+    owner_id = champion_ids.get(key(owner))
+    opponent_id = champion_ids.get(key(opponent))
+    if owner_id is None or opponent_id is None or owner_id == opponent_id:
+        return
+    core = text(row, columns, "Most common completed-item core") or text(row, columns, "Core Build Adjustment")
+    item_names = [part.strip() for part in core.split("->") if part.strip()]
+    guide_items = [{"name": name, "id": item_ids.get(key(name))} for name in item_names]
+    observed_items, observed_item_source = completed_item_plan(role, owner_id, opponent_id)
+    item_source = "spreadsheet"
+    if len([item for item in guide_items if item["id"]]) < 2 and len(observed_items) >= 2:
+        guide_items = observed_items
+        core = " -> ".join(item["name"] for item in guide_items)
+        item_source = observed_item_source
+    keystone = text(row, columns, "Keystone Rune")
+    secondary = text(row, columns, "Secondary Rune Tree (key runes)")
+    spreadsheet_boots = text(row, columns, "Most common boots") or text(row, columns, "Boots")
+    boots, boots_item, boots_timing = boot_plan(role, owner_id, opponent_id, spreadsheet_boots)
+    anti_heal = text(row, columns, "Anti-Heal Timing") or text(row, columns, "Sustain/Defensive Item Note")
+    anti_heal, anti_heal_item = anti_heal_recommendation(owner, opponent, anti_heal, core)
+    difficulty = guide_difficulty(role, owner_id, opponent_id, text(row, columns, "Matchup Difficulty"))
+    tip = (
+        text(row, columns, "Detailed Laning Plan")
+        or text(row, columns, "Key Laning Tip")
+        or MISSING_REVIEWED_NOTES.get((owner_id, opponent_id), "")
+    )
+    guides[f"{role}:{owner_id}:{opponent_id}"] = {
+        "difficulty": difficulty,
+        "keystone": keystone,
+        "secondary": secondary,
+        "runes": high_pair_rune_plan(role, owner_id, opponent_id) or spreadsheet_or_thin_rune_plan(role, owner_id, opponent_id, keystone, secondary),
+        "boots": boots,
+        "boots_item": boots_item,
+        "boots_timing": boots_timing,
+        "core": core,
+        "items": guide_items,
+        "anti_heal": anti_heal,
+        "anti_heal_item": anti_heal_item,
+        "component_path": component_path(guide_items, boots_item, anti_heal_item, item_source),
+        "tip": tip,
+        "laning_plan": champion_laning_plan(
+            owner_id=owner_id,
+            opponent=opponent,
+            difficulty=difficulty,
+            guide_items=guide_items,
+            boots=boots,
+            boots_timing=boots_timing,
+            enemy_note=tip,
+        ),
+    }
+
+
+def add_owner_sheet(sheet, role: str):
+    owner = str(next(sheet.iter_rows(min_row=1, max_row=1, values_only=True))[0]).split(" vs. ")[0]
+    if champion_ids.get(key(owner)) is None:
+        return
+    headers = next(sheet.iter_rows(min_row=3, max_row=3, values_only=True))
+    columns = {str(value): index for index, value in enumerate(headers) if value}
+    for row in sheet.iter_rows(min_row=4, values_only=True):
+        if not row or not row[0] or "(mirror)" in str(row[0]):
+            continue
+        add_guide(role, owner, str(row[0]), row, columns)
+
+
+def add_fixed_opponent_sheet(sheet, role: str, opponent: str):
+    headers = next(sheet.iter_rows(min_row=3, max_row=3, values_only=True))
+    columns = {str(value): index for index, value in enumerate(headers) if value}
+    for row in sheet.iter_rows(min_row=4, values_only=True):
+        if not row or not row[0] or "(mirror)" in str(row[0]):
+            continue
+        add_guide(role, str(row[0]), opponent, row, columns)
+
+
 for folder, role in ((ROOT / "matchup toplane", "TOP"), (ROOT / "matchup midlane", "MIDDLE")):
     for workbook_path in folder.glob("*_matchup_cheatsheet.xlsx"):
         if workbook_path.name.startswith("~$"):
             continue
-        sheet = openpyxl.load_workbook(workbook_path, read_only=True, data_only=True).active
-        owner = str(next(sheet.iter_rows(min_row=1, max_row=1, values_only=True))[0]).split(" vs. ")[0]
-        owner_id = champion_ids.get(key(owner))
-        if owner_id is None:
-            continue
-        headers = next(sheet.iter_rows(min_row=3, max_row=3, values_only=True))
-        columns = {str(value): index for index, value in enumerate(headers) if value}
-        for row in sheet.iter_rows(min_row=4, values_only=True):
-            if not row or not row[0] or "(mirror)" in str(row[0]):
-                continue
-            opponent_id = champion_ids.get(key(str(row[0])))
-            if opponent_id is None:
-                continue
-            core = text(row, columns, "Most common completed-item core") or text(row, columns, "Core Build Adjustment")
-            item_names = [part.strip() for part in core.split("->") if part.strip()]
-            guide_items = [{"name": name, "id": item_ids.get(key(name))} for name in item_names]
-            observed_items, observed_item_source = completed_item_plan(role, owner_id, opponent_id)
-            item_source = "spreadsheet"
-            if len([item for item in guide_items if item["id"]]) < 2 and len(observed_items) >= 2:
-                guide_items = observed_items
-                core = " -> ".join(item["name"] for item in guide_items)
-                item_source = observed_item_source
-            keystone = text(row, columns, "Keystone Rune")
-            secondary = text(row, columns, "Secondary Rune Tree (key runes)")
-            spreadsheet_boots = text(row, columns, "Most common boots") or text(row, columns, "Boots")
-            boots, boots_item, boots_timing = boot_plan(role, owner_id, opponent_id, spreadsheet_boots)
-            anti_heal = text(row, columns, "Anti-Heal Timing") or text(row, columns, "Sustain/Defensive Item Note")
-            anti_heal, anti_heal_item = anti_heal_recommendation(owner, str(row[0]), anti_heal, core)
-            difficulty = guide_difficulty(role, owner_id, opponent_id, text(row, columns, "Matchup Difficulty"))
-            tip = (
-                text(row, columns, "Detailed Laning Plan")
-                or text(row, columns, "Key Laning Tip")
-                or MISSING_REVIEWED_NOTES.get((owner_id, opponent_id), "")
-            )
-            guides[f"{role}:{owner_id}:{opponent_id}"] = {
-                "difficulty": difficulty,
-                "keystone": keystone,
-                "secondary": secondary,
-                "runes": high_pair_rune_plan(role, owner_id, opponent_id) or spreadsheet_or_thin_rune_plan(role, owner_id, opponent_id, keystone, secondary),
-                "boots": boots,
-                "boots_item": boots_item,
-                "boots_timing": boots_timing,
-                "core": core,
-                "items": guide_items,
-                "anti_heal": anti_heal,
-                "anti_heal_item": anti_heal_item,
-                "component_path": component_path(guide_items, boots_item, anti_heal_item, item_source),
-                "tip": tip,
-                "laning_plan": champion_laning_plan(
-                    owner_id=owner_id,
-                    opponent=str(row[0]),
-                    difficulty=difficulty,
-                    guide_items=guide_items,
-                    boots=boots,
-                    boots_timing=boots_timing,
-                    enemy_note=tip,
-                ),
-            }
+        workbook = openpyxl.load_workbook(workbook_path, read_only=True, data_only=True)
+        add_owner_sheet(workbook.active, role)
+        if role == "TOP" and workbook_path.stem == "varus_matchup_cheatsheet" and "Against Varus" in workbook.sheetnames:
+            add_fixed_opponent_sheet(workbook["Against Varus"], role, "Varus")
 
 target = ROOT / "src" / "lol_intel" / "counters" / "matchup_guides.json"
 target.write_text(json.dumps(guides, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
