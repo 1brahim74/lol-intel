@@ -82,7 +82,7 @@ export function RoleTable({ buckets }: { buckets: RoleBucket[] }) {
         <CardTitle className="flex items-center gap-2">
           By role
           <InfoTooltip label="About the roles shown">
-            Deep History shows every role you played. ARAM, ARAM Mayhem and
+            Deep History shows every role you played. ARAM and
             Arena have no roles, so those games appear as &ldquo;No role&rdquo;. The
             detailed laning report, coming in a later release, is limited to
             TOP and MIDDLE.

@@ -1141,7 +1141,7 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       generated_at: new Date().toISOString(),
       game_count: 0,
       mode,
-      mode_counts: { all: 0, ranked_solo: 0, ranked_flex: 0, normal: 0, aram: 0, aram_mayhem: 0, arena: 0, other: 0 },
+      mode_counts: { all: 0, ranked_solo: 0, ranked_flex: 0, normal: 0, aram: 0, arena: 0, other: 0 },
       no_ranked_games: true,
       other_queue_games: job.otherQueueGames,
       tilt_curve: [],
@@ -1203,8 +1203,7 @@ const mockModeCounts: Record<GameModeFilter, number> = {
   ranked_solo: 118,
   ranked_flex: 6,
   normal: 12,
-  aram: 9,
-  aram_mayhem: 3,
+  aram: 12,
   arena: 2,
   other: 0,
 };
@@ -1236,8 +1235,8 @@ const mockRecentMatches: RecentMatch[] = [
         platform: "euw1",
         champion_id: 222,
         role: "UNKNOWN",
-        queue_id: 2400,
-        mode: "aram_mayhem",
+        queue_id: 450,
+        mode: "aram",
         win: true,
         game_start: new Date(Date.now() - 20 * 60_000).toISOString(),
         game_duration_s: 1320,
@@ -1365,13 +1364,13 @@ function mockGetMatchDetail(matchId: string): MatchDetail {
       }),
     };
   };
-  const mayhem = matchId === "EUW1_900002";
+  const aram = matchId === "EUW1_900002";
   return {
     match_id: matchId,
     game_start: new Date(Date.now() - 42 * 60_000).toISOString(),
     game_duration_s: 1894,
-    queue_id: mayhem ? 2400 : 420,
-    mode: mayhem ? "aram_mayhem" : "ranked_solo",
+    queue_id: aram ? 450 : 420,
+    mode: aram ? "aram" : "ranked_solo",
     teams: [makeTeam(0), makeTeam(1)],
   };
 }

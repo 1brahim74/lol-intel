@@ -251,7 +251,7 @@ class TestRouteResolution:
         assert cache.get("puuid-1") == "-empty"
 
     def test_rankless_account_resolves_the_route_of_its_games_in_any_queue(self):
-        """Deep History also tracks Flex, ARAM, Mayhem, and Arena, so an
+        """Deep History also tracks Flex, ARAM, and Arena, so an
         account with no ranked games still has a route to collect from."""
         clock = FakeClock()
         transport = RouteTransport(

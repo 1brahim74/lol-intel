@@ -32,7 +32,7 @@ display as-is. The frontend branches on `error`, never on `message`.
 | 500 | `internal_error` | Anything else. Never leaks a stack trace. |
 
 **"No ranked games" is NOT an error.** A real account with no games in any tracked mode returns
-200 with `no_ranked_games: true` (see history below). The name predates Flex, ARAM, ARAM Mayhem
+200 with `no_ranked_games: true` (see history below). The name predates Flex, ARAM
 and Arena tracking; it now means "no tracked games at all". `SPRINT_3_PLAN.md` §3.3 and the master plan §10
 are explicit about this.
 
@@ -104,10 +104,8 @@ bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
 
 `mode` narrows every statistic and `recent_matches` to one game mode. Values: `all` (default),
 `ranked_solo` (queue 420), `ranked_flex` (440), `normal` (400 Draft, 430 Blind, 480 Swiftplay,
-490 Quickplay), `aram` (450), `aram_mayhem` (2400), `arena` (1700 and 1710), and `other`.
-Anything else is `400 invalid_request`. Riot's match API does not return ARAM Mayhem games at
-all (absent from match history, `403` by id), so `aram_mayhem` stays empty until Riot releases
-them; the mapping is ready for when it does. Every game Riot returns is collected whatever its queue; a queue the
+490 Quickplay), `aram` (450), `arena` (1700 and 1710), and `other`.
+Anything else is `400 invalid_request`. Every game Riot returns is collected whatever its queue; a queue the
 server does not recognise (URF, Clash, bots, custom games, future modes) is `other`, so no game
 is silently dropped. The tier list, counters and builds are unaffected: they stay Ranked
 Solo/Duo only.
@@ -123,7 +121,7 @@ Solo/Duo only.
   "mode": "all",
   "mode_counts": {
     "all": 150, "ranked_solo": 118, "ranked_flex": 6, "normal": 12,
-    "aram": 9, "aram_mayhem": 3, "arena": 2, "other": 0
+    "aram": 12, "arena": 2, "other": 0
   },
   "no_ranked_games": false,
   "other_queue_games": false,

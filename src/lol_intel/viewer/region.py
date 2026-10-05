@@ -128,7 +128,7 @@ def resolve_route_detail(
     current ranked games on SG2 when the probe used any queue, so
     first-non-empty-wins is not reliable. Accounts with no ranked games fall
     back to the newest game in any queue, since Deep History also tracks Flex,
-    ARAM, ARAM Mayhem, and Arena.
+    ARAM, and Arena.
     A missing account on one route is expected, while client failures that
     indicate an unavailable service or invalid key deliberately pass through.
     Expiry is owned by the injected cache.

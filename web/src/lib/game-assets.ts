@@ -7,8 +7,8 @@ export function itemIconUrl(itemId: number): string {
   return `${CDN}/item/${itemId}.png`;
 }
 
-// Every Data Dragon item from every map, so items that exist only in ARAM,
-// ARAM Mayhem, or Arena still read as a name instead of a bare id.
+// Every Data Dragon item from every map, so items that exist only in ARAM
+// or Arena still read as a name instead of a bare id.
 const ITEM_NAMES = itemData.items as Record<string, string>;
 
 export function itemName(itemId: number): string {

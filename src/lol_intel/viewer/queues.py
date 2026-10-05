@@ -29,7 +29,6 @@ MODES: tuple[GameMode, ...] = (
     # Draft Pick, Blind Pick, Swiftplay, and Quickplay.
     GameMode("normal", "Normal", (400, 430, 480, 490)),
     GameMode("aram", "ARAM", (450,)),
-    GameMode("aram_mayhem", "ARAM Mayhem", (2400,)),
     # 1710 is the 16-player Arena lobby; both ids are the same game mode.
     GameMode("arena", "Arena", (1700, 1710)),
 )

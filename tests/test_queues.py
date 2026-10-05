@@ -18,7 +18,6 @@ def test_each_known_queue_maps_to_its_mode():
     assert mode_for_queue(420) == "ranked_solo"
     assert mode_for_queue(440) == "ranked_flex"
     assert mode_for_queue(450) == "aram"
-    assert mode_for_queue(2400) == "aram_mayhem"
     assert mode_for_queue(1700) == mode_for_queue(1710) == "arena"
 
 
@@ -38,7 +37,7 @@ def test_filters_are_all_plus_every_mode():
     assert VALID_FILTERS == {ALL_MODES, *MODE_KEYS}
     assert OTHER_MODE in MODE_KEYS
     assert ROLE_MODES <= set(MODE_KEYS)
-    assert {"aram", "aram_mayhem", "arena", OTHER_MODE}.isdisjoint(ROLE_MODES)
+    assert {"aram", "arena", OTHER_MODE}.isdisjoint(ROLE_MODES)
 
 
 def test_the_corpus_pipeline_never_imports_the_viewer_mode_list():

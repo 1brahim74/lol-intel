@@ -412,7 +412,7 @@ def test_history_includes_every_tracked_mode_by_default_and_counts_each():
     assert body["game_count"] == 4
     assert body["mode_counts"] == {
         "all": 4, "ranked_solo": 1, "ranked_flex": 0, "normal": 0,
-        "aram": 2, "aram_mayhem": 0, "arena": 1, "other": 0,
+        "aram": 2, "arena": 1, "other": 0,
     }
     assert [m["match_id"] for m in body["recent_matches"]] == [
         "EUW1_40", "EUW1_30", "EUW1_20", "EUW1_10",
@@ -453,15 +453,15 @@ def test_history_mode_filter_applies_to_every_statistic_but_not_to_the_counts():
         started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
         assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
         aram = http.get("/api/v1/players/p-viewer/history?mode=aram").json()
-        mayhem = http.get("/api/v1/players/p-viewer/history?mode=aram_mayhem").json()
+        flex = http.get("/api/v1/players/p-viewer/history?mode=ranked_flex").json()
 
     assert aram["mode"] == "aram"
     assert aram["game_count"] == 2
     assert {m["queue_id"] for m in aram["recent_matches"]} == {450}
     assert sum(bucket["games"] for bucket in aram["by_champion"]) == 2
     assert aram["mode_counts"]["all"] == 4
-    assert mayhem["game_count"] == 0
-    assert mayhem["no_ranked_games"] is False
+    assert flex["game_count"] == 0
+    assert flex["no_ranked_games"] is False
 
 
 def test_history_rejects_an_unknown_mode_with_the_contract_error():

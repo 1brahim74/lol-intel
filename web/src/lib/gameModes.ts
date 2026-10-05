@@ -8,7 +8,6 @@ export type GameModeKey =
   | "ranked_flex"
   | "normal"
   | "aram"
-  | "aram_mayhem"
   | "arena"
   | "other";
 
@@ -23,7 +22,6 @@ export const GAME_MODE_FILTERS: ReadonlyArray<{
   { key: "ranked_flex", label: "Ranked Flex" },
   { key: "normal", label: "Normal" },
   { key: "aram", label: "ARAM" },
-  { key: "aram_mayhem", label: "ARAM Mayhem" },
   { key: "arena", label: "Arena" },
   { key: "other", label: "Other modes" },
 ];

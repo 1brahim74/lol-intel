@@ -189,7 +189,7 @@ def test_build_history_empty_shape_and_validates_offset():
         "mode": "all",
         "mode_counts": {
             "all": 0, "ranked_solo": 0, "ranked_flex": 0, "normal": 0,
-            "aram": 0, "aram_mayhem": 0, "arena": 0, "other": 0,
+            "aram": 0, "arena": 0, "other": 0,
         },
         "no_ranked_games": True,
         "other_queue_games": False,
@@ -283,10 +283,10 @@ def test_mode_counts_describe_the_full_history_whatever_the_filter():
     generated_at = datetime(2026, 9, 14, 3, 10, tzinfo=UTC)
     counts = {
         "all": 9, "ranked_solo": 2, "ranked_flex": 1, "normal": 1,
-        "aram": 3, "aram_mayhem": 0, "arena": 1, "other": 1,
+        "aram": 3, "arena": 1, "other": 1,
     }
 
-    for mode in ("all", "aram", "arena", "aram_mayhem"):
+    for mode in ("all", "aram", "arena", "ranked_flex"):
         result = build_history(
             "player-1", "europe", _mode_rows(),
             tz_offset_minutes=0, generated_at=generated_at, mode=mode,
@@ -314,14 +314,15 @@ def test_a_mode_filter_narrows_every_statistic_and_the_recent_matches():
 def test_an_empty_mode_is_an_empty_filter_not_an_empty_account():
     generated_at = datetime(2026, 9, 14, 3, 10, tzinfo=UTC)
 
-    mayhem = build_history(
-        "player-1", "europe", _mode_rows(),
-        tz_offset_minutes=0, generated_at=generated_at, mode="aram_mayhem",
+    ranked_only = [r for r in _mode_rows() if r.queue_id == 420]
+    empty_mode = build_history(
+        "player-1", "europe", ranked_only,
+        tz_offset_minutes=0, generated_at=generated_at, mode="arena",
     )
 
-    assert mayhem["game_count"] == 0
-    assert mayhem["recent_matches"] == []
-    assert mayhem["no_ranked_games"] is False
+    assert empty_mode["game_count"] == 0
+    assert empty_mode["recent_matches"] == []
+    assert empty_mode["no_ranked_games"] is False
 
 
 def test_rows_without_a_queue_count_as_ranked_solo_and_unknown_modes_are_rejected():

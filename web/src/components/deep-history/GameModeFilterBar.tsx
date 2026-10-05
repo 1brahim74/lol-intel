@@ -3,12 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { GAME_MODE_FILTERS, type GameModeFilter } from "@/lib/gameModes";
 
-// Riot's match API does not return ARAM Mayhem games (queue 2400): they are
-// absent from match history and refused by id with a 403. The button stays so
-// the gap is explained, and fills by itself if Riot ever releases the data.
-const MAYHEM_NOTE =
-  "ARAM Mayhem games can't be shown: Riot doesn't share them with third-party sites.";
-
 /**
  * Buttons that narrow Deep History to one game mode. Counts come from the
  * whole fetched history, so a mode with no games is visibly empty instead of
@@ -47,13 +41,7 @@ export function GameModeFilterBar({
               variant={selected ? "default" : "outline"}
               aria-pressed={selected}
               disabled={busy || empty}
-              title={
-                empty
-                  ? key === "aram_mayhem"
-                    ? MAYHEM_NOTE
-                    : `No ${label} games in these results`
-                  : undefined
-              }
+              title={empty ? `No ${label} games in these results` : undefined}
               onClick={() => onChange(key)}
             >
               {label}
@@ -66,9 +54,6 @@ export function GameModeFilterBar({
         Counts cover the {counts.all} games collected for this player so far.
         Extended history collects more.
       </p>
-      {(counts.aram_mayhem ?? 0) === 0 ? (
-        <p className="mt-1 text-xs text-muted-foreground">{MAYHEM_NOTE}</p>
-      ) : null}
     </div>
   );
 }
