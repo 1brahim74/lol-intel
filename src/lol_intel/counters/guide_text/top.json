@@ -4173,6 +4173,1050 @@
       "text": [
         "Your W silence cancels his charging E."
       ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "When he steps back to aim his Q edge, E pulls him into your Q blade instead."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your Q blade hits her inside the shroud. Spin the moment she drops W on you."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Don't swing Q into her W brace; your damage powers her slam. Spin once the brace ends."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Pull her with E before she can hop. Once she's used W, you won't catch her until it's back."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "She lands from her E in your Q blade range. Spin as she arrives and the edge heals you."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Stay out of his W silence range until you're ready to E him in; once pulled, he's in your blade."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Reset W on minions and keep autoing to reach five stacks fast. Your passive enrage is what out-damages his healing."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His W removes your E pull and your W slow. Bait it before committing."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q removes your W slow, so pull him with E instead. Both of your Rs execute, so whoever is lower when the fight ends loses it."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Pull Mini Gnar with E when he hops close; otherwise he kites you forever."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Your E pulls him through your minions even though his E stops on them."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Pull him out of his turret nest with E, then fight on your side of the lane."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Pull her away from walls with E so her tentacles can't reach the fight."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Spin Q as she dashes in; the edge heals you and stacks your bleed."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos and W, but not your Q. Spin during his E for reduced but real damage."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Pull him with E while he's in cannon range. Once he's next to you, his hammer E is all he has."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable, so your E pull won't stop the ram. Pull him after it ends."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Pull her with E before she can tether you."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Pull him with E before he can run with his E."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "When Skaarl dies, pull Kled with E and R him while he's on foot."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your E's passive armor penetration cuts through his W armor."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Trade with Q edges for your healing, and save your W for his low health."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Your Q edge heals you; inside his R, landing it is what wins the 1v1."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Pull him with E as he walks up to stack Q. His W slow stops your chase, so fight before he casts it."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your E pull does nothing during his R, but your R's true damage still works."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W makes him unstoppable. Don't waste E into it; pull him after the breath."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E shield blocks your Q from the front. Pull him with E once it drops."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your R leap. Use R only after her W is spent."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Pull her with E right after she vaults; she has nothing left to escape with."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Spin Q at the edge of his W range so the blade hits and his stun can't."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "His empowered W removes your E pull and slow. Pull him when his ferocity bar is empty."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Her E shield soaks your Q. Pull her with E once it's gone."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Pull him with E right after he overheats, while he can't cast."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "After a long trade he's stored your damage; don't stand in front of his W."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Pull him with E when his blade is far from him, so his Q can't come back through you."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Pull Singed to you with E instead of chasing him through poison."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your E pull cancels his charging Q. Pull him as he starts to charge."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Pull him with E before he can start his E charge."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Pull him with E before he can fly away with his E."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R, including its kill reset."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "His E stores the damage you deal and heals it back. Once you start stacking bleed, commit."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your autos and W miss, but not your Q. Spin while blinded."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His Q steals your attack damage, which your bleed and R both scale with. Land your combo before he hits you."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "He has no dash; once your E pull lands, he can't escape your Q."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your E pull does nothing during his awakened E. Pull him after it ends."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Spin Q when he walks in with his chain gun; the edge heals you through it."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Pull her with E right after she tumbles with Q."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His W pool dodges your R. R after he's used it."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't E him while he's running at you with Q; pulling him then gives his Q back. Pull after the stun."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your R's true damage ends him before his low-health healing can turn the fight."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "When he dashes in with E, he's in your Q blade range. Spin right away."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W doesn't block your E; it isn't a projectile."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Pull him with E right after he snaps back from his E."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q blade clears his ghouls in one or two spins."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "His passive can revive him once. Don't spend R on his first life if you need it for the second."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your E pull cancels his charging E. Pull him as he starts to charge."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Your passive shrugs off his first Q knock-up, so the first edge he lands only does damage. Walk through it and trade back while Q2 is still winding up."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Charge W while she pokes you, then recast it to heal back most of what she dealt."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Charge W during her combo and recast it afterwards to heal back most of the burst."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your Q slow catches her after she hops away with W, and her poke can't keep up with your regeneration."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Your passive soaks her E stun, so she lands next to you with no crowd control to follow up."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Your passive soaks his first Q knock-up. His R is true damage, so stay above the health he can execute."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your passive soaks his first E pull. Use that moment to walk out instead of fighting into his bleed stacks."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her vitals deal true damage based on your max health, so your big health pool feeds her. Avoid long fights once she's 6."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your Q cleaver out-pokes him early, before barrels. Trade Q for his Q and your regeneration wins."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q removes your Q slow. Throw Q when his Q is down so the slow sticks."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your passive soaks Mega Gnar's R stun, so his wall combo does damage but doesn't lock you down."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Your passive soaks his E knock-up, so his engage doesn't stop you."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Her autos deal more the more health you have, so your stacked health feeds her. Keep trades short."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your E empowered auto kills his turrets quickly. Clear them, then your Q's current-health damage hits him hard."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Charge W through her tentacle slams and recast to heal back what they dealt."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Your passive soaks her E stun, and without it she can't reset her Q on you."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your E empowered auto. Throw Q instead while he's spinning."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your passive soaks his hammer E knock-back, so his peel only works once."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "Your passive soaks his first stunning Q. Walk through it and keep fighting."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Your passive soaks her W root, her only way to hold you."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your Q slow keeps her in range at levels 1 to 5, when she can't fight you."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your passive soaks his first mark stun. Don't let him stack another one right after."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Your passive soaks his Q yank, so his trap does nothing but damage."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your passive soaks his R knock-up, so his engage doesn't lock you down."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Your passive soaks his W root."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Your passive soaks his first E pull. Inside his R, your R regeneration wins the 1v1."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your Q takes a share of his current health, which shreds him early. Poke him every time he walks up to stack."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His E is true damage, so your armor doesn't help. Out-heal him instead of out-tanking him."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Your passive soaks his E knock-up off a pillar."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Your passive soaks his W stun, his whole engage."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Your passive soaks her E wall stun, so fighting near terrain isn't a death sentence."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Your Q slow catches her after she vaults; she has no escape left."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Your passive soaks his W stun, even the empowered one."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your passive soaks his empowered E root."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Your passive soaks her first knock-up or stun, and her combo needs both."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Charge W through his flamethrower, then recast to heal back the burn."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your passive soaks his E stun. His W cashes in the damage you deal him, so stop autoing before he punches."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His W blocks your autos, including your E. Throw Q instead while the zone is up."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Don't chase him. Throw Q at him as he runs; the slow and the damage both stick."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your passive soaks his charged Q knock-up, so his main trade only does damage."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your passive soaks his E stun at the wall."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your Q slow catches him before he can fly away with E."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "Your passive soaks his E knock-up."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your passive soaks his three-stack Q stun."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your E auto miss, but your Q still lands."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His R steals your armor and magic resist, but your R's max health still keeps you up."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your Q slow keeps him off you, and his R can't out-sustain your regeneration."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your passive soaks his Gold Card stun."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your passive soaks his E stance stun."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Your passive soaks his E stun. Stay out of R execute range."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Her W's true damage is based on your max health, so your big health pool feeds her. Don't take long fights."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your Q's current-health damage is huge against him early, before his health items."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Your passive soaks his Q stun, so his engage only does damage."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your Q slow keeps him from sticking to you, and your regeneration beats his healing early."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your passive soaks his R knock-up."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Your passive soaks his tornado knock-up, so his R has nothing to follow."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Your passive soaks his third-Q knock-up."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your E auto swats his ghouls, and it hits harder the lower your health."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Your passive soaks his W pull."
+      ]
+    },
+    {
+      "you": 36,
+      "you_name": "Dr. Mundo",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your passive soaks his E knock-up."
+      ]
     }
   ]
 }
