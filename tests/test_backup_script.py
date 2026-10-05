@@ -29,3 +29,6 @@ def test_incomplete_backup_is_never_published_directly():
     assert SCRIPT.index('staging_key="staging/') < SCRIPT.index(
         's3 cp "s3://${BACKUP_BUCKET}/${staging_key}"'
     )
+    # The upload-only IAM principal intentionally cannot read object tags.
+    # Avoid the high-level CLI's extra GetObjectTagging call during publish.
+    assert "--copy-props none" in SCRIPT

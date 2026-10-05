@@ -190,7 +190,8 @@ docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
 # uploader pipeline exited successfully can ever acquire a daily/ key.
 docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
     s3 cp "s3://${BACKUP_BUCKET}/${staging_key}" \
-    "s3://${BACKUP_BUCKET}/${key}" --sse AES256 --only-show-errors
+    "s3://${BACKUP_BUCKET}/${key}" --sse AES256 --copy-props none \
+    --only-show-errors
 
 docker run --rm --env-file "$BACKUP_ENV" "$AWS_CLI_IMAGE" \
     s3api head-object --bucket "$BACKUP_BUCKET" --key "$key" \
