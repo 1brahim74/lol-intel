@@ -105,7 +105,9 @@ bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
 `mode` narrows every statistic and `recent_matches` to one game mode. Values: `all` (default),
 `ranked_solo` (queue 420), `ranked_flex` (440), `normal` (400 Draft, 430 Blind, 480 Swiftplay,
 490 Quickplay), `aram` (450), `aram_mayhem` (2400), `arena` (1700 and 1710), and `other`.
-Anything else is `400 invalid_request`. Every game is collected whatever its queue; a queue the
+Anything else is `400 invalid_request`. Riot's match API does not return ARAM Mayhem games at
+all (absent from match history, `403` by id), so `aram_mayhem` stays empty until Riot releases
+them; the mapping is ready for when it does. Every game Riot returns is collected whatever its queue; a queue the
 server does not recognise (URF, Clash, bots, custom games, future modes) is `other`, so no game
 is silently dropped. The tier list, counters and builds are unaffected: they stay Ranked
 Solo/Duo only.
