@@ -10167,6 +10167,1086 @@
       "text": [
         "Your E cuts his W and E damage because they're area damage."
       ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Poke him from cannon range. When he walks in for Q2, hammer E knocks him out of his edge range."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your gate-boosted Q is a skillshot and still hits her inside the shroud."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Her R is unstoppable, so hammer E won't stop it. Knock her back right after the slam."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your gate-boosted Q outranges her poke. Fire it through the gate from max range."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Hammer E her right after she hooks in; her E is on cooldown, so she can't come back."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Poke him in cannon form from outside his Q range."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Hammer E knocks him out of range before he can stack bleed, and your gate speed lets you kite."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Hammer E deals max-health damage, which scales with all the health he stacks."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries hammer E and stuns you. Use E only once W is spent."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Your cannon Q outranges his Q. Poke him from outside it."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Hammer E knocks him away after his Q, and your gate speed keeps you out of his R range."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Out-poke Mini Gnar in cannon form. Hammer E knocks Mega Gnar away from the walls he needs."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Hammer E knocks him back after his body slam."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your cannon Q can't hit her inside her W mist from outside. Back off until it fades."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your cannon Q outranges his turrets. Poke him from outside the nest."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Your gate-boosted Q outranges her E. Poke her and stay off the walls."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Hammer E knocks her back in the middle of her Q chain."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your cannon autos. Poke with Q instead while he spins."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable and rams through hammer E. Knock him back after it ends."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Your gate-boosted Q outranges her Q poke."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Bully her at levels 1 to 5 with gate-boosted Q while she's melee."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Hammer E knocks him out of range when he goes in with R."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Hammer E knocks Kled away after his E dash."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "His R is unstoppable, so hammer E won't stop it. Knock him back after he lands."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Hammer E knocks him back once his W root ends."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Hammer E knocks him out of his Q range."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your gate-boosted Q poke makes every Q stack he takes cost health."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His R makes him immune to hammer E's knock-back. Kite in cannon form until it ends."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable. Knock him back with hammer E after the breath."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E blocks your Q from the front. Poke him from the side or wait it out."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your hammer Q leap. Don't leap while it's up."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Your gate-boosted Q outranges her."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Hammer E knocks him back after his E dash."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Hammer E knocks him away right after his leap."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Hammer E knocks her out of her Q combo."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your gate-boosted Q outranges his flamethrower."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Hammer E knocks him out of range before his W punch."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Hammer E cancels his R channel."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your gate-boosted Q hits him as he runs; you never have to chase."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Hammer E cancels his charging Q."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Hammer E knocks him back after his E grab."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your gate-boosted Q outranges his Q."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "His E chain stops on minions. Hammer E him after he lands."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Hammer E knocks him away after his W dive."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind stops your cannon autos, but your Q still hits."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Hammer E knocks him out of his W zone."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Hammer E knocks him away, but his R keeps him alive. Kite until it ends."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your gate-boosted Q outranges his cards."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "His awakened E makes him immune to hammer E. Wait for it to end."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Hammer E knocks him away after his E charge."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your gate-boosted Q out-pokes her from range."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your gate-boosted Q hits him while he farms at levels 1 to 5."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't hammer E him while he's running at you with Q; it gives his Q back. Knock him back after his stun."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Hammer E cancels his R."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Wait for the clone to reveal itself, then hammer E the real Wukong."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your cannon Q, including the boosted one. Fire it once the wall is down."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Hammer E knocks him back as he snaps back from his E."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your gate-boosted Q clears his ghouls from range."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Hammer E knocks him away after his W pull."
+      ]
+    },
+    {
+      "you": 126,
+      "you_name": "Jayce",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Hammer E cancels his charging E."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Charge W through his Q3. You're unstoppable and take less damage, then ram him while his Q is on cooldown."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your stacked Q shockwave is a skillshot and still hits her inside the shroud."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Charge W against her slam; you take less damage and ram her back once it lands."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your stacked Q shockwave pulls her back before she can hop away."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Charge W as she hooks in; you're unstoppable, so her E stun fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Charge W through his Q; you're unstoppable, so the knock-up fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Charge W when he throws E; you're unstoppable, so the pull fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "His passive soaks your first stun. Trigger it with the W ram, then land your stacked Q."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your stacked Q and your W ram, and stuns you. Wait for it to be used."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His W removes your Q stun but not your W knock-back. Ram him with W instead."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Ram him with W after his Q is spent, so he can't silence you into his spin."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Charge W as Mega Gnar casts R; you're unstoppable and the knock-back fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "Charge W through his E body slam; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q can't hit her from outside her W mist. Walk in before casting."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Charge W through his E stun and ram him out of the turret nest."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Your R knocks her away from her walls, away from her tentacles."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Charge W through her E stun; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "Charge W as his E is about to pop; you're unstoppable, so the stun fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Charge W through his hammer E; you're unstoppable, so the knock-back fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Charge W as her tether ends; you're unstoppable, so the root fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your R does nothing during her R. Wait for her invulnerability to end."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Charge W when he's about to land his third mark; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Charge W as he yanks his Q; you're unstoppable, so the pull fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Charge W as he casts R; you're unstoppable, so the knock-up fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Charge W as he dashes in with W; you're unstoppable, so the root fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Charge W as he casts E; you're unstoppable, so the pull fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your stacked Q stun stops him walking at you with his W slow."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your stuns do nothing during his R. Hold your Q stack and W until it ends."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Charge W as he goes for E; you're unstoppable, so the knock-up fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Charge W as he leaps with W; you're unstoppable, so the stun fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your E dash. Don't dash while it's up."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Your stacked Q shockwave pulls her back after she vaults."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Charge W through his W stun; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Charge W through his empowered E root."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Charge W through her third Q and her W; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your W's damage reduction cuts his flamethrower. Charge it when he burns you."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Charge W through his E stun; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Charge W as he taunts you; you're unstoppable, so the taunt fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Charge W as he goes for E; you're unstoppable, so the fling fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Charge W through his charged Q; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Charge W as he charges in with E; you're unstoppable, so the grab fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your stacked Q shockwave pulls him back before he can fly away."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Charge W through his three-stack Q stun."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your autos miss, but your Q and W still work."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His R drains the armor and magic resist your tankiness relies on. Fight him before he can cast it."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your R can't kill him during his R. Wait it out."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Charge W as his Gold Card comes in; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Charge W through his E stance stun."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Charge W as he charges with E; you're unstoppable, so the stun fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Charge W as she casts E; you're unstoppable, so you're not pushed into the wall."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your Q can't hit him in his pool. Wait for it to end."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Charge W as his Q reaches you; you're unstoppable, so the stun fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Charge W as he howls with E; you're unstoppable, so the fear fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Charge W as he casts R; you're unstoppable, so the knock-up fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Charge W as his tornado comes; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Charge W through his third Q or his R; you're unstoppable."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q clears his ghouls before you fight him."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Charge W as he stabs with W; you're unstoppable, so the pull fails."
+      ]
+    },
+    {
+      "you": 897,
+      "you_name": "K'Sante",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Charge W as he lands from E; you're unstoppable."
+      ]
     }
   ]
 }
