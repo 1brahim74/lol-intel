@@ -7107,6 +7107,1086 @@
       "text": [
         "Your E hop gets you out of his E landing spot."
       ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Slam him with E as he winds up Q2; the knock-up breaks his chain. Drink W before his edges land to cut the damage."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your Q cask and R both hit her inside the shroud. Throw R behind her to knock her out of the smoke toward you."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Your knock-ups don't stop her unstoppable R. Drink W as she lands to cut the burst instead."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "She has no crowd control to stop your E. Slam her before she can hop away with W."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Drink W as she lands from her E; it cuts her second-Q burst."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "When his Q circle appears, slam forward through it with E; you dodge it and land on him."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Throw R to knock him away before he reaches five stacks on you."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your W's empowered auto deals max-health damage, which grows with all the health he stacks."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your E knock-up and stuns you. Slam her only once W is spent."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His W can't remove your E knock-up. Slam him when he's next to his own barrels."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Tenacity from his W doesn't shorten knock-ups, so your E slam lands at full length."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your E slam stops Mini Gnar's kite, and your R knocks Mega Gnar away from the walls he needs."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your cask can't hit her inside her W mist from outside. Throw it into the mist."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "His turrets block your E slam, since it stops on the first enemy. Angle around them."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Throw R to knock her away from the walls her tentacles grow from."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Slam her as she dashes through your minions; the knock-up stops her Q chain."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your W auto, but your E slam isn't an auto and still knocks him up."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "If your E slam lands first, his hammer E can't push you away."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "Don't slam into his W; it's unstoppable and rams through you."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Slam her before she can tether you."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your E slam gets you onto her at levels 1 to 5, when she can't fight back."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Throw R to knock him out of position before his storm stacks on you."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "When Skaarl dies, slam Kled with E right away."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your R can't stop his unstoppable R. Throw it after he lands."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Slam him first; your knock-up beats his W root if it lands before he does."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Throw R to knock him away from you before he can R you into his realm."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Slam him as he walks up to stack. Drink W to cut his Q damage."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your knock-ups do nothing during his R. Hold E until it ends."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable. Slam him after the breath ends."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Your E slam cancels his E shield channel."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your E dash. Don't slam while it's up."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Slam her right after she vaults; she has no escape left."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Drink W before his empowered W hits to cut its damage."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Throw R to knock him away right after his leap."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Slam her between her Q casts and her combo stops."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Drink W against his flamethrower; it cuts the burn."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Throw R to knock him out of range before his W punch."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Your E slam cancels his R channel."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Slam Singed with E instead of chasing him, or R him back toward you."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your E slam cancels his charging Q."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Slam him before he can start his E charge."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Slam him with E before he can fly away."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Back off when you have two stacks, and drink W to cut his burst."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind makes your W auto miss, but your Q, E and R all still land."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Throw R to knock him out of his W zone."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Slam him before he can E away, and wait out his R before committing your burst."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your E slam cancels his R teleport channel."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your knock-ups do nothing during his awakened E. Slam after it ends."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Slam him before he can charge with E."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Slam her right after she tumbles."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your E slam can't hit him in his pool. Slam after it ends."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't slam him while he's running at you with Q; it gives his Q back. Slam after the stun."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Throw R to knock him off you and cancel his R."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "His clone blocks your E slam, since it stops on the first enemy. Slam the real one."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your Q and R casks. Throw them once the wall is down."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Slam him as he snaps back from his E; he's at his body, where you expect him."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "His ghouls block your E slam. Clear them first."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Throw R to knock him away before he can stab down with his R."
+      ]
+    },
+    {
+      "you": 79,
+      "you_name": "Gragas",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your E slam cancels his charging E."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Drop W as he winds up Q from range; his edges can't hit you from outside the mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your W mist stops her R vault from targeting you from outside it."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Her R can't target you from outside your W mist. Drop W as she looks for it."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your E dash reaches her after she hops, and your W mist blocks her poke from outside."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Her R can't target you from outside your W mist. Drop W when she's about to commit."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Drop W when he's about to R; he can't target you from outside the mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Drop W as he jumps for R; from outside the mist he can't target you."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your passive deals damage based on his health, so the more he stacks, the harder you hit."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Fight her when her W is down; the true-damage center of your Q ignores her armor."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His Q can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Drop W when he goes for R; he can't target you from outside the mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "His Q boomerang passes through you while you're in your mist and he's outside it."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "His cask can't hit you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "His turrets can't target you inside your W mist. Use it to walk into the nest."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Her E can't grab your spirit from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Her Q dash can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos but not your Q snips. Snip while he spins."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your W mist blocks his cannon poke from outside."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "The center of your Q deals true damage, which goes straight through the armor he stacks."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Your W mist blocks her Q poke from outside."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Bully her at levels 1 to 5 with E dash autos while she's still melee."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your W mist blocks his Q from outside, so he can't build marks on you."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Your W mist blocks his Q hook from outside."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your Q's true-damage center and your passive's health-based damage both ignore his armor."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His W dash can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "His R can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "His W slow can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your passive and Q's true-damage center keep hurting him through his R."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His Q can't hit you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His W leap can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her W stops your E dash. Don't dash while it's up."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Her autos can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Drop W when he dashes in with E; his W can't target you from outside the mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "His leap can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Her Q dashes can't touch you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "His flamethrower can't hit you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "His R grab can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His E taunt can't reach you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "His E fling can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "His charged Q can't hit you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "His R can't grab you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "His Q can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "His R devour can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His Q blind can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His R drain can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your Q's true-damage center hurts him early, but his R keeps him alive. Snip after it ends."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "His Gold Card can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "His E stance dash attack can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "His R drill can't hit you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Her autos and E can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His Q can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "His Q stun attack can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "His Q bite can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "His E dash can't target you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your R needles. Throw them once the wall is down."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Your Q's true-damage center is your best trade. Back off when he goes into E."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your E-empowered autos clear his ghouls quickly."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "His W stab can't hit you from outside your W mist."
+      ]
+    },
+    {
+      "you": 887,
+      "you_name": "Gwen",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Drop W as he jumps; his E can't hit you from outside the mist."
+      ]
     }
   ]
 }
