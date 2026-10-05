@@ -1,0 +1,475 @@
+{
+  "lane": "MIDDLE",
+  "checked_against_patch": "16.19.1",
+  "rules": "Hand-written. No ability descriptions; only what to track, when to trade, and what to avoid. Q/W/E/R notation. Every mechanical claim checked against the Data Dragon tooltip for the patch above.",
+  "against": {
+    "103": {
+      "name": "Ahri",
+      "text": "Ahri's kill pattern starts with her E charm (12 seconds). It stops on the first enemy it hits, so stand behind your minions. With E down she has no way to hold you in place; that's when you trade. Her Q deals true damage on the way back, so get out of the return path, not just the throw. R gives her three dashes; once she's spent it (140 seconds at rank 1), she has no escape."
+    },
+    "166": {
+      "name": "Akshan",
+      "text": "Every third hit Akshan lands on you deals bonus damage and shields him, so trade when it's not about to go off. His E needs a wall to swing around (18 seconds at rank 1); in the open middle of the lane he can't use it to engage or escape. His Q boomerang hits on the way out and on the way back, so dodge sideways. At 6 his R bullets hit the first enemy in the way, so get behind your minions when he starts charging it."
+    },
+    "34": {
+      "name": "Anivia",
+      "text": "Anivia turns into an egg instead of dying the first time. Only all-in if you can kill the egg too. Her Q stuns where it detonates; it flies slowly, so sidestep it. Her E deals double damage once you're chilled by Q or R, so back off as soon as you're slowed. W walls off your path (17 seconds), so don't plan an escape through a narrow gap. Her R storm turns the lane into a slow zone; fight outside it, not in it."
+    },
+    "1": {
+      "name": "Annie",
+      "text": "Annie's fifth spell stuns. Watch the counter around her: when the stun is ready, stay out of her range, because R lands Tibbers with that same stun. Once she's spent it, she's short-ranged and squishy; trade then. Her E shield hurts you when you hit it (10 seconds), so wait for it to drop before trading autos."
+    },
+    "136": {
+      "name": "Aurelion Sol",
+      "text": "Aurelion Sol is weakest early and scales by collecting Stardust off you and minions. His Q breath burns the first enemy in front of it, so stand behind minions. His E black hole drags you toward the center and executes you below a threshold; walk out of it immediately. His W flight is his escape (22 seconds at rank 1); after he flies away to roam or run, punish him for it."
+    },
+    "268": {
+      "name": "Azir",
+      "text": "Azir fights through his soldiers and does very little without them nearby. Stay away from his soldiers, or trade right after he's sent them somewhere else. His E dash to a soldier is his escape (22 seconds at rank 1); once it's spent, he's easy to catch. At 6 his R wall knocks you back, so don't fight between him and his tower."
+    },
+    "63": {
+      "name": "Brand",
+      "text": "Brand's Q only stuns if you're already burning. When his burn is on you, the next Q stuns, so back off or keep a minion between you. Three of his abilities in a row make you explode for big damage, so leave after the second one hits. His W pillar has a short delay; step out of the circle as it appears. His E spreads further when you're burning, so stay away from burning minions."
+    },
+    "69": {
+      "name": "Cassiopeia",
+      "text": "Cassiopeia's E only hits hard when you're poisoned. Dodge her Q and W, and E is just chip damage. Her W grounds you, so no dashes and no Flash while you're standing in it (24 seconds at rank 1). At 6, R stuns you only if you're facing her; turn away as she casts it. She has no dash, so once W is down, a gap-closer wins the fight."
+    },
+    "42": {
+      "name": "Corki",
+      "text": "Corki's W is his escape (20 seconds at rank 1); when he spends it to trade, chase. His R missiles hit the first enemy in the way, so stand behind minions, and expect every third one to hit harder. Part of his auto damage is true damage, so armor alone won't save you. He trades through E and autos up close; move out of the cone in front of him."
+    },
+    "131": {
+      "name": "Diana",
+      "text": "Diana's E dash resets if her Q has marked you. Dodge the Q crescent and she only gets one dash (22 seconds at rank 1). Her W orbs explode when they touch you, so don't trade into a fresh set. Her third hits cleave, so short trades beat long ones. At 6 her R pulls you into her; once she's 6 and her Q lands, expect the all-in."
+    },
+    "245": {
+      "name": "Ekko",
+      "text": "Ekko's W sphere lands after a delay and only stuns if he walks into it. When one appears near you, get out before he reaches it (22 seconds at rank 1). His Q slows you inside the field and hits again on the way back, so dodge the return as well. Every third hit adds extra burst; keep trades short. At 6 his R jumps him back to where he was four seconds ago and heals him, so don't chase him toward that spot."
+    },
+    "105": {
+      "name": "Fizz",
+      "text": "Fizz's E makes him untargetable for a moment (16 seconds at rank 1). Hold your important abilities until it's spent; anything you throw while he's on his trident misses. His Q dashes through you, so minions don't block his engage. At 6 his R fish sticks to the first champion it hits and slows harder the further it flew, so stay behind minions when he has it."
+    },
+    "3": {
+      "name": "Galio",
+      "text": "Galio's magic shield comes back if you don't damage him for a few seconds, so poking him does little; trade properly or don't. His E knocks up the first champion it reaches and passes through minions, so they won't block it. W taunts when he lets go of it; walk out of range while he's charging (18 seconds at rank 1). At 6 he can fly to any teammate, so tell your team when his R is up."
+    },
+    "910": {
+      "name": "Hwei",
+      "text": "Hwei's control comes from his E. The face makes the first enemy it hits flee, so stand behind minions. Once he's used E (12 seconds at rank 1), he has no way to stop your engage, and he has no dash, so gap-closers beat him. Two damaging spells in a row leave a mark under you that hits again; step off it."
+    },
+    "38": {
+      "name": "Kassadin",
+      "text": "Kassadin is very weak before 6 and takes less magic damage. Punish him hard at levels 1 to 5 so every last hit costs him health. His E comes back faster whenever anyone casts spells near him, so trading abilities next to him feeds it. At 6 he can blink every few seconds, but each cast in a row costs more mana; after a few blinks, he's out."
+    },
+    "55": {
+      "name": "Katarina",
+      "text": "Katarina's damage comes from her daggers. When she picks one up she slashes everything around it, so never stand next to a dagger on the ground. Her E blinks to a dagger, champion or minion (12 seconds at rank 1); once it's spent she's stuck. Any takedown resets her cooldowns, so don't let her clean up kills. Her R is a channel: a stun, knock-up or silence cancels it."
+    },
+    "7": {
+      "name": "LeBlanc",
+      "text": "LeBlanc's trade is W in, Q and E, then W back to where she started (15 seconds at rank 1). If you can't hit her before she returns, don't chase. Her Q mark explodes when her next ability hits you, so step away after Q lands. Her E chain roots you only if you stay in range until it ends; walk out of it. Below 40% health she goes invisible and makes a clone; the clone deals no damage."
+    },
+    "127": {
+      "name": "Lissandra",
+      "text": "Lissandra's W roots everything around her, so don't stand next to her. Her E claw is her engage: she throws it toward you and teleports to it (24 seconds at rank 1), so back off as it travels. Her Q hits the enemies behind the first one too, so stay out of the line behind your minions. At 6 her R can freeze you in place, or she uses it on herself to become untargetable and heal."
+    },
+    "805": {
+      "name": "Locke",
+      "text": "Locke's Q nails slow you harder the more of them hit you, and his next autos cash them in for damage. Take one nail, not the whole spread. His E teleport is his engage (10 seconds) and resets when he gets a takedown, so once he's committed, fight back. His W burns his own health for attack speed and heals it back afterwards; walk away until it ends (18 seconds at rank 1). At 6 his R marks you and seals you away if you drop below a threshold, so leave at low health."
+    },
+    "99": {
+      "name": "Lux",
+      "text": "Lux's Q root is her whole kill pattern (10 seconds). It goes through one enemy and stops on the second, so stand behind two minions, not one. With Q down she has no way to hold you; trade then. Walk out of her E zone before it detonates. After one of her spells hits you, her next auto does bonus damage, so step back. At 6 her R is long range, so don't sit at low health in a straight line from her."
+    },
+    "90": {
+      "name": "Malzahar",
+      "text": "Malzahar's passive shield blocks crowd control and most damage until it breaks, and it comes back if you leave him alone for a while. Break it with a cheap hit before you use your stun or your engage. His Q silences anyone between the two portals, so step out of the middle. Kill his voidlings rather than trading with them on you. At 6 his R suppresses you from range, so don't sit inside it when his jungler could be nearby."
+    },
+    "800": {
+      "name": "Mel",
+      "text": "Mel's W reflects your projectiles back at you. It's 38 seconds at rank 1, so bait it before throwing skillshots, or hit her with something that isn't a projectile while it's up. Her E roots only at the center of the orb; the edge just slows, so step off-center. Every ability and auto she lands stacks Overwhelm on you, and at 6 her R cashes all of it in at once. Back off once you're heavily stacked."
+    },
+    "25": {
+      "name": "Morgana",
+      "text": "Morgana's Q root is her only way to hold you, and it stops on the first enemy it hits. Stay behind minions. It's 10 seconds; once it misses, she can't stop you. Her E shield blocks your crowd control until it breaks, so burst through it or wait for it to end. Her W pool does more damage the lower you are, so step out of it."
+    },
+    "950": {
+      "name": "Naafiri",
+      "text": "Naafiri's packmates attack whatever she attacks, and much of her damage comes from them; killing them takes a big chunk of her trade away. Her Q bleeds you, and the recast cashes in the rest of the bleed with extra damage, so step away after the first hit. W makes her untargetable for a moment and sends the pack at you (26 seconds at rank 1). After she uses it to engage, her only way out is E."
+    },
+    "518": {
+      "name": "Neeko",
+      "text": "Neeko's E root gets bigger, faster and longer after it passes through an enemy, so hiding behind a minion makes it worse; dodge sideways instead. She can disguise herself as a minion or a teammate, so watch for anything moving oddly. Her W turns her invisible and sends a clone in a straight line. At 6 her R knocks up and stuns everyone near her after a short delay; walk away the moment she starts to glow."
+    },
+    "61": {
+      "name": "Orianna",
+      "text": "Everything Orianna does comes out of her ball, so watch the ball, not her. Stay away from it and she can't touch you. Her autos hit harder each time she attacks the same target, so don't stand in her auto range for long trades. At 6 her R pulls everyone near the ball toward it; never stand next to the ball when she has R."
+    },
+    "246": {
+      "name": "Qiyana",
+      "text": "Qiyana's Q changes with her element: with ice it roots, with rock it hits harder on low-health targets, with grass it hides her. Read the element before you trade. Her E dash is her engage (11 seconds at rank 1); once it's spent, she's stuck. After 6, her R stuns you if the shockwave hits a wall near you, so fight away from walls and river edges."
+    },
+    "13": {
+      "name": "Ryze",
+      "text": "Ryze's W roots you only if his E mark is already on you. When you see the mark, back off, because his next W roots. He's short-range and has no dash, so gap-closers beat him. His E has a very short cooldown and spreads between nearby enemies, so stay away from your minions while he's spamming it into the wave."
+    },
+    "50": {
+      "name": "Swain",
+      "text": "Swain's E is the whole lane. It flies out and comes back, rooting whoever it hits on the return, and then he can pull you to him. Dodge the return, not the throw. His W is a long-range slow from above (22 seconds at rank 1); step out of the eye before it lands. At 6 his R drains everyone near him, so walk away instead of fighting next to it."
+    },
+    "134": {
+      "name": "Syndra",
+      "text": "Syndra stuns you by pushing a sphere into you with E (15 seconds). Stay away from spheres on the ground, and dodge sideways when she pushes. With E on cooldown she has no way to stop you. Her R fires every sphere she has nearby, so it's biggest when lots of spheres are around her; trade when she has few."
+    },
+    "163": {
+      "name": "Taliyah",
+      "text": "Taliyah's E scatters stones that stun you if you dash or get knocked through them. Never dash across her stones, and watch for her W knocking you into them. W is her setup (14 seconds at rank 1); when it misses, she can't land the stun. Her Q is cheaper and faster while she stands on ground she has already worked, and weaker once she has to step off it."
+    },
+    "91": {
+      "name": "Talon",
+      "text": "Each of Talon's spells adds a wound stack, and at three his next auto makes you bleed heavily. Back off after two hits. His W blades hit you on the way out and again on the way back. His E jumps over walls with no cooldown, so he can roam or escape through terrain whenever he likes. At 6 his R turns him invisible; stand near your minions and keep a ward down."
+    },
+    "44": {
+      "name": "Taric",
+      "text": "Taric's E stuns along the beam after a short delay, so step out of its line (16 seconds at rank 1). Trade when it's spent. After every spell his next two autos hit harder, so step away after he casts. At 6, a few seconds after he presses R, he and his nearby allies become invulnerable. Don't spend your burst once the light appears."
+    },
+    "18": {
+      "name": "Tristana",
+      "text": "Tristana's W jump is both her engage and her escape (22 seconds at rank 1), and it resets on kills. When she jumps in, she can't jump out, so fight back. Her E bomb grows with every hit she lands on you; back off or end the fight before it goes off. At 6 her R knocks you away from her, so don't fight between her and her tower."
+    },
+    "45": {
+      "name": "Veigar",
+      "text": "Veigar's E cage stuns anyone who crosses its edge; the inside is safe. Stay inside it or outside it, never walk through the wall (20 seconds at rank 1). His W falls from the sky after a long delay, so keep moving. His Q goes through one enemy and hits the second, so stand behind two minions. At 6 his R does more the lower you are."
+    },
+    "161": {
+      "name": "Vel'Koz",
+      "text": "Every third hit from Vel'Koz's abilities deals bonus true damage, so don't take three in a row. His Q splits sideways at 90 degrees when it hits something or he recasts it; watch for the split, not just the first bolt. E knocks you up after a short delay. At 6 his R is a channel, so break line of sight or stun him to stop it."
+    },
+    "711": {
+      "name": "Vex",
+      "text": "Vex punishes dashes. Dashing near her marks you for extra damage, and when her passive is ready her next ability fears you and stops your dash mid-air. Don't dash into her while it's charged. Her W shield and shockwave is her answer to an engage (16 seconds at rank 1); engage after she's used it. At 6 her R marks the first champion it hits, and she can dash to them."
+    },
+    "112": {
+      "name": "Viktor",
+      "text": "Viktor's W field stuns you if you stay inside it too long, so walk out as soon as it lands (17 seconds at rank 1). Engage when it's down. His E laser sweeps along a line, so move across it, not along it. At 6 his R storm follows whoever it recently damaged; leave its area instead of trading inside it."
+    },
+    "101": {
+      "name": "Xerath",
+      "text": "Xerath has no dash. His E stun is his only defense (13 seconds at rank 1), and it stops on the first enemy hit, so stay behind minions. Once E is down, all-in. His Q's range grows the longer he charges it, and he moves slowly while charging, which is a good moment to step in. At 6 his R fires from very far away, so keep changing direction when you're low."
+    },
+    "238": {
+      "name": "Zed",
+      "text": "Zed's damage comes through his shadows. After he uses W (20 seconds at rank 1), he's much weaker and has to walk up to you; that's your trade window. At 6 his R makes him untargetable and marks you, and the mark pops for a share of everything he hits you with. Use your shield or Zhonya's just before it pops."
+    },
+    "115": {
+      "name": "Ziggs",
+      "text": "Ziggs pokes from long range, and his W both knocks him away and destroys towers once they're low. W is his only escape (20 seconds at rank 1); when he spends it to poke or push, engage. Walk around his E mines rather than through them. His Q bomb is slow, so sidestep it."
+    },
+    "142": {
+      "name": "Zoe",
+      "text": "Zoe's E bubble puts you to sleep after a short delay. It stops on the first enemy it hits and flies further when it crosses a wall, so stay behind minions and away from the wall line. Her Q does more damage the further it travels; the long, redirected one is the one to dodge. E is 18 seconds at rank 1; once it's spent, engage. If you use Flash or an item active near her, she can pick up a copy of it."
+    },
+    "39": {
+      "name": "Irelia",
+      "text": "Irelia's all-in starts with her E. If the stun lands, you're marked and every Q she aims at you comes straight back. Dodge the second blade and her fight falls apart. Q also resets when it kills a minion, so don't fight her inside a big wave of low-health minions; she'll chain through it to you. Her passive makes her much stronger once it's fully stacked, and she stacks it on minions first. When she starts dashing through your wave, step back."
+    },
+    "54": {
+      "name": "Malphite",
+      "text": "Malphite's shield grows back if you don't hit him for a few seconds, and while it's up he has triple the armor bonus from W. Break it with one hit before committing to a trade. His E cuts your attack speed, so don't trade inside it if you rely on autos. Early he's weak; the danger starts at 6. R is unstoppable and he can use it to roam to side lanes, so tell your team the moment he leaves."
+    },
+    "84": {
+      "name": "Akali",
+      "text": "Akali lives off her W shroud. Without it she has to trade in the open and is squishy. W is 20 seconds at rank 1: when she drops it, back off; when it's down, that's your fight. Her Q costs energy, so after a few casts she's out and can't trade. Her E recast dashes to wherever the shuriken landed, so sidestepping the throw stops her engage. At 6, R's second cast does more the lower you are; don't stay in range at low health."
+    },
+    "893": {
+      "name": "Aurora",
+      "text": "Aurora has no hard crowd control before 6, and W is her only way out. It's 22 seconds at rank 1, so when she spends it to trade, walk at her. Her Q recast hits harder the lower you are and only exists if the first cast hit you; dodge the first one and the second never comes. E hops her backwards after she casts it, so she can't chase you with it. At 6, R makes a zone she can hop around inside; walk out of it instead of fighting in it."
+    },
+    "79": {
+      "name": "Gragas",
+      "text": "Gragas's E is his engage, and it stops at the first enemy it hits. Stand behind your minions and it hits one of them instead of you. If E misses or is spent, it's 14 seconds at rank 1; walk up and trade. His W makes him take less damage for a moment and powers up his next auto, so don't trade into him right after he drinks. His Q cask hits harder the longer it sits, so walk out of it early."
+    },
+    "74": {
+      "name": "Heimerdinger",
+      "text": "Never fight Heimerdinger inside his turrets. They charge up and fire a big shot, and the whole lane is built around dragging you into them. His turrets switch off if he walks far away from them, so pull fights toward your side of the lane. E only stuns in the center of the grenade; the edge just slows. If E hits you, it fully charges his turrets, so dodge E first, then trade. W is 11 seconds at rank 1."
+    },
+    "126": {
+      "name": "Jayce",
+      "text": "Jayce pokes in cannon form and swaps to hammer to finish. Hammer E knocks you back and stops your engage; it's 20 seconds at rank 1, so once it's spent, go in. When he drops his gate, his Q through it is much bigger; stay off the line between him and the gate. Hammer form's only escape is that same E, so if he leaps in with hammer Q while E is down, fight him."
+    },
+    "43": {
+      "name": "Karma",
+      "text": "Karma's W roots you only if you're still in the tether when it ends. Walk out of its range instead of trading inside it. W is 12 seconds; once she's used it, she has no other way to lock you down. Her empowered Q leaves a burning circle that slows, so step out of it early. Her damage is front-loaded, and she loses long fights if you get on top of her."
+    },
+    "80": {
+      "name": "Pantheon",
+      "text": "Pantheon's next ability is empowered every few hits; watch the stacks. When they're full, his W stun into an empowered Q or a triple-hit auto is his big trade, so back off. His E blocks all damage from the front for a moment; walk behind him or wait it out. He's strongest in the early levels. At 6 his R lets him drop into any lane, so ping the moment he disappears."
+    },
+    "68": {
+      "name": "Rumble",
+      "text": "Watch Rumble's heat bar. Past halfway, every ability he casts is empowered, so back off. If he overheats, he can't cast anything for a few seconds; that's your moment to fight. His Q flamethrower burns in a cone in front of him, so step behind him or out of the cone. His E harpoons slow you more on the second hit; dodge the second one."
+    },
+    "901": {
+      "name": "Smolder",
+      "text": "Smolder is weak early and scales on Q stacks, which he gets every time his abilities hit you. Pressure him at levels 1 to 5 and make him pay for every last hit. His E flight is his only escape and it's 24 seconds at rank 1; once he's used it, all-in. His W sneeze slows and explodes on champions, so dodge it to keep your engage."
+    },
+    "517": {
+      "name": "Sylas",
+      "text": "Sylas's E recast throws a chain that pulls him to the first enemy it hits. Stand behind minions and the chain stops on them instead. His W heals him more the lower he is, so finish fights with burst instead of chipping him down. After every ability his next auto is empowered, so keep trades short. At 6 he can steal your ultimate; think about what yours does in his hands before you use it near him."
+    },
+    "4": {
+      "name": "Twisted Fate",
+      "text": "Twisted Fate's Gold Card stuns. While he's picking a card you can see it above his head; back off when it's gold. W is a 6 second cooldown, and he's weak in melee range when it's down, so that's when to walk up. At 6 his R lets him leave lane, so take tower plates when he goes."
+    },
+    "8": {
+      "name": "Vladimir",
+      "text": "Vladimir's W pool makes him untargetable for two seconds, and it's his only escape (28 seconds at rank 1). Once he's used it, all-in. He's weak at levels 1 to 5 and wants to farm with Q, so trade into him early. After two Q casts his next one is empowered and heals much more; back off when it's ready. At 6, his R makes you take more damage for a few seconds, so don't start a fight inside it."
+    },
+    "157": {
+      "name": "Yasuo",
+      "text": "Yasuo's third Q is a tornado that knocks up. Count his Q hits on you and on minions: after two, the next one is the tornado, so sidestep it. His W blocks every projectile (25 seconds at rank 1); if your trade relies on skillshots, bait W first. His passive shield builds up while he moves; break it with a small hit before you commit. E can't dash through the same target again right away, so standing away from your minions limits how he gets to you."
+    },
+    "777": {
+      "name": "Yone",
+      "text": "Yone's E sends him out of his body, and the damage he deals during it is repeated when he snaps back. When he goes into E, back off and don't trade; it's 22 seconds at rank 1. His third Q knocks up, so count his hits and sidestep after two. Every second auto deals magic damage, so armor alone won't stop him."
+    }
+  },
+  "notes": [
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 103,
+      "enemy_name": "Ahri",
+      "text": [
+        "Your W blocks her E charm. Hold it for the charm instead of using it on her Q."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your E charm. Throw E only once W is on cooldown, or around the side of it."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 99,
+      "enemy_name": "Lux",
+      "text": [
+        "Your W blocks her Q root. Without the root she can't hold you still for E and R."
+      ]
+    },
+    {
+      "you": 99,
+      "you_name": "Lux",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your Q. Wait for W to be used before throwing your root."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 25,
+      "enemy_name": "Morgana",
+      "text": [
+        "Your W blocks her Q root, which is her only crowd control before 6."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 101,
+      "enemy_name": "Xerath",
+      "text": [
+        "Your W blocks his E stun. With it blocked, he can't stop you reaching him."
+      ]
+    },
+    {
+      "you": 101,
+      "you_name": "Xerath",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your E stun. Bait W with Q or W first, then stun."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 142,
+      "enemy_name": "Zoe",
+      "text": [
+        "Your W blocks her E bubble. Put it up when she kicks, and the sleep never lands."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 518,
+      "enemy_name": "Neeko",
+      "text": [
+        "Your W blocks her E root."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 63,
+      "enemy_name": "Brand",
+      "text": [
+        "Your W blocks his Q, so his stun can't land even when you're burning."
+      ]
+    },
+    {
+      "you": 800,
+      "you_name": "Mel",
+      "enemy": 99,
+      "enemy_name": "Lux",
+      "text": [
+        "Your W reflects her Q, so the root doesn't land on you. Bait her Q, then punish."
+      ]
+    },
+    {
+      "you": 99,
+      "you_name": "Lux",
+      "enemy": 800,
+      "enemy_name": "Mel",
+      "text": [
+        "Don't throw Q into her W; it gets reflected. Wait for W to end (38 seconds at rank 1)."
+      ]
+    },
+    {
+      "you": 800,
+      "you_name": "Mel",
+      "enemy": 103,
+      "enemy_name": "Ahri",
+      "text": [
+        "Your W reflects her E charm and her Q. Use W when she commits to E."
+      ]
+    },
+    {
+      "you": 800,
+      "you_name": "Mel",
+      "enemy": 101,
+      "enemy_name": "Xerath",
+      "text": [
+        "Your W reflects his E stun. Save it for the stun instead of his Q poke."
+      ]
+    },
+    {
+      "you": 38,
+      "you_name": "Kassadin",
+      "enemy": 55,
+      "enemy_name": "Katarina",
+      "text": [
+        "Your Q interrupts channels, including her R. Save Q for the moment she starts spinning."
+      ]
+    },
+    {
+      "you": 55,
+      "you_name": "Katarina",
+      "enemy": 38,
+      "enemy_name": "Kassadin",
+      "text": [
+        "His Q interrupts your R. Use R only once his Q is on cooldown."
+      ]
+    },
+    {
+      "you": 38,
+      "you_name": "Kassadin",
+      "enemy": 161,
+      "enemy_name": "Vel'Koz",
+      "text": [
+        "Your Q interrupts his R laser."
+      ]
+    },
+    {
+      "you": 711,
+      "you_name": "Vex",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Your empowered ability stops dashes. Save it for his E through the wave, and he gets feared mid-dash."
+      ]
+    },
+    {
+      "you": 711,
+      "you_name": "Vex",
+      "enemy": 55,
+      "enemy_name": "Katarina",
+      "text": [
+        "Your empowered ability interrupts her E blink. Wait for her to commit, then fear her."
+      ]
+    },
+    {
+      "you": 711,
+      "you_name": "Vex",
+      "enemy": 105,
+      "enemy_name": "Fizz",
+      "text": [
+        "Your empowered ability interrupts his Q dash and fears him. Use it as he dashes in, not before."
+      ]
+    },
+    {
+      "you": 105,
+      "you_name": "Fizz",
+      "enemy": 45,
+      "enemy_name": "Veigar",
+      "text": [
+        "Your E makes you untargetable, so his R misses if you hop as it reaches you."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your W blocks his cannon Q, including the boosted one through his gate."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 1,
+      "enemy_name": "Annie",
+      "text": [
+        "Your W blocks her Q, including the one that stuns. When her stun is ready, keep W for it."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your W blocks his Q cards and his Gold Card auto. Hold it when gold is locked in."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 45,
+      "enemy_name": "Veigar",
+      "text": [
+        "Your W blocks his Q, so he can't stack off you while it's up."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 161,
+      "enemy_name": "Vel'Koz",
+      "text": [
+        "Your W blocks his Q bolt and the split. Use it when he lines up Q."
+      ]
+    }
+  ]
+}

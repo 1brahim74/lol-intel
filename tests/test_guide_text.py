@@ -50,11 +50,13 @@ def test_rewritten_opponents_carry_lane_notes_and_others_do_not():
         assert "lane_notes" not in matchup_guide("MIDDLE", int(champion), int(enemy))
 
 
-def test_every_top_lane_opponent_with_a_guide_has_written_text():
+@pytest.mark.parametrize(("lane", "filename"), sorted(GUIDE_TEXT_FILES.items()))
+def test_every_opponent_with_a_guide_has_written_text(lane, filename):
     guides = json.loads((TEXT_DIR.parent / "matchup_guides.json").read_text(encoding="utf-8"))
-    raw = json.loads((TEXT_DIR / "top.json").read_text(encoding="utf-8"))
-    enemies = {key.split(":")[2] for key in guides if key.startswith("TOP:")}
+    raw = json.loads((TEXT_DIR / filename).read_text(encoding="utf-8"))
+    enemies = {key.split(":")[2] for key in guides if key.startswith(f"{lane}:")}
     assert enemies <= set(raw["against"])
-    pairs = {tuple(map(int, key.split(":")[1:])) for key in guides if key.startswith("TOP:")}
+    pairs = {tuple(map(int, key.split(":")[1:])) for key in guides if key.startswith(f"{lane}:")}
     for note in raw["notes"]:
         assert (note["you"], note["enemy"]) in pairs, (note["you_name"], note["enemy_name"])
+        assert not any("?" in line for line in note["text"]), note["you_name"]
