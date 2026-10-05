@@ -56,6 +56,7 @@ def build_level_duel_response(
     selected_patch = patch if patch is not None else store.serving_patch()
     body: dict[str, Any] = {
         "patch": selected_patch,
+        "patches": [],
         "role": role,
         "champion_id": int(champion_id),
         "enemy_champion_id": int(enemy_champion_id),
@@ -65,9 +66,10 @@ def build_level_duel_response(
     }
     if selected_patch is None:
         return body
-    games, rows = store.pair_lane_kills(
+    patches, games, rows = store.pair_lane_kills(
         selected_patch, role, champion_id, enemy_champion_id
     )
+    body["patches"] = list(patches)
     body["games"] = int(games)
     body["levels"] = level_duels(rows)
     return body

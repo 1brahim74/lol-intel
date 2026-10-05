@@ -376,6 +376,8 @@ export interface LevelDuel {
 
 export interface LevelDuelsResponse {
   patch: string | null;
+  /** The three-patch sample used by this chart, oldest first. */
+  patches: string[];
   role: CounterRole;
   champion_id: number;
   enemy_champion_id: number;
@@ -2105,6 +2107,7 @@ function mockGetLevelDuels(
   const split: Array<[number, number]> = [[9, 13], [14, 10], [22, 9], [18, 11], [8, 6], [16, 21], [12, 17], [5, 9]];
   return {
     patch: "16.19",
+    patches: ["16.17", "16.18", "16.19"],
     role,
     champion_id: championId,
     enemy_champion_id: enemyChampionId,

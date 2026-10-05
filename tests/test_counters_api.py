@@ -84,7 +84,11 @@ class FakeCounterStore:
 
     def pair_lane_kills(self, patch, role, champion_id, opponent_id):
         self.lane_kill_request = (patch, role, champion_id, opponent_id)
-        return getattr(self, "lane_kill_games", 0), getattr(self, "lane_kills", ())
+        return (
+            getattr(self, "lane_kill_patches", ()),
+            getattr(self, "lane_kill_games", 0),
+            getattr(self, "lane_kills", ()),
+        )
 
     def champion_purchases(self, patch, role, champion_id):
         return self._champion_purchases
@@ -590,6 +594,7 @@ def test_level_duels_endpoint_splits_same_level_solo_kills_per_level():
     from lol_intel.counters.level_duels import LaneKillRow
 
     store = FakeCounterStore()
+    store.lane_kill_patches = ("16.15", "16.16", "16.17")
     store.lane_kill_games = 400
     store.lane_kills = (
         [LaneKillRow(True, 3, 3, True)] * 15
@@ -604,6 +609,7 @@ def test_level_duels_endpoint_splits_same_level_solo_kills_per_level():
     assert response.status_code == 200
     body = response.json()
     assert store.lane_kill_request == ("16.17", "TOP", 122, 14)
+    assert body["patches"] == ["16.15", "16.16", "16.17"]
     assert body["games"] == 400
     assert body["minimum_fights"] == 20
     assert body["levels"] == [

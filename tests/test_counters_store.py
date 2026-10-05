@@ -817,11 +817,13 @@ def test_including_the_slow_views_is_a_no_op_while_there_are_none():
 
 
 # ------------------------------------------------ level duels (4.4) --
-def test_lane_kill_reads_cover_both_sides_of_the_lane_in_every_band_window():
+def test_lane_kill_reads_use_one_three_patch_window_across_every_rank():
+    assert "FROM counter_patch_window w" in SQL_PAIR_LANE_KILLS
     for sql in (SQL_PAIR_LANE_KILLS, SQL_PAIR_LANE_KILL_GAMES):
-        assert "FROM counter_patch_window w" in sql
-        assert "lm.band = w.band" in sql
+        assert "band = 'MID'" in sql
+        assert "member_patches" in sql
         assert "m.is_corpus" in sql
+        assert "lm.band = w.band" not in sql
     # Each kill is stored on the killer's row, so both orientations are read.
     assert "((%(champion)s, %(opponent)s), (%(opponent)s, %(champion)s))" in SQL_PAIR_LANE_KILLS
     # Only games processed since lane kills were recorded form the population.
@@ -829,10 +831,14 @@ def test_lane_kill_reads_cover_both_sides_of_the_lane_in_every_band_window():
 
 
 def test_pair_lane_kills_returns_games_and_typed_rows():
-    conn = StoreConn(one=(240,), all_rows=[(True, 3, 3, True), (False, 6, 5, False)])
+    conn = StoreConn(
+        one=(240, ["16.17", "16.18", "16.19"]),
+        all_rows=[(True, 3, 3, True), (False, 6, 5, False)],
+    )
 
-    games, rows = PgCounterStore(conn).pair_lane_kills("16.19", "TOP", 122, 14)
+    patches, games, rows = PgCounterStore(conn).pair_lane_kills("16.19", "TOP", 122, 14)
 
+    assert patches == ("16.17", "16.18", "16.19")
     assert games == 240
     assert [(r.by_champion, r.killer_level, r.victim_level, r.solo) for r in rows] == [
         (True, 3, 3, True),

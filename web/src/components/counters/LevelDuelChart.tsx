@@ -81,12 +81,15 @@ export function LevelDuelChart({
     return byLevel.get(level) ?? { level, wins: 0, losses: 0, fights: 0, enough: false };
   });
   const anyEnough = rows.some((duel) => duel.enough);
+  const patchCount = data.patches.length;
+  const patchLabel = data.patches.join(", ");
 
   return (
     <div>
       <p className="text-xs font-medium uppercase text-muted-foreground">Who wins the 1v1, by level</p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">
-        Solo kills between these two laners while both were the same level, from {data.games.toLocaleString()} analysed games.
+        Solo kills between these two laners while both were the same level, from {data.games.toLocaleString()} analysed games
+        {patchCount > 0 ? ` across ${patchCount} ${patchCount === 1 ? "patch" : "patches"} (${patchLabel}).` : "."}
       </p>
       <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: YOU }} />{championName}</span>
