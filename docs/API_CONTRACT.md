@@ -68,8 +68,8 @@ resolution, match ids, summaries — happens in the job.
 If a completed lookup for that puuid is fresh (its match-id list is under 5 minutes old), the job
 may complete immediately; the frontend must not assume a job ever passes through `RUNNING`.
 
-Default pull is capped at **150 games**. Optional `"full_history": true` in the body opts in to
-the full history; default is `false`.
+Default pull is capped at **40 games**. Optional `"full_history": true` in the body raises the
+cap to 100 games; default is `false`. The caps keep a first lookup to about a minute.
 
 ## 2. Poll a job
 
@@ -82,7 +82,7 @@ the full history; default is `false`.
   "job_id": "0b4f6c1e-3f0a-4d8e-9b1a-2f6d5c7e8a90",
   "puuid": "…",
   "status": "RUNNING",
-  "total": 150,
+  "total": 40,
   "completed": 42,
   "error": null
 }

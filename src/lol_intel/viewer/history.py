@@ -11,8 +11,10 @@ from lol_intel.riot.client import RiotClient, RiotNotFound, RiotUnavailable
 from lol_intel.viewer.region import RouteCache, resolve_route_detail
 
 PAGE_SIZE = 100
-DEFAULT_MAX_IDS = 150
-FULL_HISTORY_MAX_IDS = 1000
+# Small caps keep a first lookup to about a minute. Every uncached game is
+# one Riot request on the same budget scoreboards and the crawler use.
+DEFAULT_MAX_IDS = 40
+FULL_HISTORY_MAX_IDS = 100
 
 
 @dataclass(frozen=True, slots=True)

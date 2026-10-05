@@ -8,6 +8,7 @@ import pytest
 
 from lol_intel.riot.client import RiotNotFound, RiotUnavailable
 from lol_intel.riot.clock import FakeClock
+import lol_intel.viewer.history as history_module
 from lol_intel.viewer.history import (
     CollectResult,
     InMemoryViewerMatchStore,
@@ -140,13 +141,13 @@ def test_default_and_full_history_caps():
             return summary("unused", puuids=["p-viewer"] + [f"x-{i}" for i in range(9)])
 
     clock = FakeClock()
-    for full, expected in ((False, [100, 50]), (True, [100] * 10)):
+    for full, expected in ((False, [40]), (True, [100])):
         client = CappedClient()
         result = collect_history(
             client, route_cache(clock), InMemoryViewerMatchStore(), "p-viewer", "EUW",
             full_history=full,
         )
-        assert result.total == (150 if not full else 1000)
+        assert result.total == (40 if not full else 100)
         assert client.counts == expected
 
 
@@ -193,7 +194,9 @@ def test_missing_route_short_circuits_before_history_pages():
     ("ids", "expected_pages"),
     [([f"m-{i}" for i in range(130)], 2), ([f"m-{i}" for i in range(40)], 1)],
 )
-def test_pagination_stops_after_a_short_id_page(ids, expected_pages):
+def test_pagination_stops_after_a_short_id_page(ids, expected_pages, monkeypatch):
+    # Both production caps fit one page; a larger cap keeps paging covered.
+    monkeypatch.setattr(history_module, "DEFAULT_MAX_IDS", 150)
     client = HistoryClient(
         ids,
         {

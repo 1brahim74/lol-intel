@@ -33,7 +33,7 @@ def main() -> int:
     settings = get_settings()
     redis_client = redis.Redis.from_url(settings.redis_url)
     route_cache = RedisRouteCache(redis_client)
-    client = build_viewer_client(settings)
+    client = build_viewer_client(settings, background=True)
     conn = connect(settings.database_url)
     jobs = PgJobStore(conn)
     matches = PgViewerMatchStore(conn)

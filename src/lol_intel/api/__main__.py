@@ -21,8 +21,13 @@ from lol_intel.api.deps import ApiDeps, pg_store_provider
 from lol_intel.api.rate_limit import PerClientTokenBucket
 
 
-def build_viewer_client(settings: Settings) -> RiotClient:
-    """Build the viewer client against the crawler's shared Redis counters."""
+def build_viewer_client(settings: Settings, *, background: bool = False) -> RiotClient:
+    """Build the viewer client against the crawler's shared Redis counters.
+
+    Interactive API requests may use Riot's full budget. Background lookups
+    (`background=True`) stop at the lookup ceiling so a long history fetch
+    cannot make an opened scoreboard wait behind it.
+    """
     import redis
 
     # Both processes use this RedisWindowStore namespace, so their counters are
@@ -31,9 +36,13 @@ def build_viewer_client(settings: Settings) -> RiotClient:
         clock=RealClock(),
         store=RedisWindowStore(redis.Redis.from_url(settings.redis_url)),
         short=RateLimitWindow(
-            settings.rate_short_requests, settings.rate_short_seconds
+            settings.lookup_short_limit if background else settings.rate_short_requests,
+            settings.rate_short_seconds,
         ),
-        long=RateLimitWindow(settings.rate_long_requests, settings.rate_long_seconds),
+        long=RateLimitWindow(
+            settings.lookup_long_limit if background else settings.rate_long_requests,
+            settings.rate_long_seconds,
+        ),
     )
     return RiotClient(
         api_key=settings.riot_api_key,

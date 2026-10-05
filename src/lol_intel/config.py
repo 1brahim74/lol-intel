@@ -84,6 +84,9 @@ class Settings(BaseSettings):
     # the same per-region bucket are not starved (R14). At 1.0 the site appears
     # to hang under crawl load rather than erroring, which is hard to diagnose.
     crawler_utilisation: float = Field(0.8, alias="CRAWLER_UTILISATION")
+    # Background lookups stop below Riot's true limit too, so the slice above
+    # this ceiling is always free for interactive scoreboard requests.
+    lookup_utilisation: float = Field(0.9, alias="LOOKUP_UTILISATION")
 
     # ------------------------------------------------------------ services --
     database_url: str = Field(..., alias="DATABASE_URL")
@@ -113,11 +116,11 @@ class Settings(BaseSettings):
         "http://localhost:3000", alias="API_CORS_ORIGINS"
     )
 
-    @field_validator("crawler_utilisation")
+    @field_validator("crawler_utilisation", "lookup_utilisation")
     @classmethod
     def _sane_utilisation(cls, v: float) -> float:
         if not 0.0 < v <= 1.0:
-            raise ValueError("CRAWLER_UTILISATION must be in (0, 1]")
+            raise ValueError("utilisation must be in (0, 1]")
         return v
 
     @field_validator("counters_cache_ttl_seconds")
@@ -191,6 +194,14 @@ class Settings(BaseSettings):
     @property
     def crawler_long_limit(self) -> int:
         return max(1, int(self.rate_long_requests * self.crawler_utilisation))
+
+    @property
+    def lookup_short_limit(self) -> int:
+        return max(1, int(self.rate_short_requests * self.lookup_utilisation))
+
+    @property
+    def lookup_long_limit(self) -> int:
+        return max(1, int(self.rate_long_requests * self.lookup_utilisation))
 
     @property
     def api_cors_origins(self) -> tuple[str, ...]:

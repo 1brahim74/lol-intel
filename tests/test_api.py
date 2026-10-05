@@ -480,6 +480,12 @@ def test_build_viewer_client_uses_raw_rate_limits_and_configured_redis(
     assert settings.crawler_short_limit == 10
     assert settings.crawler_long_limit == 50
 
+    background = build_viewer_client(settings, background=True)._limiter
+
+    # Default LOOKUP_UTILISATION 0.9 leaves the top tenth for scoreboards.
+    assert background.usage("europe")["short_limit"] == 18
+    assert background.usage("europe")["long_limit"] == 90
+
 
 def test_settings_parse_cors_origins_and_use_the_documented_default():
     configured = Settings(
