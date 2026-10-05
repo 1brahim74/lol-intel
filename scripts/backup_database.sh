@@ -5,6 +5,8 @@ APP_DIR=${APP_DIR:-/opt/lol-intel}
 BACKUP_ENV=${BACKUP_ENV:-$APP_DIR/.backup.env}
 AWS_CLI_IMAGE=${AWS_CLI_IMAGE:-amazon/aws-cli:2.29.0}
 staging_key=""
+original_wal_keep_mb=""
+wal_keep_changed=0
 
 set_backup_dump_signal() {
     signal=$1
@@ -83,6 +85,20 @@ cleanup_backup_session() {
             >/dev/null 2>&1 || true
     )
 
+    # -X fetch collects the required WAL after copying the data files. Keep a
+    # bounded safety window while the backup runs, then put PostgreSQL back on
+    # its exact previous setting even after cancellation or upload failure.
+    if [ "$wal_keep_changed" -eq 1 ] && [ -n "$original_wal_keep_mb" ]; then
+        (
+            cd "$APP_DIR"
+            docker compose exec -T postgres psql \
+                -U "${POSTGRES_USER:-lolintel}" \
+                -d "${POSTGRES_DB:-lolintel}" -v ON_ERROR_STOP=1 -Atc \
+                "ALTER SYSTEM SET wal_keep_size = '${original_wal_keep_mb}MB'; SELECT pg_reload_conf()" \
+                >/dev/null 2>&1 || true
+        )
+    fi
+
     # A stream can be interrupted after S3 has accepted bytes but before
     # pg_dump has produced a complete archive. Never expose that object under
     # daily/, where the restore verifier deliberately chooses the newest key.
@@ -110,6 +126,31 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
 cd "$APP_DIR"
+backup_wal_keep_mb=${BACKUP_WAL_KEEP_MB:-8192}
+case "$backup_wal_keep_mb" in
+    ''|*[!0-9]*)
+        echo "backup failed: BACKUP_WAL_KEEP_MB must be an integer" >&2
+        exit 1
+        ;;
+esac
+original_wal_keep_mb=$(docker compose exec -T postgres psql \
+    -U "${POSTGRES_USER:-lolintel}" -d "${POSTGRES_DB:-lolintel}" -Atc \
+    "SELECT setting FROM pg_settings WHERE name = 'wal_keep_size'")
+case "$original_wal_keep_mb" in
+    ''|*[!0-9]*)
+        echo "backup failed: could not read the current wal_keep_size" >&2
+        exit 1
+        ;;
+esac
+if [ "$original_wal_keep_mb" -lt "$backup_wal_keep_mb" ]; then
+    docker compose exec -T postgres psql \
+        -U "${POSTGRES_USER:-lolintel}" -d "${POSTGRES_DB:-lolintel}" \
+        -v ON_ERROR_STOP=1 -Atc \
+        "ALTER SYSTEM SET wal_keep_size = '${backup_wal_keep_mb}MB'; SELECT pg_reload_conf()" \
+        >/dev/null
+    wal_keep_changed=1
+fi
+
 stamp=$(date -u +%Y-%m-%dT%H-%M-%SZ)
 key="daily/laninglab-${stamp}.base.tar.zst"
 staging_key="staging/laninglab-${stamp}.base.tar.zst"

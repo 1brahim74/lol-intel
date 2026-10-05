@@ -256,7 +256,11 @@ second cleanup boundary. Therefore the restore verifier never selects a
 partially uploaded archive as the newest daily backup. While a counter
 materialized-view refresh is active, the backup automatically pauses
 `pg_basebackup` and resumes the same backup afterward. Public aggregate
-freshness therefore has priority over backup throughput.
+freshness therefore has priority over backup throughput. Because tar-to-stdout
+uses PostgreSQL's `fetch` WAL mode, the script temporarily reserves an 8 GB
+`wal_keep_size` window so a checkpoint cannot recycle the backup's required
+WAL before the final archive is assembled. Its exit trap restores the exact
+previous setting on success, cancellation, or failure.
 
 The uploader credential is only in root-readable
 `/opt/lol-intel/.backup.env`. Never print or copy it into Git. Its IAM user can
