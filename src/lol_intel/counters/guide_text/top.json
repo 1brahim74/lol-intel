@@ -5217,6 +5217,852 @@
       "text": [
         "Your passive soaks his E knock-up."
       ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Parry her R2 with W; it does nothing and the stab slows her right next to you."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Parry her R suppression with W and she's stunned instead, right at your feet."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "She has no hard crowd control before 6, so save W to block her Q recast, which hits harder the lower you are."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Parry her E stun with W and she's stunned instead. Wait for her to hook in."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your vitals deal true damage based on his max health, so the health he stacks only feeds you."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "Parry a barrel explosion with W; it blocks all the damage, and the stab slows him."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Parry his Q with W and the silence is blocked. Parrying his R blocks the execute entirely."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your Q can't reach her from outside her W mist. Step into it, then lunge."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Parry her E with W; the spirit grab is blocked and the lane's main threat is gone for 16 seconds."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Parry his hammer E with W and he's stunned instead of knocking you back."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Her W roots you when the tether ends. Parry right as it finishes and she's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Bully her at levels 1 to 5 with Q and vitals. At 6 her R makes her invulnerable, so don't pop your R into it."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Parry his third-mark stun with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Parry his Q yank with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Parry his E pull with W and he's stunned. Inside his R, your vitals and R healing win the 1v1."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Parry his W slow with W; it's his only way to keep you near him. Your vitals' true damage ignores his armor late."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Parry his Q axe with W to block the slow and armor shred. Your vitals' true damage still works through his R."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "Parry his E knock-up off a pillar with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Parry her Q with W to block the damage and nearsight. Your Q chases her after she's used E."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your W blocks a burst of his flamethrower while you close the gap with Q."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Parry his E stun with W and he's stunned. Your W also blocks his W punch, true damage included."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Your W blocks his E taunt, but a taunt isn't an immobilizing effect, so he's only slowed, not stunned."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Parry his E fling with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Parry his E grab or his R with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your Q reaches him where his E flight lands. Lunge as he touches down."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "Parry his E knock-up with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Parry his three-stack Q stun with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "Parry his Q blind with W. Your E crit needs to land, and the blind would make it miss."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Parry his E pillar's knock-back with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your vitals deal true damage, but his R keeps him alive. Don't spend your R until his ends."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Parry her E with W and she's stunned instead. Your vitals out-damage her true damage early."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "His W pool dodges your Q. Parry the burst at the end of his R with W."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Parry his R knock-up with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your Q can lunge onto a ghoul to reposition, and your vitals ignore the ghouls entirely."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Your W can't stop his W pull or Q knock-ups. Shoot him with Q every time he walks up to swing, and keep a barrel between you."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "A barrel explosion hits her inside her shroud. Detonate one where she drops W."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Don't pop barrels on her while she's bracing with W; the damage powers her slam."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "She hops away with W and goes invisible. Place a barrel where she's likely to land and detonate it as she arrives."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Your W removes her E stun. Save it for the moment she hooks in."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Your W removes his W silence, but not his Q knock-up. Keep moving so the Q misses."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Your W removes his W slow but not his E pull. Kite him with Q and barrels outside his E range."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your barrels ignore part of his armor. Chain two at once to burst through his regeneration."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries a barrel and slows you. Detonate barrels on her only after W is spent."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Your W removes his Q silence. Cleanse it and keep fighting."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your W can't stop Mega Gnar's knock-back, but it removes the wall stun right after."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "You can't cleanse his E knock-up. Put a barrel where he'll land and detonate it as he arrives."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "From outside her W mist, nothing hits her. Place the barrel inside the mist."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "One barrel chain clears his whole turret nest. Detonate it before you trade with him."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Your barrels destroy her tentacles. Clear them before trading."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Your W removes her E stun, and without it she can't reset Q on you."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E cuts barrel damage because it's area damage. Detonate barrels on him after E ends."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your Q outranges his hammer form but not his cannon. Trade when he's swapped to hammer."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "Your W removes his Q stun, but not the knock-back from his W or R."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Your W removes her W root."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your Q pokes her hard at levels 1 to 5, while she's still melee."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Your W removes his mark stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "You can't cleanse his Q yank. Put barrels on Skaarl to dismount him faster."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "You can't cleanse his R knock-up. Leave a barrel where he'll land and detonate it as he arrives."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Your W removes his W root."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Barrels you placed outside his Death Realm can't reach you there. Drop a fresh one inside."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your W removes his W slow, his only way to keep you close."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your barrel slow does nothing during his R. Kite him with Q until it ends."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "You can't cleanse his knock-ups. Keep barrels on your side of his pillars."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Your W removes his W stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Your W removes her E wall stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Leave a barrel where she'll land after her vault, and detonate it as she arrives."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Your W removes his W stun, even the empowered one."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your W removes his empowered E root."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Your W removes her W stun, but not her third-Q knock-up."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Your W heals through his flamethrower burn, and barrels out-trade him."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your W removes his E stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Your W removes his E taunt."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your W removes the root from his fling into glue."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "You can't cleanse his Q knock-up. Drop a barrel where he's charging and detonate it."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your W removes his E wall stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Leave a barrel where his E flight lands, and detonate it as he arrives."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your global R."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your W removes his three-stack Q stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "Your W removes his blind."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "Your barrels ignore part of his armor, so his R's stolen resistances matter less against you."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your W removes his W slow."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your W removes his Gold Card stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your W removes his E stance stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Your W removes his E stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your W removes her E wall stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Barrels can't hit him in his W pool. Detonate them after."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Your W removes his Q stun."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your W removes his E fear."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "You can't cleanse his R knock-up. Keep barrels between you so he has to walk through them."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your Q. Shoot him once the wall is down."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "When he goes into E, put a barrel on his body; he snaps back into it."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "One barrel chain clears his ghouls."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "You can't cleanse his W pull. Keep a barrel next to you so the pull drags him into it."
+      ]
+    },
+    {
+      "you": 41,
+      "you_name": "Gangplank",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "You can't cleanse his E knock-up. Leave a barrel where he'll land."
+      ]
     }
   ]
 }
