@@ -48,12 +48,14 @@ class ScriptedRiotClient:
         *,
         puuid: str = "p-viewer",
         ranked_ids: list[str] | None = None,
+        queue_ids: dict[int, list[str]] | None = None,
         probe_routes: dict[str, list[str]] | None = None,
         summaries: dict[str, Any] | None = None,
         account_result: Any = None,
     ) -> None:
         self.puuid = puuid
         self.ranked_ids = ranked_ids if ranked_ids is not None else []
+        self.queue_ids = queue_ids or {}
         self.probe_routes = (
             probe_routes if probe_routes is not None else {"europe": ["probe"]}
         )
@@ -73,8 +75,9 @@ class ScriptedRiotClient:
         if method == "match-v5.getMatchIdsByPUUID":
             if "?count=1" in url:
                 return self.probe_routes.get(region, [])
-            if "queue=420" in url:
-                return self.ranked_ids
+            if "queue=" in url:
+                queue = int(url.split("queue=", 1)[1].split("&", 1)[0])
+                return self.ranked_ids if queue == 420 else self.queue_ids.get(queue, [])
             raise AssertionError(f"unexpected match-id URL: {url}")
 
         if method == "match-v5.getMatch":
@@ -95,6 +98,7 @@ def summary(
     champion_id: int = 1,
     win: bool = True,
     role: str = "MIDDLE",
+    queue: int = 420,
 ) -> dict[str, Any]:
     participants = [
         {
@@ -125,7 +129,7 @@ def summary(
         "metadata": {"matchId": match_id},
         "info": {
             "platformId": "EUW1",
-            "queueId": 420,
+            "queueId": queue,
             "gameStartTimestamp": start_ms,
             "gameDuration": 1800,
             "gameEndTimestamp": start_ms + 1_800_000,
@@ -222,6 +226,8 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
             "route",
             "generated_at",
             "game_count",
+            "mode",
+            "mode_counts",
             "no_ranked_games",
             "other_queue_games",
             "tilt_curve",
@@ -366,15 +372,85 @@ def test_other_queue_games_are_distinguished_from_no_games():
     body = history.json()
     assert history.status_code == 200
     assert set(body) == {
-        "puuid", "route", "generated_at", "game_count", "no_ranked_games",
-        "other_queue_games", "tilt_curve", "by_champion", "by_role", "by_hour",
-        "recent_matches",
+        "puuid", "route", "generated_at", "game_count", "mode", "mode_counts",
+        "no_ranked_games", "other_queue_games", "tilt_curve", "by_champion",
+        "by_role", "by_hour", "recent_matches",
     }
     assert body["no_ranked_games"] is True
     assert body["other_queue_games"] is True
-    assert body["route"] is None
+    # The account has games (so a route resolves), just none in a tracked mode.
+    assert body["route"] == "europe"
     assert body["game_count"] == 0
     assert all(body[key] == [] for key in ("tilt_curve", "by_champion", "by_role", "by_hour", "recent_matches"))
+
+
+def _mixed_mode_client():
+    return ScriptedRiotClient(
+        ranked_ids=["EUW1_30"],
+        queue_ids={450: ["EUW1_40", "EUW1_20"], 1700: ["EUW1_10"]},
+        summaries={
+            "EUW1_30": summary("EUW1_30", queue=420, start_ms=1_700_000_030_000),
+            "EUW1_40": summary("EUW1_40", queue=450, start_ms=1_700_000_040_000, role=""),
+            "EUW1_20": summary("EUW1_20", queue=450, start_ms=1_700_000_020_000, role="", win=False),
+            "EUW1_10": summary("EUW1_10", queue=1700, start_ms=1_700_000_010_000, role=""),
+        },
+    )
+
+
+def test_history_includes_every_tracked_mode_by_default_and_counts_each():
+    with running_client(_mixed_mode_client()) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        body = http.get("/api/v1/players/p-viewer/history").json()
+
+    assert body["mode"] == "all"
+    assert body["game_count"] == 4
+    assert body["mode_counts"] == {
+        "all": 4, "ranked_solo": 1, "ranked_flex": 0,
+        "aram": 2, "aram_mayhem": 0, "arena": 1,
+    }
+    assert [m["match_id"] for m in body["recent_matches"]] == [
+        "EUW1_40", "EUW1_30", "EUW1_20", "EUW1_10",
+    ]
+    assert [m["mode"] for m in body["recent_matches"]] == [
+        "aram", "ranked_solo", "aram", "arena",
+    ]
+
+
+def test_history_mode_filter_applies_to_every_statistic_but_not_to_the_counts():
+    with running_client(_mixed_mode_client()) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        aram = http.get("/api/v1/players/p-viewer/history?mode=aram").json()
+        mayhem = http.get("/api/v1/players/p-viewer/history?mode=aram_mayhem").json()
+
+    assert aram["mode"] == "aram"
+    assert aram["game_count"] == 2
+    assert {m["queue_id"] for m in aram["recent_matches"]} == {450}
+    assert sum(bucket["games"] for bucket in aram["by_champion"]) == 2
+    assert aram["mode_counts"]["all"] == 4
+    assert mayhem["game_count"] == 0
+    assert mayhem["no_ranked_games"] is False
+
+
+def test_history_rejects_an_unknown_mode_with_the_contract_error():
+    with running_client(_mixed_mode_client()) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        response = http.get("/api/v1/players/p-viewer/history?mode=quickplay")
+
+    assert response.status_code == 400
+    assert response.json()["error"] == "invalid_request"
+
+
+def test_scoreboard_reports_the_mode_of_a_non_ranked_match():
+    with running_client(_mixed_mode_client()) as http:
+        started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+        detail = http.get("/api/v1/players/p-viewer/matches/EUW1_40").json()
+
+    assert (detail["queue_id"], detail["mode"]) == (450, "aram")
+    assert len(detail["teams"]) == 2
 
 
 def test_timezone_offset_changes_by_hour_without_changing_the_games():

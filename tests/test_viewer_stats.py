@@ -186,6 +186,11 @@ def test_build_history_empty_shape_and_validates_offset():
         "route": "europe",
         "generated_at": "2026-09-14T03:10:00Z",
         "game_count": 0,
+        "mode": "all",
+        "mode_counts": {
+            "all": 0, "ranked_solo": 0, "ranked_flex": 0,
+            "aram": 0, "aram_mayhem": 0, "arena": 0,
+        },
         "no_ranked_games": True,
         "other_queue_games": False,
         "tilt_curve": [],
@@ -222,6 +227,8 @@ def test_build_history_rows_shape_format_and_puuid_validation():
         "route",
         "generated_at",
         "game_count",
+        "mode",
+        "mode_counts",
         "no_ranked_games",
         "other_queue_games",
         "tilt_curve",
@@ -252,4 +259,85 @@ def test_build_history_rejects_naive_generated_at():
             [],
             tz_offset_minutes=0,
             generated_at=datetime(2026, 9, 14, 3, 10),
+        )
+
+
+def _mode_rows():
+    from dataclasses import replace
+
+    base = row(1, win=True)
+    return [
+        replace(base, match_id="r-1", queue_id=420, win=True),
+        replace(base, match_id="r-2", queue_id=420, win=False),
+        replace(base, match_id="f-1", queue_id=440, win=True),
+        replace(base, match_id="a-1", queue_id=450, win=True, role="UNKNOWN"),
+        replace(base, match_id="a-2", queue_id=450, win=False, role="UNKNOWN"),
+        replace(base, match_id="a-3", queue_id=450, win=False, role="UNKNOWN"),
+        replace(base, match_id="x-1", queue_id=1700, win=True, role="UNKNOWN"),
+    ]
+
+
+def test_mode_counts_describe_the_full_history_whatever_the_filter():
+    generated_at = datetime(2026, 9, 14, 3, 10, tzinfo=UTC)
+    counts = {
+        "all": 7, "ranked_solo": 2, "ranked_flex": 1,
+        "aram": 3, "aram_mayhem": 0, "arena": 1,
+    }
+
+    for mode in ("all", "aram", "arena", "aram_mayhem"):
+        result = build_history(
+            "player-1", "europe", _mode_rows(),
+            tz_offset_minutes=0, generated_at=generated_at, mode=mode,
+        )
+        assert result["mode_counts"] == counts
+        assert result["mode"] == mode
+
+
+def test_a_mode_filter_narrows_every_statistic_and_the_recent_matches():
+    generated_at = datetime(2026, 9, 14, 3, 10, tzinfo=UTC)
+
+    aram = build_history(
+        "player-1", "europe", _mode_rows(),
+        tz_offset_minutes=0, generated_at=generated_at, mode="aram",
+    )
+
+    assert aram["game_count"] == 3
+    assert {match["mode"] for match in aram["recent_matches"]} == {"aram"}
+    assert {match["queue_id"] for match in aram["recent_matches"]} == {450}
+    assert sum(bucket["games"] for bucket in aram["by_role"]) == 3
+    assert sum(bucket["wins"] for bucket in aram["by_role"]) == 1
+    assert aram["no_ranked_games"] is False
+
+
+def test_an_empty_mode_is_an_empty_filter_not_an_empty_account():
+    generated_at = datetime(2026, 9, 14, 3, 10, tzinfo=UTC)
+
+    mayhem = build_history(
+        "player-1", "europe", _mode_rows(),
+        tz_offset_minutes=0, generated_at=generated_at, mode="aram_mayhem",
+    )
+
+    assert mayhem["game_count"] == 0
+    assert mayhem["recent_matches"] == []
+    assert mayhem["no_ranked_games"] is False
+
+
+def test_rows_without_a_queue_count_as_ranked_solo_and_unknown_modes_are_rejected():
+    from types import SimpleNamespace
+
+    generated_at = datetime(2026, 9, 14, 3, 10, tzinfo=UTC)
+    legacy = [r for r in [row(1, win=True)]]
+    legacy_row = SimpleNamespace(**{k: getattr(legacy[0], k) for k in legacy[0].__dataclass_fields__ if k != "queue_id"})
+
+    result = build_history(
+        "player-1", "europe", [legacy_row],
+        tz_offset_minutes=0, generated_at=generated_at, mode="ranked_solo",
+    )
+    assert result["game_count"] == 1
+    assert result["recent_matches"][0]["mode"] == "ranked_solo"
+
+    with pytest.raises(ValueError):
+        build_history(
+            "player-1", "europe", [], tz_offset_minutes=0,
+            generated_at=generated_at, mode="quickplay",
         )

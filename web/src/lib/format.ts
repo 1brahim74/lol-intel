@@ -31,7 +31,7 @@ const ROLE_LABELS: Record<Role, string> = {
   MIDDLE: "Middle",
   BOTTOM: "Bottom",
   UTILITY: "Utility",
-  UNKNOWN: "Unknown",
+  UNKNOWN: "No role (ARAM, Arena)",
 };
 
 export function roleLabel(role: Role): string {

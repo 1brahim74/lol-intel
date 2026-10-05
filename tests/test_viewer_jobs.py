@@ -159,7 +159,7 @@ def test_other_queue_games_survive_on_a_successful_job():
     class OtherQueueClient(HistoryClient):
         def get(self, *, region, method, url):
             if method == "match-v5.getMatchIdsByPUUID":
-                return [] if "queue=420" in url else ["aram-1"]
+                return [] if "queue=" in url else ["normal-1"]
             return super().get(region=region, method=method, url=url)
 
     clock = FakeClock()
@@ -168,7 +168,7 @@ def test_other_queue_games_survive_on_a_successful_job():
     run_lookup_job(
         job.job_id,
         job_store=store,
-        client=OtherQueueClient([]),
+        client=OtherQueueClient([], {"normal-1": summary("normal-1")}),
         route_cache=InMemoryRouteCache(clock),
         match_store=InMemoryViewerMatchStore(),
         puuid="p-viewer",
@@ -179,7 +179,8 @@ def test_other_queue_games_survive_on_a_successful_job():
     assert result is not None
     assert result.status == DONE
     assert result.other_queue_games is True
-    assert result.route is None
+    # Games exist (so a route resolves) but none are in a tracked mode.
+    assert result.route == "europe"
 
 
 def test_none_route_is_a_success_with_zero_progress():

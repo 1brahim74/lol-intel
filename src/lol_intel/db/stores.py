@@ -515,9 +515,9 @@ INSERT INTO viewer_match (
     match_id, puuid, platform, champion_id, role, win, game_start,
     game_duration_s, kills, deaths, assists, total_cs, vision_score,
     gold_earned, champion_level, item_ids, summoner_spell_ids, rune_ids,
-    details_collected
+    details_collected, queue_id
 )
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 ON CONFLICT (match_id, puuid) DO UPDATE SET
     platform = EXCLUDED.platform,
     champion_id = EXCLUDED.champion_id,
@@ -535,6 +535,7 @@ ON CONFLICT (match_id, puuid) DO UPDATE SET
     item_ids = EXCLUDED.item_ids,
     summoner_spell_ids = EXCLUDED.summoner_spell_ids,
     rune_ids = EXCLUDED.rune_ids,
+    queue_id = EXCLUDED.queue_id,
     details_collected = true,
     fetched_at = now()
 """
@@ -543,7 +544,7 @@ SELECT_VIEWER_MATCH_ROWS = """
 SELECT match_id, puuid, platform, champion_id, role, win, game_start,
        game_duration_s, kills, deaths, assists, total_cs, vision_score,
        gold_earned, champion_level, item_ids, summoner_spell_ids, rune_ids,
-       details_collected
+       details_collected, queue_id
 FROM viewer_match
 WHERE puuid = %s
 ORDER BY game_start DESC
@@ -590,6 +591,7 @@ class PgViewerMatchStore:
                 list(row.summoner_spell_ids),
                 list(row.rune_ids),
                 row.details_collected,
+                row.queue_id,
             )
             for row in rows
         ]
@@ -618,6 +620,7 @@ class PgViewerMatchStore:
                 tuple(row[16] or ()),
                 tuple(row[17] or ()),
                 bool(row[18]),
+                int(row[19]),
             )
             for row in rows
         ]

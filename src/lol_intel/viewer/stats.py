@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Iterable
 
+from lol_intel.viewer.queues import ALL_MODES, MODE_KEYS, mode_for_queue
+
 SESSION_GAP = timedelta(minutes=45)
 TZ_OFFSET_MIN = -720
 TZ_OFFSET_MAX = 840
@@ -124,6 +126,11 @@ def by_hour(rows: Iterable[Any], tz_offset_minutes: int) -> list[dict[str, Any]]
     ]
 
 
+def _row_mode(row: Any) -> str | None:
+    # Rows stored before queues were recorded are Ranked Solo/Duo.
+    return mode_for_queue(getattr(row, "queue_id", 420))
+
+
 def build_history(
     puuid: str,
     route: str | None,
@@ -132,8 +139,14 @@ def build_history(
     tz_offset_minutes: int,
     generated_at: datetime,
     other_queue_games: bool = False,
+    mode: str = ALL_MODES,
 ) -> dict[str, Any]:
-    """Build the contract-shaped history response from already-fetched rows."""
+    """Build the contract-shaped history response from already-fetched rows.
+
+    `mode` narrows every statistic and the recent-match list to one game mode;
+    `mode_counts` always describes the full history so the filter buttons can
+    show how many games each mode holds.
+    """
     if generated_at.tzinfo is None or generated_at.utcoffset() is None:
         raise ValueError("generated_at must be timezone-aware")
 
@@ -141,10 +154,22 @@ def build_history(
     # history.  Materialising once also lets each pure aggregation see all rows.
     if not TZ_OFFSET_MIN <= tz_offset_minutes <= TZ_OFFSET_MAX:
         raise ValueError("tz_offset_minutes is outside the supported range")
-    materialized = list(rows)
-    for row in materialized:
+    everything = list(rows)
+    for row in everything:
         if row.puuid != puuid:
             raise ValueError("row puuid does not match the requested puuid")
+    if mode != ALL_MODES and mode not in MODE_KEYS:
+        raise ValueError(f"unknown game mode: {mode}")
+    mode_counts = {ALL_MODES: len(everything), **{key: 0 for key in MODE_KEYS}}
+    for row in everything:
+        row_mode = _row_mode(row)
+        if row_mode is not None:
+            mode_counts[row_mode] += 1
+    materialized = (
+        everything
+        if mode == ALL_MODES
+        else [row for row in everything if _row_mode(row) == mode]
+    )
 
     generated_utc = generated_at.astimezone(timezone.utc).replace(microsecond=0)
     recent_matches = [
@@ -153,6 +178,8 @@ def build_history(
             "platform": row.platform,
             "champion_id": row.champion_id,
             "role": row.role or "UNKNOWN",
+            "queue_id": getattr(row, "queue_id", 420),
+            "mode": _row_mode(row),
             "win": row.win,
             "game_start": _utc_datetime(row.game_start)
             .replace(microsecond=0)
@@ -178,7 +205,11 @@ def build_history(
         "route": route,
         "generated_at": generated_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "game_count": len(materialized),
-        "no_ranked_games": not materialized,
+        "mode": mode,
+        "mode_counts": mode_counts,
+        # True only when no tracked game exists at all; a mode with zero games
+        # is just an empty filter, not an empty account.
+        "no_ranked_games": not everything,
         "other_queue_games": other_queue_games,
         "tilt_curve": tilt_curve(materialized),
         "by_champion": by_champion(materialized),

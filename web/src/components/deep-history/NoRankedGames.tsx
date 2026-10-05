@@ -6,13 +6,13 @@ import {
 } from "@/components/ui/card";
 
 /**
- * "No ranked games" is a valid, expected outcome — not an error. This state is
+ * "No tracked games" is a valid, expected outcome — not an error. This state is
  * deliberately calm: no destructive colour, no failure wording.
  *
  * `otherQueueGames` (contract §3) separates the two empty results a viewer
- * would otherwise read as "the site is broken": an account that has Normal,
- * ARAM or Flex games but nothing in Ranked Solo/Duo (the only queue Deep
- * History analyses), and one Riot returned no games for at all.
+ * would otherwise read as "the site is broken": an account whose games are all
+ * in modes Deep History does not track (Normals, Quickplay, URF...), and one
+ * Riot returned no games for at all.
  */
 export function NoRankedGames({
   otherQueueGames,
@@ -23,17 +23,17 @@ export function NoRankedGames({
     return (
       <Card>
         <CardHeader>
-          <CardTitle>No Ranked Solo/Duo games on this account</CardTitle>
+          <CardTitle>No tracked game modes in this account&apos;s recent games</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2 text-sm text-muted-foreground">
           <p>
-            This account does have Normal, ARAM or Flex games, but Deep
-            History only analyses Ranked Solo/Duo, because that is the queue
-            every comparison in this project is built from.
+            This account does have recent games, but none in a mode Deep
+            History tracks: Ranked Solo/Duo, Ranked Flex, ARAM, ARAM Mayhem or
+            Arena. Normals, Quickplay and rotating modes are not included.
           </p>
           <p>
-            The account and the Riot ID are fine. There is simply no Ranked
-            Solo/Duo history to analyse here.
+            The account and the Riot ID are fine. There is simply nothing in
+            those modes to analyse here yet.
           </p>
         </CardContent>
       </Card>

@@ -48,8 +48,9 @@ export function LookupForm({
       <CardHeader>
         <CardTitle>Look up a Riot ID</CardTitle>
         <CardDescription>
-          Enter one Riot ID. Laning Lab fetches Ranked Solo/Duo records from
-          Riot and stores only the fields needed for this report.
+          Enter one Riot ID. Laning Lab fetches your recent Ranked, ARAM, ARAM
+          Mayhem and Arena games from Riot and stores only the fields needed
+          for this report.
         </CardDescription>
       </CardHeader>
       <CardContent>

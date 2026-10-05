@@ -122,10 +122,13 @@ def resolve_route_detail(
     puuid: str,
     tag_line: str,
 ) -> RouteResolution:
-    """Resolve and cache the regional route where ``puuid`` has ranked games.
+    """Resolve and cache the regional route where ``puuid`` plays.
 
-    WHY: two old Quickplay games on ME1 beat five current ranked games on SG2
-    when the probe used any queue, so first-non-empty-wins is not reliable.
+    Ranked Solo/Duo decides first: two old Quickplay games on ME1 beat five
+    current ranked games on SG2 when the probe used any queue, so
+    first-non-empty-wins is not reliable. Accounts with no ranked games fall
+    back to the newest game in any queue, since Deep History also tracks Flex,
+    ARAM, ARAM Mayhem, and Arena.
     A missing account on one route is expected, while client failures that
     indicate an unavailable service or invalid key deliberately pass through.
     Expiry is owned by the injected cache.
@@ -164,9 +167,6 @@ def resolve_route_detail(
             candidates.append((route, body[0]))
 
     if not candidates:
-        # WHY: without the negative cache every repeat lookup of a rankless
-        # account costs 8 Riot calls on a public, unauthenticated endpoint;
-        # cache for 1 hour because the player may rank tomorrow.
         for route in routes:
             try:
                 body = client.get(
@@ -183,13 +183,15 @@ def resolve_route_detail(
                     f"expected list, got {type(body).__name__}"
                 )
             if body:
-                cache.set(
-                    puuid, _CACHED_NONE_WITH_OTHER, NO_RANKED_TTL_SECONDS
-                )
-                return RouteResolution(None, True)
+                candidates.append((route, body[0]))
 
-        cache.set(puuid, _CACHED_NONE_EMPTY, NO_RANKED_TTL_SECONDS)
-        return RouteResolution(None, False)
+        if not candidates:
+            # WHY: without the negative cache every repeat lookup of an
+            # account with no games costs 8 Riot calls on a public,
+            # unauthenticated endpoint; cache for 1 hour because the player
+            # may start playing tomorrow.
+            cache.set(puuid, _CACHED_NONE_EMPTY, NO_RANKED_TTL_SECONDS)
+            return RouteResolution(None, False)
 
     if len(candidates) == 1:
         winner = candidates[0][0]

@@ -250,7 +250,9 @@ class TestRouteResolution:
         ]
         assert cache.get("puuid-1") == "-empty"
 
-    def test_rankless_account_with_other_queue_games_is_cached_as_detail(self):
+    def test_rankless_account_resolves_the_route_of_its_games_in_any_queue(self):
+        """Deep History also tracks Flex, ARAM, Mayhem, and Arena, so an
+        account with no ranked games still has a route to collect from."""
         clock = FakeClock()
         transport = RouteTransport(
             any_queue_scripts={"sea": [["aram-match"]]},
@@ -259,12 +261,12 @@ class TestRouteResolution:
         cache = InMemoryRouteCache(clock)
 
         assert resolve_route_detail(client, cache, "puuid-1", "EUW") == RouteResolution(
-            None, True
+            "sea", False
         )
         assert all("queue=" not in url for url in transport.any_queue_calls)
-        assert cache.get("puuid-1") == "-other"
+        assert cache.get("puuid-1") == "sea"
         calls = transport.call_count
-        assert resolve_route_detail(client, cache, "puuid-1", "EUW").other_queue_games
+        assert resolve_route_detail(client, cache, "puuid-1", "EUW").route == "sea"
         assert transport.call_count == calls
 
     def test_rankless_account_with_no_games_is_cached_as_empty(self):

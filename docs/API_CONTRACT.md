@@ -31,8 +31,9 @@ display as-is. The frontend branches on `error`, never on `message`.
 | 503 | `riot_unavailable` | Riot kept failing after retries — frontend shows "try again shortly" |
 | 500 | `internal_error` | Anything else. Never leaks a stack trace. |
 
-**"No ranked games" is NOT an error.** A real account with zero ranked solo/duo games returns 200
-with `no_ranked_games: true` (see history below). `SPRINT_3_PLAN.md` §3.3 and the master plan §10
+**"No ranked games" is NOT an error.** A real account with no games in any tracked mode returns
+200 with `no_ranked_games: true` (see history below). The name predates Flex, ARAM, ARAM Mayhem
+and Arena tracking; it now means "no tracked games at all". `SPRINT_3_PLAN.md` §3.3 and the master plan §10
 are explicit about this.
 
 ## Riot ID validation (backend authoritative, frontend mirrors it for UX only)
@@ -96,10 +97,16 @@ cap to 100 games; default is `false`. The caps keep a first lookup to about a mi
 
 ## 3. Read a player's history
 
-`GET /api/v1/players/{puuid}/history?tz_offset_minutes=180`
+`GET /api/v1/players/{puuid}/history?tz_offset_minutes=180&mode=all`
 
 `tz_offset_minutes` is the viewer's UTC offset (integer, `-720`…`840`, default `0`), used only to
 bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
+
+`mode` narrows every statistic and `recent_matches` to one game mode. Values: `all` (default),
+`ranked_solo` (queue 420), `ranked_flex` (440), `aram` (450), `aram_mayhem` (2400), `arena`
+(1700 and 1710). Anything else is `400 invalid_request`. Deep History tracks only these queues;
+Normals, Quickplay, Swiftplay, URF and rotating modes are skipped. The tier list, counters and
+builds are unaffected: they stay Ranked Solo/Duo only.
 
 **200 OK**
 
@@ -109,6 +116,11 @@ bucket `by_hour`. The frontend sends `-new Date().getTimezoneOffset()`.
   "route": "asia",
   "generated_at": "2026-09-14T03:10:00Z",
   "game_count": 150,
+  "mode": "all",
+  "mode_counts": {
+    "all": 150, "ranked_solo": 130, "ranked_flex": 6,
+    "aram": 9, "aram_mayhem": 3, "arena": 2
+  },
   "no_ranked_games": false,
   "other_queue_games": false,
   "tilt_curve": [
@@ -158,28 +170,34 @@ Rules both sides rely on:
 - `tilt_curve`: a *session* is consecutive games whose start times are **less than 45 minutes**
   apart (S3-D). `game_index` is the 1-based position within its session. A 45:00 gap starts a new
   session.
+- `game_count` counts games in the selected `mode`. `mode_counts` always counts the whole fetched
+  history per mode, whatever the filter, so a client can show how many games each mode holds.
+  The history covers the newest games the lookup fetched (40 by default, 100 with `full_history`),
+  merged across modes newest first.
 - `role` values are Riot's `teamPosition` strings: `TOP`, `JUNGLE`, `MIDDLE`, `BOTTOM`, `UTILITY`,
   or `UNKNOWN` when Riot left it empty. All roles are included here — the TOP/MID restriction
   applies to the laning report (Phase 6), not to Deep History.
 - `by_hour.hour` is `0`–`23` in the viewer's local time after applying `tz_offset_minutes`.
 - `by_champion` returns `champion_id` only. Mapping ids to names/icons is the frontend's job, from
   Data Dragon (Riot's public static data), never from a Riot API call.
-- `recent_matches` returns at most 20 newest Ranked Solo/Duo games. It includes
-  only the requested player's fields; teammate and opponent identities are not
+- `recent_matches` returns at most 20 newest games in the selected mode (see `mode`). Each carries
+  `queue_id` and `mode`. It includes only the requested player's fields; teammate and opponent identities are not
   persisted for viewer history. LP delta is deliberately absent because
   Match-v5 does not provide it.
 - When `no_ranked_games` is `true`: `game_count` is `0` and every list is `[]`. `route` is `null`
-  when no route had any ranked games at all (nothing was ever found to resolve); otherwise it is the
-  route string.
+  when no route had any games at all (nothing was ever found to resolve); otherwise it is the
+  route string. `no_ranked_games` is about the whole history: a mode filter with no games leaves it
+  `false` and just returns `game_count: 0`.
 - `other_queue_games` separates the two very different empty results, which a viewer reads as "the
   site is broken" unless they are told apart:
-  - `no_ranked_games: true` with `other_queue_games: true` — the account HAS match history (Normal,
-    ARAM, Flex…) but nothing in Ranked Solo/Duo, the only queue Deep History analyses.
+  - `no_ranked_games: true` with `other_queue_games: true` — the account HAS match history, but
+    none of it is in a tracked mode (Normal Draft/Blind, Quickplay, Swiftplay, URF, rotating modes).
+    `route` is the account's route.
   - `no_ranked_games: true` with `other_queue_games: false` — Riot returned no games at all for this
     account on any route.
-  It is always `false` when ranked games exist, so the frontend only ever reads it in the empty
-  state. Measured case that motivated it: an account with ARAM on EUN1 and Normal Draft on SG2 and
-  zero ranked games was told it had "no ranked games to show yet", which read as a failure.
+  It is always `false` when tracked games exist, so the frontend only ever reads it in the empty
+  state. Measured case that motivated it: an account with only Normal Draft games was told it had
+  "no ranked games to show yet", which read as a failure.
 - Ordering is part of the contract, because the frontend renders lists in the order received:
   `tilt_curve` by `game_index` ascending; `by_champion` by `games` descending, ties by
   `champion_id` ascending; `by_role` by `games` descending, ties by `role` ascending; `by_hour` by
@@ -190,7 +208,8 @@ Rules both sides rely on:
 `GET /api/v1/players/{puuid}/matches/{match_id}`
 
 The match must already belong to that player's stored recent history. The API
-then fetches the summary from Riot on demand and returns a two-team scoreboard.
+then fetches the summary from Riot on demand and returns the scoreboard: two sides, or eight duos
+in Arena.
 Other participants are returned to the requesting browser but are not written
 to `viewer_match`; the in-process response cache expires after 30 seconds.
 
@@ -199,10 +218,13 @@ to `viewer_match`; the in-process response cache expires after 30 seconds.
   "match_id": "EUW1_123",
   "game_start": "2026-09-14T02:20:00Z",
   "game_duration_s": 1830,
+  "queue_id": 420,
+  "mode": "ranked_solo",
   "teams": [
     {
       "team_id": 100,
       "win": true,
+      "placement": null,
       "participants": [
         {
           "puuid": null,
@@ -227,6 +249,11 @@ to `viewer_match`; the in-process response cache expires after 30 seconds.
   ]
 }
 ```
+
+`mode` is `null` for a queue the site does not track. `placement` is the finishing place of an
+Arena duo (`1`–`8`, from Riot's `subteamPlacement`) and `null` in two-sided modes. In Arena, `teams`
+are duos ordered by placement and `team_id` is Riot's `playerSubteamId`; ARAM and Arena
+participants have `role: "UNKNOWN"`.
 
 Only the viewed player's own PUUID is returned; every other participant's
 `puuid` is `null`. `riot_id` may also be `null` when Riot omitted it. The route

@@ -92,6 +92,12 @@ Pass a recorded hexadecimal revision to roll back to a specific retained
 release. Database migrations must remain backward compatible with the previous
 image; the current migrations are additive for this reason.
 
+After migration `0023`, `viewer_match` can hold ARAM, ARAM Mayhem, Arena, and Flex
+rows. A release older than `0023` ignores the `queue_id` column and would show
+those games as ranked ones, so after rolling back past it, delete them:
+`DELETE FROM viewer_match WHERE queue_id <> 420;`. Players' next lookups
+collect them again once a newer release is running.
+
 The following archives tracked files from the current commit. It cannot
 overwrite the server's untracked `.env` file. Using a temporary archive avoids
 PowerShell changing binary data in a pipeline.

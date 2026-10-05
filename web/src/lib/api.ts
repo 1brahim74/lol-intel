@@ -12,6 +12,7 @@
  */
 
 import { validateRiotId } from "@/lib/riotId";
+import type { GameModeFilter, GameModeKey } from "@/lib/gameModes";
 
 // ---------------------------------------------------------------------------
 // Contract types
@@ -94,6 +95,9 @@ export interface RecentMatch {
   platform: string;
   champion_id: number;
   role: Role;
+  /** Riot queue id, and the mode it belongs to (null for a mode this site does not track). */
+  queue_id: number;
+  mode: GameModeKey | null;
   win: boolean;
   game_start: string;
   game_duration_s: number;
@@ -131,6 +135,8 @@ export interface MatchParticipant {
 export interface MatchTeam {
   team_id: number;
   win: boolean;
+  /** Finishing place of an Arena duo; null in two-sided modes. */
+  placement: number | null;
   participants: MatchParticipant[];
 }
 
@@ -138,6 +144,8 @@ export interface MatchDetail {
   match_id: string;
   game_start: string;
   game_duration_s: number;
+  queue_id: number;
+  mode: GameModeKey | null;
   teams: MatchTeam[];
 }
 
@@ -145,7 +153,11 @@ export interface PlayerHistory {
   puuid: string;
   route: string;
   generated_at: string;
+  /** Games in the selected mode (every tracked mode when `mode` is "all"). */
   game_count: number;
+  mode: GameModeFilter;
+  /** Games per mode across the whole history, whatever the filter. */
+  mode_counts: Record<GameModeFilter, number>;
   no_ranked_games: boolean;
   /**
    * Only meaningful when `no_ranked_games` is true (contract §3): `true` means
@@ -806,16 +818,17 @@ export async function getJob(jobId: string): Promise<JobStatusResponse> {
   return request<JobStatusResponse>(`/jobs/${encodeURIComponent(jobId)}`);
 }
 
-/** GET /api/v1/players/{puuid}/history?tz_offset_minutes=… */
+/** GET /api/v1/players/{puuid}/history?tz_offset_minutes=…&mode=… */
 export async function getHistory(
   puuid: string,
-  tzOffsetMinutes: number
+  tzOffsetMinutes: number,
+  mode: GameModeFilter = "all"
 ): Promise<PlayerHistory> {
-  if (IS_MOCK) return mockGetHistory(puuid);
+  if (IS_MOCK) return mockGetHistory(puuid, mode);
   return request<PlayerHistory>(
     `/players/${encodeURIComponent(puuid)}/history?tz_offset_minutes=${encodeURIComponent(
       String(tzOffsetMinutes)
-    )}`
+    )}&mode=${encodeURIComponent(mode)}`
   );
 }
 
@@ -1111,7 +1124,7 @@ function baseJob(
   return { job_id: job.jobId, puuid: job.puuid, error: null };
 }
 
-function mockGetHistory(puuid: string): PlayerHistory {
+function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHistory {
   const job = [...mockJobs.values()].find((j) => j.puuid === puuid);
   if (!job) {
     throw new ApiError(
@@ -1127,6 +1140,8 @@ function mockGetHistory(puuid: string): PlayerHistory {
       route: "europe",
       generated_at: new Date().toISOString(),
       game_count: 0,
+      mode,
+      mode_counts: { all: 0, ranked_solo: 0, ranked_flex: 0, aram: 0, aram_mayhem: 0, arena: 0 },
       no_ranked_games: true,
       other_queue_games: job.otherQueueGames,
       tilt_curve: [],
@@ -1141,7 +1156,9 @@ function mockGetHistory(puuid: string): PlayerHistory {
     puuid,
     route: "europe",
     generated_at: new Date().toISOString(),
-    game_count: 150,
+    game_count: mockModeCounts[mode],
+    mode,
+    mode_counts: mockModeCounts,
     no_ranked_games: false,
     other_queue_games: false,
     tilt_curve: [
@@ -1175,12 +1192,50 @@ function mockGetHistory(puuid: string): PlayerHistory {
       { hour: 22, games: 24, wins: 10, win_rate: 0.417 },
       { hour: 23, games: 12, wins: 5, win_rate: 0.417 },
     ],
-    recent_matches: [
+    recent_matches: mockRecentMatches.filter(
+      (match) => mode === "all" || match.mode === mode
+    ),
+  };
+}
+
+const mockModeCounts: Record<GameModeFilter, number> = {
+  all: 150,
+  ranked_solo: 130,
+  ranked_flex: 6,
+  aram: 9,
+  aram_mayhem: 3,
+  arena: 2,
+};
+
+const mockRecentMatches: RecentMatch[] = [
+      {
+        match_id: "EUW1_900002",
+        platform: "euw1",
+        champion_id: 222,
+        role: "UNKNOWN",
+        queue_id: 2400,
+        mode: "aram_mayhem",
+        win: true,
+        game_start: new Date(Date.now() - 20 * 60_000).toISOString(),
+        game_duration_s: 1320,
+        kills: 21,
+        deaths: 9,
+        assists: 17,
+        total_cs: 94,
+        vision_score: 0,
+        gold_earned: 14800,
+        champion_level: 18,
+        item_ids: [771001, 3031, 3094, 3085, 3006, 3036],
+        summoner_spell_ids: [4, 32],
+        rune_ids: [],
+      },
       {
         match_id: "EUW1_900001",
         platform: "euw1",
         champion_id: 103,
         role: "MIDDLE",
+        queue_id: 420,
+        mode: "ranked_solo",
         win: true,
         game_start: new Date(Date.now() - 42 * 60_000).toISOString(),
         game_duration_s: 1894,
@@ -1200,6 +1255,8 @@ function mockGetHistory(puuid: string): PlayerHistory {
         platform: "euw1",
         champion_id: 157,
         role: "MIDDLE",
+        queue_id: 420,
+        mode: "ranked_solo",
         win: false,
         game_start: new Date(Date.now() - 4 * 3_600_000).toISOString(),
         game_duration_s: 1688,
@@ -1214,9 +1271,28 @@ function mockGetHistory(puuid: string): PlayerHistory {
         summoner_spell_ids: [4, 14],
         rune_ids: [8008, 9111, 9104, 8299, 8451, 8444],
       },
-    ],
-  };
-}
+      {
+        match_id: "EUW1_ARENA_899",
+        platform: "euw1",
+        champion_id: 84,
+        role: "UNKNOWN",
+        queue_id: 1700,
+        mode: "arena",
+        win: true,
+        game_start: new Date(Date.now() - 26 * 3_600_000).toISOString(),
+        game_duration_s: 1210,
+        kills: 14,
+        deaths: 6,
+        assists: 5,
+        total_cs: 0,
+        vision_score: 0,
+        gold_earned: 0,
+        champion_level: 16,
+        item_ids: [223084, 2142, 3100, 3157, 6655, 3020],
+        summoner_spell_ids: [4, 14],
+        rune_ids: [],
+      },
+];
 
 /** GET /api/v1/players/{puuid}/matches/{match_id} */
 export async function getMatchDetail(
@@ -1233,12 +1309,14 @@ export async function getMatchDetail(
 }
 
 function mockGetMatchDetail(matchId: string): MatchDetail {
+  if (matchId.includes("ARENA")) return mockArenaDetail(matchId);
   const champions = [103, 64, 157, 222, 412, 84, 238, 61, 112, 55];
   const makeTeam = (teamIndex: number): MatchTeam => {
     const won = teamIndex === 0;
     return {
       team_id: won ? 100 : 200,
       win: won,
+      placement: null,
       participants: Array.from({ length: 5 }, (_, index) => {
         const absolute = teamIndex * 5 + index;
         const kills = won ? 4 + index * 2 : 2 + index;
@@ -1264,11 +1342,51 @@ function mockGetMatchDetail(matchId: string): MatchDetail {
       }),
     };
   };
+  const mayhem = matchId === "EUW1_900002";
   return {
     match_id: matchId,
     game_start: new Date(Date.now() - 42 * 60_000).toISOString(),
     game_duration_s: 1894,
+    queue_id: mayhem ? 2400 : 420,
+    mode: mayhem ? "aram_mayhem" : "ranked_solo",
     teams: [makeTeam(0), makeTeam(1)],
+  };
+}
+
+function mockArenaDetail(matchId: string): MatchDetail {
+  const champions = [84, 103, 157, 222, 412, 238, 61, 112, 55, 64, 7, 99, 25, 90, 45, 134];
+  return {
+    match_id: matchId,
+    game_start: new Date(Date.now() - 26 * 3_600_000).toISOString(),
+    game_duration_s: 1210,
+    queue_id: 1700,
+    mode: "arena",
+    teams: Array.from({ length: 8 }, (_, duo): MatchTeam => ({
+      team_id: duo + 1,
+      win: duo < 4,
+      placement: duo + 1,
+      participants: [0, 1].map((member) => {
+        const absolute = duo * 2 + member;
+        return {
+          puuid: absolute === 0 ? "mock-puuid" : null,
+          riot_id: absolute === 0 ? "SamplePlayer#EUW" : `Player ${absolute + 1}#MOCK`,
+          is_viewer: absolute === 0,
+          champion_id: champions[absolute],
+          champion_level: 14 + (absolute % 4),
+          role: "UNKNOWN" as Role,
+          kills: 8 - duo,
+          deaths: 3 + duo,
+          assists: 4 + member * 3,
+          damage_to_champions: 24000 - duo * 2100 - member * 900,
+          gold_earned: 0,
+          total_cs: 0,
+          vision_score: 0,
+          item_ids: [223084, 2142, 3100, 3157, 6655, 3020].slice(0, 4 + (absolute % 3)),
+          summoner_spell_ids: [4, 14],
+          rune_ids: [],
+        };
+      }),
+    })),
   };
 }
 

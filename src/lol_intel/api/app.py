@@ -23,6 +23,7 @@ from lol_intel.viewer.account import (
 )
 from lol_intel.viewer.history import ViewerMatchStore, match_detail_from_summary
 from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
+from lol_intel.viewer.queues import VALID_FILTERS
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
 from lol_intel.api.deps import ApiDeps, StoreSession
@@ -278,7 +279,10 @@ def create_app(
         tz_offset_minutes: int = Query(
             0, ge=TZ_OFFSET_MIN, le=TZ_OFFSET_MAX
         ),
+        mode: str = Query("all"),
     ) -> dict[str, Any]:
+        if mode not in VALID_FILTERS:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
         with deps.stores() as session:
             job = session.job_store.latest_done(puuid)
             if job is None:
@@ -293,6 +297,7 @@ def create_app(
                 deps.clock.now(), tz=timezone.utc
             ),
             other_queue_games=bool(job.other_queue_games),
+            mode=mode,
         )
 
     @app.get("/api/v1/players/{puuid}/matches/{match_id}")

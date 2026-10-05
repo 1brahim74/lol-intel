@@ -34,6 +34,7 @@ import {
   fetchChampionNames,
   type ChampionNameMap,
 } from "@/lib/champions";
+import type { GameModeFilter } from "@/lib/gameModes";
 import { RIOT_ID_REASON_MESSAGE, validateRiotId } from "@/lib/riotId";
 
 const POLL_INTERVAL_MS = 1500;
@@ -77,6 +78,9 @@ export default function Home() {
   const [phase, setPhase] = useState<Phase>("idle");
   const [job, setJob] = useState<JobStatusResponse | null>(null);
   const [history, setHistory] = useState<PlayerHistory | null>(null);
+  const [mode, setMode] = useState<GameModeFilter>("all");
+  const [refreshing, setRefreshing] = useState(false);
+  const [filterError, setFilterError] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [championNames, setChampionNames] = useState<ChampionNameMap>({});
   const [fullHistory, setFullHistory] = useState(false);
@@ -126,10 +130,34 @@ export default function Home() {
   async function loadHistory(puuid: string, token: number) {
     setPhase("loading");
     const tzOffsetMinutes = -new Date().getTimezoneOffset();
-    const data = await getHistory(puuid, tzOffsetMinutes);
+    // A new lookup always starts on every mode; the filter is a view of it.
+    const data = await getHistory(puuid, tzOffsetMinutes, "all");
     if (runTokenRef.current !== token) return;
+    setMode("all");
+    setFilterError(null);
     setHistory(data);
     setPhase("done");
+  }
+
+  // The server applies the filter, so every chart and table follows it. The
+  // previous results stay on screen (dimmed) until the new ones arrive.
+  async function handleModeChange(next: GameModeFilter) {
+    if (!history || next === mode || refreshing) return;
+    const token = runTokenRef.current;
+    setRefreshing(true);
+    setFilterError(null);
+    try {
+      const tzOffsetMinutes = -new Date().getTimezoneOffset();
+      const data = await getHistory(history.puuid, tzOffsetMinutes, next);
+      if (runTokenRef.current !== token) return;
+      setMode(next);
+      setHistory(data);
+    } catch {
+      if (runTokenRef.current !== token) return;
+      setFilterError("Could not load that game mode right now. Try again in a moment.");
+    } finally {
+      if (runTokenRef.current === token) setRefreshing(false);
+    }
   }
 
   async function handleSubmit() {
@@ -143,6 +171,8 @@ export default function Home() {
     const token = ++runTokenRef.current;
     setError(null);
     setHistory(null);
+    setMode("all");
+    setFilterError(null);
     setJob(null);
     setPhase("starting");
     setSubmittedRiotId(validation.normalized);
@@ -264,9 +294,10 @@ export default function Home() {
           Player history with the evidence attached
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Enter a Riot ID to inspect recent ranked matches, champion and role
-          records, session trends, and time-of-day results. Every aggregate
-          keeps its sample visible.
+          Enter a Riot ID to inspect recent matches across Ranked Solo/Duo,
+          Ranked Flex, ARAM, ARAM Mayhem and Arena, with champion and role
+          records, session trends, and time-of-day results. Filter by game mode
+          at any time. Every aggregate keeps its sample visible.
           <InfoTooltip label="What this site asks for" className="ml-1">
             This page asks for exactly one thing: your Riot ID. Rank, region and
             role are all derived.
@@ -306,7 +337,15 @@ export default function Home() {
         ) : (
           <div className="space-y-4">
             <LaningScopeBanner />
-            <HistoryView history={history} championNames={championNames} riotId={submittedRiotId || riotId} />
+            <HistoryView
+              history={history}
+              championNames={championNames}
+              riotId={submittedRiotId || riotId}
+              mode={mode}
+              onModeChange={(next) => void handleModeChange(next)}
+              refreshing={refreshing}
+              filterError={filterError}
+            />
           </div>
         )
       ) : null}

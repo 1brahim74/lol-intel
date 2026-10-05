@@ -595,7 +595,8 @@ class TestCorpusBClaimOrder:
 
 class TestViewerMatchStore:
     def test_statement_shape_and_conflict_clause(self):
-        assert INSERT_VIEWER_MATCH.count("%s") == 19
+        assert INSERT_VIEWER_MATCH.count("%s") == 20
+        assert "queue_id = EXCLUDED.queue_id" in INSERT_VIEWER_MATCH
         assert "ON CONFLICT (match_id, puuid) DO UPDATE" in INSERT_VIEWER_MATCH
         assert "details_collected = true" in INSERT_VIEWER_MATCH
         assert SELECT_VIEWER_MATCH_IDS.count("%s") == 2
@@ -621,6 +622,19 @@ class TestViewerMatchStore:
         assert len(recorded) == 1
         assert len(recorded[0]) == placeholders(INSERT_VIEWER_MATCH)
 
+    def test_save_many_records_the_queue_of_each_row(self):
+        conn = FakeConn()
+        row = ViewerMatchRow(
+            match_id="m-1", puuid="p-1", platform="euw1", champion_id=1,
+            role="UNKNOWN", win=True,
+            game_start=datetime(2025, 1, 1, tzinfo=timezone.utc),
+            game_duration_s=1200, queue_id=450,
+        )
+
+        PgViewerMatchStore(conn).save_many([row])
+
+        assert conn.params_for(INSERT_VIEWER_MATCH)[0][-1] == 450
+
     def test_rows_for_maps_database_tuples_to_viewer_match_rows(self):
         game_start = datetime(2025, 1, 1, tzinfo=timezone.utc)
         expected = ViewerMatchRow(
@@ -629,10 +643,11 @@ class TestViewerMatchStore:
         )
         conn = FakeConn(rows=[(
             "m-1", "p-1", "euw1", 1, "TOP", True, game_start, 1800,
-            0, 0, 0, 0, 0, 0, 0, [], [], [], True,
+            0, 0, 0, 0, 0, 0, 0, [], [], [], True, 420,
         )])
 
         assert PgViewerMatchStore(conn).rows_for("p-1") == [expected]
+        assert PgViewerMatchStore(conn).rows_for("p-1")[0].queue_id == 420
 
     def test_save_many_rolls_back_on_failure(self):
         conn = FakeConn()

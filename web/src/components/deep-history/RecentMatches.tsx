@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { getMatchDetail, type MatchDetail, type MatchParticipant, type RecentMatch } from "@/lib/api";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import { formatDateTime, roleLabel } from "@/lib/format";
-import { itemIconUrl } from "@/lib/game-assets";
+import { itemIconUrl, itemName } from "@/lib/game-assets";
+import { modeHasRoles, modeLabel } from "@/lib/gameModes";
 
 function duration(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -33,8 +34,8 @@ function ItemSlots({ itemIds, size }: { itemIds: number[]; size: 24 | 28 }) {
           <img
             key={`${itemId}-${index}`}
             src={itemIconUrl(itemId)}
-            alt={`League item ${itemId}`}
-            title={`Item ${itemId}`}
+            alt={itemName(itemId)}
+            title={itemName(itemId)}
             width={size}
             height={size}
             loading="lazy"
@@ -56,6 +57,10 @@ function ItemSlots({ itemIds, size }: { itemIds: number[]; size: 24 | 28 }) {
 function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNames: ChampionNameMap }) {
   const participants = detail.teams.flatMap((team) => team.participants);
   const maxDamage = Math.max(1, ...participants.map((participant) => participant.damage_to_champions));
+  const arena = detail.mode === "arena";
+  const showCs = !arena;
+  const showGold = participants.some((participant) => participant.gold_earned > 0);
+  const showVision = modeHasRoles(detail.mode);
 
   return (
     <div className="border-t border-border bg-black/40">
@@ -66,8 +71,12 @@ function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNa
       {detail.teams.map((team) => (
         <section key={team.team_id} aria-label={`${team.win ? "Winning" : "Losing"} team`}>
           <div className="flex items-center justify-between border-b border-border px-4 py-2">
-            <h3 className={team.win ? "font-semibold text-emerald-400" : "font-semibold text-rose-400"}>{team.win ? "Victory" : "Defeat"}</h3>
-            <span className="text-xs text-muted-foreground">{team.team_id === 100 ? "Blue side" : team.team_id === 200 ? "Red side" : `Team ${team.team_id}`}</span>
+            <h3 className={team.win ? "font-semibold text-emerald-400" : "font-semibold text-rose-400"}>
+              {arena && team.placement ? placeLabel(team.placement) : team.win ? "Victory" : "Defeat"}
+            </h3>
+            <span className="text-xs text-muted-foreground">
+              {arena ? (team.win ? "Top four" : "Eliminated") : team.team_id === 100 ? "Blue side" : team.team_id === 200 ? "Red side" : `Team ${team.team_id}`}
+            </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-xs">
@@ -76,15 +85,15 @@ function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNa
                   <th className="px-4 py-2 font-medium">Player</th>
                   <th className="px-3 py-2 font-medium">KDA</th>
                   <th className="px-3 py-2 font-medium">Damage</th>
-                  <th className="px-3 py-2 text-right font-medium">Gold</th>
-                  <th className="px-3 py-2 text-right font-medium">CS</th>
-                  <th className="px-3 py-2 text-right font-medium">Vision</th>
+                  {showGold ? <th className="px-3 py-2 text-right font-medium">Gold</th> : null}
+                  {showCs ? <th className="px-3 py-2 text-right font-medium">CS</th> : null}
+                  {showVision ? <th className="px-3 py-2 text-right font-medium">Vision</th> : null}
                   <th className="px-4 py-2 font-medium">Final items</th>
                 </tr>
               </thead>
               <tbody>
                 {team.participants.map((participant, index) => (
-                  <ScoreboardRow key={`${participant.champion_id}-${index}`} participant={participant} championNames={championNames} maxDamage={maxDamage} won={team.win} />
+                  <ScoreboardRow key={`${participant.champion_id}-${index}`} participant={participant} championNames={championNames} maxDamage={maxDamage} won={team.win} showGold={showGold} showCs={showCs} showVision={showVision} />
                 ))}
               </tbody>
             </table>
@@ -95,7 +104,12 @@ function Scoreboard({ detail, championNames }: { detail: MatchDetail; championNa
   );
 }
 
-function ScoreboardRow({ participant, championNames, maxDamage, won }: { participant: MatchParticipant; championNames: ChampionNameMap; maxDamage: number; won: boolean }) {
+function placeLabel(place: number): string {
+  const suffix = place % 100 >= 11 && place % 100 <= 13 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[place % 10] ?? "th";
+  return `${place}${suffix} place`;
+}
+
+function ScoreboardRow({ participant, championNames, maxDamage, won, showGold, showCs, showVision }: { participant: MatchParticipant; championNames: ChampionNameMap; maxDamage: number; won: boolean; showGold: boolean; showCs: boolean; showVision: boolean }) {
   const name = championName(championNames, participant.champion_id);
   return (
     <tr className={participant.is_viewer ? "border-b border-border bg-accent" : "border-b border-border last:border-b-0"}>
@@ -110,9 +124,9 @@ function ScoreboardRow({ participant, championNames, maxDamage, won }: { partici
       </td>
       <td className="px-3 py-2 tabular-nums"><p className="font-medium text-foreground">{participant.kills} / {participant.deaths} / {participant.assists}</p><p className="text-muted-foreground">{ratio(participant)} ratio</p></td>
       <td className="w-32 px-3 py-2 tabular-nums"><p>{formatCompact(participant.damage_to_champions)}</p><div className="mt-1 h-1.5 bg-muted"><div className={won ? "h-full bg-primary" : "h-full bg-destructive"} style={{ width: `${Math.max(3, (participant.damage_to_champions / maxDamage) * 100)}%` }} /></div></td>
-      <td className="px-3 py-2 text-right tabular-nums">{formatCompact(participant.gold_earned)}</td>
-      <td className="px-3 py-2 text-right tabular-nums">{participant.total_cs}</td>
-      <td className="px-3 py-2 text-right tabular-nums">{participant.vision_score}</td>
+      {showGold ? <td className="px-3 py-2 text-right tabular-nums">{formatCompact(participant.gold_earned)}</td> : null}
+      {showCs ? <td className="px-3 py-2 text-right tabular-nums">{participant.total_cs}</td> : null}
+      {showVision ? <td className="px-3 py-2 text-right tabular-nums">{participant.vision_score}</td> : null}
       <td className="px-4 py-2"><ItemSlots itemIds={participant.item_ids} size={24} /></td>
     </tr>
   );
@@ -160,9 +174,9 @@ export function RecentMatches({
   return (
     <section aria-labelledby="recent-matches-title" className="data-panel overflow-hidden">
       <div className="border-b border-border px-4 py-3">
-        <h2 id="recent-matches-title" className="font-semibold">Recent ranked matches</h2>
+        <h2 id="recent-matches-title" className="font-semibold">Recent matches</h2>
         <p className="mt-1 text-xs text-muted-foreground">
-          Ranked Solo/Duo only. LP changes appear only after verified rank snapshots are available.
+          Ranked Solo/Duo, Ranked Flex, ARAM, ARAM Mayhem and Arena. LP changes appear only after verified rank snapshots are available.
         </p>
       </div>
       {matches.length === 0 ? (
@@ -186,14 +200,17 @@ export function RecentMatches({
                   <ChampionIcon championId={match.champion_id} champions={championNames} size={40} />
                   <div className="min-w-0">
                     <p className="truncate font-semibold">{name}</p>
-                    <p className="text-xs text-muted-foreground">{roleLabel(match.role)} · level {match.champion_level || "n/a"}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {modeLabel(match.mode)}
+                      {modeHasRoles(match.mode) ? ` · ${roleLabel(match.role)}` : ""} · level {match.champion_level || "n/a"}
+                    </p>
                   </div>
                 </div>
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs tabular-nums">
                   <div><dt className="inline text-muted-foreground">KDA </dt><dd className="inline text-foreground">{match.kills} / {match.deaths} / {match.assists}</dd></div>
                   <div><dt className="inline text-muted-foreground">Ratio </dt><dd className="inline text-foreground">{ratio(match)}</dd></div>
-                  <div><dt className="inline text-muted-foreground">CS </dt><dd className="inline text-foreground">{match.total_cs}</dd></div>
-                  <div><dt className="inline text-muted-foreground">Vision </dt><dd className="inline text-foreground">{match.vision_score}</dd></div>
+                  {match.mode !== "arena" ? <div><dt className="inline text-muted-foreground">CS </dt><dd className="inline text-foreground">{match.total_cs}</dd></div> : null}
+                  {modeHasRoles(match.mode) ? <div><dt className="inline text-muted-foreground">Vision </dt><dd className="inline text-foreground">{match.vision_score}</dd></div> : null}
                 </dl>
                 <div className="sm:max-w-48 sm:justify-self-end"><ItemSlots itemIds={match.item_ids} size={28} /></div>
                 <div className="flex items-center justify-between gap-3 sm:col-span-4">
