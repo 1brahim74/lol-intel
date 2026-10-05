@@ -1,6 +1,32 @@
 #!/bin/sh
 set -eu
 
+wait_healthy() {
+    service=$1
+    attempts=0
+    while [ "$attempts" -lt 72 ]; do
+        container_id=$(docker compose ps -q "$service")
+        if [ -n "$container_id" ]; then
+            status=$(docker inspect --format \
+                '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+                "$container_id")
+            case "$status" in
+                healthy|running) return 0 ;;
+                unhealthy|exited|dead)
+                    echo "$service failed its rollback health gate: $status" >&2
+                    docker compose logs --tail=100 "$service" >&2 || true
+                    return 1
+                    ;;
+            esac
+        fi
+        attempts=$((attempts + 1))
+        sleep 5
+    done
+    echo "$service did not become healthy within 360 seconds" >&2
+    docker compose logs --tail=100 "$service" >&2 || true
+    return 1
+}
+
 cd /opt/lol-intel
 revision=${1:-}
 if [ -z "$revision" ] && [ -f .deploy-previous ]; then
@@ -23,6 +49,9 @@ for service in api crawler viewer_worker refresh migrate web; do
     docker tag "${image}:${revision}" "${image}:latest"
 done
 docker compose up -d --force-recreate api viewer_worker crawler web proxy
+for service in postgres redis api crawler viewer_worker web proxy; do
+    wait_healthy "$service"
+done
 systemctl restart cron
 if [ -n "$current" ]; then
     printf '%s\n' "$current" >.deploy-previous

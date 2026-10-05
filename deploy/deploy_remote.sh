@@ -6,6 +6,32 @@ case "$revision" in
     *[!0-9a-f]*) echo "revision must be hexadecimal" >&2; exit 2 ;;
 esac
 
+wait_healthy() {
+    service=$1
+    attempts=0
+    while [ "$attempts" -lt 72 ]; do
+        container_id=$(docker compose ps -q "$service")
+        if [ -n "$container_id" ]; then
+            status=$(docker inspect --format \
+                '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' \
+                "$container_id")
+            case "$status" in
+                healthy|running) return 0 ;;
+                unhealthy|exited|dead)
+                    echo "$service failed its deployment health gate: $status" >&2
+                    docker compose logs --tail=100 "$service" >&2 || true
+                    return 1
+                    ;;
+            esac
+        fi
+        attempts=$((attempts + 1))
+        sleep 5
+    done
+    echo "$service did not become healthy within 360 seconds" >&2
+    docker compose logs --tail=100 "$service" >&2 || true
+    return 1
+}
+
 cd /opt/lol-intel
 mkdir -p releases
 cp "/tmp/lol-intel-${revision}.tar" "releases/${revision}.tar"
@@ -28,6 +54,9 @@ docker compose up -d api viewer_worker crawler web
 # Caddy resolves Compose service names at startup. Recreate it after either
 # upstream is replaced so it cannot retain a dead container address.
 docker compose up -d --force-recreate proxy
+for service in postgres redis api crawler viewer_worker web proxy; do
+    wait_healthy "$service"
+done
 install -m 0644 deploy/lol-intel-refresh.cron /etc/cron.d/lol-intel-refresh
 chmod 0700 scripts/backup_database.sh
 install -m 0644 deploy/lol-intel-backup.cron /etc/cron.d/lol-intel-backup

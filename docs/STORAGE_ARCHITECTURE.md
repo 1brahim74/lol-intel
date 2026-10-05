@@ -18,10 +18,11 @@ building events have no production read path. The crawler derives the useful
 facts while it has Riot's response in memory and does not write those raw rows
 to PostgreSQL.
 
-The legacy `timeline_frame` and `lane_event` tables remain temporarily during
-the migration. They can be dropped only after a complete physical backup has
-passed an automated restore verification. Dropping them is expected to release
-about 71 GB based on the 2026-10-05 production audit.
+Migration `0020` removed the legacy `timeline_frame` and `lane_event` tables
+from production on 2026-10-05, after a complete physical backup passed the
+automated restore verifier. PostgreSQL fell from about 88.6 GB to 11.7 GB and
+root-disk use fell from 62% to 16%. The verified pre-migration archive remains
+in the 400-day monthly retention tier if those historical rows are ever needed.
 
 ## Retention
 

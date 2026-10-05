@@ -239,7 +239,7 @@ no-backup refresh must finish inside the 15-minute freshness alert window.
 ## Backups and restore verification
 
 The database streams directly to the private encrypted S3 bucket
-`laninglab-production-backups-076429318998-ap-southeast-1`; no second 82 GB copy
+`laninglab-production-backups-076429318998-ap-southeast-1`; no second local copy
 is written to the Lightsail disk. `/etc/cron.d/lol-intel-backup` runs it daily at
 02:30 Singapore time. S3 lifecycle policy retains daily copies for 14 days,
 Sunday copies for 42 days, and first-of-month copies for 400 days.
