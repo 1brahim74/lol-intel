@@ -8187,6 +8187,1086 @@
       "text": [
         "Drop W as he jumps; his E can't hit you from outside the mist."
       ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Your E stun interrupts his Q chain. Fight him beside your turrets so every swing he takes costs him a turret shot."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your turrets can't target her inside the shroud. Throw E into the middle of the smoke instead."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Her R is unstoppable, so your E stun won't stop it. Keep turrets behind you so she lands among them."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your W rockets charge your turrets on every champion hit. Hit her with W, then fight next to the charged turrets."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "She hooks walls to jump past your turrets. Place them away from walls."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "His E spikes kill turrets quickly. Place them where he has to walk through your poke to reach them."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "Place turrets on your side of him; when his E pulls you, it drags you into their range."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your turrets shoot him every time he walks up to throw Q. Keep them between you and his angle."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W parries your E stun and stuns you. Throw E only once her W is spent."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His barrels wipe out grouped turrets. Spread them out of a single barrel's blast area."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q silence stops you placing turrets. Have them down before he arrives."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your E stun stops Mega Gnar before he can R you into a wall."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "His E stops on the first enemy, and your turrets count. A turret between you blocks his engage."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your turrets can't target her inside her W mist. Back off until it fades."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Her tentacles grow from walls; place turrets in the open lane away from them."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "She can Q onto your turrets to reach you. Place them behind you, not between you."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E cuts the damage of your area abilities. Stun him with E after his spin ends."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your turrets out-trade his cannon poke whenever he walks up to use it."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His W is unstoppable and rams past your E stun. Stun him after it ends."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Your E stun lands before her W tether finishes. Stun her and the root never happens."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your turrets bully her melee form at levels 1 to 5."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Throw E as he runs in with his E; the center stuns him."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "Turret shots strip Skaarl fast. Fight Kled on foot next to your nest."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "His R is unstoppable. Keep turrets behind you so he lands in their range."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His W is untargetable, so your turrets lose him mid-dash. Re-aim E when he arrives."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "Your turrets don't come into his Death Realm. Place a fresh one inside with your stored charges."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Your turrets deny his Q stacks; he has to walk through their fire to last-hit."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "Your E stun does nothing during his R. Keep turrets between you and kite."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His W is unstoppable and walks through your stun. Stun him after the breath."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E shield blocks your turret shots from the front. Place turrets to his side."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her E stuns you against walls, and your turrets don't count as terrain. Fight in the open."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "Her Q disarms the first non-champion it hits, which can be one of your turrets. Keep turrets out of her line to you."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Throw E as he dashes in with E; the stun stops his engage."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Your E stun interrupts his follow-up after the leap."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Your E stun interrupts her Q combo between casts."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "His flamethrower melts grouped turrets. Spread them out of his cone."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "Your E stun stops him before his W punch."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "Your E stun cancels his R channel."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Your turrets shoot him every time he runs past them."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Your E stun cancels his charging Q."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "Your E stun stops him starting his E charge."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Your turrets out-poke him at levels 1 to 5."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R and empower his own abilities with it."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "Your turrets keep shooting him even while he has you devoured. Fight next to them."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind only stops your own autos. Your turrets keep shooting."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His W zone makes him fast; keep turrets between you so he walks through their fire."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your E slow and turrets kite him; his R keeps him alive, so wait it out."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Your E stun cancels his R teleport channel."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Your E stun does nothing during his awakened E. Stun after it ends."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Your E stun stops him starting his E charge."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Her W true damage shreds turrets. Spread them out."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your turrets can't target him in his W pool."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't stun him while he's running at you with Q; it gives his Q back. Stun after his Q lands."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your E stun cancels his R."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Wait for his clone to reveal itself; your E stun should land on the real Wukong."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your W rockets and your E grenade. Throw them once the wall is down."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Throw E at his body when he's in E; he snaps back into the stun."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your turrets clear his ghouls before they reach you."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "Your E stun stops his engage before he can pull you."
+      ]
+    },
+    {
+      "you": 74,
+      "you_name": "Heimerdinger",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "Your E stun cancels his charging E."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "Throw E while he's winding up Q2; he's committed to the swing and easy to hit."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Your E is a skillshot and still hits her inside the shroud. Throw it into the middle of the smoke."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 799,
+      "enemy_name": "Ambessa",
+      "text": [
+        "Hitting her while she braces powers her slam, and that includes your W leap. Wait for the brace to end."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Your E is your only way to catch her. Throw it right after she's spent W."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "She hooks the same walls your tentacles grow from. Fight her right next to them."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "During your R, tentacles can't be targeted, so his E spikes can't clear them."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "His E pull drags you away from your tentacles. Fight with a wall at your back."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 36,
+      "enemy_name": "Dr. Mundo",
+      "text": [
+        "Your tentacles heal you every time they hit him; buy anti-heal anyway, or his regeneration wins."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her W blocks your E. Throw E only once W is spent."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 41,
+      "enemy_name": "Gangplank",
+      "text": [
+        "His barrels destroy your tentacles. Fight next to fresh ones he hasn't cleared."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q silence stops you casting E and W. Land E before he reaches you."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Mini Gnar outranges you. Land E and he has to fight inside your tentacles."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "His R knocks you away from walls. Stay close to them so it can't push you far."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your E can't grab her spirit from outside her W mist."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Your tentacles destroy his turrets. Clear them before chasing him."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Your tentacles slam where her Q dashes end. Fight her next to them as she chains through the wave."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "His E dodges your autos and W leap, but not your tentacle slams."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "His hammer E knocks you away from your tentacles. Keep a wall at your back."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "At 6 his R knocks you through walls, away from your tentacles. Keep distance from terrain behind you."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Land E before she can tether you."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Your tentacles bully her melee form at levels 1 to 5. Land E and she has to fight in them."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 85,
+      "enemy_name": "Kennen",
+      "text": [
+        "Throw E as he runs in with his E."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "When Skaarl dies, throw E at Kled on foot."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Cast R after his R lands; your tentacles become untargetable and slam faster."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "Even rooted by his W, your tentacles keep slamming. Stand near them before he roots you."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 82,
+      "enemy_name": "Mordekaiser",
+      "text": [
+        "His E pull drags you away from your walls. Fight with terrain behind you."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Land E and you don't need to chase; his W slow doesn't matter when tentacles are hitting him."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 2,
+      "enemy_name": "Olaf",
+      "text": [
+        "His R doesn't stop your tentacles. Out-heal him with them instead of trading autos."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 516,
+      "enemy_name": "Ornn",
+      "text": [
+        "His pillars are terrain, so your tentacles grow from them too."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His E blocks damage from the front, but tentacles slam from the sides and behind."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her E stuns you against walls, the same walls your tentacles need. Don't stand flush against them."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 133,
+      "enemy_name": "Quinn",
+      "text": [
+        "She outranges you. Land E right after she vaults."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Land E when his fury bar is low, and fight in your tentacles."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "Throw E as he lands from his leap; he's committed and easy to hit."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Her E shield soaks damage, so throw E after she's used it."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Land E right after he overheats, when he can't cast."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "The middle of his W cone is true damage. Your R's healing beats it if you're fighting in your tentacles."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 98,
+      "enemy_name": "Shen",
+      "text": [
+        "His W blocks your autos, but tentacles aren't autos."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 27,
+      "enemy_name": "Singed",
+      "text": [
+        "Don't chase him. Once your E marks him, tentacles spawn on him wherever he runs."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "Throw E while he's charging Q; he's standing still."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 72,
+      "enemy_name": "Skarner",
+      "text": [
+        "His E drags you away from your walls. Stay out of its path."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Land E before he can fly away with his E."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "At 6 he can steal your R."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 223,
+      "enemy_name": "Tahm Kench",
+      "text": [
+        "His E stores damage, including your tentacles'. Commit once you start."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "His blind stops your autos, not your tentacles."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His E pillar is terrain, so your tentacles grow from it too."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Your tentacles keep hitting him through his R; out-heal him while you wait it out."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "He has no dash, so your E lands easily."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "Land E before he awakens his E stance."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "His E throws you behind him, away from your walls. Dodge it first."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Her E stuns you against the same walls your tentacles grow from. Don't stand flush against them."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Your E can't grab his spirit while he's in his pool."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "Don't fight inside his E circle; land your E outside it."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your R's healing outlasts his when you fight inside your tentacles."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your E only grabs champions, so it always pulls the real Wukong's spirit."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your E. Throw it once the wall is down."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Throw E where his body is when he's in E; he snaps back into it."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 83,
+      "enemy_name": "Yorick",
+      "text": [
+        "Your tentacles clear his ghouls."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "His W pull drags you away from your walls. Keep terrain behind you."
+      ]
+    },
+    {
+      "you": 420,
+      "you_name": "Illaoi",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "His E knocks you up, but your tentacles keep slamming while you're in the air."
+      ]
     }
   ]
 }
