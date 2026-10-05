@@ -62,8 +62,8 @@ export function HistoryView({
 
       {history.game_count === 0 ? (
         <section className="data-panel px-5 py-8 text-sm text-muted-foreground" role="status">
-          No {modeLabel(history.mode)} games in the {history.mode_counts.all} most
-          recent games fetched. Pick another mode, or use extended history to
+          No {modeLabel(history.mode)} games among the {history.mode_counts.all} games
+          collected for this player so far. Pick another mode, or use extended history to
           look further back.
         </section>
       ) : (
