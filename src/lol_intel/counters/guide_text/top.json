@@ -42,66 +42,861 @@
     "106": {
       "name": "Volibear",
       "text": "When his Q is on cooldown (10 to 12 seconds), he has no reliable way to start a fight. Trade then, and back off when it's about to come up. E drops a lightning cloud that slows you and shields him if he's standing in it. Step out of the circle instead of trading inside it. Stunning or knocking him up while his Q is active ends it, but gives him Q back, so save your crowd control until after the stun lands or until it wins the fight."
+    },
+    "266": {
+      "name": "Aatrox",
+      "text": "Aatrox's whole trade is his three Q casts, and only the outer edge of each one knocks up and hits hard. Stand right next to him or fully out of range; the middle distance is where every Q lands on the sweet spot. Once he's used all three, Q is on a 14 second cooldown at rank 1. That's your window, and it shrinks a lot as he levels it. When his W chain hits you, walk out of the area before it pulls you back. He heals off the damage he deals to you, so buy anti-heal early, and expect R at 6 to make that healing much bigger."
+    },
+    "84": {
+      "name": "Akali",
+      "text": "Akali lives off her W shroud. Without it she has to trade in the open and is squishy. W is 20 seconds at rank 1: when she drops it, back off; when it's down, that's your fight. Her Q costs energy, so after a few casts she's out and can't trade. Her E recast dashes to wherever the shuriken landed, so sidestepping the throw stops her engage. At 6, R's second cast does more the lower you are; don't stay in range at low health."
+    },
+    "799": {
+      "name": "Ambessa",
+      "text": "Ambessa's W gets much stronger if you hit her while she's bracing. When she starts W, stop damaging her for that moment, then trade once it's spent (18 seconds at rank 1). Her Q sweep only does its full damage at the tip, so stay close or fully out of range. She dashes a short way after every ability, so her trades are long chains; fight her while Q is down, not into a full rotation. At 6 her R is unstoppable and suppresses, so your crowd control won't stop her coming in."
+    },
+    "893": {
+      "name": "Aurora",
+      "text": "Aurora has no hard crowd control before 6, and W is her only way out. It's 22 seconds at rank 1, so when she spends it to trade, walk at her. Her Q recast hits harder the lower you are and only exists if the first cast hit you; dodge the first one and the second never comes. E hops her backwards after she casts it, so she can't chase you with it. At 6, R makes a zone she can hop around inside; walk out of it instead of fighting in it."
+    },
+    "31": {
+      "name": "Cho'Gath",
+      "text": "Cho'Gath's Q lands after a delay, so move the moment the circle appears and it misses. With Q down, his only way to stop you is W's short-range silence (11 seconds at rank 1); trade after both are spent. His E powers up his next three autos, so don't trade autos with him while it's active. He heals every time he kills a minion, so a trade is worth less than it looks if he can last-hit right after. At 6 his R is true damage. Know how low you can go and leave before you reach it."
+    },
+    "36": {
+      "name": "Dr. Mundo",
+      "text": "Dr. Mundo shrugs off the first stun, root or knock-up you land and drops a canister instead. Spend something cheap on it before your real crowd control. His Q takes a percentage of your current health, so it hurts most when you're full; trade early, before he's poked you down. He wins long fights. The gray health from his W comes back if you stop hitting him, so either commit or don't start. At 6 his R heals him for a huge amount; buy anti-heal before then."
+    },
+    "41": {
+      "name": "Gangplank",
+      "text": "Gangplank's damage comes from barrels. Barrels lose health over time; hit one yourself when it's down to its last point and it's defused. Never stand inside a barrel's blast area when he can shoot it, because barrels with overlapping areas set each other off. His W removes your crowd control and heals him (22 seconds at rank 1), so bait it before you commit. He's weak at levels 1 to 3, before he has barrels out; that's the time to walk up and fight."
+    },
+    "150": {
+      "name": "Gnar",
+      "text": "Track Gnar's rage bar. When it's full, his next ability turns him into Mega Gnar, and Mega Gnar's R stuns you if it knocks you into a wall. Don't fight near walls when his bar is nearly full. Mini Gnar wants to kite you with Q and his third-hit bonus; close the distance once Q is thrown, especially if he didn't catch it (16 seconds at rank 1). When Mega ends, he's small again with an empty bar. That's the best time to all-in."
+    },
+    "79": {
+      "name": "Gragas",
+      "text": "Gragas's E is his engage, and it stops at the first enemy it hits. Stand behind your minions and it hits one of them instead of you. If E misses or is spent, it's 14 seconds at rank 1; walk up and trade. His W makes him take less damage for a moment and powers up his next auto, so don't trade into him right after he drinks. His Q cask hits harder the longer it sits, so walk out of it early."
+    },
+    "887": {
+      "name": "Gwen",
+      "text": "Gwen's W makes her untargetable to anything outside the mist. Walk into the mist to hit her, or back off until it fades (22 seconds at rank 1). Her Q is strongest after four autos, so count her hits and step away before she snips. The middle of each Q snip is true damage; don't stand in the center of it. She heals off her autos, so short trades beat long ones."
+    },
+    "74": {
+      "name": "Heimerdinger",
+      "text": "Never fight Heimerdinger inside his turrets. They charge up and fire a big shot, and the whole lane is built around dragging you into them. His turrets switch off if he walks far away from them, so pull fights toward your side of the lane. E only stuns in the center of the grenade; the edge just slows. If E hits you, it fully charges his turrets, so dodge E first, then trade. W is 11 seconds at rank 1."
+    },
+    "420": {
+      "name": "Illaoi",
+      "text": "Illaoi's tentacles grow out of walls, and nearly all of her damage and healing comes from them. Fight her in the open middle of the lane, not along the edges. Her E is the lane: it's 16 seconds at rank 1, and when it misses she can't force a good fight. Tentacle slams wind up slowly, so step out of the line as one lifts. Never stay in her R. Tentacles slam faster there and can't be killed."
+    },
+    "126": {
+      "name": "Jayce",
+      "text": "Jayce pokes in cannon form and swaps to hammer to finish. Hammer E knocks you back and stops your engage; it's 20 seconds at rank 1, so once it's spent, go in. When he drops his gate, his Q through it is much bigger; stay off the line between him and the gate. Hammer form's only escape is that same E, so if he leaps in with hammer Q while E is down, fight him."
+    },
+    "897": {
+      "name": "K'Sante",
+      "text": "Count K'Sante's Q hits. After two, his next Q is a long shockwave that stuns and pulls; step out of its line once you've been hit twice. His W makes him unstoppable while he holds it, so don't throw crowd control into it; move sideways out of the ram instead. After 6, his R knocks you back, through a wall if one is behind you, so don't fight him with your back to terrain."
+    },
+    "43": {
+      "name": "Karma",
+      "text": "Karma's W roots you only if you're still in the tether when it ends. Walk out of its range instead of trading inside it. W is 12 seconds; once she's used it, she has no other way to lock you down. Her empowered Q leaves a burning circle that slows, so step out of it early. Her damage is front-loaded, and she loses long fights if you get on top of her."
+    },
+    "10": {
+      "name": "Kayle",
+      "text": "Kayle is melee and weak until 6, then gets stronger with every level. Win lane early: walk up and fight at levels 1 to 5, especially after she's used Q (12 seconds at rank 1). Her R makes her invulnerable, so never spend your cooldowns into it; wait it out. Her W heals her and speeds her up, so don't chase far after she uses it."
+    },
+    "85": {
+      "name": "Kennen",
+      "text": "Kennen stuns you on his third mark. Watch the marks over your head: at two, back off, because one more Q or W stuns you. His Q is a skillshot, so standing behind minions stops him from building marks. E is how he gets in and out; when it's down he's easy to catch. At 6 his R stacks marks on everything near him, so don't let him get close while you're already marked."
+    },
+    "240": {
+      "name": "Kled",
+      "text": "Kled has two health bars. When Skaarl dies, Kled is on foot and much weaker; that's the moment to fight hard, before he gets back on. His Q trap yanks you only if you stay near him, so walk away from him to break it. Every few seconds, his fourth hit in a row does big damage; keep trades shorter than that. His E can dash back through you, so keep moving after it lands."
+    },
+    "57": {
+      "name": "Maokai",
+      "text": "Maokai's healing auto comes back faster every time you hit him with an ability. Use abilities on him when you're committing, not to poke. His W is a point-and-click root (14 seconds at rank 1); once he's used it, he can't lock you down. His saplings chase whatever is nearby, so let your minions set them off and stay out of brush he's planted them in."
+    },
+    "82": {
+      "name": "Mordekaiser",
+      "text": "Mordekaiser's Q does extra damage when it hits only you, so stand next to your minions. His E pull is his only way to catch you, and it's 16 seconds at rank 1; trade after it's spent. His passive turns on after three hits; once it's glowing, back off instead of trading. At 6 his R takes you into a 1v1 and steals your stats, so don't let him get there with you low."
+    },
+    "75": {
+      "name": "Nasus",
+      "text": "Nasus wants to farm Q stacks, not fight. Every last hit he takes with Q makes him permanently stronger, so pressure him at levels 1 to 5 and make him choose between stacking and trading. His W slow is the only way he keeps you in a fight; it's 15 seconds at rank 1, so trade after it's spent. Step out of his E circle; it lowers your armor while you stand in it. At 6, R gives him a lot of health and resistances for 15 seconds. Back off and wait it out."
+    },
+    "2": {
+      "name": "Olaf",
+      "text": "Olaf gets stronger the lower his health is, so never chase a low Olaf into a long fight. His Q axe comes back much faster if he walks over it; stand between him and the axe to make picking it up cost him. His R removes your crowd control and makes him immune to it, so hold your stuns until it ends. His E is true damage, and his autos shorten its cooldown, so long auto trades favor him."
+    },
+    "516": {
+      "name": "Ornn",
+      "text": "Ornn's damage trade is Q into E. Q leaves a pillar, and his E into that pillar knocks you up, so once a pillar is up, don't stand between him and it. His W makes him unstoppable and leaves you brittle: the next stun or knock-up on you lasts longer and hits harder, so back off while you're glowing. He's slow to start fights before 6; trade when Q and E are down (E is 14 seconds at rank 1)."
+    },
+    "80": {
+      "name": "Pantheon",
+      "text": "Pantheon's next ability is empowered every few hits; watch the stacks. When they're full, his W stun into an empowered Q or a triple-hit auto is his big trade, so back off. His E blocks all damage from the front for a moment; walk behind him or wait it out. He's strongest in the early levels, so a lane that stays even through the first few back timings goes your way."
+    },
+    "78": {
+      "name": "Poppy",
+      "text": "Poppy's E only stuns you if it carries you into a wall. Fight her in the open middle of the lane and E is just a push. Her W stops your dashes and grounds you, so don't dash while it's active (20 seconds at rank 1). Her damage comes in short bursts, and her resistances double when she's low, so finishing her takes longer than it looks."
+    },
+    "133": {
+      "name": "Quinn",
+      "text": "Quinn is a ranged marksman with no hard crowd control. Her E is both her engage and her escape (12 seconds at rank 1); once she spends it on you, walk at her. Her Q stops on the first enemy it hits, so standing behind minions blocks it. When her bird marks you, her next auto hits harder; step back when you see the mark."
+    },
+    "107": {
+      "name": "Rengar",
+      "text": "Rengar leaps from brush, so ward the lane bushes and stay away from them when he's missing. Watch his ferocity bar: at full, his E roots and his W heals and removes your crowd control. Trade when the bar is empty, back off when it's full. At 6 his R makes him invisible; play near your tower and keep a control ward down."
+    },
+    "92": {
+      "name": "Riven",
+      "text": "Riven's Q has three casts, and the third one knocks you up. Her W stun only works up close, so keep distance when she has it. Her full combo needs Q, W and E together; when Q is on its 13 second cooldown, she can't force a fight. E is her shield and her escape (10 seconds at rank 1). At 6 her R wind slash does more the lower you are, so don't stay in range at low health."
+    },
+    "68": {
+      "name": "Rumble",
+      "text": "Watch Rumble's heat bar. Past halfway, every ability he casts is empowered, so back off. If he overheats, he can't cast anything for a few seconds; that's your moment to fight. His Q flamethrower burns in a cone in front of him, so step behind him or out of the cone. His E harpoons slow you more on the second hit; dodge the second one."
+    },
+    "98": {
+      "name": "Shen",
+      "text": "Shen's E taunt is his whole engage (18 seconds at rank 1). When it's spent or missed, he can't start a fight. His Q is much stronger if his blade passes through you on the way back to him, so stay off the line between Shen and his blade. His W blocks your autos inside the zone; step out of it or use abilities. At 6 he can leave lane to help a teammate anywhere, so take tower plates while he's gone."
+    },
+    "27": {
+      "name": "Singed",
+      "text": "Never chase Singed. His poison trail is behind him, and following him is exactly what he wants. Let him run and take the farm. His E flings you over his shoulder, and if you land in his W glue you're rooted, so walk out of the glue as soon as it lands near you. W is 17 seconds at rank 1; trade when it's down. At 6, R makes him tankier and his trail cuts your healing."
+    },
+    "14": {
+      "name": "Sion",
+      "text": "Sion's Q only knocks up if he charges it for more than a second. When he starts charging, walk out of the side of the area rather than straight back. His W shield explodes if you don't break it, so either burst it or step away. His E knocks minions back into you, so a minion between you doesn't block it. When he dies he comes back for a few seconds; walk away from him instead of finishing the fight next to his corpse."
+    },
+    "72": {
+      "name": "Skarner",
+      "text": "Skarner's E drags you with him and stuns you if he runs you into a wall. It's 22 seconds at rank 1, so once it's spent he has no way to force a fight until 6. Stay off the walls while it's up. Q gives him three empowered autos, and the third hits hardest and slows; step away after the second. At 6, R grabs and drags whoever is in front of him, so don't stand in a line ahead of him."
+    },
+    "901": {
+      "name": "Smolder",
+      "text": "Smolder is weak early and scales on Q stacks, which he gets every time his abilities hit you. Pressure him at levels 1 to 5 and make him pay for every last hit. His E flight is his only escape and it's 24 seconds at rank 1; once he's used it, all-in. His W sneeze slows and explodes on champions, so dodge it to keep your engage."
+    },
+    "517": {
+      "name": "Sylas",
+      "text": "Sylas's E recast throws a chain that pulls him to the first enemy it hits. Stand behind minions and the chain stops on them instead. His W heals him more the lower he is, so finish fights with burst instead of chipping him down. After every ability his next auto is empowered, so keep trades short. At 6 he can steal your ultimate; think about what yours does in his hands before you use it near him."
+    },
+    "223": {
+      "name": "Tahm Kench",
+      "text": "Every hit Tahm lands on you adds a stack. At three, his Q stuns and his R can swallow you, so back off when you have two. His E stores the damage he takes and heals it back if you stop hitting him; commit fully or don't trade. W is his long-range dive (21 seconds at rank 1); once he uses it to engage, he has no way out."
+    },
+    "17": {
+      "name": "Teemo",
+      "text": "Teemo's Q blinds you, and your autos miss while you're blinded. Don't trade autos right after it lands; it's on a 7 second cooldown. His mushrooms are invisible, and he goes invisible standing still in brush, so carry Sweeping Lens or a control ward. He's squishy and has no hard crowd control; catch him when he walks up to auto and fight in the open."
+    },
+    "48": {
+      "name": "Trundle",
+      "text": "Trundle's Q steals some of your attack damage each time it hits, so long auto trades get worse for you the longer they go. His W zone makes him much stronger inside it; fight him outside the frozen area or don't fight. His E pillar blocks your escape (21 seconds at rank 1). At 6 his R drains your armor and magic resist, so back off once he's used it."
+    },
+    "23": {
+      "name": "Tryndamere",
+      "text": "Tryndamere can't die during his R. When he presses it, stop spending cooldowns on him: walk away or survive until it ends, then fight. His W slows you only while you're facing away from him, so turn and fight instead of running in a straight line. Q heals him based on his fury bar; when the bar is full, expect a big heal."
+    },
+    "4": {
+      "name": "Twisted Fate",
+      "text": "Twisted Fate's Gold Card stuns. While he's picking a card you can see it above his head; back off when it's gold. W is a 6 second cooldown, and he's weak in melee range when it's down, so that's when to walk up. At 6 his R lets him leave lane, so take tower plates when he goes."
+    },
+    "77": {
+      "name": "Udyr",
+      "text": "In E stance, Udyr's attacks dash to you and stun. When he switches to it, keep your distance or let him waste it on a minion. Awakened E makes him immune to crowd control for a moment, so hold your stuns until it ends. He's strongest in long fights; keep trades short."
+    },
+    "6": {
+      "name": "Urgot",
+      "text": "Urgot's E is his engage. It stuns the first champion it hits and throws them behind him, and it's 16 seconds at rank 1. With E down he's slow and easy to kite. His W shoots whoever his other abilities last hit, so after his Q lands on you, back off rather than trade into the chain gun. At 6, if his R drill hits you and you drop low, he can drag and execute you; don't keep fighting once you're drilled."
+    },
+    "67": {
+      "name": "Vayne",
+      "text": "Vayne's E only stuns you if it knocks you into a wall, so fight her away from walls. E is 20 seconds at rank 1; once it's spent, she can't stop you reaching her. Every third hit in a row deals true damage, so long trades are bad for you. Get on her, burst, and leave. She's weakest at levels 1 to 5, before items; that's when to pressure her."
+    },
+    "8": {
+      "name": "Vladimir",
+      "text": "Vladimir's W pool makes him untargetable for two seconds, and it's his only escape (28 seconds at rank 1). Once he's used it, all-in. He's weak at levels 1 to 5 and wants to farm with Q, so trade into him early. After two Q casts his next one is empowered and heals much more; back off when it's ready. At 6, his R makes you take more damage for a few seconds, so don't start a fight inside it."
+    },
+    "19": {
+      "name": "Warwick",
+      "text": "Warwick heals off his autos once he's below half health, and three times as much below a quarter. Don't stop hitting a low Warwick; that's when he wins the fight back. His E cuts his damage taken and fears you when it ends, so walk away while it's active (15 seconds at rank 1). While his Q hold is latched on, he follows your dashes, so don't dash away mid-bite. At 6 his R reaches further the faster he's moving."
+    },
+    "62": {
+      "name": "Wukong",
+      "text": "Wukong's W leaves a clone and turns him invisible for a moment; when you see two Wukongs, the one standing still is the clone. His E dash is how he starts fights (10 seconds at rank 1). Every hit he lands shortens his Q, so long trades favor him. At 6, R knocks up twice; dodge the second cast or Flash out after the first."
+    },
+    "157": {
+      "name": "Yasuo",
+      "text": "Yasuo's third Q is a tornado that knocks up. Count his Q hits on you and on minions: after two, the next one is the tornado, so sidestep it. His W blocks every projectile (25 seconds at rank 1); if your trade relies on skillshots, bait W first. His passive shield builds up while he moves; break it with a small hit before you commit. E can't dash through the same target again right away, so standing away from your minions limits how he gets to you."
+    },
+    "777": {
+      "name": "Yone",
+      "text": "Yone's E sends him out of his body, and the damage he deals during it is repeated when he snaps back. When he goes into E, back off and don't trade; it's 22 seconds at rank 1. His third Q knocks up, so count his hits and sidestep after two. Every second auto deals magic damage, so armor alone won't stop him."
+    },
+    "83": {
+      "name": "Yorick",
+      "text": "Most of Yorick's damage comes from his ghouls. Kill them and he's half the champion, so fight him when they're dead. His W cage blocks your path but can be broken by hitting it. His E marks you, and while you're marked, nearby graves keep spawning ghouls on you; back off after E lands (12 seconds at rank 1). At 6 the Maiden fights with him, so don't trade with both of them at once."
+    },
+    "904": {
+      "name": "Zaahen",
+      "text": "Zaahen gets stronger with every hit he lands on you, and once his passive is full he can revive once. Keep trades short early, before his stacks build. His W stab pulls you to him (14 seconds at rank 1); dodge it and he has to walk to you. After Q, his recast auto knocks you up. His E hits hardest at the edge of the slice, so stand right next to him or out of range. At 6 his R heals him for the damage it deals; buy anti-heal."
+    },
+    "154": {
+      "name": "Zac",
+      "text": "Every time Zac hits you with an ability, he drops a blob of himself that heals him when he picks it up. His E is a long-range charged engage; once it's spent (21 seconds at rank 1), he can't start a fight. When he dies he splits into four blobs that try to recombine. Kill the blobs to finish him for real."
     }
   },
   "notes": [
-    {"you": 516, "you_name": "Ornn", "enemy": 106, "enemy_name": "Volibear", "text": [
-      "W walks through his Q. You're unstoppable while you breathe fire, so start W as he arrives with Q: the stun doesn't land, and you get a free trade while his Q is on cooldown.",
-      "Don't knock him up during Q unless it wins the fight. E into a wall or your R ends his Q but resets its cooldown, so he gets the stun back."
-    ]},
-    {"you": 24, "you_name": "Jax", "enemy": 86, "enemy_name": "Garen", "text": [
-      "His Q is an empowered auto, so your E dodges it, silence included. Start E as he speeds at you and his whole trade hits nothing."
-    ]},
-    {"you": 86, "you_name": "Garen", "enemy": 24, "enemy_name": "Jax", "text": [
-      "Don't Q into his E. It dodges the attack and the silence with it. Wait for the stun to go off, then Q."
-    ]},
-    {"you": 24, "you_name": "Jax", "enemy": 122, "enemy_name": "Darius", "text": [
-      "His W is an empowered auto, so your E dodges it. His Q still hits, but takes less damage while you're in E."
-    ]},
-    {"you": 24, "you_name": "Jax", "enemy": 58, "enemy_name": "Renekton", "text": [
-      "His W stun is an empowered auto, so your E dodges it. If he dashes in with W ready, E first and his best trade misses."
-    ]},
-    {"you": 58, "you_name": "Renekton", "enemy": 24, "enemy_name": "Jax", "text": [
-      "Your W stun is an auto, and his E dodges it. Never W while he's spinning; wait for E to end."
-    ]},
-    {"you": 24, "you_name": "Jax", "enemy": 106, "enemy_name": "Volibear", "text": [
-      "His Q stun comes from an auto, so your E dodges it. Hit him with E's stun only after his Q is gone, because stunning him during Q gives it back."
-    ]},
-    {"you": 106, "you_name": "Volibear", "enemy": 24, "enemy_name": "Jax", "text": [
-      "Your Q stun is an auto, and his E dodges it. Don't Q into E; let it end first."
-    ]},
-    {"you": 24, "you_name": "Jax", "enemy": 875, "enemy_name": "Sett", "text": [
-      "His Q punches are autos and your E dodges them. His W is an ability, so E only reduces it; step out of the middle of the cone."
-    ]},
-    {"you": 24, "you_name": "Jax", "enemy": 164, "enemy_name": "Camille", "text": [
-      "Her Q hits are autos, so your E dodges them, including the big second hit. Hold E until she's about to use the second Q."
-    ]},
-    {"you": 24, "you_name": "Jax", "enemy": 114, "enemy_name": "Fiora", "text": [
-      "Her E empowers her next two autos, and your E dodges both. Don't throw your E stun into her W, though: she parries it and stuns you back."
-    ]},
-    {"you": 114, "you_name": "Fiora", "enemy": 24, "enemy_name": "Jax", "text": [
-      "W his E stun and the stun goes back on him. Wait until he's about to end it rather than using W the moment he starts spinning."
-    ]},
-    {"you": 114, "you_name": "Fiora", "enemy": 122, "enemy_name": "Darius", "text": [
-      "His E pull is an immobilizing effect. Parry it with W and he's the one stunned, right next to you."
-    ]},
-    {"you": 122, "you_name": "Darius", "enemy": 114, "enemy_name": "Fiora", "text": [
-      "Don't E her while W is up; the pull gets parried and you get stunned. Bait W with Q or an auto, then E."
-    ]},
-    {"you": 114, "you_name": "Fiora", "enemy": 58, "enemy_name": "Renekton", "text": [
-      "His W stun can be parried with your W, which stuns him instead. Watch for it when his fury bar is high; that's when he wants to use it."
-    ]},
-    {"you": 114, "you_name": "Fiora", "enemy": 106, "enemy_name": "Volibear", "text": [
-      "W his Q stun and he's stunned instead, right in front of you. Trade hard during the stun, then back off."
-    ]},
-    {"you": 114, "you_name": "Fiora", "enemy": 54, "enemy_name": "Malphite", "text": [
-      "His R is a knock-up you can parry. Hold W for it after 6 and he's stunned at your feet instead."
-    ]},
-    {"you": 54, "you_name": "Malphite", "enemy": 114, "enemy_name": "Fiora", "text": [
-      "Don't R into her W; the knock-up gets parried and you get stunned. Wait for W, or use R on someone else in the fight."
-    ]},
-    {"you": 114, "you_name": "Fiora", "enemy": 39, "enemy_name": "Irelia", "text": [
-      "Her E stun can be parried. Use W when the second blade is about to connect, and she's stunned without her Q reset."
-    ]}
+    {
+      "you": 516,
+      "you_name": "Ornn",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "W walks through his Q. You're unstoppable while you breathe fire, so start W as he arrives with Q: the stun doesn't land, and you get a free trade while his Q is on cooldown.",
+        "Don't knock him up during Q unless it wins the fight. E into a wall or your R ends his Q but resets its cooldown, so he gets the stun back."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "His Q is an empowered auto, so your E dodges it, silence included. Start E as he speeds at you and his whole trade hits nothing."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "Don't Q into his E. It dodges the attack and the silence with it. Wait for the stun to go off, then Q."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "His W is an empowered auto, so your E dodges it. His Q still hits, but takes less damage while you're in E."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "His W stun is an empowered auto, so your E dodges it. If he dashes in with W ready, E first and his best trade misses."
+      ]
+    },
+    {
+      "you": 58,
+      "you_name": "Renekton",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "Your W stun is an auto, and his E dodges it. Never W while he's spinning; wait for E to end."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "His Q stun comes from an auto, so your E dodges it. Hit him with E's stun only after his Q is gone, because stunning him during Q gives it back."
+      ]
+    },
+    {
+      "you": 106,
+      "you_name": "Volibear",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "Your Q stun is an auto, and his E dodges it. Don't Q into E; let it end first."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 875,
+      "enemy_name": "Sett",
+      "text": [
+        "His Q punches are autos and your E dodges them. His W is an ability, so E only reduces it; step out of the middle of the cone."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Her Q hits are autos, so your E dodges them, including the big second hit. Hold E until she's about to use the second Q."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Her E empowers her next two autos, and your E dodges both. Don't throw your E stun into her W, though: she parries it and stuns you back."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "W his E stun and the stun goes back on him. Wait until he's about to end it rather than using W the moment he starts spinning."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 122,
+      "enemy_name": "Darius",
+      "text": [
+        "His E pull is an immobilizing effect. Parry it with W and he's the one stunned, right next to you."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Don't E her while W is up; the pull gets parried and you get stunned. Bait W with Q or an auto, then E."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "His W stun can be parried with your W, which stuns him instead. Watch for it when his fury bar is high; that's when he wants to use it."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 106,
+      "enemy_name": "Volibear",
+      "text": [
+        "W his Q stun and he's stunned instead, right in front of you. Trade hard during the stun, then back off."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "His R is a knock-up you can parry. Hold W for it after 6 and he's stunned at your feet instead."
+      ]
+    },
+    {
+      "you": 54,
+      "you_name": "Malphite",
+      "enemy": 114,
+      "enemy_name": "Fiora",
+      "text": [
+        "Don't R into her W; the knock-up gets parried and you get stunned. Wait for W, or use R on someone else in the fight."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Her E stun can be parried. Use W when the second blade is about to connect, and she's stunned without her Q reset."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your R can't target her while she's in W and you're outside the mist. Step into it first, or wait for it to fade."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Your R can't target her while she's in W and you're outside the mist. Walk into the mist before you go for the kill."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "His Q knock-up is an immobilizing effect: parry it with W and he's stunned instead. Watch for the circle, then W."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "His E knock-up can be parried with W, which stuns him on the spot. Hold W for his E rather than his Q."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "His Q edge knock-up and his W pull are both immobilizing. Parry either one with W and he's stunned instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Mega Gnar's R and his wall stun can be parried with W. Save W for when his rage bar is full."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Her E powers up her autos, and your E dodges them. Start E when she dashes in with E."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 266,
+      "enemy_name": "Aatrox",
+      "text": [
+        "His Q is area damage, so your E reduces it rather than dodging it. Start E before his third Q, and the stun hits him while he's committed."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 897,
+      "enemy_name": "K'Sante",
+      "text": [
+        "His two-stack Q and his W ram both stun, and both can be parried with your W. Hold W for the stun, not the first Q."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 57,
+      "enemy_name": "Maokai",
+      "text": [
+        "His W root can be parried with your W, which stuns him instead. He has to commit to you to use it, so wait for the cast."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "His E stun can be parried with your W. Use it as the grenade lands in the center, and his turrets don't get charged."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 240,
+      "enemy_name": "Kled",
+      "text": [
+        "His W fourth hit is an auto, so your E dodges it. Start E as his attack speed spikes."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Her E is an empowered auto, and your E dodges it along with her normal attacks."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 420,
+      "enemy_name": "Illaoi",
+      "text": [
+        "Her W leap is an empowered auto, so your E dodges it. The tentacles still hit, but take less damage while you're in E."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Her W stun and her third Q knock-up can both be parried with your W, stunning her instead. Hold W for the third Q."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "His W stun can be parried with your W, which stuns him on top of you. He uses it to start every trade, so wait for the leap."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 78,
+      "enemy_name": "Poppy",
+      "text": [
+        "Her E can be parried with your W, which stuns her instead. Don't fight with your back to a wall either way."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 107,
+      "enemy_name": "Rengar",
+      "text": [
+        "His empowered E roots you, and you can parry it with W. When his ferocity bar is full, keep W ready."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "His Q is an empowered auto, so your E dodges it. His whole trade is Q, so E as he walks up."
+      ]
+    },
+    {
+      "you": 2,
+      "you_name": "Olaf",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Your R removes and blocks crowd control, including his R knock-up. Use it as he commits to R, or before a fight once he has it."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 164,
+      "enemy_name": "Camille",
+      "text": [
+        "Your W stops her E dash and grounds her. Save it for when she jumps off the wall."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Your W stops her Q dashes and grounds her. Use it when she starts dashing through the wave to you."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 58,
+      "enemy_name": "Renekton",
+      "text": [
+        "Your W stops his E dash. Without E he has no way in, so save W for it."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 24,
+      "enemy_name": "Jax",
+      "text": [
+        "Your W stops his Q leap and grounds him. Use it when he jumps, then walk out of his E."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 92,
+      "enemy_name": "Riven",
+      "text": [
+        "Your W stops her Q and E dashes. Use it when she starts the combo, and the rest of it falls apart."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "His E stance stun comes from his attack, so your E dodges it. Start E as he dashes at you."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 48,
+      "enemy_name": "Trundle",
+      "text": [
+        "His Q is an empowered auto, so your E dodges it, and he doesn't steal your attack damage."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "His Gold Card is an empowered auto, so your E dodges the stun. Start E when he walks up with gold locked in."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Almost all of his damage is autos, and your E dodges them. His E spin is area damage, which E reduces."
+      ]
+    },
+    {
+      "you": 86,
+      "you_name": "Garen",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Don't R while his R is up; he can't die. Wait for it to end, then R."
+      ]
+    },
+    {
+      "you": 122,
+      "you_name": "Darius",
+      "enemy": 23,
+      "enemy_name": "Tryndamere",
+      "text": [
+        "Don't R into his R; he can't die and you lose the reset. Wait it out, then R."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 14,
+      "enemy_name": "Sion",
+      "text": [
+        "His charged Q knock-up can be parried with your W, which stuns him in the middle of his wind-up. Wait for the release."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "His Gold Card stun can be parried with your W, which stuns him instead. Watch for gold above his head."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 77,
+      "enemy_name": "Udyr",
+      "text": [
+        "His E stance stun can be parried with your W. Use it when he dashes at you in E stance."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your W blocks her E bolt, so she can't pin you to a wall through it."
+      ]
+    },
+    {
+      "you": 67,
+      "you_name": "Vayne",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your E bolt. Use E once W is on cooldown, or from an angle the wall doesn't cover."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 17,
+      "enemy_name": "Teemo",
+      "text": [
+        "Your W blocks his Q blind dart. Put it up when he walks forward to blind you."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "Your W blocks his R drill. Once he hits 6, save W for it when you're low."
+      ]
+    },
+    {
+      "you": 6,
+      "you_name": "Urgot",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His W blocks your R drill. Don't fire R until his W is on cooldown."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 150,
+      "enemy_name": "Gnar",
+      "text": [
+        "Your W blocks his Q boomerang, both the throw and the return."
+      ]
+    },
+    {
+      "you": 157,
+      "you_name": "Yasuo",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Your W blocks his cannon Q, including the boosted one through his gate."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "His tornado knock-up can be parried with your W, which stuns him instead. Watch for his third Q."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "His third Q knock-up can be parried with your W, which stuns him instead."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 6,
+      "enemy_name": "Urgot",
+      "text": [
+        "His E stun can be parried with your W. He uses it to start every fight, so hold W for the charge."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "His R suppression can be parried with your W, which stuns him instead. Keep W for when he's 6."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 154,
+      "enemy_name": "Zac",
+      "text": [
+        "His E knock-up can be parried with your W. Use it as he lands."
+      ]
+    },
+    {
+      "you": 114,
+      "you_name": "Fiora",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "His W pull and his Q recast knock-up can be parried with your W, which stuns him instead."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "His Q is an empowered auto, and your E dodges it."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 67,
+      "enemy_name": "Vayne",
+      "text": [
+        "Your E dodges her autos, including the empowered one after her Q. Her E bolt is not an auto, so walk away from walls."
+      ]
+    },
+    {
+      "you": 24,
+      "you_name": "Jax",
+      "enemy": 904,
+      "enemy_name": "Zaahen",
+      "text": [
+        "His Q autos and the recast knock-up auto are both dodged by your E. Start E when he presses Q."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 157,
+      "enemy_name": "Yasuo",
+      "text": [
+        "Your W stops his E dashes and grounds him. Use it when he dashes in through the minions."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 19,
+      "enemy_name": "Warwick",
+      "text": [
+        "Your W stops his R leap, and he's grounded instead of suppressing you."
+      ]
+    },
+    {
+      "you": 78,
+      "you_name": "Poppy",
+      "enemy": 62,
+      "enemy_name": "Wukong",
+      "text": [
+        "Your W stops his E dash. Use it as he comes in, and his R has to walk to you."
+      ]
+    }
   ]
 }

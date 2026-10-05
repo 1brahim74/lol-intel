@@ -37,12 +37,24 @@ def test_rewritten_opponents_carry_lane_notes_and_others_do_not():
     assert garen_vs_jax["lane_notes"]["against"].startswith("Jax's E dodges")
     assert garen_vs_jax["lane_notes"]["notes"]
 
-    raw = json.loads((TEXT_DIR / "top.json").read_text(encoding="utf-8"))
-    unwritten = next(
-        int(key.split(":")[2])
+    # A lane without a text file keeps its generated plan.
+    mid_key = next(
+        key
         for key in json.loads(
             (TEXT_DIR.parent / "matchup_guides.json").read_text(encoding="utf-8")
         )
-        if key.startswith("TOP:86:") and key.split(":")[2] not in raw["against"]
+        if key.startswith("MIDDLE:")
     )
-    assert "lane_notes" not in matchup_guide("TOP", 86, unwritten)
+    _, champion, enemy = mid_key.split(":")
+    if not (TEXT_DIR / "middle.json").exists():
+        assert "lane_notes" not in matchup_guide("MIDDLE", int(champion), int(enemy))
+
+
+def test_every_top_lane_opponent_with_a_guide_has_written_text():
+    guides = json.loads((TEXT_DIR.parent / "matchup_guides.json").read_text(encoding="utf-8"))
+    raw = json.loads((TEXT_DIR / "top.json").read_text(encoding="utf-8"))
+    enemies = {key.split(":")[2] for key in guides if key.startswith("TOP:")}
+    assert enemies <= set(raw["against"])
+    pairs = {tuple(map(int, key.split(":")[1:])) for key in guides if key.startswith("TOP:")}
+    for note in raw["notes"]:
+        assert (note["you"], note["enemy"]) in pairs, (note["you_name"], note["enemy_name"])
