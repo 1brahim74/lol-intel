@@ -26,6 +26,7 @@ limits.
 from __future__ import annotations
 
 import bisect
+import threading
 from typing import Any, Protocol
 from uuid import uuid4
 
@@ -180,6 +181,9 @@ class DualWindowLimiter:
         self._store = store
         self._short = short
         self._long = long
+        # Several threads of one process may fetch at once. Without this, two
+        # of them could both see one free slot and both take it.
+        self._lock = threading.Lock()
 
     # ---------------------------------------------------------------- keys --
     @staticmethod
@@ -202,10 +206,12 @@ class DualWindowLimiter:
         # Loop rather than sleep-once: after waking, another window may have
         # become the binding constraint.
         while True:
-            delay = self._wait_needed(region)
-            if delay <= 0:
-                self._consume(region, method)
-                return waited
+            with self._lock:
+                delay = self._wait_needed(region)
+                if delay <= 0:
+                    self._consume(region, method)
+                    return waited
+            # Sleep outside the lock so other threads are not held up by it.
             self._clock.sleep(delay)
             waited += delay
 

@@ -80,9 +80,10 @@ class ApiError(Exception):
 class _MemoizedPatches:
     """A counter store whose two whole-table patch lookups are remembered."""
 
-    def __init__(self, store: Any, cache: Any) -> None:
+    def __init__(self, store: Any, cache: Any, previous_cache: Any) -> None:
         self._store = store
         self._cache = cache
+        self._previous_cache = previous_cache
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._store, name)
@@ -99,10 +100,10 @@ class _MemoizedPatches:
 
     def previous_serving_patch(self, patch: str) -> str | None:
         key = ("patch", "previous", patch)
-        cached = self._cache.get(key)
+        cached = self._previous_cache.get(key)
         if cached is None:
             cached = (self._store.previous_serving_patch(patch),)
-            self._cache.set(key, cached)
+            self._previous_cache.set(key, cached)
         return cached[0]
 
 
@@ -172,10 +173,19 @@ def create_app(
     patch_cache = BoundedResponseCache(
         clock=deps.clock, max_entries=64, ttl_seconds=300.0
     )
+    # Which patch came before a given one cannot change until a newer patch
+    # matures, and it is the slower of the two scans, so it is kept for longer.
+    previous_patch_cache = BoundedResponseCache(
+        clock=deps.clock, max_entries=64, ttl_seconds=3600.0
+    )
 
     def counters(session: Any) -> Any:
         store = session.counter_store
-        return None if store is None else _MemoizedPatches(store, patch_cache)
+        return (
+            None
+            if store is None
+            else _MemoizedPatches(store, patch_cache, previous_patch_cache)
+        )
 
     request_limiter = (
         counters_limiter

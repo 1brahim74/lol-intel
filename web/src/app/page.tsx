@@ -38,6 +38,8 @@ import type { GameModeFilter } from "@/lib/gameModes";
 import { RIOT_ID_REASON_MESSAGE, validateRiotId } from "@/lib/riotId";
 
 const POLL_INTERVAL_MS = 1500;
+const FAST_POLL_INTERVAL_MS = 400;
+const FAST_POLLS = 6;
 const REMEMBERED_RIOT_ID_KEY = "laninglab-remembered-riot-id-v1";
 
 /**
@@ -225,8 +227,10 @@ export default function Home() {
       let lastProgressAt = Date.now();
       let lastSignature = `${initialJob.status}:${initialJob.completed}`;
       let consecutiveFailures = 0;
+      let polls = 0;
 
       while (runTokenRef.current === token) {
+        polls += 1;
         let next: JobStatusResponse;
         try {
           next = await getJob(started.job_id);
@@ -279,7 +283,9 @@ export default function Home() {
           throw new LookupStalledError();
         }
 
-        await sleep(POLL_INTERVAL_MS);
+        // A lookup of a player we already hold finishes in about a second, so
+        // the first few checks come quickly before settling to the steady rate.
+        await sleep(polls <= FAST_POLLS ? FAST_POLL_INTERVAL_MS : POLL_INTERVAL_MS);
       }
     } catch (caught) {
       if (runTokenRef.current !== token) return;

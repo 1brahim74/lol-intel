@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterable, Protocol
@@ -16,6 +17,9 @@ PAGE_SIZE = 100
 # one Riot request on the same budget scoreboards and the crawler use.
 DEFAULT_MAX_IDS = 40
 FULL_HISTORY_MAX_IDS = 100
+# Match summaries fetched at once. Kept small: the limiter bounds the request
+# rate either way, and every extra thread is another connection held open.
+FETCH_WORKERS = 4
 
 
 @dataclass(frozen=True, slots=True)
@@ -393,33 +397,53 @@ def collect_history(
     fetched = 0
     completed = 0
 
-    for match_id in match_ids:
+    def fetch_summary(match_id: str) -> dict[str, Any] | None:
         try:
-            if match_id in known:
-                reused += 1
-                continue
-            try:
-                body = client.get(
-                    region=route,
-                    method="match-v5.getMatch",
-                    url=(
-                        f"https://{route}.api.riotgames.com/lol/match/v5/"
-                        f"matches/{match_id}"
-                    ),
-                )
-            except RiotNotFound:
-                continue
-            if not isinstance(body, dict):
-                raise RiotUnavailable(
-                    "unexpected match summary body: expected dict, "
-                    f"got {type(body).__name__}"
-                )
-            store.save_many(rows_from_summary(body, puuid))
-            fetched += 1
-        finally:
-            completed += 1
-            if progress is not None:
-                progress(completed, total)
+            body = client.get(
+                region=route,
+                method="match-v5.getMatch",
+                url=(
+                    f"https://{route}.api.riotgames.com/lol/match/v5/"
+                    f"matches/{match_id}"
+                ),
+            )
+        except RiotNotFound:
+            return None
+        if not isinstance(body, dict):
+            raise RiotUnavailable(
+                "unexpected match summary body: expected dict, "
+                f"got {type(body).__name__}"
+            )
+        return body
+
+    def step() -> None:
+        nonlocal completed
+        completed += 1
+        if progress is not None:
+            progress(completed, total)
+
+    # Fetching one summary at a time left the lookup idle between round trips.
+    # A few run at once; the rate limiter still bounds the total request rate,
+    # and the database connection is only ever used from this thread.
+    to_fetch = [match_id for match_id in match_ids if match_id not in known]
+    for _ in range(len(match_ids) - len(to_fetch)):
+        reused += 1
+        step()
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
+        futures = [pool.submit(fetch_summary, match_id) for match_id in to_fetch]
+        try:
+            for future in futures:
+                try:
+                    body = future.result()
+                    if body is not None:
+                        store.save_many(rows_from_summary(body, puuid))
+                        fetched += 1
+                finally:
+                    step()
+        except BaseException:
+            for future in futures:
+                future.cancel()
+            raise
 
     return CollectResult(
         route=route,

@@ -387,3 +387,49 @@ def test_a_two_sided_scoreboard_keeps_its_sides_and_has_no_placement():
     assert (detail["queue_id"], detail["mode"]) == (450, "aram")
     assert [team["team_id"] for team in detail["teams"]] == [100, 200]
     assert [team["placement"] for team in detail["teams"]] == [None, None]
+
+
+def test_match_summaries_are_fetched_concurrently_and_saved_from_one_thread():
+    import threading
+
+    main_thread = threading.get_ident()
+    ids = [f"EUW1_{n}" for n in range(1, 9)]
+    # Every fetch waits until several are in flight at once; a serial loop
+    # would time out the barrier and fail the lookup.
+    barrier = threading.Barrier(2, timeout=5)
+    fetch_threads = set()
+
+    class ConcurrentClient(HistoryClient):
+        def get(self, *, region, method, url):
+            # The route resolver's own probes run on the main thread.
+            if method == "match-v5.getMatch" and threading.get_ident() != main_thread:
+                fetch_threads.add(threading.get_ident())
+                barrier.wait()
+            return super().get(region=region, method=method, url=url)
+
+    class ThreadCheckingStore(InMemoryViewerMatchStore):
+        save_threads = set()
+
+        def save_many(self, rows):
+            self.save_threads.add(threading.get_ident())
+            super().save_many(rows)
+
+    client = ConcurrentClient(
+        ids,
+        summaries={
+            match_id: summary(match_id, puuids=["p-viewer"] + [f"other-{i}" for i in range(9)])
+            for match_id in ids
+        },
+    )
+    store = ThreadCheckingStore()
+    progress = []
+
+    result = collect_history(
+        client, InMemoryRouteCache(FakeClock()), store, "p-viewer", "EUW",
+        progress=lambda done, total: progress.append(done),
+    )
+
+    assert result.fetched == len(ids)
+    assert len(fetch_threads) > 1
+    assert ThreadCheckingStore.save_threads == {main_thread}
+    assert progress == list(range(1, len(ids) + 1))

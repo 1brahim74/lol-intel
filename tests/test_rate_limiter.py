@@ -331,3 +331,46 @@ class TestRealClockTimebase:
         # Wall-clock epoch seconds, not seconds-since-boot.
         assert abs(now - time.time()) < 5
         assert now > 1_600_000_000  # comfortably after 2020
+
+
+def test_threads_sharing_a_limiter_never_exceed_the_short_window():
+    import threading
+
+    stamps = []
+
+    class SlowStore(InMemoryWindowStore):
+        """Widens the gap between checking a window and recording into it."""
+
+        def count_since(self, key, cutoff):
+            count = super().count_since(key, cutoff)
+            threading.Event().wait(0.001)
+            return count
+
+        def record(self, key, ts):
+            if key.endswith(":app"):
+                stamps.append(ts)
+            super().record(key, ts)
+
+    clock = FakeClock()
+    limiter = DualWindowLimiter(
+        clock=clock, store=SlowStore(), short=SHORT, long=LONG
+    )
+
+    def worker():
+        for _ in range(8):
+            limiter.acquire("europe", "match-v5.getMatch")
+
+    threads = [threading.Thread(target=worker) for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert len(stamps) == 32
+    stamps.sort()
+    # No request may have more than SHORT.limit others inside the same second.
+    busiest = max(
+        sum(1 for other in stamps if start <= other < start + SHORT.seconds)
+        for start in stamps
+    )
+    assert busiest <= SHORT.limit
