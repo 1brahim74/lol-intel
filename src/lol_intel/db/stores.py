@@ -54,7 +54,7 @@ def normalise_dsn(database_url: str) -> str:
     return database_url
 
 
-def connect(database_url: str) -> Any:
+def connect(database_url: str, *, statement_timeout_ms: int | None = None) -> Any:
     """Open an autocommit-off connection.
 
     psycopg is imported here rather than at module scope so the package remains
@@ -63,7 +63,14 @@ def connect(database_url: str) -> Any:
     """
     import psycopg
 
-    return psycopg.connect(normalise_dsn(database_url))
+    if statement_timeout_ms is None:
+        return psycopg.connect(normalise_dsn(database_url))
+    # Applies to this connection only; the crawler and the refresh job open
+    # their own connections and keep their long-running statements.
+    return psycopg.connect(
+        normalise_dsn(database_url),
+        options=f"-c statement_timeout={int(statement_timeout_ms)}",
+    )
 
 
 # ------------------------------------------------------------------ player --
@@ -655,7 +662,9 @@ class PgRankStore:
         # An existing opt-in keeps its owner: a second browser cannot take it over.
         rows = self._run(
             "INSERT INTO rank_tracking (puuid, token_hash) VALUES (%s, %s) "
-            "ON CONFLICT (puuid) DO UPDATE SET last_seen_at = now() "
+            "ON CONFLICT (puuid) DO UPDATE SET last_seen_at = CASE "
+            "WHEN rank_tracking.token_hash = EXCLUDED.token_hash THEN now() "
+            "ELSE rank_tracking.last_seen_at END "
             "RETURNING token_hash",
             (puuid, token_hash),
             True,
@@ -674,6 +683,15 @@ class PgRankStore:
             return not self.is_tracking(puuid)
         self._run("DELETE FROM rank_snapshot WHERE puuid = %s", (puuid,))
         return True
+
+    def owns(self, puuid: str, token_hash: str) -> bool:
+        return bool(
+            self._run(
+                "SELECT 1 FROM rank_tracking WHERE puuid = %s AND token_hash = %s",
+                (puuid, token_hash),
+                True,
+            )
+        )
 
     def touch(self, puuid: str) -> None:
         self._run(
@@ -765,6 +783,19 @@ FROM job
 WHERE puuid = %s AND status = 'DONE'
 ORDER BY created_at DESC
 LIMIT 1
+"""
+
+ACTIVE_JOB_FOR = """
+SELECT job_id, puuid, status, total, completed, error, route,
+       other_queue_games, tag_line, full_history, created_at, updated_at
+FROM job
+WHERE puuid = %s AND full_history = %s AND status IN ('QUEUED', 'RUNNING')
+ORDER BY created_at DESC
+LIMIT 1
+"""
+
+COUNT_QUEUED_JOBS = """
+SELECT count(*) FROM job WHERE status = 'QUEUED'
 """
 
 FAIL_UNFINISHED_JOBS = """
@@ -917,6 +948,20 @@ class PgJobStore:
             row = _first_returning_row(cur)
         self._conn.commit()
         return _job_from_row(row) if row is not None else None
+
+    def active_for(self, puuid: str, full_history: bool) -> Any | None:
+        with self._conn.cursor() as cur:
+            cur.execute(ACTIVE_JOB_FOR, (puuid, full_history))
+            row = _first_returning_row(cur)
+        self._conn.commit()
+        return _job_from_row(row) if row is not None else None
+
+    def count_queued(self) -> int:
+        with self._conn.cursor() as cur:
+            cur.execute(COUNT_QUEUED_JOBS)
+            row = cur.fetchone()
+        self._conn.commit()
+        return int(row[0]) if row else 0
 
     def fail_unfinished(self, error: str) -> int:
         self._validate_error(error)

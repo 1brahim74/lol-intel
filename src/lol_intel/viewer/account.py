@@ -16,6 +16,11 @@ from lol_intel.riot.client import (
 from lol_intel.riot.clock import Clock
 
 ACCOUNT_CACHE_TTL_SECONDS = 2_592_000
+# An unknown Riot ID is remembered briefly so repeated or scripted guesses of
+# the same name do not each cost a Riot call. Short, because the account may be
+# created (or renamed) at any moment.
+NOT_FOUND_TTL_SECONDS = 300
+_NOT_FOUND = "!not-found"
 
 
 class InvalidRiotId(ValueError):
@@ -79,6 +84,10 @@ def parse_riot_id(raw: str) -> tuple[str, str]:
     game_name, tag_line = (part.strip() for part in raw.split("#"))
     if not game_name or not tag_line:
         raise InvalidRiotId("Riot ID game name and tag line must be non-empty")
+    if game_name in {".", ".."} or tag_line in {".", ".."}:
+        # quote() leaves dots alone, and an HTTP client collapses dot segments,
+        # which would turn the account URL into a different Riot path.
+        raise InvalidRiotId("Riot ID parts cannot be dot segments")
     if len(tag_line) > 5:
         raise InvalidRiotId("Riot ID tag line must be at most 5 characters")
     return game_name, tag_line
@@ -93,6 +102,8 @@ def lookup_account(
     game_name, tag_line = parse_riot_id(riot_id)
     key = f"{game_name}#{tag_line}".lower()
     cached = cache.get(key)
+    if cached == _NOT_FOUND:
+        raise AccountNotFound(f"No Riot account matches {game_name}#{tag_line}")
     if cached is not None:
         return AccountRef(cached, game_name, tag_line)
 
@@ -107,6 +118,7 @@ def lookup_account(
             url=url,
         )
     except RiotNotFound as exc:
+        cache.set(key, _NOT_FOUND, NOT_FOUND_TTL_SECONDS)
         raise AccountNotFound(f"No Riot account matches {game_name}#{tag_line}") from exc
     # RiotKeyError and RiotUnavailable are deliberately not caught: their
     # retry/status meaning belongs to RiotClient and must reach the caller.

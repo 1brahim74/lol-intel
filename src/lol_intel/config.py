@@ -101,7 +101,7 @@ class Settings(BaseSettings):
         30.0, alias="COUNTERS_CACHE_TTL_SECONDS"
     )
     counters_cache_max_entries: int = Field(
-        256, alias="COUNTERS_CACHE_MAX_ENTRIES"
+        1024, alias="COUNTERS_CACHE_MAX_ENTRIES"
     )
     counters_requests_per_minute: int = Field(
         120, alias="COUNTERS_REQUESTS_PER_MINUTE"
@@ -109,6 +109,23 @@ class Settings(BaseSettings):
     counters_request_burst: int = Field(30, alias="COUNTERS_REQUEST_BURST")
     api_requests_per_minute: int = Field(600, alias="API_REQUESTS_PER_MINUTE")
     api_request_burst: int = Field(120, alias="API_REQUEST_BURST")
+    # Starting a lookup costs real Riot calls, so it gets its own much tighter
+    # per-client limit than the general API one above.
+    lookup_requests_per_minute: int = Field(6, alias="LOOKUP_REQUESTS_PER_MINUTE")
+    lookup_request_burst: int = Field(10, alias="LOOKUP_REQUEST_BURST")
+    # Per-client cap on cache misses for expensive counters reads, applied before
+    # the shared cold-read budget so one client cannot spend it all.
+    cold_read_requests_per_minute: int = Field(30, alias="COLD_READ_REQUESTS_PER_MINUTE")
+    cold_read_request_burst: int = Field(10, alias="COLD_READ_REQUEST_BURST")
+    # Starting rank tracking for someone is rare; keep mass enrolment slow.
+    rank_tracking_starts_per_hour: int = Field(5, alias="RANK_TRACKING_STARTS_PER_HOUR")
+    # A visitor waiting on Riot gets an error instead of a parked thread once the
+    # shared budget would make them wait longer than this.
+    interactive_riot_max_wait_seconds: float = Field(
+        10.0, alias="INTERACTIVE_RIOT_MAX_WAIT_SECONDS"
+    )
+    # Upper bound for any single API database statement (milliseconds).
+    api_statement_timeout_ms: int = Field(20000, alias="API_STATEMENT_TIMEOUT_MS")
 
     log_level: str = Field("INFO", alias="LOG_LEVEL")
 
@@ -142,6 +159,11 @@ class Settings(BaseSettings):
         "counters_request_burst",
         "api_requests_per_minute",
         "api_request_burst",
+        "lookup_requests_per_minute",
+        "lookup_request_burst",
+        "cold_read_requests_per_minute",
+        "cold_read_request_burst",
+        "rank_tracking_starts_per_hour",
     )
     @classmethod
     def _positive_counter_request_limit(cls, v: int) -> int:

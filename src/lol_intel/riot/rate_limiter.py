@@ -157,6 +157,10 @@ class RateLimitWindow:
         return f"{self.limit}/{self.seconds:g}s"
 
 
+class RateLimitWouldBlock(Exception):
+    """The shared budget is spent and waiting would exceed the caller's patience."""
+
+
 class DualWindowLimiter:
     """Enforces a short and a long window simultaneously, per region.
 
@@ -174,6 +178,7 @@ class DualWindowLimiter:
         store: WindowStore,
         short: RateLimitWindow,
         long: RateLimitWindow,
+        max_wait: float | None = None,
     ) -> None:
         if long.seconds <= short.seconds:
             raise ValueError("long window must span more time than the short one")
@@ -181,6 +186,10 @@ class DualWindowLimiter:
         self._store = store
         self._short = short
         self._long = long
+        # None waits as long as it takes (crawler, background jobs). A request
+        # a visitor is waiting on sets a limit instead: past it, the call fails
+        # fast so one burst cannot park every server thread behind the budget.
+        self._max_wait = max_wait
         # Several threads of one process may fetch at once. Without this, two
         # of them could both see one free slot and both take it.
         self._lock = threading.Lock()
@@ -211,6 +220,10 @@ class DualWindowLimiter:
                 if delay <= 0:
                     self._consume(region, method)
                     return waited
+            if self._max_wait is not None and waited + delay > self._max_wait:
+                raise RateLimitWouldBlock(
+                    f"shared rate budget for {region} would block for {delay:.0f}s"
+                )
             # Sleep outside the lock so other threads are not held up by it.
             self._clock.sleep(delay)
             waited += delay

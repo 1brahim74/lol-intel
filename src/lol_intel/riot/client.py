@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Protocol
 
 from lol_intel.riot.clock import Clock, RealClock
-from lol_intel.riot.rate_limiter import DualWindowLimiter
+from lol_intel.riot.rate_limiter import DualWindowLimiter, RateLimitWouldBlock
 
 APP_RATE_LIMIT_COUNT = "X-App-Rate-Limit-Count"
 RETRY_AFTER = "Retry-After"
@@ -41,6 +41,9 @@ def _print_log(message: str) -> None:
     """Default sink. Unbuffered, because a crawler whose logs are stuck in a
     pipe buffer is a crawler you cannot diagnose while it runs."""
     print(f"[riot] {message}", flush=True)
+
+
+MAX_RETRY_AFTER_SECONDS = 120.0
 
 
 class RiotError(Exception):
@@ -141,7 +144,12 @@ class RiotClient:
         throttles = 0
 
         while True:
-            self._limiter.acquire(region, method)
+            try:
+                self._limiter.acquire(region, method)
+            except RateLimitWouldBlock as exc:
+                raise RiotUnavailable(
+                    f"shared Riot budget is exhausted: {method} on {region}"
+                ) from exc
             try:
                 response = self._transport.send(url, headers)
             except RiotTransportError as exc:
@@ -233,9 +241,14 @@ class RiotClient:
         if raw is None:
             return 1.0
         try:
-            return max(0.0, float(raw))
+            # Riot is trusted, but one absurd value must not park a worker for
+            # hours (or forever for inf), so the wait is capped.
+            seconds = float(raw)
         except (TypeError, ValueError):
             return 1.0
+        if seconds != seconds:  # NaN
+            return 1.0
+        return min(max(0.0, seconds), MAX_RETRY_AFTER_SECONDS)
 
     def _backoff_seconds(self, attempt: int) -> float:
         """min(2**attempt + rand(0,1), 60).
@@ -252,7 +265,9 @@ class HttpxTransport:
     def __init__(self, timeout: float = 10.0) -> None:
         import httpx
 
-        self._client = httpx.Client(timeout=timeout)
+        # Never follow redirects: the X-Riot-Token header must not travel to a
+        # host Riot did not name, whatever the library default becomes.
+        self._client = httpx.Client(timeout=timeout, follow_redirects=False)
 
     def send(self, url: str, headers: dict[str, str]) -> RiotResponse:
         import httpx

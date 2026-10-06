@@ -64,6 +64,11 @@ class JobStore(Protocol):
 
     def latest_done(self, puuid: str) -> Job | None: ...
 
+    def active_for(self, puuid: str, full_history: bool) -> Job | None:
+        """A QUEUED or RUNNING job for the same player and depth, if any."""
+
+    def count_queued(self) -> int: ...
+
     def fail_unfinished(self, error: str) -> int: ...
 
 
@@ -174,6 +179,22 @@ class InMemoryJobStore:
             self._jobs[job_id] = self._with_update(
                 job, status=FAILED, error=error
             )
+
+    def active_for(self, puuid: str, full_history: bool) -> Job | None:
+        with self._lock:
+            candidates = [
+                job for job in self._jobs.values()
+                if job.puuid == puuid
+                and job.full_history == full_history
+                and job.status in (QUEUED, RUNNING)
+            ]
+            if not candidates:
+                return None
+            return max(candidates, key=lambda job: self._creation_order[job.job_id])
+
+    def count_queued(self) -> int:
+        with self._lock:
+            return sum(1 for job in self._jobs.values() if job.status == QUEUED)
 
     def latest_done(self, puuid: str) -> Job | None:
         with self._lock:

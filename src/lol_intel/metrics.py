@@ -42,10 +42,6 @@ class PgWebVitalStore:
                     """,
                     (sample.metric, sample.value, sample.rating, sample.path),
                 )
-                cur.execute(
-                    "DELETE FROM web_vital_sample "
-                    "WHERE created_at < now() - INTERVAL '30 days'"
-                )
             self._conn.commit()
         except Exception:
             self._conn.rollback()

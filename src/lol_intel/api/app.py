@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from ipaddress import ip_address, ip_network
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
@@ -37,6 +38,7 @@ from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 from lol_intel.api.deps import ApiDeps, StoreSession
 from lol_intel.api.rate_limit import PerClientTokenBucket
 from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
+from lol_intel.counters.roster import CHAMPION_IDS
 from lol_intel.counters.models import (
     BANDS,
     REGIONS,
@@ -113,7 +115,8 @@ class _MemoizedPatches:
 
 
 class LookupRequest(BaseModel):
-    riot_id: StrictStr
+    # A Riot ID is a name of at most 16 characters, '#', and a tag of at most 5.
+    riot_id: StrictStr = Field(max_length=100)
     full_history: StrictBool = False
 
 
@@ -151,12 +154,51 @@ def _utc_timestamp(value: datetime | None) -> str | None:
     return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+# Riot puuids and match ids are URL-safe tokens. Anything else (NUL bytes, dots,
+# slashes) is rejected before it can reach a query, a cache key or a Riot URL.
+_ID_PATTERN = r"^[A-Za-z0-9_-]{1,100}$"
+# Lookups that may wait for the worker before new ones are refused.
+MAX_QUEUED_LOOKUPS = 100
+_LOOKUPS_BUSY = "Too many lookups are waiting. Please try again in a minute."
+_TRACKING_BUSY = "Too many tracking requests. Please try again later."
+
+
+def _client_key(request: Request) -> str:
+    """The visitor identity used for per-client limits.
+
+    The first X-Forwarded-For entry, which the proxy overwrites with the real
+    peer address. An IPv6 client is keyed on its /64 prefix: one subscriber
+    normally holds a whole /64, so keying on the full address would hand them
+    billions of fresh buckets.
+    """
+    forwarded = request.headers.get("x-forwarded-for", "")
+    raw = forwarded.split(",", 1)[0].strip()
+    if not raw:
+        raw = request.client.host if request.client else "unknown"
+    try:
+        address = ip_address(raw)
+    except ValueError:
+        return raw
+    if address.version == 6:
+        return f"{ip_network(f'{raw}/64', strict=False).network_address}/64"
+    return str(address)
+
+
+def _require_champion(*champion_ids: int) -> None:
+    """Only champions the product knows about can mint cache keys or rows."""
+    if any(champion_id not in CHAMPION_IDS for champion_id in champion_ids):
+        raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+
+
 def create_app(
     deps: ApiDeps,
     *,
     counters_cache: BoundedResponseCache | None = None,
     counters_limiter: TokenBucket | None = None,
     api_limiter: PerClientTokenBucket | None = None,
+    lookup_limiter: PerClientTokenBucket | None = None,
+    cold_limiter: PerClientTokenBucket | None = None,
+    tracking_limiter: PerClientTokenBucket | None = None,
 ) -> FastAPI:
     """Build an API from injected clients, caches, stores, and clock.
 
@@ -197,6 +239,39 @@ def create_app(
         if counters_limiter is not None
         else TokenBucket(clock=deps.clock, capacity=30, refill_per_second=2.0)
     )
+    # Per-champion and per-pair reads cost seconds of database time on the
+    # busiest champions. They get their own small cache, so a flood of them
+    # cannot evict the tier list or counters entries, their own shared budget,
+    # and the per-client cold-read cap below.
+    heavy_cache = BoundedResponseCache(
+        clock=deps.clock, max_entries=512, ttl_seconds=120.0
+    )
+    heavy_limiter = TokenBucket(clock=deps.clock, capacity=20, refill_per_second=2.0)
+
+    def cold_read_allowed(request: Request) -> bool:
+        return cold_limiter is None or cold_limiter.allow(_client_key(request))
+
+    def heavy_read(key: Any, request: Request, build: Any) -> dict[str, Any]:
+        cached = heavy_cache.get(key)
+        if cached is not None:
+            return cached
+        producer, event = heavy_cache.reserve(key)
+        if not producer:
+            if event.wait(timeout=5.0):
+                cached = heavy_cache.get(key)
+                if cached is not None:
+                    return cached
+            raise ApiError(503, "counters_unavailable", _COUNTERS_UNAVAILABLE)
+        if not cold_read_allowed(request) or not heavy_limiter.allow():
+            heavy_cache.abandon(key)
+            raise ApiError(429, "rate_limited", _COUNTERS_BUSY)
+        try:
+            body = build()
+        except Exception:
+            heavy_cache.abandon(key)
+            raise
+        heavy_cache.fulfill(key, body)
+        return body
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -240,11 +315,7 @@ def create_app(
     async def public_api_rate_limit(request: Request, call_next):
         if api_limiter is not None and request.url.path.startswith("/api/"):
             if request.url.path != "/api/healthz":
-                forwarded = request.headers.get("x-forwarded-for", "")
-                client = forwarded.split(",", 1)[0].strip()
-                if not client:
-                    client = request.client.host if request.client else "unknown"
-                if not api_limiter.allow(client):
+                if not api_limiter.allow(_client_key(request)):
                     response = _error_response(
                         429,
                         "rate_limited",
@@ -296,7 +367,11 @@ def create_app(
         return Response(status_code=204)
 
     @app.post("/api/v1/lookups", status_code=202)
-    def start_lookup(payload: LookupRequest) -> JSONResponse:
+    def start_lookup(request: Request, payload: LookupRequest) -> JSONResponse:
+        # Each new lookup spends real Riot calls, so it has its own tight
+        # per-client limit in front of the general API one.
+        if lookup_limiter is not None and not lookup_limiter.allow(_client_key(request)):
+            raise ApiError(429, "rate_limited", _LOOKUPS_BUSY)
         try:
             parse_riot_id(payload.riot_id)
         except InvalidRiotId as exc:
@@ -331,14 +406,20 @@ def create_app(
                 _LOG.exception("lookup job %s could not open its store session", job_id)
 
         with deps.stores() as session:
-            job = submit_lookup(
-                session.job_store,
-                deps.runner,
-                account.puuid,
-                work,
-                tag_line=account.tag_line,
-                full_history=payload.full_history,
-            )
+            # Asking again while the same player is already queued or running
+            # reuses that job instead of queuing more Riot work.
+            job = session.job_store.active_for(account.puuid, payload.full_history)
+            if job is None:
+                if session.job_store.count_queued() >= MAX_QUEUED_LOOKUPS:
+                    raise ApiError(429, "rate_limited", _LOOKUPS_BUSY)
+                job = submit_lookup(
+                    session.job_store,
+                    deps.runner,
+                    account.puuid,
+                    work,
+                    tag_line=account.tag_line,
+                    full_history=payload.full_history,
+                )
         return JSONResponse(
             status_code=202,
             content={
@@ -358,7 +439,8 @@ def create_app(
 
     @app.get("/api/v1/players/{puuid}/history")
     def get_history(
-        puuid: str,
+        puuid: str = Path(..., pattern=_ID_PATTERN),
+        x_rank_token: str | None = Header(default=None),
         tz_offset_minutes: int = Query(
             0, ge=TZ_OFFSET_MIN, le=TZ_OFFSET_MAX
         ),
@@ -374,6 +456,15 @@ def create_app(
             tracking = bool(
                 session.rank_store and session.rank_store.is_tracking(puuid)
             )
+            # Tracking stays on only while the browser that started it keeps
+            # coming back with its token. A stranger's view cannot renew it, so
+            # a squatted opt-in lapses unless the squatter keeps returning.
+            if (
+                tracking
+                and x_rank_token
+                and session.rank_store.owns(puuid, hash_token(x_rank_token))
+            ):
+                session.rank_store.touch(puuid)
         body = build_history(
             puuid,
             job.route,
@@ -420,12 +511,15 @@ def create_app(
     def record_snapshots(puuid: str, rank: dict[str, Any]) -> None:
         captured_at = datetime.fromtimestamp(deps.clock.now(), tz=timezone.utc)
         with deps.stores() as session:
-            session.rank_store.touch(puuid)
             for snapshot in snapshots_from_rank(rank, captured_at):
                 session.rank_store.save_if_changed(puuid, snapshot)
 
     @app.post("/api/v1/players/{puuid}/rank-tracking")
-    def start_rank_tracking(puuid: str) -> dict[str, Any]:
+    def start_rank_tracking(
+        request: Request, puuid: str = Path(..., pattern=_ID_PATTERN)
+    ) -> dict[str, Any]:
+        if tracking_limiter is not None and not tracking_limiter.allow(_client_key(request)):
+            raise ApiError(429, "rate_limited", _TRACKING_BUSY)
         with deps.stores() as session:
             job = session.job_store.latest_done(puuid)
             if job is None:
@@ -458,7 +552,10 @@ def create_app(
         return {"rank_tracking": False}
 
     @app.get("/api/v1/players/{puuid}/matches/{match_id}")
-    def get_match_detail(puuid: str, match_id: str) -> dict[str, Any]:
+    def get_match_detail(
+        puuid: str = Path(..., pattern=_ID_PATTERN),
+        match_id: str = Path(..., pattern=_ID_PATTERN),
+    ) -> dict[str, Any]:
         """Fetch one expanded scoreboard on demand without persisting players."""
         with deps.stores() as session:
             job = session.job_store.latest_done(puuid)
@@ -540,6 +637,7 @@ def create_app(
         """Keep a durable count of a lane request the served corpus lacks."""
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        _require_champion(champion_id)
         with deps.stores() as session:
             store = session.unavailable_champion_request_store
             if store is None:
@@ -566,6 +664,7 @@ def create_app(
 
     @app.get("/api/v1/counters/tier-list")
     def get_tier_list(
+        request: Request,
         role: str = Query(...),
         band: str = Query(...),
         region: str = Query("ALL"),
@@ -601,7 +700,7 @@ def create_app(
                     return cached
             raise ApiError(503, "counters_unavailable", _COUNTERS_UNAVAILABLE)
 
-        if not request_limiter.allow():
+        if not cold_read_allowed(request) or not request_limiter.allow():
             response_cache.abandon(cache_key)
             raise ApiError(429, "rate_limited", _COUNTERS_BUSY)
 
@@ -623,60 +722,75 @@ def create_app(
 
     @app.get("/api/v1/counters/champion-builds")
     def get_champion_builds(
+        request: Request,
         role: str = Query(...),
         champion_id: int = Query(..., ge=1),
     ) -> dict[str, Any]:
         """Contract 4.3: the builds and runes this champion actually takes,
         high elo, any lane opponent.
 
-        A literal path segment for the same reason `tier-list` is one. Neither
-        folded into another response nor cached, the same reasoning
-        `get_counter_items` gives: one indexed read, asked for only when a
-        viewer opens this card.
+        A literal path segment for the same reason `tier-list` is one. This is
+        a whole-champion scan (tens of thousands of purchase rows for the most
+        played champions), so it is cached, single-flight and throttled like the
+        other cold reads: the answer only changes when the counters refresh.
         """
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
-        with deps.stores() as session:
-            if counters(session) is None:
-                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
-            body = build_champion_builds_response(
-                counters(session), role=role, champion_id=champion_id
-            )
-            body["refreshed_at"] = _utc_timestamp(
-                counters(session).last_refresh_at()
-            )
-        return body
+        _require_champion(champion_id)
+
+        def build() -> dict[str, Any]:
+            with deps.stores() as session:
+                if counters(session) is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                body = build_champion_builds_response(
+                    counters(session), role=role, champion_id=champion_id
+                )
+                body["refreshed_at"] = _utc_timestamp(
+                    counters(session).last_refresh_at()
+                )
+                return body
+
+        return heavy_read(("champion-builds", role, champion_id), request, build)
 
     @app.get("/api/v1/counters/{enemy_champion_id}/items")
     def get_counter_items(
+        request: Request,
         enemy_champion_id: int = Path(..., ge=1),
         role: str = Query(...),
         champion_id: int = Query(..., ge=1),
     ) -> dict[str, Any]:
         """Contract 4.1: when high elo buys what, in this exact matchup.
 
-        Neither folded into the counters response nor cached: it is one indexed
-        read for a single pair, asked for only when a viewer opens that card,
-        where the counters body is a hundred candidates every visitor pays for.
+        Not folded into the counters response: it is asked for only when a
+        viewer opens that card. It is cached briefly and throttled like the
+        other cold reads, because the busiest pairs return thousands of rows.
         """
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
-        with deps.stores() as session:
-            if counters(session) is None:
-                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
-            body = build_item_timeline_response(
-                counters(session),
-                role=role,
-                champion_id=champion_id,
-                enemy_champion_id=enemy_champion_id,
-            )
-            body["refreshed_at"] = _utc_timestamp(
-                counters(session).last_refresh_at()
-            )
-        return body
+        _require_champion(champion_id, enemy_champion_id)
+
+        def build() -> dict[str, Any]:
+            with deps.stores() as session:
+                if counters(session) is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                body = build_item_timeline_response(
+                    counters(session),
+                    role=role,
+                    champion_id=champion_id,
+                    enemy_champion_id=enemy_champion_id,
+                )
+                body["refreshed_at"] = _utc_timestamp(
+                    counters(session).last_refresh_at()
+                )
+                return body
+
+        return heavy_read(
+            ("items", role, champion_id, enemy_champion_id), request, build
+        )
 
     @app.get("/api/v1/counters/{enemy_champion_id}/levels")
     def get_level_duels(
+        request: Request,
         enemy_champion_id: int = Path(..., ge=1),
         role: str = Query(...),
         champion_id: int = Query(..., ge=1),
@@ -684,21 +798,22 @@ def create_app(
         """Contract 4.4: who wins the same-level 1v1 in this lane, per level."""
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
-        cache_key = ("level-duels", role, champion_id, enemy_champion_id)
-        cached = response_cache.get(cache_key)
-        if cached is not None:
-            return cached
-        with deps.stores() as session:
-            if counters(session) is None:
-                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
-            body = build_level_duel_response(
-                counters(session),
-                role=role,
-                champion_id=champion_id,
-                enemy_champion_id=enemy_champion_id,
-            )
-        response_cache.set(cache_key, body)
-        return body
+        _require_champion(champion_id, enemy_champion_id)
+
+        def build() -> dict[str, Any]:
+            with deps.stores() as session:
+                if counters(session) is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                return build_level_duel_response(
+                    counters(session),
+                    role=role,
+                    champion_id=champion_id,
+                    enemy_champion_id=enemy_champion_id,
+                )
+
+        return heavy_read(
+            ("level-duels", role, champion_id, enemy_champion_id), request, build
+        )
 
     @app.get("/api/v1/counters/{enemy_champion_id}/provisional")
     def get_provisional_matchup(
@@ -709,6 +824,7 @@ def create_app(
         """Raw under-floor pair data, requested deliberately by the viewer."""
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        _require_champion(champion_id, enemy_champion_id)
         with deps.stores() as session:
             if counters(session) is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
@@ -722,12 +838,14 @@ def create_app(
 
     @app.get("/api/v1/counters/{enemy_champion_id}")
     def get_counters(
+        request: Request,
         enemy_champion_id: int = Path(..., ge=1),
         role: str = Query(...),
         band: str = Query(...),
     ) -> dict[str, Any]:
         if role not in ROLES or band not in BANDS:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        _require_champion(enemy_champion_id)
 
         # Bounded by entry count and TTL (counters/cache.py). The key is the
         # whole request: two viewers asking about the same champion, role and
@@ -752,7 +870,7 @@ def create_app(
         # A caller can cycle arbitrary champion ids to evade a response cache.
         # This fixed, process-wide budget bounds cold database work without
         # trusting a spoofable forwarded-client header.
-        if not request_limiter.allow():
+        if not cold_read_allowed(request) or not request_limiter.allow():
             response_cache.abandon(cache_key)
             raise ApiError(429, "rate_limited", _COUNTERS_BUSY)
 

@@ -68,7 +68,9 @@ def in_memory_store_provider(
     return provider
 
 
-def pg_store_provider(database_url: str) -> StoreProvider:
+def pg_store_provider(
+    database_url: str, *, statement_timeout_ms: int | None = None
+) -> StoreProvider:
     """Open a fresh psycopg connection for every request or background job."""
 
     @contextmanager
@@ -76,7 +78,7 @@ def pg_store_provider(database_url: str) -> StoreProvider:
         # Keep the package importable without the Phase 5 store or psycopg.
         from lol_intel.counters.store import PgCounterStore
 
-        conn = connect(database_url)
+        conn = connect(database_url, statement_timeout_ms=statement_timeout_ms)
         try:
             yield StoreSession(
                 job_store=PgJobStore(conn),

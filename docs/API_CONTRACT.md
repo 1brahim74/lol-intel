@@ -722,3 +722,13 @@ count but no winner. `400 invalid_request` for an unsupported role.
   bands is not an answer to "what do the good players build".
 - No endpoint returns another player's data beyond what that player's own Riot ID lookup produced.
 - No laning-report or baseline endpoints — those are Phase 6.
+
+## Abuse limits and input rules (added after the run-1 security audit)
+
+- `POST /api/v1/lookups` has its own per-client limit (default burst 10, 6 a minute, `LOOKUP_*`). Over it, or when 100 lookups are already queued, the API answers `429 rate_limited`. Asking again for a player whose job is still `QUEUED` or `RUNNING` returns that same job instead of queuing another. An unknown Riot ID is remembered for 5 minutes. A Riot ID is at most 100 characters and its name and tag cannot be `.` or `..`.
+- When the shared Riot budget would make a visitor's request wait longer than `INTERACTIVE_RIOT_MAX_WAIT_SECONDS`, the API answers `503 riot_unavailable` instead of holding the connection.
+- Every champion id on a `/api/v1/counters/...` route and on `unavailable-requests` must be a champion the site knows (`src/lol_intel/counters/roster.py`); anything else is `400 invalid_request`. Player ids and match ids must match `^[A-Za-z0-9_-]{1,100}$`.
+- Cold reads of counters, tier-list, champion-builds, items and level-duels are limited per client (default burst 10, 30 a minute) before the shared budget. champion-builds, items and level-duels are cached for 120 seconds in their own cache.
+- `GET /api/v1/players/{puuid}/history` accepts an optional `X-Rank-Token`. Only a request carrying the token of the browser that started rank tracking renews that tracking; it lapses after 30 days without one. `POST .../rank-tracking` is limited to 5 starts an hour per client.
+- Per-client limits key an IPv6 client on its /64 prefix.
+- Request bodies over 64 KB are refused at the proxy (`413`).

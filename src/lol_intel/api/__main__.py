@@ -43,6 +43,10 @@ def build_viewer_client(settings: Settings, *, background: bool = False) -> Riot
             settings.lookup_long_limit if background else settings.rate_long_requests,
             settings.rate_long_seconds,
         ),
+        # A visitor waiting on Riot gets an error, not a parked thread, once the
+        # shared budget would make them wait longer than this. Background jobs
+        # wait as long as it takes.
+        max_wait=None if background else settings.interactive_riot_max_wait_seconds,
     )
     return RiotClient(
         api_key=settings.riot_api_key,
@@ -63,7 +67,10 @@ def create_production_app(settings: Settings) -> FastAPI:
             client=build_viewer_client(settings),
             puuid_cache=RedisPuuidCache(redis_client),
             route_cache=RedisRouteCache(redis_client),
-            stores=pg_store_provider(settings.database_url),
+            stores=pg_store_provider(
+                settings.database_url,
+                statement_timeout_ms=settings.api_statement_timeout_ms,
+            ),
             runner=QueueJobRunner(),
             clock=clock,
             cors_origins=settings.api_cors_origins,
@@ -83,6 +90,21 @@ def create_production_app(settings: Settings) -> FastAPI:
             clock=clock,
             capacity=settings.api_request_burst,
             refill_per_second=settings.api_requests_per_minute / 60.0,
+        ),
+        lookup_limiter=PerClientTokenBucket(
+            clock=clock,
+            capacity=settings.lookup_request_burst,
+            refill_per_second=settings.lookup_requests_per_minute / 60.0,
+        ),
+        cold_limiter=PerClientTokenBucket(
+            clock=clock,
+            capacity=settings.cold_read_request_burst,
+            refill_per_second=settings.cold_read_requests_per_minute / 60.0,
+        ),
+        tracking_limiter=PerClientTokenBucket(
+            clock=clock,
+            capacity=settings.rank_tracking_starts_per_hour,
+            refill_per_second=settings.rank_tracking_starts_per_hour / 3600.0,
         ),
     )
 

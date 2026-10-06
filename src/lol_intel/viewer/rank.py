@@ -105,6 +105,8 @@ class RankStore(Protocol):
     def stop_tracking(self, puuid: str, token_hash: str) -> bool:
         """Forget the player if the token matches; False when it does not."""
 
+    def owns(self, puuid: str, token_hash: str) -> bool: ...
+
     def touch(self, puuid: str) -> None: ...
 
     def save_if_changed(self, puuid: str, snapshot: RankSnapshot) -> None: ...
@@ -130,6 +132,10 @@ class InMemoryRankStore:
         self.tracking.pop(puuid, None)
         self.rows.pop(puuid, None)
         return True
+
+    def owns(self, puuid: str, token_hash: str) -> bool:
+        stored = self.tracking.get(puuid)
+        return stored is not None and hmac.compare_digest(stored, token_hash)
 
     def touch(self, puuid: str) -> None:
         return None

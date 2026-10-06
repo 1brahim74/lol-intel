@@ -26,8 +26,9 @@ RETENTION_RULES = (
     ),
     RetentionRule("performance_samples", "web_vital_sample", "created_at", 30),
     RetentionRule("rank_snapshots", "rank_snapshot", "captured_at", 90),
-    # Tracking lapses after 90 days without the player's history being opened.
-    RetentionRule("rank_tracking", "rank_tracking", "last_seen_at", 90),
+    # Tracking lapses after 30 days without the browser that started it opening
+    # the player's history, so an opt-in someone else started cannot linger.
+    RetentionRule("rank_tracking", "rank_tracking", "last_seen_at", 30),
 )
 
 

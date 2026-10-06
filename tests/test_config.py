@@ -105,7 +105,7 @@ class TestCountersCacheBounds:
     def test_defaults_are_bounded(self):
         s = make()
         assert s.counters_cache_ttl_seconds == 30.0
-        assert s.counters_cache_max_entries == 256
+        assert s.counters_cache_max_entries == 1024
 
     def test_values_are_read_from_the_environment_aliases(self):
         s = make(
