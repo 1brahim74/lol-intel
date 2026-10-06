@@ -246,10 +246,18 @@ def create_app(
     heavy_cache = BoundedResponseCache(
         clock=deps.clock, max_entries=512, ttl_seconds=120.0
     )
-    heavy_limiter = TokenBucket(clock=deps.clock, capacity=20, refill_per_second=2.0)
+    heavy_limiter = TokenBucket(clock=deps.clock, capacity=40, refill_per_second=3.0)
 
     def cold_read_allowed(request: Request) -> bool:
-        return cold_limiter is None or cold_limiter.allow(_client_key(request))
+        if cold_limiter is None:
+            return True
+        # Visitors always arrive through the proxy, which sets X-Forwarded-For.
+        # The web app's own server-side renders call the API directly without
+        # it and would otherwise all count as one visitor; they stay bound by
+        # the shared budgets below instead of a per-visitor cap.
+        if "x-forwarded-for" not in request.headers:
+            return True
+        return cold_limiter.allow(_client_key(request))
 
     def heavy_read(key: Any, request: Request, build: Any) -> dict[str, Any]:
         cached = heavy_cache.get(key)

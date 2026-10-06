@@ -255,6 +255,26 @@ def test_one_client_cannot_drain_the_cold_read_budget_for_everyone():
     assert victim_tier.status_code == 200
 
 
+def test_the_web_apps_own_server_side_calls_are_not_one_throttled_visitor():
+    clock = FakeClock(1_700_000_000)
+    store = counters_store()
+    with build(
+        counter_store=store,
+        clock=clock,
+        counters_limiter=TokenBucket(clock=clock, capacity=30, refill_per_second=2.0),
+        cold_limiter=PerClientTokenBucket(clock=clock, capacity=2, refill_per_second=0.001),
+    ) as http:
+        # No X-Forwarded-For: a render inside the web container, not a visitor.
+        internal = [http.get(f"/api/v1/counters/{champion}?role=TOP&band=HIGH").status_code for champion in IDS[:12]]
+        visitor = [
+            http.get(f"/api/v1/counters/{champion}?role=TOP&band=HIGH", headers=xff("1.1.1.1")).status_code
+            for champion in IDS[20:25]
+        ]
+
+    assert internal == [200] * 12
+    assert visitor.count(200) == 2  # a visitor is still held to the per-client cap
+
+
 def test_pair_reads_cannot_evict_the_counters_and_tier_list_cache():
     clock = FakeClock(1_700_000_000)
     store = counters_store()
