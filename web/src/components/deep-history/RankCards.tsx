@@ -1,4 +1,9 @@
-import type { PlayerRank, RankEntry } from "@/lib/api";
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { setRankTracking, type PlayerRank, type RankEntry } from "@/lib/api";
 
 const TIER_COLOURS: Record<string, string> = {
   IRON: "text-stone-400",
@@ -43,7 +48,31 @@ function RankCard({ label, entry }: { label: string; entry: RankEntry | null }) 
 }
 
 /** Current Solo/Duo and Flex rank, fetched from Riot when the history opens. */
-export function RankCards({ rank }: { rank: PlayerRank | null }) {
+export function RankCards({
+  rank,
+  puuid,
+  tracking,
+}: {
+  rank: PlayerRank | null;
+  puuid: string;
+  tracking: boolean;
+}) {
+  const [on, setOn] = useState(tracking);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function toggle() {
+    setBusy(true);
+    setError(null);
+    try {
+      setOn(await setRankTracking(puuid, !on));
+    } catch {
+      setError("Could not change tracking. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <section className="data-panel divide-y divide-border" aria-label="Current rank">
       {rank ? (
@@ -54,6 +83,17 @@ export function RankCards({ rank }: { rank: PlayerRank | null }) {
       ) : (
         <p className="px-4 py-3 text-sm text-muted-foreground">Rank is unavailable right now.</p>
       )}
+      <div className="space-y-2 px-4 py-3">
+        <Button type="button" size="sm" variant={on ? "outline" : "default"} disabled={busy} onClick={() => void toggle()}>
+          {on ? "Stop tracking my rank" : "Track my rank"}
+        </Button>
+        <p className="text-xs text-muted-foreground">
+          {on
+            ? "Tracking. Open this page again after your games and LP change appears on ranked matches played between visits. Stopping deletes what we saved."
+            : "Saves your rank each time you open this page so ranked games can show LP change. Off by default; stop any time."}
+        </p>
+        {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}
+      </div>
     </section>
   );
 }

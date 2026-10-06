@@ -171,6 +171,11 @@ function MatchCard({
           <div className="my-1.5 h-px w-8 bg-border" aria-hidden="true" />
           <p className="font-semibold text-foreground">{win ? "Victory" : "Defeat"}</p>
           <p className="tabular-nums text-muted-foreground">{duration(match.game_duration_s)}</p>
+          {typeof match.lp_change === "number" ? (
+            <p className={`mt-1 font-semibold tabular-nums ${match.lp_change >= 0 ? "text-blue-400" : "text-red-400"}`}>
+              {match.lp_change >= 0 ? "+" : "−"}{Math.abs(match.lp_change)} LP
+            </p>
+          ) : null}
         </div>
 
         <div className="min-w-0 space-y-2.5">

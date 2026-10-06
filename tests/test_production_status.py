@@ -16,7 +16,13 @@ def test_privacy_retention_query_checks_every_rule_with_grace():
 
 
 def test_privacy_retention_overdue_names_only_failing_rules():
-    row = {"viewer_matches": False, "jobs": True, "performance_samples": True}
+    row = {
+        "viewer_matches": False,
+        "jobs": True,
+        "performance_samples": True,
+        "rank_snapshots": False,
+        "rank_tracking": False,
+    }
 
     assert privacy_retention_overdue(row) == ["jobs", "performance_samples"]
 

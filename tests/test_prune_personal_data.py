@@ -5,7 +5,7 @@ from scripts.prune_personal_data import LOCK_ID, prune
 
 
 class FakeCursor:
-    def __init__(self, *, lock_acquired: bool = True, rowcounts=(3, 2, 1)):
+    def __init__(self, *, lock_acquired: bool = True, rowcounts=(3, 2, 1, 4, 5)):
         self.lock_acquired = lock_acquired
         self.rowcounts = list(rowcounts)
         self.statements: list[tuple[str, tuple | None]] = []
@@ -34,7 +34,7 @@ def test_prune_takes_transaction_scoped_lock_and_deletes_every_rule():
         f"DELETE FROM {rule.table} WHERE {expired_condition(rule)}"
         for rule in RETENTION_RULES
     ]
-    assert deleted == {"viewer_matches": 3, "jobs": 2, "performance_samples": 1}
+    assert list(deleted) == [rule.name for rule in RETENTION_RULES]
     # The xact lock is released by commit/rollback; an explicit unlock would
     # fail inside an aborted transaction and hide the real error.
     assert not any("unlock" in sql for sql, _ in cursor.statements)

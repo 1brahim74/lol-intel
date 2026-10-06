@@ -248,6 +248,7 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
             "by_hour",
             "recent_matches",
             "rank",
+            "rank_tracking",
         }
         body = history.json()
         assert body["game_count"] == 2
@@ -387,7 +388,7 @@ def test_other_queue_games_are_distinguished_from_no_games():
     assert set(body) == {
         "puuid", "route", "generated_at", "game_count", "mode", "mode_counts",
         "no_ranked_games", "other_queue_games", "tilt_curve", "by_champion",
-        "by_role", "by_hour", "recent_matches", "rank",
+        "by_role", "by_hour", "recent_matches", "rank", "rank_tracking",
     }
     assert body["no_ranked_games"] is True
     assert body["other_queue_games"] is True
@@ -484,6 +485,40 @@ def test_rank_is_looked_up_once_per_cache_window_not_per_mode_switch():
             assert http.get(f"/api/v1/players/p-viewer/history?mode={mode}").status_code == 200
 
     assert len([c for c in client.calls if c[1] == "league-v4.getLeagueEntriesByPUUID"]) == 1
+
+
+def _lookup(http):
+    started = http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+    assert http.get(f"/api/v1/jobs/{started.json()['job_id']}").json()["status"] == "DONE"
+
+
+def test_rank_is_not_recorded_until_the_player_opts_in():
+    client = _ranked_client(league_entries=[])
+    with running_client(client) as http:
+        _lookup(http)
+        body = http.get("/api/v1/players/p-viewer/history").json()
+
+    assert body["rank_tracking"] is False
+    assert all("lp_change" not in match for match in body["recent_matches"])
+
+
+def test_tracking_can_be_started_and_stopped():
+    entries = [
+        {"queueType": "RANKED_SOLO_5x5", "tier": "GOLD", "rank": "IV", "leaguePoints": 40, "wins": 10, "losses": 10},
+    ]
+    with running_client(_ranked_client(league_entries=entries)) as http:
+        _lookup(http)
+        assert http.post("/api/v1/players/p-viewer/rank-tracking").json() == {"rank_tracking": True}
+        tracked = http.get("/api/v1/players/p-viewer/history").json()
+        assert tracked["rank_tracking"] is True
+        assert tracked["recent_matches"][0]["lp_change"] is None
+        assert http.delete("/api/v1/players/p-viewer/rank-tracking").json() == {"rank_tracking": False}
+        assert http.get("/api/v1/players/p-viewer/history").json()["rank_tracking"] is False
+
+
+def test_tracking_an_unknown_player_is_a_404():
+    with running_client(_ranked_client()) as http:
+        assert http.post("/api/v1/players/nobody/rank-tracking").status_code == 404
 
 
 def test_normal_and_unknown_queue_games_are_collected_and_filterable():

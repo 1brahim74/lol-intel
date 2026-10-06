@@ -626,6 +626,75 @@ class PgViewerMatchStore:
         ]
 
 
+# ------------------------------------------------------------- rank --
+
+
+class PgRankStore:
+    """viewer.rank.RankStore backed by Postgres (opt-in rank tracking)."""
+
+    def __init__(self, conn: Any) -> None:
+        self._conn = conn
+
+    def _run(self, sql: str, params: tuple, fetch: bool = False) -> list[Any]:
+        try:
+            with self._conn.cursor() as cur:
+                cur.execute(sql, params)
+                rows = cur.fetchall() if fetch else []
+            self._conn.commit()
+            return rows
+        except Exception:
+            self._conn.rollback()
+            raise
+
+    def is_tracking(self, puuid: str) -> bool:
+        return bool(
+            self._run("SELECT 1 FROM rank_tracking WHERE puuid = %s", (puuid,), True)
+        )
+
+    def start_tracking(self, puuid: str) -> None:
+        self._run(
+            "INSERT INTO rank_tracking (puuid) VALUES (%s) "
+            "ON CONFLICT (puuid) DO UPDATE SET last_seen_at = now()",
+            (puuid,),
+        )
+
+    def stop_tracking(self, puuid: str) -> None:
+        self._run("DELETE FROM rank_snapshot WHERE puuid = %s", (puuid,))
+        self._run("DELETE FROM rank_tracking WHERE puuid = %s", (puuid,))
+
+    def touch(self, puuid: str) -> None:
+        self._run(
+            "UPDATE rank_tracking SET last_seen_at = now() WHERE puuid = %s", (puuid,)
+        )
+
+    def save_if_changed(self, puuid: str, snapshot: Any) -> None:
+        latest = self._run(
+            "SELECT tier, division, lp, wins, losses FROM rank_snapshot "
+            "WHERE puuid = %s AND queue = %s ORDER BY captured_at DESC LIMIT 1",
+            (puuid, snapshot.queue),
+            True,
+        )
+        if latest and tuple(latest[0]) == tuple(snapshot[2:]):
+            return
+        self._run(
+            "INSERT INTO rank_snapshot "
+            "(puuid, queue, captured_at, tier, division, lp, wins, losses) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+            (puuid, *snapshot),
+        )
+
+    def snapshots(self, puuid: str) -> list[Any]:
+        from lol_intel.viewer.rank import RankSnapshot
+
+        rows = self._run(
+            "SELECT queue, captured_at, tier, division, lp, wins, losses "
+            "FROM rank_snapshot WHERE puuid = %s ORDER BY captured_at",
+            (puuid,),
+            True,
+        )
+        return [RankSnapshot(*row) for row in rows]
+
+
 # --------------------------------------------------------------- job --
 # A psycopg connection must not be shared across threads. Production wiring
 # gives each background lookup job its own connection; this adapter deliberately

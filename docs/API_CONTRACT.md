@@ -172,7 +172,8 @@ Rules both sides rely on:
 - `tilt_curve`: a *session* is consecutive games whose start times are **less than 45 minutes**
   apart (S3-D). `game_index` is the 1-based position within its session. A 45:00 gap starts a new
   session.
-- `rank` is `{solo, flex}` (each `{tier, division, lp, wins, losses, hot_streak}` or `null` when unranked), or `null` when Riot could not be asked. It is fetched live from League-v4 when the history opens, cached briefly in memory and never stored. Per-game LP change is not available from Riot.
+- `rank` is `{solo, flex}` (each `{tier, division, lp, wins, losses, hot_streak}` or `null` when unranked), or `null` when Riot could not be asked. It is fetched live from League-v4 when the history opens and cached briefly in memory. Nothing is stored unless the player opted in (below).
+- `rank_tracking` is true once the player pressed "Track my rank": `POST /api/v1/players/{puuid}/rank-tracking` opts in (404 `player_not_found` for an unknown player) and saves the current rank; `DELETE` opts out and deletes every saved snapshot. While tracking, ranked matches in `recent_matches` carry `lp_change` (integer, or `null`). It is set only when exactly one game of that queue falls between two saved snapshots in the same tier and division; promotions, demotions and gaps with several games give `null`. Riot provides no per-game LP, so earlier games never get a value.
 - `game_count` counts games in the selected `mode`. `mode_counts` always counts the whole fetched
   history per mode, whatever the filter, so a client can show how many games each mode holds.
   The history covers the newest games the lookup fetched (40 by default, 100 with `full_history`),

@@ -99,6 +99,8 @@ export interface RecentMatch {
   queue_id: number;
   mode: GameModeKey | null;
   win: boolean;
+  /** LP gained or lost, only for ranked games of a player who opted in to tracking, and only when it can be stated exactly. */
+  lp_change?: number | null;
   game_start: string;
   game_duration_s: number;
   kills: number;
@@ -188,6 +190,8 @@ export interface PlayerHistory {
   by_hour: HourBucket[];
   recent_matches: RecentMatch[];
   rank: PlayerRank | null;
+  /** True once the player pressed "Track my rank". */
+  rank_tracking: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -1167,6 +1171,7 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       by_hour: [],
       recent_matches: [],
       rank: null,
+      rank_tracking: false,
     };
   }
 
@@ -1229,6 +1234,7 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       solo: { tier: "GOLD", division: "IV", lp: 0, wins: 152, losses: 158, hot_streak: false },
       flex: { tier: "IRON", division: "II", lp: 81, wins: 6, losses: 9, hot_streak: false },
     },
+    rank_tracking: mockRankTracking,
   };
 }
 
@@ -1361,6 +1367,21 @@ mockRecentMatches.push(
     game_start: new Date(Date.now() - (30 + index * 5) * 3_600_000).toISOString(),
   }))
 );
+
+let mockRankTracking = false;
+
+/** POST/DELETE /api/v1/players/{puuid}/rank-tracking */
+export async function setRankTracking(puuid: string, enabled: boolean): Promise<boolean> {
+  if (IS_MOCK) {
+    mockRankTracking = enabled;
+    return enabled;
+  }
+  await request<{ rank_tracking: boolean }>(
+    `/players/${encodeURIComponent(puuid)}/rank-tracking`,
+    { method: enabled ? "POST" : "DELETE" }
+  );
+  return enabled;
+}
 
 /** GET /api/v1/players/{puuid}/matches/{match_id} */
 export async function getMatchDetail(

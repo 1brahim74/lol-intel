@@ -24,7 +24,12 @@ from lol_intel.viewer.account import (
 from lol_intel.viewer.history import ViewerMatchStore, match_detail_from_summary
 from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.queues import VALID_FILTERS
-from lol_intel.viewer.rank import fetch_rank, platform_of
+from lol_intel.viewer.rank import (
+    fetch_rank,
+    lp_changes,
+    platform_of,
+    snapshots_from_rank,
+)
 from lol_intel.viewer.stats import TZ_OFFSET_MAX, TZ_OFFSET_MIN, build_history
 
 from lol_intel.api.deps import ApiDeps, StoreSession
@@ -289,6 +294,9 @@ def create_app(
             if job is None:
                 raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
             rows = session.match_store.rows_for(puuid)
+            tracking = bool(
+                session.rank_store and session.rank_store.is_tracking(puuid)
+            )
         body = build_history(
             puuid,
             job.route,
@@ -302,14 +310,22 @@ def create_app(
         )
         # Current rank is a convenience beside the history: when Riot cannot
         # answer, the history still loads and the page says rank is unavailable.
-        body["rank"] = current_rank(puuid, platform_of(rows))
+        body["rank"] = current_rank(puuid, platform_of(rows), tracking)
+        body["rank_tracking"] = tracking
+        if tracking:
+            with deps.stores() as session:
+                changes = lp_changes(rows, session.rank_store.snapshots(puuid))
+            for match in body["recent_matches"]:
+                match["lp_change"] = changes.get(match["match_id"])
         return body
 
-    def current_rank(puuid: str, platform: str | None) -> dict[str, Any] | None:
+    def current_rank(
+        puuid: str, platform: str | None, tracking: bool = False, force: bool = False
+    ) -> dict[str, Any] | None:
         if platform is None:
             return None
         cache_key = ("viewer-rank", puuid)
-        cached = response_cache.get(cache_key)
+        cached = None if force else response_cache.get(cache_key)
         if cached is not None:
             return cached
         if not request_limiter.allow():
@@ -320,7 +336,36 @@ def create_app(
             _LOG.warning("rank lookup failed for a history request")
             return None
         response_cache.set(cache_key, rank)
+        if tracking:
+            record_snapshots(puuid, rank)
         return rank
+
+    def record_snapshots(puuid: str, rank: dict[str, Any]) -> None:
+        captured_at = datetime.fromtimestamp(deps.clock.now(), tz=timezone.utc)
+        with deps.stores() as session:
+            session.rank_store.touch(puuid)
+            for snapshot in snapshots_from_rank(rank, captured_at):
+                session.rank_store.save_if_changed(puuid, snapshot)
+
+    @app.post("/api/v1/players/{puuid}/rank-tracking")
+    def start_rank_tracking(puuid: str) -> dict[str, Any]:
+        with deps.stores() as session:
+            job = session.job_store.latest_done(puuid)
+            if job is None:
+                raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
+            rows = session.match_store.rows_for(puuid)
+            session.rank_store.start_tracking(puuid)
+        platform = platform_of(rows)
+        if platform is not None:
+            # Take the first snapshot now, bypassing the cache so it is current.
+            current_rank(puuid, platform, True, force=True)
+        return {"rank_tracking": True}
+
+    @app.delete("/api/v1/players/{puuid}/rank-tracking")
+    def stop_rank_tracking(puuid: str) -> dict[str, Any]:
+        with deps.stores() as session:
+            session.rank_store.stop_tracking(puuid)
+        return {"rank_tracking": False}
 
     @app.get("/api/v1/players/{puuid}/matches/{match_id}")
     def get_match_detail(puuid: str, match_id: str) -> dict[str, Any]:

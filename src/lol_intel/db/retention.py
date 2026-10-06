@@ -25,6 +25,9 @@ RETENTION_RULES = (
         "jobs", "job", "created_at", 90, "status IN ('DONE', 'FAILED')"
     ),
     RetentionRule("performance_samples", "web_vital_sample", "created_at", 30),
+    RetentionRule("rank_snapshots", "rank_snapshot", "captured_at", 90),
+    # Tracking lapses after 90 days without the player's history being opened.
+    RetentionRule("rank_tracking", "rank_tracking", "last_seen_at", 90),
 )
 
 

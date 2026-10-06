@@ -12,7 +12,8 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from typing import Any, Iterable
+from datetime import datetime, timedelta, timezone
+from typing import Any, Iterable, NamedTuple, Protocol
 
 from lol_intel.riot.client import RiotClient, RiotNotFound
 
@@ -76,3 +77,113 @@ def fetch_rank(
     except RiotNotFound:
         return {"solo": None, "flex": None}
     return parse_rank(entries)
+
+
+# ------------------------------------------------------------ tracking --
+# Opt-in only: snapshots exist for a player who pressed "Track my rank".
+
+
+class RankSnapshot(NamedTuple):
+    queue: str  # "solo" | "flex"
+    captured_at: datetime
+    tier: str
+    division: str | None
+    lp: int
+    wins: int
+    losses: int
+
+
+class RankStore(Protocol):
+    def is_tracking(self, puuid: str) -> bool: ...
+
+    def start_tracking(self, puuid: str) -> None: ...
+
+    def stop_tracking(self, puuid: str) -> None:
+        """Forget the player: remove the opt-in and every snapshot."""
+
+    def touch(self, puuid: str) -> None: ...
+
+    def save_if_changed(self, puuid: str, snapshot: RankSnapshot) -> None: ...
+
+    def snapshots(self, puuid: str) -> list[RankSnapshot]: ...
+
+
+class InMemoryRankStore:
+    def __init__(self) -> None:
+        self.tracking: set[str] = set()
+        self.rows: dict[str, list[RankSnapshot]] = {}
+
+    def is_tracking(self, puuid: str) -> bool:
+        return puuid in self.tracking
+
+    def start_tracking(self, puuid: str) -> None:
+        self.tracking.add(puuid)
+
+    def stop_tracking(self, puuid: str) -> None:
+        self.tracking.discard(puuid)
+        self.rows.pop(puuid, None)
+
+    def touch(self, puuid: str) -> None:
+        return None
+
+    def save_if_changed(self, puuid: str, snapshot: RankSnapshot) -> None:
+        rows = self.rows.setdefault(puuid, [])
+        latest = [r for r in rows if r.queue == snapshot.queue]
+        if latest and latest[-1][2:] == snapshot[2:]:
+            return
+        rows.append(snapshot)
+
+    def snapshots(self, puuid: str) -> list[RankSnapshot]:
+        return sorted(self.rows.get(puuid, []), key=lambda r: r.captured_at)
+
+
+def snapshots_from_rank(
+    rank: dict[str, dict[str, Any] | None], captured_at: datetime
+) -> list[RankSnapshot]:
+    return [
+        RankSnapshot(
+            queue, captured_at, e["tier"], e["division"], e["lp"], e["wins"], e["losses"]
+        )
+        for queue, e in rank.items()
+        if e is not None
+    ]
+
+
+_QUEUE_FOR_ID = {420: "solo", 440: "flex"}
+
+
+def lp_changes(
+    matches: Iterable[Any], snapshots: list[RankSnapshot]
+) -> dict[str, int]:
+    """LP change per ranked match id, only where it can be stated honestly.
+
+    A game gets a value when a snapshot taken before it started and one taken
+    after it ended differ by exactly one game played (wins + losses) in the
+    same tier and division. Anything else - several games in the gap, a
+    promotion or demotion, or no snapshot on a side - gets no value.
+    """
+    by_queue: dict[str, list[RankSnapshot]] = {"solo": [], "flex": []}
+    for snap in sorted(snapshots, key=lambda s: s.captured_at):
+        by_queue[snap.queue].append(snap)
+    changes: dict[str, int] = {}
+    for match in matches:
+        queue = _QUEUE_FOR_ID.get(match.queue_id)
+        if queue is None:
+            continue
+        start = match.game_start
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=timezone.utc)
+        end = start + timedelta(seconds=match.game_duration_s)
+        before = [s for s in by_queue[queue] if s.captured_at <= start]
+        after = [s for s in by_queue[queue] if s.captured_at >= end]
+        if not before or not after:
+            continue
+        a, b = before[-1], after[0]
+        if (a.tier, a.division) != (b.tier, b.division):
+            continue
+        if (b.wins + b.losses) - (a.wins + a.losses) != 1:
+            continue
+        if (b.wins - a.wins == 1) != bool(match.win):
+            continue
+        changes[match.match_id] = b.lp - a.lp
+    return changes

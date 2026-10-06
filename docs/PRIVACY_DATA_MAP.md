@@ -11,6 +11,7 @@ is added.
 | Lookup job status, tag line, route | Public lookup | Run and diagnose requested job | PostgreSQL `job` | 90 days after done/failed |
 | Requested player match detail (any game mode; includes the queue id) | Riot match-v5 | Recent matches and aggregates, filterable by game mode | PostgreSQL `viewer_match` | 365 days from fetch |
 | Core Web Vitals + page path | Browser, opt-in only | Performance diagnosis | PostgreSQL `web_vital_sample` | 30 days |
+| Rank snapshots (tier, division, LP, wins, losses, time), only for a player who pressed "Track my rank" | Riot league-v4 | Per-game LP change on ranked matches | PostgreSQL `rank_snapshot`, `rank_tracking` | 90 days; tracking lapses after 90 days without a visit; "Stop tracking" deletes it at once |
 | Public corpus match aggregates | Riot API crawler | Tier lists, counters, builds | PostgreSQL corpus tables | Band/patch retention policy |
 | Advertising cookies and identifiers (only when AdSense is enabled) | Google AdSense in the browser, wide-screen statistics pages only | Serving and measuring ads | Google, under its own policies; never sent Riot IDs or match data | Set by Google |
 | Encrypted physical backup | Production PostgreSQL | Disaster recovery | Private encrypted S3 | Daily 14d, weekly 42d, monthly 400d |

@@ -12,7 +12,7 @@ from lol_intel.counters.unavailable_requests import (
     PgUnavailableChampionRequestStore,
     UnavailableChampionRequestStore,
 )
-from lol_intel.db.stores import PgJobStore, PgViewerMatchStore, connect
+from lol_intel.db.stores import PgJobStore, PgRankStore, PgViewerMatchStore, connect
 from lol_intel.metrics import InMemoryWebVitalStore, PgWebVitalStore, WebVitalStore
 from lol_intel.riot.clock import Clock
 from lol_intel.viewer.account import PuuidCache
@@ -25,6 +25,7 @@ from lol_intel.viewer.jobs import (
     JobRunner,
     JobStore,
 )
+from lol_intel.viewer.rank import InMemoryRankStore, RankStore
 from lol_intel.viewer.region import RouteCache
 
 
@@ -37,6 +38,7 @@ class StoreSession:
     counter_store: CounterStore | None = None
     unavailable_champion_request_store: UnavailableChampionRequestStore | None = None
     web_vital_store: WebVitalStore | None = None
+    rank_store: RankStore | None = None
 
 
 StoreProvider = Callable[[], ContextManager[StoreSession]]
@@ -50,6 +52,7 @@ def in_memory_store_provider(
     match_store = InMemoryViewerMatchStore()
     unavailable_champion_request_store = InMemoryUnavailableChampionRequestStore()
     web_vital_store = InMemoryWebVitalStore()
+    rank_store = InMemoryRankStore()
 
     @contextmanager
     def provider() -> Iterator[StoreSession]:
@@ -59,6 +62,7 @@ def in_memory_store_provider(
             counter_store=counter_store,
             unavailable_champion_request_store=unavailable_champion_request_store,
             web_vital_store=web_vital_store,
+            rank_store=rank_store,
         )
 
     return provider
@@ -80,6 +84,7 @@ def pg_store_provider(database_url: str) -> StoreProvider:
                 counter_store=PgCounterStore(conn),
                 unavailable_champion_request_store=PgUnavailableChampionRequestStore(conn),
                 web_vital_store=PgWebVitalStore(conn),
+                rank_store=PgRankStore(conn),
             )
         finally:
             conn.close()

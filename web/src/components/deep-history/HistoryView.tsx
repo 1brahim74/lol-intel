@@ -52,9 +52,9 @@ export function HistoryView({
         </dl>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] lg:items-start">
         <aside className="order-2 min-w-0 space-y-5 lg:order-1">
-          <RankCards rank={history.rank} />
+          <RankCards key={history.puuid} rank={history.rank} puuid={history.puuid} tracking={history.rank_tracking} />
           {history.game_count > 0 ? (
             <div className={refreshing ? "space-y-5 opacity-60 transition-opacity" : "space-y-5 transition-opacity"}>
               <ChampionTable buckets={history.by_champion} championNames={championNames} />
