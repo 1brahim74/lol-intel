@@ -15,10 +15,10 @@ const TOP_IDS = new Set([
 ]);
 
 const MIDDLE_IDS = new Set([
-  1, 3, 4, 7, 8, 13, 18, 25, 34, 38, 39, 42, 43, 44, 45, 50, 55, 61, 63,
-  68, 69, 74, 79, 80, 84, 90, 91, 99, 101, 103, 105, 112, 115, 126, 127,
-  131, 134, 136, 142, 157, 161, 163, 166, 238, 245, 246, 268, 517, 518,
-  711, 777, 800, 893, 901, 910, 950,
+  1, 3, 4, 7, 8, 10, 13, 18, 25, 31, 34, 38, 39, 42, 43, 44, 45, 50, 55,
+  61, 63, 68, 69, 74, 75, 79, 80, 84, 86, 90, 91, 96, 99, 101, 103, 105,
+  112, 115, 126, 127, 131, 134, 136, 142, 157, 161, 163, 166, 236, 238,
+  245, 246, 268, 517, 518, 711, 777, 800, 887, 893, 901, 910, 950,
 ]);
 
 const TOP_NAMES = new Set([
@@ -35,13 +35,14 @@ const TOP_NAMES = new Set([
 
 const MIDDLE_NAMES = new Set([
   "ahri", "akali", "akshan", "anivia", "annie", "aurelion sol", "aurora", "azir",
-  "brand", "cassiopeia", "corki", "diana", "ekko", "fizz", "galio", "gragas",
-  "heimerdinger", "hwei", "irelia", "jayce", "karma", "kassadin", "katarina",
-  "leblanc", "lissandra", "locke", "lux", "malphite", "malzahar", "mel", "morgana",
-  "naafiri", "neeko", "orianna", "pantheon", "qiyana", "rumble", "ryze", "smolder",
-  "swain", "sylas", "syndra", "taliyah", "talon", "taric", "tristana", "twisted fate",
-  "veigar", "vel'koz", "vex", "viktor", "vladimir", "xerath", "yasuo", "yone", "zed",
-  "ziggs", "zoe",
+  "brand", "cassiopeia", "cho'gath", "corki", "diana", "ekko", "fizz", "galio",
+  "garen", "gragas", "gwen", "heimerdinger", "hwei", "irelia", "jayce", "karma",
+  "kassadin", "katarina", "kayle", "kog'maw", "leblanc", "lissandra", "locke",
+  "lucian", "lux", "malphite", "malzahar", "mel", "morgana", "naafiri", "nasus",
+  "neeko", "orianna", "pantheon", "qiyana", "rumble", "ryze", "smolder", "swain",
+  "sylas", "syndra", "taliyah", "talon", "taric", "tristana", "twisted fate", "veigar",
+  "vel'koz", "vex", "viktor", "vladimir", "xerath", "yasuo", "yone", "zed", "ziggs",
+  "zoe",
 ]);
 
 export function isPriorityLanePick(
@@ -54,4 +55,3 @@ export function isPriorityLanePick(
   const name = champions[championId]?.name.toLocaleLowerCase();
   return name !== undefined && (role === "TOP" ? TOP_NAMES : MIDDLE_NAMES).has(name);
 }
-

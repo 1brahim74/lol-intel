@@ -234,6 +234,34 @@
     "777": {
       "name": "Yone",
       "text": "Yone's E sends him out of his body, and the damage he deals during it is repeated when he snaps back. When he goes into E, back off and don't trade; it's 22 seconds at rank 1. His third Q knocks up, so count his hits and sidestep after two. Every second auto deals magic damage, so armor alone won't stop him."
+    },
+    "75": {
+      "name": "Nasus",
+      "text": "Nasus wants every safe Q last-hit to become permanent damage. Hit him whenever he walks up to stack, and make him spend W before you commit; its slow and attack-speed cripple grow over five seconds. Move out of E, especially on an AD champion, because the zone strips armor. At 6, R gives him health and resistances and halves Q's cooldown, so disengage and resume the fight after it ends."
+    },
+    "96": {
+      "name": "Kog'Maw",
+      "text": "Kog'Maw has no dash. His W gives him extra range and maximum-health damage for eight seconds, then stays down for nine; leave its range and engage after it ends. Q stops on the first enemy and shreds both defenses, so use minions as cover. R lands after a visible delay and hits much harder below 40% health, while repeated casts cost more mana. After killing him, keep walking away from his four-second passive explosion."
+    },
+    "10": {
+      "name": "Kayle",
+      "text": "Kayle is melee before level 6 and wants a quiet lane until her range and later upgrades arrive. Punish every early last-hit and do not let her reach level 6 for free. Sidestep Q so she cannot slow you and strip both defenses before a trade. Her E active deals missing-health damage, so leave before getting low enough to be finished. R makes its target invulnerable for 2.5 seconds; stop spending damage, create distance, then re-engage after the swords fall."
+    },
+    "236": {
+      "name": "Lucian",
+      "text": "Lucian's next auto after every ability fires a second shot, so do not stand in range while he cycles spells and passive autos. Avoid lining up behind a minion he can target with Q, because the beam continues through it. E is his dash and its cooldown falls when his passive shots hit champions; punish a missed or forward E without giving him free doubles. His R stops on the first enemy hit, so use minions or terrain to deny the channel."
+    },
+    "887": {
+      "name": "Gwen",
+      "text": "Gwen builds up to four Q stacks by attacking, so step away when the scissors under her health bar are full and never stand in the center of Q, where half the damage becomes true. Her W makes her untargetable to enemies outside the mist; walk into the circle or hold your spell until it ends. If her first empowered auto after E lands, much of E's cooldown is refunded, so deny that hit. R has three casts and repeated slows; break away after the first needle instead of extending the fight."
+    },
+    "31": {
+      "name": "Cho'Gath",
+      "text": "Cho'Gath heals and restores mana whenever he kills a unit, so harass him between last-hits instead of letting him sustain for free. Q erupts after a visible delay; keep moving sideways and trade when it misses. Do not begin a cast inside W range, because the silence can stop your response. E empowers only his next three autos, so back away until they expire. At 6, respect the true-damage R execute and leave before your health enters its kill range."
+    },
+    "86": {
+      "name": "Garen",
+      "text": "Keep touching Garen with damage so his passive cannot restart after eight seconds. Q removes slows before giving him speed and a silence, so wait until he uses it before relying on a slow to kite him. His W gives four seconds of damage reduction, with a shield and heavy tenacity for the first 0.75 seconds; hold burst and crowd control through that opening. Move away from E, especially if you are the nearest target, and do not remain low enough for R's missing-health true damage."
     }
   },
   "notes": [
@@ -253,6 +281,573 @@
       "enemy_name": "Yasuo",
       "text": [
         "His W blocks your E charm. Throw E only once W is on cooldown, or around the side of it."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 84,
+      "enemy_name": "Akali",
+      "text": [
+        "Keep E for the moment Akali leaves W or commits with E or R; her dash gives you a straight, predictable charm line. Use W movement speed to leave her Q range instead of chasing her inside the shroud."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 166,
+      "enemy_name": "Akshan",
+      "text": [
+        "Fight from the open center of the lane so Akshan has a poor wall for E. If he swings toward you, hold E on his path; your charm knocks him out of the movement and opens your full Q return."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 34,
+      "enemy_name": "Anivia",
+      "text": [
+        "Sidestep Anivia's Q, then walk past the wave for E while her stun is down. Save one R dash to leave her R or cross her W, and do not commit unless your remaining damage can also finish the egg."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 1,
+      "enemy_name": "Annie",
+      "text": [
+        "When Annie's stun is ready, do not R into her point-blank range. Poke with Q from outside her reach, wait for her to spend the stun on the wave, then use W movement speed to close for E."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 136,
+      "enemy_name": "Aurelion Sol",
+      "text": [
+        "Pressure Aurelion Sol whenever he channels Q into the wave. Keep E ready for W: charm interrupts his flight, and the stopped escape gives your returning Q an easy line."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 893,
+      "enemy_name": "Aurora",
+      "text": [
+        "Do not throw E into Aurora's W disappearance. Mark where she vanished, use W movement speed to keep spacing, and charm after she reappears; save an R dash to leave her R zone instead of trading inside it."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 268,
+      "enemy_name": "Azir",
+      "text": [
+        "Stay outside Azir's soldier attack line and Q through him when he walks up to command them. If he uses E toward a soldier, aim E along that dash; after it is stopped, use R sideways so he cannot push you toward his tower."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 63,
+      "enemy_name": "Brand",
+      "text": [
+        "Keep a clean minion between you and Brand's Q whenever you are burning. Once Q misses, use W movement speed to step around the wave for E, then leave before he can land the third spell that triggers his passive burst."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 69,
+      "enemy_name": "Cassiopeia",
+      "text": [
+        "Never spend R while standing in Cassiopeia's W because it grounds every dash. Dodge Q, charm while she has no poison for empowered E, and turn away from her at the start of R so it slows instead of stunning."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 42,
+      "enemy_name": "Corki",
+      "text": [
+        "Stand behind minions to absorb Corki's R and move out of his E cone before trading. When he spends W, use R to follow the landing and E immediately; without that dash he cannot escape your second Q pass."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 131,
+      "enemy_name": "Diana",
+      "text": [
+        "Dodge Diana's curved Q so her E cannot reset. If she still dashes in, cast E toward your own position as she arrives, then use R after her pull rather than before it."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 245,
+      "enemy_name": "Ekko",
+      "text": [
+        "Leave Ekko's W circle before he reaches it and break off before his third hit. At 6, note where his R echo is standing; use E to punish his E approach, but do not chase him back toward that heal point."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 105,
+      "enemy_name": "Fizz",
+      "text": [
+        "Hold E until Fizz has used E; he can make both your charm and Q miss while untargetable. Use W movement speed to dodge his R, then charm as he lands instead of firing into the jump."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 3,
+      "enemy_name": "Galio",
+      "text": [
+        "Keep minions between you and Galio's E, then punish its miss with Q. When he charges W, use W movement speed or R to leave the taunt radius; save E for after his magic shield is chipped down."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 79,
+      "enemy_name": "Gragas",
+      "text": [
+        "A minion in front of you stops Gragas's E. When it misses, step around the wave with W and charm him; keep one R dash unused so his R cannot throw you into a bad position."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 74,
+      "enemy_name": "Heimerdinger",
+      "text": [
+        "Use Q through the wave to damage Heimerdinger and his turrets together, but never R into a full turret nest. Bait E first; when it misses, charm from the side and keep your retreat path outside turret range."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 910,
+      "enemy_name": "Hwei",
+      "text": [
+        "Stand behind minions so Hwei's fear cannot reach you. Once he spends an E spell, use W movement speed to angle around the wave and charm; he has no dash to escape the returning Q."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 39,
+      "enemy_name": "Irelia",
+      "text": [
+        "Do not stand beside low-health minions that give Irelia a Q route to you. Watch her E blades and, if she dashes through the wave, aim your E at the minion she must land on rather than at her starting position."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 126,
+      "enemy_name": "Jayce",
+      "text": [
+        "Move off the line between Jayce and his acceleration gate, then trade after the empowered Q misses. If he jumps in with hammer Q, charm him after the landing and use W movement speed to stay outside his empowered auto."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 43,
+      "enemy_name": "Karma",
+      "text": [
+        "Use W movement speed to break Karma's W tether before it roots, then turn with E while W is unavailable. Do not chase through an empowered Q circle; wait outside it and line up both passes of your Q after the slow ends."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 38,
+      "enemy_name": "Kassadin",
+      "text": [
+        "Punish Kassadin before 6 with autos and Q whenever he walks up for a last-hit. Let his Q shield expire before committing magic damage; after 6, save E for the end of his R blink rather than throwing it at his old position."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 55,
+      "enemy_name": "Katarina",
+      "text": [
+        "Stand away from Katarina's dropped daggers and hold E when she has a jump available. Charm her as she lands on a dagger, and keep it ready at 6 because E immediately cancels her R channel."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 7,
+      "enemy_name": "LeBlanc",
+      "text": [
+        "When LeBlanc uses W forward, aim E at her landing point or the return pad she must revisit. Do not spend R chasing her first dash; keep it to break the E chain and avoid the marked follow-up."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 127,
+      "enemy_name": "Lissandra",
+      "text": [
+        "Watch Lissandra's E claw and back away from its endpoint before she can teleport and W. If she uses R on herself, stop casting and place E on her as the untargetable state ends; keep one R dash for the incoming jungler."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 805,
+      "enemy_name": "Locke",
+      "text": [
+        "Sidestep the spread of Locke's Q so he cannot stack nails for his autos. When he commits with E, charm his arrival and use W movement speed to wait out his W attack-speed window instead of extending the trade."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 99,
+      "enemy_name": "Lux",
+      "text": [
+        "Stand behind two minions so Lux's Q cannot reach you, then walk forward when it misses. Use W movement speed to leave her E circle and angle your own E around the wave; R lets you dodge her laser without giving up the chase."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 54,
+      "enemy_name": "Malphite",
+      "text": [
+        "Break Malphite's passive shield with an auto or the edge of Q before committing your full rotation. After 6, keep enough distance and one R dash to avoid his R; it is unstoppable, so do not try to cancel it with E."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 90,
+      "enemy_name": "Malzahar",
+      "text": [
+        "Remove Malzahar's passive shield with W or an auto before throwing E. Clear his voidlings with Q so they cannot block your charm, and after 6 keep enough range that he cannot R you while his jungler is nearby."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 800,
+      "enemy_name": "Mel",
+      "text": [
+        "Never cast Q or E into Mel's W reflection. Wait out the brief shield, then charm immediately because its cooldown is long; use R sideways to leave the center of her E and avoid carrying heavy passive stacks into her R."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 25,
+      "enemy_name": "Morgana",
+      "text": [
+        "Use Q and W to break Morgana's E shield before relying on charm. Stay behind minions until Q misses, then use W movement speed to close; if she starts R, spend one R dash to break the tether rather than fighting inside it."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 950,
+      "enemy_name": "Naafiri",
+      "text": [
+        "Naafiri's packmates can block E, so thin them with Q before looking for charm. When she locks onto you with W, aim E down her fixed approach and use R only after she arrives so her follow-up cannot track your first position."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 518,
+      "enemy_name": "Neeko",
+      "text": [
+        "Count the wave so Neeko cannot hide as an extra minion. Her E becomes stronger after passing through a unit, so do not stand behind the wave; move sideways, then charm the real Neeko after W reveals the clone's straight path."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 61,
+      "enemy_name": "Orianna",
+      "text": [
+        "Track Orianna's ball rather than her model. Use W movement speed to step away whenever the ball moves beside you, and save R to leave its R radius; once the ball is far from her, angle E directly at her."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 80,
+      "enemy_name": "Pantheon",
+      "text": [
+        "Stay outside Pantheon's empowered W range and poke while his passive stacks are low. When he uses E, R or walk around its front-facing block instead of unloading into it, then charm as the shield ends."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 246,
+      "enemy_name": "Qiyana",
+      "text": [
+        "Read Qiyana's held element before stepping forward and keep the fight away from walls once she has R. Her E commits her in a straight line; charm the landing, then use R toward open lane rather than river terrain."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 68,
+      "enemy_name": "Rumble",
+      "text": [
+        "Do not trade while Rumble is above half heat because every spell is empowered. Use W movement speed to leave his Q cone, then charm during overheat when he cannot cast; save R to cross out of his R carpet, not along it."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 13,
+      "enemy_name": "Ryze",
+      "text": [
+        "Keep space when Ryze marks you with E because W will root next. His range is shorter than yours, so use Q without entering his combo range; if he walks up after W is spent, W forward and charm through the open lane."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 901,
+      "enemy_name": "Smolder",
+      "text": [
+        "Pressure Smolder before level 6 and punish every Q stack he takes. Dodge W so its slow cannot cover his escape, then hold E until he uses E; follow the flight with R and charm where he lands."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 50,
+      "enemy_name": "Swain",
+      "text": [
+        "Dodge the returning half of Swain's E, then use W movement speed to step into charm range while it is down. When he activates R, dash away and wait for it to end; do not feed the drain by circling near him."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 517,
+      "enemy_name": "Sylas",
+      "text": [
+        "Keep a minion between you and Sylas's second E, then charm after the chain misses. Do not let a low-health Sylas reach you for W, and remember that he can steal your R and match your dashes after level 6."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 134,
+      "enemy_name": "Syndra",
+      "text": [
+        "Stand away from Syndra's ground spheres so E cannot push one through you. Once E is down, use R to change the return angle of Q and charm from the side; do not all-in when she has several spheres ready for R."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 163,
+      "enemy_name": "Taliyah",
+      "text": [
+        "Never R across Taliyah's E stones because your dash triggers them. Sidestep W, wait for E to fade, then use W movement speed to angle a charm; she has no dash once that control is gone."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 91,
+      "enemy_name": "Talon",
+      "text": [
+        "Move sideways so Talon's returning W misses and back off after he applies two passive stacks. Keep E for his Q approach; if he uses R, W movement speed and an R dash create space until he becomes visible again."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 44,
+      "enemy_name": "Taric",
+      "text": [
+        "Use W movement speed to leave Taric's delayed E line, then charm while it is down. When his R light appears, stop your burst and use R to disengage; re-enter after the invulnerability finishes."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 18,
+      "enemy_name": "Tristana",
+      "text": [
+        "Do not stand for repeated autos after Tristana places E on you. If she jumps forward with W, charm her landing to stop the all-in; after 6, keep an R dash to follow the knockback only when her bomb is no longer stacked."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 4,
+      "enemy_name": "Twisted Fate",
+      "text": [
+        "Back away while Twisted Fate cycles cards and step forward only after Gold Card is spent. Your W movement speed keeps him from reaching stun range, and E punishes him during the fixed R arrival if you see where he is teleporting."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 45,
+      "enemy_name": "Veigar",
+      "text": [
+        "Do not R across Veigar's E wall because the edge stuns you. Stay inside or outside the cage, dodge W, then use your dashes after the cage disappears; keep your health high so his R cannot finish the trade."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 161,
+      "enemy_name": "Vel'Koz",
+      "text": [
+        "Watch for the sideways split from Vel'Koz's Q and never give him three passive hits. Once E misses, use W movement speed to close and charm; your E also interrupts his R channel if he starts it in range."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 711,
+      "enemy_name": "Vex",
+      "text": [
+        "Do not use R toward Vex while her fear is ready because it stops your dash and marks you for more damage. Poke until she spends the fear on the wave, then charm after her W shield fades."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 112,
+      "enemy_name": "Viktor",
+      "text": [
+        "Cross Viktor's E line instead of running along it and leave W before its stun arms. Once W is down, use your own W movement speed to reach a side angle for E; save R to escape his R storm rather than trading inside it."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 8,
+      "enemy_name": "Vladimir",
+      "text": [
+        "Back off when Vladimir's empowered Q is ready and force W before committing E. His pool is his only escape and costs health; wait beside its path, then charm the moment he becomes targetable and use R to leave his R amplification window."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 101,
+      "enemy_name": "Xerath",
+      "text": [
+        "Keep a minion between you and Xerath's E, then use W movement speed to close while it is down. R sideways during his charged Q rather than straight at him, and save E to punish his immobility after the dodge."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 777,
+      "enemy_name": "Yone",
+      "text": [
+        "Count Yone's Q casts and do not stand in line for the third. When he uses E, mark the body he must return to; kite the spirit with W, then place E on the return point and send Q through both positions."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 238,
+      "enemy_name": "Zed",
+      "text": [
+        "Trade after Zed spends W because his shadows carry most of his damage. When he uses R on you, dash away from the shadow line and hold E for his reappearance behind you; do not throw charm before he becomes targetable."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 115,
+      "enemy_name": "Ziggs",
+      "text": [
+        "Use W movement speed to sidestep Ziggs's bouncing Q and walk around E rather than through it. Once he spends W, use R to close from the side and charm; without the satchel he cannot knock himself away."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 142,
+      "enemy_name": "Zoe",
+      "text": [
+        "Keep a minion between you and Zoe's E and move away from wall angles that extend it. When she uses R, aim E at the portal she must return to; charm her on reappearance, then line up both Q passes before she can retreat."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 75,
+      "enemy_name": "Nasus",
+      "text": [
+        "Auto and Q Nasus whenever he walks up to stack, keeping his passive recovery interrupted. If he uses W on you, do not force a long trade; use R to create space, then charm him after he commits and wait out his R before re-entering."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 96,
+      "enemy_name": "Kog'Maw",
+      "text": [
+        "Use minions to block Kog'Maw's Q and R, then engage after his eight-second W window ends. He has no dash, so a side-angle E forces his Flash; after the kill, spend W movement speed or R to leave his passive explosion."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 10,
+      "enemy_name": "Kayle",
+      "text": [
+        "Punish Kayle's last-hits before level 6 with autos and both Q passes. Once she becomes ranged, dodge Q before using W to close; if she casts R, stop your rotation and hold E for the instant the 2.5-second invulnerability ends."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 236,
+      "enemy_name": "Lucian",
+      "text": [
+        "Do not stand behind a minion Lucian can target with Q, and leave auto range between his passive double-shots. Hold E until he spends E; charm his new position, then use R sideways so his channeled R cannot track a straight retreat."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 887,
+      "enemy_name": "Gwen",
+      "text": [
+        "Do not send E from outside Gwen's W because she is untargetable there; step into the mist or wait it out. Kite away when she has four Q stacks, and use R after her first R needle so the later volleys cannot keep slowing you."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 31,
+      "enemy_name": "Cho'Gath",
+      "text": [
+        "Use W movement speed to sidestep Cho'Gath's delayed Q, then charm while it is down. Stay outside W silence range when starting your combo, and keep an R dash for disengaging before your health falls into his true-damage R execute."
+      ]
+    },
+    {
+      "you": 103,
+      "you_name": "Ahri",
+      "enemy": 86,
+      "enemy_name": "Garen",
+      "text": [
+        "Touch Garen with Q or an auto often enough to keep his passive off. When he runs in with Q, use W movement speed first and hold E until the opening tenacity and shield from W have passed; R away from E and never linger in his R execute range."
       ]
     },
     {

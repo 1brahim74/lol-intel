@@ -29,6 +29,7 @@ def key(value: str) -> str:
 
 
 champion_ids = {key(item["name"]): int(item["key"]) for item in champions.values()}
+champion_names_by_id = {int(item["key"]): item["name"] for item in champions.values()}
 item_ids = {}
 for item_id, item in items.items():
     normalized = key(item["name"])
@@ -394,6 +395,37 @@ def high_pair_rune_plan(role: str, champion_id: int, opponent_id: int):
     return None
 
 
+def champion_rune_plan(role: str, champion_id: int):
+    """The champion's most-played complete rune page."""
+    for count, keystone_id, primary_id, secondary_id, packed_ids in sorted(
+        high_champion_runes.get((role, champion_id), ()), reverse=True
+    ):
+        rune_ids = [int(value) for value in packed_ids.strip("{}").split(",")]
+        primary_runes = [
+            runes_by_id[rune_id]
+            for rune_id in rune_ids
+            if rune_id in runes_by_id
+            and rune_style_by_id.get(rune_id) == primary_id
+            and rune_id != keystone_id
+        ]
+        secondary_runes = [
+            runes_by_id[rune_id]
+            for rune_id in rune_ids
+            if rune_id in runes_by_id and rune_style_by_id.get(rune_id) == secondary_id
+        ]
+        if keystone_id in runes_by_id and len(primary_runes) >= 3 and len(secondary_runes) >= 2:
+            return {
+                "primary": runes_by_id[keystone_id],
+                "primary_style": styles_by_id.get(primary_id),
+                "primary_runes": primary_runes[:3],
+                "secondary_style": styles_by_id.get(secondary_id),
+                "secondary": secondary_runes[:2],
+                "sample_n": count,
+                "source": "high_champion_override",
+            }
+    return None
+
+
 def spreadsheet_or_thin_rune_plan(role: str, champion_id: int, opponent_id: int, keystone: str, secondary: str):
     plan = spreadsheet_rune_plan(keystone, secondary)
     keystone_id = plan["primary"]["id"] if plan["primary"] else None
@@ -545,6 +577,32 @@ def boot_plan(role: str, champion_id: int, opponent_id: int, spreadsheet_boots: 
     return spreadsheet_boots, {"name": spreadsheet_boots, "id": spreadsheet_id}, None
 
 
+def observed_boot_plan(role: str, champion_id: int, opponent_id: int):
+    """Choose boots from pair data, falling back to the champion's own sample."""
+    pair_rows = high_items[role].get((champion_id, opponent_id), ())
+    champion_rows = high_champion_items.get((role, champion_id), ())
+    rows = pair_rows if any(item_id in BOOT_IDS for _, item_id in pair_rows) else champion_rows
+    selected = max(
+        ((count, item_id) for count, item_id in rows if item_id in BOOT_IDS),
+        default=None,
+    )
+    if selected is None:
+        existing = next(
+            (
+                guide
+                for guide_key, guide in guides.items()
+                if guide_key.startswith(f"{role}:{champion_id}:")
+                and guide.get("boots_item", {}).get("id")
+            ),
+            None,
+        )
+        if existing:
+            return existing["boots"], existing["boots_item"], None
+        return "Boots", {"name": "Boots", "id": None}, None
+    _, item_id = selected
+    return boot_plan(role, champion_id, opponent_id, items[str(item_id)]["name"])
+
+
 def normalize_difficulty(value: str):
     lowered = value.lower()
     if any(token in lowered for token in ("hard", "unfav", "difficult")):
@@ -586,8 +644,21 @@ def add_guide(role: str, owner: str, opponent: str, row, columns):
         item_source = observed_item_source
     keystone = text(row, columns, "Keystone Rune")
     secondary = text(row, columns, "Secondary Rune Tree (key runes)")
+    rune_plan = high_pair_rune_plan(role, owner_id, opponent_id) or spreadsheet_or_thin_rune_plan(
+        role, owner_id, opponent_id, keystone, secondary
+    )
+    if (
+        not rune_plan.get("primary")
+        or len(rune_plan.get("primary_runes", ())) < 3
+        or len(rune_plan.get("secondary", ())) < 2
+    ):
+        rune_plan = champion_rune_plan(role, owner_id) or rune_plan
     spreadsheet_boots = text(row, columns, "Most common boots") or text(row, columns, "Boots")
     boots, boots_item, boots_timing = boot_plan(role, owner_id, opponent_id, spreadsheet_boots)
+    if not boots_item.get("id"):
+        observed_boots = observed_boot_plan(role, owner_id, opponent_id)
+        if observed_boots[1].get("id"):
+            boots, boots_item, boots_timing = observed_boots
     anti_heal = text(row, columns, "Anti-Heal Timing") or text(row, columns, "Sustain/Defensive Item Note")
     anti_heal, anti_heal_item = anti_heal_recommendation(owner, opponent, anti_heal, core)
     difficulty = guide_difficulty(role, owner_id, opponent_id, text(row, columns, "Matchup Difficulty"))
@@ -600,7 +671,7 @@ def add_guide(role: str, owner: str, opponent: str, row, columns):
         "difficulty": difficulty,
         "keystone": keystone,
         "secondary": secondary,
-        "runes": high_pair_rune_plan(role, owner_id, opponent_id) or spreadsheet_or_thin_rune_plan(role, owner_id, opponent_id, keystone, secondary),
+        "runes": rune_plan,
         "boots": boots,
         "boots_item": boots_item,
         "boots_timing": boots_timing,
@@ -618,6 +689,55 @@ def add_guide(role: str, owner: str, opponent: str, row, columns):
             boots=boots,
             boots_timing=boots_timing,
             enemy_note=tip,
+        ),
+    }
+
+
+def add_observed_guide(role: str, owner_id: int, opponent_id: int):
+    """Add build metadata for a pair absent from the reviewed workbooks.
+
+    This deliberately creates no matchup prose. The player-facing lane advice
+    for these records comes from the separately maintained hand-written JSON.
+    """
+    guide_key = f"{role}:{owner_id}:{opponent_id}"
+    if owner_id == opponent_id or guide_key in guides:
+        return
+    owner = champion_names_by_id.get(owner_id)
+    opponent = champion_names_by_id.get(opponent_id)
+    if owner is None or opponent is None:
+        return
+
+    guide_items, item_source = completed_item_plan(role, owner_id, opponent_id)
+    core = " -> ".join(item["name"] for item in guide_items)
+    rune_plan = (
+        high_pair_rune_plan(role, owner_id, opponent_id)
+        or champion_rune_plan(role, owner_id)
+        or spreadsheet_or_thin_rune_plan(role, owner_id, opponent_id, "", "")
+    )
+    boots, boots_item, boots_timing = observed_boot_plan(role, owner_id, opponent_id)
+    difficulty = guide_difficulty(role, owner_id, opponent_id, "")
+    guides[guide_key] = {
+        "difficulty": difficulty,
+        "keystone": rune_plan["primary"]["name"] if rune_plan.get("primary") else "",
+        "secondary": rune_plan["secondary_style"]["name"] if rune_plan.get("secondary_style") else "",
+        "runes": rune_plan,
+        "boots": boots,
+        "boots_item": boots_item,
+        "boots_timing": boots_timing,
+        "core": core,
+        "items": guide_items,
+        "anti_heal": "",
+        "anti_heal_item": None,
+        "component_path": component_path(guide_items, boots_item, None, item_source),
+        "tip": "",
+        "laning_plan": champion_laning_plan(
+            owner_id=owner_id,
+            opponent=opponent,
+            difficulty=difficulty,
+            guide_items=guide_items,
+            boots=boots,
+            boots_timing=boots_timing,
+            enemy_note="Use the hand-written lane note below.",
         ),
     }
 
@@ -651,6 +771,22 @@ for folder, role in ((ROOT / "matchup toplane", "TOP"), (ROOT / "matchup midlane
         add_owner_sheet(workbook.active, role)
         if role == "TOP" and workbook_path.stem == "varus_matchup_cheatsheet" and "Against Varus" in workbook.sheetnames:
             add_fixed_opponent_sheet(workbook["Against Varus"], role, "Varus")
+
+# These champions cleared the mid-lane play-rate review after the original
+# 58-champion workbook set was finished. High-rank pair data already exists for
+# them, so fill only the build metadata here. Their tips remain hand-written in
+# guide_text/middle.json.
+MIDDLE_EXPANSION_IDS = {10, 31, 75, 86, 96, 236, 887}
+middle_pool_ids = {
+    int(part)
+    for guide_key in guides
+    if guide_key.startswith("MIDDLE:")
+    for part in guide_key.split(":")[1:]
+} | MIDDLE_EXPANSION_IDS
+for owner_id in sorted(middle_pool_ids):
+    for opponent_id in sorted(middle_pool_ids):
+        if owner_id in MIDDLE_EXPANSION_IDS or opponent_id in MIDDLE_EXPANSION_IDS:
+            add_observed_guide("MIDDLE", owner_id, opponent_id)
 
 target = ROOT / "src" / "lol_intel" / "counters" / "matchup_guides.json"
 target.write_text(json.dumps(guides, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

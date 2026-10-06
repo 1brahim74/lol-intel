@@ -17,6 +17,7 @@ def _guides() -> dict[str, dict[str, Any]]:
 # Hand-written lane text, one tracked file per lane, kept apart from the
 # generated guide export so rewriting a sentence never means rebuilding it.
 GUIDE_TEXT_FILES = {"TOP": "top.json", "MIDDLE": "middle.json"}
+PAIR_TEXT_DIRS = {"MIDDLE": "middle_pairs"}
 
 
 @lru_cache(maxsize=None)
@@ -28,6 +29,17 @@ def _guide_text(role: str) -> tuple[dict[int, str], dict[tuple[int, int], list[s
     raw = json.loads(path.read_text(encoding="utf-8"))
     against = {int(enemy): entry["text"] for enemy, entry in raw["against"].items()}
     notes = {(int(n["you"]), int(n["enemy"])): list(n["text"]) for n in raw["notes"]}
+    pair_dir_name = PAIR_TEXT_DIRS.get(role)
+    pair_dir = path.with_name(pair_dir_name) if pair_dir_name else None
+    if pair_dir and pair_dir.exists():
+        for pair_path in sorted(pair_dir.glob("*.json")):
+            pair_raw = json.loads(pair_path.read_text(encoding="utf-8"))
+            owner_id = int(pair_raw["you"])
+            for enemy_id, text in pair_raw["notes"].items():
+                pair = (owner_id, int(enemy_id))
+                if pair in notes:
+                    raise ValueError(f"Duplicate hand-written matchup note {pair} in {pair_path}")
+                notes[pair] = [text] if isinstance(text, str) else list(text)
     return against, notes
 
 
