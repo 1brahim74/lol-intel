@@ -16,7 +16,7 @@ $refreshed = if ($tier.refreshed_at -is [DateTime]) {
     )
 }
 $age = [DateTimeOffset]::UtcNow - $refreshed.ToUniversalTime()
-if ($age.TotalMinutes -gt 15) {
+if ($age.TotalMinutes -gt 45) {
     throw "Tier-list aggregates are $([math]::Round($age.TotalMinutes, 1)) minutes stale"
 }
 

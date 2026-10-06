@@ -9,7 +9,7 @@ and its env already holds `DATABASE_URL`):
 
     docker compose exec -T api python /app/scripts/refresh_counters.py
 
-Install `deploy/lol-intel-refresh.cron` to refresh the aggregates every five
+Install `deploy/lol-intel-refresh.cron` to refresh the aggregates every thirty
 minutes:
 
     sudo install -m 0644 deploy/lol-intel-refresh.cron \

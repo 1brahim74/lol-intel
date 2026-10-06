@@ -15,7 +15,8 @@ from psycopg.rows import dict_row
 from lol_intel.db.retention import RETENTION_RULES, expired_condition
 from lol_intel.db.stores import normalise_dsn
 
-REFRESH_MAX_SECONDS = 15 * 60
+# The refresh cron runs every 30 minutes; alert after one missed run plus slack.
+REFRESH_MAX_SECONDS = 45 * 60
 # The pruner runs daily; two days of slack tolerates one missed run before
 # expired personal data becomes an alert.
 PRIVACY_GRACE_DAYS = 2

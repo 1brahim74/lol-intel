@@ -205,7 +205,7 @@ it never prints the key.
 ## Counter refresh schedule
 
 The crawler writes live tables, while the tier list reads materialized aggregate
-views. Production must therefore run `scripts/refresh_counters.py` every five
+views. Production must therefore run `scripts/refresh_counters.py` every thirty
 minutes. Without this job, the page's "Stats last refreshed" timestamp freezes
 and champion build counts can temporarily compare new item rows with an old
 aggregate denominator.
@@ -240,7 +240,7 @@ Migration `0019` adds a corpus-only covering index for the aggregate joins, and
 the refresh connection receives bounded 64 MB work/maintenance memory. These
 settings avoid millions of cold heap reads and repeated disk spills without
 raising memory limits for the API, crawler, or PostgreSQL generally. A normal
-no-backup refresh must finish inside the 15-minute freshness alert window.
+no-backup refresh must finish inside the 45-minute freshness alert window.
 
 ## Privacy maintenance
 

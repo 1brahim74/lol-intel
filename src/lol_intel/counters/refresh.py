@@ -5,7 +5,7 @@ forget and expensive to discover at 04:00:
 
   * **Two refreshes cannot overlap.** REFRESH ... CONCURRENTLY takes a SHARE
     UPDATE EXCLUSIVE-style lock and is safe to read through, but two concurrent
-    refreshes of the same view still fight, and a five-minute cron that overlaps a
+    refreshes of the same view still fight, and a frequent cron that overlaps a
     manual run should not do that. A session-level advisory lock makes the
     second caller a no-op instead of a queue.
 
