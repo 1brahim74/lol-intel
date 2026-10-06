@@ -4,6 +4,10 @@ on:
   push:
   pull_request:
 
+# Nothing here needs more than read access to the repository.
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-24.04

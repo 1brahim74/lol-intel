@@ -25,6 +25,11 @@ www.{$PUBLIC_SITE_HOST:localhost} {
 		-X-Powered-By
 	}
 	handle /api/* {
+		# Every API body is a few hundred bytes. Refusing anything larger here
+		# keeps an oversized request from being buffered and parsed by the API.
+		request_body {
+			max_size 64KB
+		}
 		reverse_proxy api:8000
 	}
 	# These pages are built from corpus data that only changes when the refresh
@@ -34,7 +39,15 @@ www.{$PUBLIC_SITE_HOST:localhost} {
 	@shared_pages path /tier-list /champions/* /counters/*
 	handle @shared_pages {
 		reverse_proxy web:3000 {
-			header_down Cache-Control "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+			# Only a successful response is marked shareable. A 404 or 5xx keeps the
+			# app's own no-store, so a CDN can never hold an error page for minutes.
+			# `>` writes after the upstream headers are copied, so the response
+			# carries one Cache-Control, not two.
+			@ok status 2xx
+			handle_response @ok {
+				header >Cache-Control "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+				copy_response
+			}
 		}
 	}
 	handle {

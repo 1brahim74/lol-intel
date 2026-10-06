@@ -10,10 +10,14 @@ services:
     shm_size: "512m"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-lolintel}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lolintel}
+      # No default: a database reachable with a published password is the one
+      # setting that must be chosen deliberately in .env.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: ${POSTGRES_DB:-lolintel}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      # Loopback by default. An override must name its host too, for example
+      # POSTGRES_PORT=127.0.0.1:5433.
+      - "${POSTGRES_PORT:-127.0.0.1:5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -34,7 +38,7 @@ services:
       --maxmemory-policy noeviction
       --appendonly yes
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "${REDIS_PORT:-127.0.0.1:6379}:6379"
     volumes:
       - redisdata:/data
     healthcheck:
