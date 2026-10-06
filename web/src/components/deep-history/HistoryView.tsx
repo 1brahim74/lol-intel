@@ -52,50 +52,41 @@ export function HistoryView({
         </dl>
       </section>
 
-      <RankCards rank={history.rank} />
-
-      <GameModeFilterBar
-        mode={mode}
-        counts={history.mode_counts}
-        onChange={onModeChange}
-        busy={refreshing}
-      />
-      {filterError ? (
-        <p role="alert" className="data-panel px-5 py-3 text-sm text-destructive">{filterError}</p>
-      ) : null}
-
-      {history.game_count === 0 ? (
-        <section className="data-panel px-5 py-8 text-sm text-muted-foreground" role="status">
-          No {modeLabel(history.mode)} games among the {history.mode_counts.all} games
-          collected for this player so far. Pick another mode, or use extended history to
-          look further back.
-        </section>
-      ) : (
-        <div
-          className={refreshing ? "space-y-5 opacity-60 transition-opacity" : "space-y-5 transition-opacity"}
-          aria-busy={refreshing}
-        >
-          {/* Matches sit in the middle with a chart column on each side. Below
-              xl they stack with the matches first. */}
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.55fr)_minmax(0,1fr)] xl:items-start">
-            <div className="order-2 min-w-0 space-y-5 xl:order-1">
-              <TiltCurveChart data={history.tilt_curve} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] lg:items-start">
+        <aside className="order-2 min-w-0 space-y-5 lg:order-1">
+          <RankCards rank={history.rank} />
+          {history.game_count > 0 ? (
+            <div className={refreshing ? "space-y-5 opacity-60 transition-opacity" : "space-y-5 transition-opacity"}>
+              <ChampionTable buckets={history.by_champion} championNames={championNames} />
               <RoleTable buckets={history.by_role} />
+              <TiltCurveChart data={history.tilt_curve} />
+              <HourTable buckets={history.by_hour} />
             </div>
-            <div className="order-1 min-w-0 space-y-3 xl:order-2">
+          ) : null}
+        </aside>
+
+        <div className="order-1 min-w-0 space-y-3 lg:order-2">
+          <GameModeFilterBar mode={mode} counts={history.mode_counts} onChange={onModeChange} busy={refreshing} />
+          {filterError ? (
+            <p role="alert" className="data-panel px-5 py-3 text-sm text-destructive">{filterError}</p>
+          ) : null}
+          {history.game_count === 0 ? (
+            <section className="data-panel px-5 py-8 text-sm text-muted-foreground" role="status">
+              No {modeLabel(history.mode)} games among the {history.mode_counts.all} games
+              collected for this player so far. Pick another mode, or use extended history to
+              look further back.
+            </section>
+          ) : (
+            <div
+              className={refreshing ? "space-y-3 opacity-60 transition-opacity" : "space-y-3 transition-opacity"}
+              aria-busy={refreshing}
+            >
               <RecentSummary matches={history.recent_matches} championNames={championNames} />
               <RecentMatches matches={history.recent_matches} championNames={championNames} puuid={history.puuid} />
             </div>
-            <div className="order-3 min-w-0 space-y-5">
-              <ChampionTable
-                buckets={history.by_champion}
-                championNames={championNames}
-              />
-              <HourTable buckets={history.by_hour} />
-            </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
