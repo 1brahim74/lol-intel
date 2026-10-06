@@ -57,7 +57,7 @@
     },
     "893": {
       "name": "Aurora",
-      "text": "Aurora has no hard crowd control before 6, and W is her only way out. It's 22 seconds at rank 1, so when she spends it to trade, walk at her. Her Q recast hits harder the lower you are and only exists if the first cast hit you; dodge the first one and the second never comes. E hops her backwards after she casts it, so she can't chase you with it. At 6, R makes a zone she can hop around inside; walk out of it instead of fighting in it."
+      "text": "Aurora has no hard crowd control before 6, and W is her safest escape. It's 22 seconds at rank 1, so when she spends it to trade, walk at her; E can still hop her backward, but it is much shorter. Her Q recast hits harder the lower you are and only exists if the first cast hit you; dodge the first one and the second never comes. E hops her backwards after she casts it, so she can't chase you with it. At 6, R makes a zone she can hop around inside; walk out of it instead of fighting in it."
     },
     "31": {
       "name": "Cho'Gath",
@@ -97,7 +97,7 @@
     },
     "897": {
       "name": "K'Sante",
-      "text": "Count K'Sante's Q hits. After two, his next Q is a long shockwave that stuns and pulls; step out of its line once you've been hit twice. His W makes him unstoppable while he holds it, so don't throw crowd control into it; move sideways out of the ram instead. After 6, his R knocks you back, through a wall if one is behind you, so don't fight him with your back to terrain."
+      "text": "Count K'Sante's Q hits. After two, his next Q is a long shockwave that stuns and pulls; step out of its line once you've been hit twice. His W gives displacement immunity and its charge cannot be interrupted; roots and stuns can still apply, but he can recast the dash through them, so move sideways out of the ram. After 6, his R knocks you back, through a wall if one is behind you, so don't fight him with your back to terrain."
     },
     "43": {
       "name": "Karma",
@@ -129,11 +129,11 @@
     },
     "2": {
       "name": "Olaf",
-      "text": "Olaf gets stronger the lower his health is, so never chase a low Olaf into a long fight. His Q axe comes back much faster if he walks over it; stand between him and the axe to make picking it up cost him. His R removes your crowd control and makes him immune to it, so hold your stuns until it ends. His E is true damage, and his autos shorten its cooldown, so long auto trades favor him."
+      "text": "Olaf gets stronger the lower his health is, so never chase a low Olaf into a long fight. His Q axe comes back much faster if he walks over it; stand between him and the axe to make picking it up cost him. His R cleanses all crowd control, including suppression, and then makes him immune to crowd control, so hold your stuns until it ends. His E is true damage, and his autos shorten its cooldown, so long auto trades favor him."
     },
     "516": {
       "name": "Ornn",
-      "text": "Ornn's damage trade is Q into E. Q leaves a pillar, and his E into that pillar knocks you up, so once a pillar is up, don't stand between him and it. His W makes him unstoppable and leaves you brittle: the next stun or knock-up on you lasts longer and hits harder, so back off while you're glowing. He's slow to start fights before 6; trade when Q and E are down (E is 14 seconds at rank 1)."
+      "text": "Ornn's damage trade is Q into E. Q leaves a pillar, and his E into that pillar knocks you up, so once a pillar is up, don't stand between him and it. His W is displacement-immune and cannot be moved during the breath, but ordinary stuns and roots still apply; it also leaves you brittle, making the next immobilize last longer and hit harder. He's slow to start fights before 6; trade when Q and E are down (E is 14 seconds at rank 1)."
     },
     "80": {
       "name": "Pantheon",
@@ -237,11 +237,11 @@
     },
     "83": {
       "name": "Yorick",
-      "text": "Most of Yorick's damage comes from his ghouls. Kill them and he's half the champion, so fight him when they're dead. His W cage blocks your path but can be broken by hitting it. His E marks you, and while you're marked, nearby graves keep spawning ghouls on you; back off after E lands (12 seconds at rank 1). At 6 the Maiden fights with him, so don't trade with both of them at once."
+      "text": "Most of Yorick's damage comes from his ghouls. Kill them and he's half the champion, so fight him when they're dead. His W cage blocks your path but can be broken by hitting it. His E marks you and awakens nearby graves into ghouls that leap at the marked target; back off after E lands (12 seconds at rank 1). At 6 the Maiden fights with him, so don't trade with both of them at once."
     },
     "904": {
       "name": "Zaahen",
-      "text": "Zaahen gets stronger with every hit he lands on you, and once his passive is full he can revive once. Keep trades short early, before his stacks build. His W stab pulls you to him (14 seconds at rank 1); dodge it and he has to walk to you. After Q, his recast auto knocks you up. His E hits hardest at the edge of the slice, so stand right next to him or out of range. At 6 his R heals him for the damage it deals; buy anti-heal."
+      "text": "Zaahen gains Determination when his attacks or abilities damage a champion. At 12 stacks he gains much more attack damage and, when his long passive cooldown is ready, lethal damage makes him revive over four seconds. Keep trades short before he stacks it. His W line pulls you to him (14 seconds at rank 1); dodge it and he has to walk to you. Q's second empowered attack knocks up. His E hits hardest at the outer edge, so stand close or move out. At 6 his R makes him crowd-control immune during the cast, reduces his damage taken, and heals him for each champion hit; leave the landing area and use anti-heal."
     },
     "154": {
       "name": "Zac",
@@ -259,7 +259,7 @@
       "enemy": 106,
       "enemy_name": "Volibear",
       "text": [
-        "W walks through his Q. You're unstoppable while you breathe fire, so start W as he arrives with Q: the stun doesn't land, and you get a free trade while his Q is on cooldown.",
+        "Start W as he arrives with Q: the stun still applies, but it cannot stop the breath's forward march, so you finish the cast while his Q is spent.",
         "Don't knock him up during Q unless it wins the fight. E into a wall or your R ends his Q but resets its cooldown, so he gets the stun back."
       ]
     },
@@ -1781,7 +1781,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "Your R zone slows him, but his W is unstoppable and charges straight through it. Hop sideways with W instead of relying on the zone."
+        "Your R zone still slows him, but W's displacement immunity lets him finish the charged ram. Hop sideways with W instead of relying on the zone to stop him."
       ]
     },
     {
@@ -2222,7 +2222,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "Your W pull won't stop his unstoppable W ram. E sideways during your Q wind-up instead, then land the edge as he passes."
+        "Your W pull will not move him during his displacement-immune W. E sideways during your Q wind-up instead, then land the edge as he passes."
       ]
     },
     {
@@ -2924,7 +2924,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "Don't R into his W; it's unstoppable and he breathes straight through your slam. R once the breath ends."
+        "Do not R into Ornn's W; its displacement immunity lets him finish the breath through your slam. Use R once the breath ends."
       ]
     },
     {
@@ -3257,7 +3257,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "Your R zone traps him, but his W is unstoppable and rams through. Save R for after W is spent."
+        "Your R zone keeps him inside, but his displacement-immune W still completes its ram and reduces damage. Save R for after W is spent so he cannot blunt your burst with the charge."
       ]
     },
     {
@@ -3797,7 +3797,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable, so your Q won't stop the ram. Silence him with W before he can start it."
+        "His W is displacement immune, so Q's knock-up will not move him or stop the ram. Silence him with W before he starts charging, or wait and control him after it ends."
       ]
     },
     {
@@ -3887,7 +3887,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable, so silence him with W before he can cast it."
+        "Ornn's W is displacement immune, so Q will not knock him out of the breath. Silence him before he casts it; a silence applied after it starts still affects him but does not cancel the marching cast."
       ]
     },
     {
@@ -4319,7 +4319,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable, so your E pull won't stop the ram. Pull him after it ends."
+        "His W is displacement immune, so your E pull will not move him during the charge. Pull him after it ends."
       ]
     },
     {
@@ -4400,7 +4400,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W makes him unstoppable. Don't waste E into it; pull him after the breath."
+        "His W is displacement immune, so E will not pull him during the breath. Use E after it ends."
       ]
     },
     {
@@ -6731,7 +6731,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable and rams through your R. Use R after it ends."
+        "His W is displacement immune and your R cannot move him during the charge. Use R after it ends."
       ]
     },
     {
@@ -6821,7 +6821,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable, so your R won't stop it. Use R after his breath ends."
+        "Ornn's W is displacement immune, so your R cannot move him during the breath. Use R after it ends."
       ]
     },
     {
@@ -7271,7 +7271,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "Don't slam into his W; it's unstoppable and rams through you."
+        "Do not body-slam into his charged W. Your stun can apply, but displacement immunity prevents the knockback from cancelling his ram and he can recast through the stun."
       ]
     },
     {
@@ -7361,7 +7361,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable. Slam him after the breath ends."
+        "His W is displacement immune, so neither E nor R will move him during the breath. Slam him after it ends."
       ]
     },
     {
@@ -7631,7 +7631,7 @@
       "enemy": 904,
       "enemy_name": "Zaahen",
       "text": [
-        "Throw R to knock him away before he can stab down with his R."
+        "Use R before he begins Grim Deliverance. Once its cast starts he is crowd-control immune, then displacement immune in the leap, so move out of the landing area instead of trying to knock him away mid-cast."
       ]
     },
     {
@@ -8351,7 +8351,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable and rams past your E stun. Stun him after it ends."
+        "Your E stun can apply during his W, but it cannot interrupt the charge and he can still recast the ram. Aim at the dash endpoint or stun late enough that some control remains afterward."
       ]
     },
     {
@@ -8441,7 +8441,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable and walks through your stun. Stun him after the breath."
+        "Your E stun still applies during his W, but it cannot stop the breath's march. Aim near the end so more of the stun remains after the cast."
       ]
     },
     {
@@ -9431,7 +9431,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable and rams through your E stun. Stun him after it ends."
+        "Your E stun still applies during his W, but it cannot interrupt the charge and he can recast the ram while controlled. Place the blades at his endpoint or stun late so the control outlasts the dash."
       ]
     },
     {
@@ -9521,7 +9521,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable, so your E won't stop it. Stun after his breath."
+        "Your E stun still applies during his W, but it cannot stop the breath's march. Place the blades late or at his endpoint so the remaining stun controls the follow-up."
       ]
     },
     {
@@ -9908,7 +9908,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable, so your E stun won't stop it. Time the stun for after the ram."
+        "Your E stun can apply during his W, but it cannot interrupt the charge and he can recast the ram while controlled. Time E near the end or after the dash so more of the stun remains."
       ]
     },
     {
@@ -10331,7 +10331,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable and rams through hammer E. Knock him back after it ends."
+        "His W is displacement immune and ignores hammer E's knockback during the charge. Knock him back after it ends."
       ]
     },
     {
@@ -10421,7 +10421,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable. Knock him back with hammer E after the breath."
+        "Ornn's W is displacement immune, so hammer E will not move him during the breath. Knock him back after it ends."
       ]
     },
     {
@@ -10709,7 +10709,7 @@
       "enemy": 266,
       "enemy_name": "Aatrox",
       "text": [
-        "Charge W through his Q3. You're unstoppable and take less damage, then ram him while his Q is on cooldown."
+        "Charge W through his Q3. Displacement immunity ignores the knock-up while damage reduction softens the hit; then ram him while Q is on cooldown."
       ]
     },
     {
@@ -10745,7 +10745,7 @@
       "enemy": 164,
       "enemy_name": "Camille",
       "text": [
-        "Charge W as she hooks in; you're unstoppable, so her E stun fails."
+        "Charge W as she hooks in so her displacement cannot move you and the cast keeps going. Her E stun still applies, so release toward safety before its remaining duration leaves you exposed."
       ]
     },
     {
@@ -10754,7 +10754,7 @@
       "enemy": 31,
       "enemy_name": "Cho'Gath",
       "text": [
-        "Charge W through his Q; you're unstoppable, so the knock-up fails."
+        "Charge W through his Q; displacement immunity ignores the knock-up, then ram him before Rupture returns."
       ]
     },
     {
@@ -10763,7 +10763,7 @@
       "enemy": 122,
       "enemy_name": "Darius",
       "text": [
-        "Charge W when he throws E; you're unstoppable, so the pull fails."
+        "Charge W when he throws E; displacement immunity ignores the pull, then recast the ram before his next bleed stack."
       ]
     },
     {
@@ -10808,7 +10808,7 @@
       "enemy": 150,
       "enemy_name": "Gnar",
       "text": [
-        "Charge W as Mega Gnar casts R; you're unstoppable and the knock-back fails."
+        "Charge W as Mega Gnar casts R; displacement immunity ignores the knockback and prevents the wall stun setup."
       ]
     },
     {
@@ -10817,7 +10817,7 @@
       "enemy": 79,
       "enemy_name": "Gragas",
       "text": [
-        "Charge W through his E body slam; you're unstoppable."
+        "Charge W through his E body slam. The stun can still apply, but displacement immunity prevents the knockback from cancelling your charge and you can recast while stunned."
       ]
     },
     {
@@ -10853,7 +10853,7 @@
       "enemy": 39,
       "enemy_name": "Irelia",
       "text": [
-        "Charge W through her E stun; you're unstoppable."
+        "Charging W cannot be interrupted by her E and you can recast while stunned, but the stun still applies. Release away from low minions before its remaining duration lets her start a Q reset chain."
       ]
     },
     {
@@ -10862,7 +10862,7 @@
       "enemy": 24,
       "enemy_name": "Jax",
       "text": [
-        "Charge W as his E is about to pop; you're unstoppable, so the stun fails."
+        "Charge W as his E is about to pop so the cast continues and you can recast while stunned. The stun still applies, so ram away or time the release late enough to avoid losing the follow-up trade."
       ]
     },
     {
@@ -10871,7 +10871,7 @@
       "enemy": 126,
       "enemy_name": "Jayce",
       "text": [
-        "Charge W through his hammer E; you're unstoppable, so the knock-back fails."
+        "Charge W through his hammer E; displacement immunity ignores the knockback, then recast once his peel is spent."
       ]
     },
     {
@@ -10880,7 +10880,7 @@
       "enemy": 43,
       "enemy_name": "Karma",
       "text": [
-        "Charge W as her tether ends; you're unstoppable, so the root fails."
+        "Her tether root still applies during W, but it cannot interrupt the charge and you can recast while rooted. Release away from her empowered Q zone and respect any root duration left after the dash."
       ]
     },
     {
@@ -10898,7 +10898,7 @@
       "enemy": 85,
       "enemy_name": "Kennen",
       "text": [
-        "Charge W when he's about to land his third mark; you're unstoppable."
+        "Charge W when he is about to land the third mark so the cast continues and you can recast while stunned. The stun still applies, so use the damage reduction and release away from his R."
       ]
     },
     {
@@ -10907,7 +10907,7 @@
       "enemy": 240,
       "enemy_name": "Kled",
       "text": [
-        "Charge W as he yanks his Q; you're unstoppable, so the pull fails."
+        "Charge W as Kled's Q tether yanks; displacement immunity ignores the pull, then ram him before his fourth W attack."
       ]
     },
     {
@@ -10916,7 +10916,7 @@
       "enemy": 54,
       "enemy_name": "Malphite",
       "text": [
-        "Charge W as he casts R; you're unstoppable, so the knock-up fails."
+        "Charge W before Malphite lands R; displacement immunity ignores the knock-up and your damage reduction softens the burst."
       ]
     },
     {
@@ -10925,7 +10925,7 @@
       "enemy": 57,
       "enemy_name": "Maokai",
       "text": [
-        "Charge W as he dashes in with W; you're unstoppable, so the root fails."
+        "Maokai's W root still applies, but it cannot interrupt your W charge and you can recast while rooted. Release after he arrives, then use E to avoid the Q knockback angle."
       ]
     },
     {
@@ -10934,7 +10934,7 @@
       "enemy": 82,
       "enemy_name": "Mordekaiser",
       "text": [
-        "Charge W as he casts E; you're unstoppable, so the pull fails."
+        "Charge W as Mordekaiser casts E; displacement immunity ignores the pull, then ram out before his passive reaches three hits."
       ]
     },
     {
@@ -10961,7 +10961,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "Charge W as he goes for E; you're unstoppable, so the knock-up fails."
+        "Charge W as Ornn goes for E; displacement immunity ignores the knock-up, then ram him away from the pillar and Brittle attack."
       ]
     },
     {
@@ -10970,7 +10970,7 @@
       "enemy": 80,
       "enemy_name": "Pantheon",
       "text": [
-        "Charge W as he leaps with W; you're unstoppable, so the stun fails."
+        "Pantheon's W stun still applies, but it cannot interrupt your W charge and you can recast while stunned. Absorb the opening damage, then release behind or away from his shield facing."
       ]
     },
     {
@@ -10997,7 +10997,7 @@
       "enemy": 58,
       "enemy_name": "Renekton",
       "text": [
-        "Charge W through his W stun; you're unstoppable."
+        "Renekton's W stun still applies, but it cannot interrupt your charge and you can recast while stunned. Use the damage reduction on the empowered hit and ram away before his follow-up Q."
       ]
     },
     {
@@ -11015,7 +11015,7 @@
       "enemy": 92,
       "enemy_name": "Riven",
       "text": [
-        "Charge W through her third Q and her W; you're unstoppable."
+        "W's displacement immunity denies third Q's knock-up and the charge continues through her W stun, but the stun itself still applies. Recast away from her remaining Q path before the control wears off."
       ]
     },
     {
@@ -11033,7 +11033,7 @@
       "enemy": 875,
       "enemy_name": "Sett",
       "text": [
-        "Charge W through his E stun; you're unstoppable."
+        "W prevents Sett's E displacement from moving you and the charge continues, but a two-sided E stun still applies. Recast sideways from his W center and respect the control that remains."
       ]
     },
     {
@@ -11042,7 +11042,7 @@
       "enemy": 98,
       "enemy_name": "Shen",
       "text": [
-        "Charge W as he taunts you; you're unstoppable, so the taunt fails."
+        "Shen's taunt still applies during W, but it cannot interrupt the charge and you can recast while taunted. Release away from his spirit-blade line and wait out the forced attacks before trading back."
       ]
     },
     {
@@ -11051,7 +11051,7 @@
       "enemy": 27,
       "enemy_name": "Singed",
       "text": [
-        "Charge W as he goes for E; you're unstoppable, so the fling fails."
+        "Charge W as Singed goes for E; displacement immunity ignores the fling, then recast away from his poison trail."
       ]
     },
     {
@@ -11060,7 +11060,7 @@
       "enemy": 14,
       "enemy_name": "Sion",
       "text": [
-        "Charge W through his charged Q; you're unstoppable."
+        "Charge W through Sion's charged Q; displacement immunity ignores the knock-up and damage reduction softens the hit."
       ]
     },
     {
@@ -11069,7 +11069,7 @@
       "enemy": 72,
       "enemy_name": "Skarner",
       "text": [
-        "Charge W as he charges in with E; you're unstoppable, so the grab fails."
+        "Charge W as Skarner charges in with E; displacement immunity prevents him from dragging you, then recast away from terrain."
       ]
     },
     {
@@ -11132,7 +11132,7 @@
       "enemy": 4,
       "enemy_name": "Twisted Fate",
       "text": [
-        "Charge W as his Gold Card comes in; you're unstoppable."
+        "Gold Card still stuns during W, but it cannot interrupt the charge and you can recast while stunned. Use the damage reduction, then release so the remaining stun does not leave you inside his Q line."
       ]
     },
     {
@@ -11150,7 +11150,7 @@
       "enemy": 6,
       "enemy_name": "Urgot",
       "text": [
-        "Charge W as he charges with E; you're unstoppable, so the stun fails."
+        "Charge W as Urgot charges with E. The stun still applies, but displacement immunity prevents the flip and you can recast through the control; ram away before his shotgun legs surround you."
       ]
     },
     {
@@ -11159,7 +11159,7 @@
       "enemy": 67,
       "enemy_name": "Vayne",
       "text": [
-        "Charge W as she casts E; you're unstoppable, so you're not pushed into the wall."
+        "Charge W as Vayne casts E; displacement immunity prevents the push, so she cannot create the wall collision that stuns you."
       ]
     },
     {
@@ -11177,7 +11177,7 @@
       "enemy": 106,
       "enemy_name": "Volibear",
       "text": [
-        "Charge W as his Q reaches you; you're unstoppable, so the stun fails."
+        "Volibear's Q stun still applies during W, but it cannot interrupt the charge and you can recast while stunned. Release out of his E circle and avoid giving him a clean second W."
       ]
     },
     {
@@ -11186,7 +11186,7 @@
       "enemy": 19,
       "enemy_name": "Warwick",
       "text": [
-        "Charge W as he howls with E; you're unstoppable, so the fear fails."
+        "Warwick's fear still applies during W, but it cannot interrupt the charge and you can recast while feared. Use the damage reduction, then release away before his low-health attack speed takes over."
       ]
     },
     {
@@ -11204,7 +11204,7 @@
       "enemy": 157,
       "enemy_name": "Yasuo",
       "text": [
-        "Charge W as his tornado comes; you're unstoppable."
+        "Charge W as Yasuo's tornado arrives; displacement immunity ignores the knock-up, then ram him away from the minion wave."
       ]
     },
     {
@@ -11213,7 +11213,7 @@
       "enemy": 777,
       "enemy_name": "Yone",
       "text": [
-        "Charge W through his third Q or his R; you're unstoppable."
+        "Charge W through Yone's third Q or R line; displacement immunity ignores their knock-ups, then recast after his movement finishes."
       ]
     },
     {
@@ -11231,7 +11231,7 @@
       "enemy": 904,
       "enemy_name": "Zaahen",
       "text": [
-        "Charge W as he stabs with W; you're unstoppable, so the pull fails."
+        "Charge W as his W reaches you; your displacement immunity prevents the pull. Roots and stuns can still apply, so recast the ram through them and end the trade before his Determination stacks build."
       ]
     },
     {
@@ -11240,7 +11240,7 @@
       "enemy": 154,
       "enemy_name": "Zac",
       "text": [
-        "Charge W as he lands from E; you're unstoppable."
+        "Charge W as Zac lands from E; displacement immunity ignores the knock-up, then ram him away from nearby blobs."
       ]
     },
     {
@@ -11420,7 +11420,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable, so your root fails during it. Tether him after it ends."
+        "Your tether root still applies during his W, but it cannot interrupt the charge and he can recast while rooted. Start the tether early enough that control remains after his dash, or save it for the endpoint."
       ]
     },
     {
@@ -11501,7 +11501,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable. Shield yourself with E instead of trying to root him."
+        "Your tether root still applies during his W, but it cannot stop the breath's march. Start it late enough that control remains afterward, and use E to absorb the brittle follow-up."
       ]
     },
     {
@@ -12293,7 +12293,7 @@
       "enemy": 904,
       "enemy_name": "Zaahen",
       "text": [
-        "Kayle R prevents Zaahen's ultimate damage. Cast it as he descends, then punish while his large heal has no champion damage to draw from."
+        "Kayle R prevents Zaahen's ultimate damage, but his heal is granted per champion hit rather than from damage dealt. Cast invulnerability as he descends, leave the landing area if possible, and apply anti-heal before he connects."
       ]
     },
     {
@@ -12482,7 +12482,7 @@
       "enemy": 897,
       "enemy_name": "K'Sante",
       "text": [
-        "His W is unstoppable, so your stun fails during it. Stun him after the ram."
+        "Your mark stun still applies during his W, but it cannot interrupt the charge and he can recast while stunned. Trigger it near the end or after the ram so more control remains."
       ]
     },
     {
@@ -12563,7 +12563,7 @@
       "enemy": 516,
       "enemy_name": "Ornn",
       "text": [
-        "His W is unstoppable. Stun him after his breath ends."
+        "Your mark stun still applies during his W, but it cannot stop the breath's march. Trigger it near the end or after the cast so more control remains."
       ]
     },
     {
@@ -12864,7 +12864,7 @@
     {"you": 240, "you_name": "Kled", "enemy": 39, "enemy_name": "Irelia", "text": ["E1 marks Irelia, letting E2 follow after she dashes through the wave. Avoid fighting beside low-health minions that give her more Q resets."]},
     {"you": 240, "you_name": "Kled", "enemy": 24, "enemy_name": "Jax", "text": ["His E dodges all four W attacks. Do not trigger W into Counter Strike; wait for the stun to end, then spend the attack-speed window."]},
     {"you": 240, "you_name": "Kled", "enemy": 126, "enemy_name": "Jayce", "text": ["Land E1 before his hammer E knocks you away. The mark lets E2 carry you back onto him after the knock-back."]},
-    {"you": 240, "you_name": "Kled", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is unstoppable and ignores the Q pull while charging. Hold your W attacks and E2 until the ram ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is displacement immune and ignores the Q pull while charging. Hold your W attacks and E2 until the ram ends."]},
     {"you": 240, "you_name": "Kled", "enemy": 43, "enemy_name": "Karma", "text": ["Use E to leave her W tether radius before the root. Re-engage with E2 only after the tether breaks."]},
     {"you": 240, "you_name": "Kled", "enemy": 10, "enemy_name": "Kayle", "text": ["Force trades before level 6 with Q and the four W attacks. Stop attacking during her R, then use E2 or Q as invulnerability ends."]},
     {"you": 240, "you_name": "Kled", "enemy": 85, "enemy_name": "Kennen", "text": ["E1 and Q reveal Kennen and keep you attached through his movement speed. Back off at two marks so his stun does not waste your W window."]},
@@ -12873,7 +12873,7 @@
     {"you": 240, "you_name": "Kled", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["E sideways around his E pull and isolated Q. Inside his R, Q's Grievous Wounds and your fourth W hit are the tools that can win the duel."]},
     {"you": 240, "you_name": "Kled", "enemy": 75, "enemy_name": "Nasus", "text": ["Q him whenever he walks up to stack. Save E2 for his W slow; the dash still covers its distance even when your movement speed is reduced."]},
     {"you": 240, "you_name": "Kled", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can use R to cleanse the Q pull and ignore its slow. Kite his R with E, then tether him after it ends."]},
-    {"you": 240, "you_name": "Kled", "enemy": 516, "enemy_name": "Ornn", "text": ["Ornn's W is unstoppable and ignores your Q pull while he breathes. Use E to leave the brittle follow-up, then trade after W ends."]},
+    {"you": 240, "you_name": "Kled", "enemy": 516, "enemy_name": "Ornn", "text": ["Ornn's W is displacement immune and ignores your Q pull while he breathes. Use E to leave the brittle follow-up, then trade after W ends."]},
     {"you": 240, "you_name": "Kled", "enemy": 80, "enemy_name": "Pantheon", "text": ["His E blocks damage from the direction he faces. E through him before using your W attacks, or wait until the shield ends."]},
     {"you": 240, "you_name": "Kled", "enemy": 78, "enemy_name": "Poppy", "text": ["Her W knocks down your E dash and grounds you. Walk at her with Q first and save E until the field expires."]},
     {"you": 240, "you_name": "Kled", "enemy": 133, "enemy_name": "Quinn", "text": ["Land E1 before Quinn vaults; E2 follows her landing. Add Q after the vault so she cannot create distance before the pull."]},
@@ -12924,7 +12924,7 @@
     {"you": 54, "you_name": "Malphite", "enemy": 39, "enemy_name": "Irelia", "text": ["E cripples her passive-stacked autos. Cast it after she dashes in, then use Q speed to leave before she resets through the wave."]},
     {"you": 54, "you_name": "Malphite", "enemy": 24, "enemy_name": "Jax", "text": ["His E dodges your W attack and reduces E and R area damage. Wait for Counter Strike to end before using your full trade."]},
     {"you": 54, "you_name": "Malphite", "enemy": 126, "enemy_name": "Jayce", "text": ["Your armor and passive shield absorb his cannon poke. Q him after the gate projectile, then threaten R before he can switch and knock you away."]},
-    {"you": 54, "you_name": "Malphite", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is unstoppable and will not be interrupted by R. Make him spend W, then use R before he can line up a third Q."]},
+    {"you": 54, "you_name": "Malphite", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is displacement immune and will not be knocked up by R during the charge. Make him spend W, then use R before he can line up a third Q."]},
     {"you": 54, "you_name": "Malphite", "enemy": 43, "enemy_name": "Karma", "text": ["Her magic poke ignores your armor advantage. Use Q speed to break the W tether and engage only after her shield is spent."]},
     {"you": 54, "you_name": "Malphite", "enemy": 10, "enemy_name": "Kayle", "text": ["E cripples her autos before 6. After she gains R, hold your burst until the invulnerability ends."]},
     {"you": 54, "you_name": "Malphite", "enemy": 85, "enemy_name": "Kennen", "text": ["His damage is magic, so do not rely on armor. Q for movement speed and R him only after his E escape is committed."]},
@@ -12993,7 +12993,7 @@
     {"you": 57, "you_name": "Maokai", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Saplings left outside do not follow you into his R, so place a fresh E after the realm begins. Use Q to push him away from passive uptime and save W to dodge one Q."]},
     {"you": 57, "you_name": "Maokai", "enemy": 75, "enemy_name": "Nasus", "text": ["Q him away whenever he walks up for an early stack. If he uses W and R to chase, root him with W and save Q for after the root ends."]},
     {"you": 57, "you_name": "Maokai", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse your W or R root, even after suppression, and then ignore Q knockback and further roots. Kite with E slows until his immunity ends."]},
-    {"you": 57, "you_name": "Maokai", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not Q or R into his W because he is displacement immune during the breath. Root him after it ends, then Q him away before the brittle auto lands."]},
+    {"you": 57, "you_name": "Maokai", "enemy": 516, "enemy_name": "Ornn", "text": ["Ornn's W ignores Q's knockback, but your R root still applies even though it cannot stop the breath's march. Root late or after the cast, then Q him away before the brittle auto lands."]},
     {"you": 57, "you_name": "Maokai", "enemy": 80, "enemy_name": "Pantheon", "text": ["His E blocks damage from the direction he faces but does not stop your crowd control. W onto him, move behind the shield, then Q him toward your side."]},
     {"you": 57, "you_name": "Maokai", "enemy": 78, "enemy_name": "Poppy", "text": ["Her W stops your W dash and grounds you, so never engage while the field is active. Fight away from walls and Q her back after E fails to find a stun."]},
     {"you": 57, "you_name": "Maokai", "enemy": 133, "enemy_name": "Quinn", "text": ["W after she uses E vault, then Q her toward your minion wave. Brush saplings also make the lane bushes unsafe for her roaming path."]},
@@ -13282,7 +13282,7 @@
     {"you": 80, "you_name": "Pantheon", "enemy": 39, "enemy_name": "Irelia", "text": ["W after she dashes to a minion, then E toward her stacked autos. Keep the wave healthy enough that she cannot Q behind your shield and attack from the other side."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 24, "enemy_name": "Jax", "text": ["His E dodges the three empowered W attacks even though the stun lands. Use unempowered W to force Counter Strike, E its return stun damage, then spend the empowered attack."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 126, "enemy_name": "Jayce", "text": ["Block cannon poke with minions and tap Q back. After hammer knockback, face E toward him, walk forward, then W when he cannot disengage again."]},
-    {"you": 80, "you_name": "Pantheon", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is unstoppable, so hold W until the charge ends. E blocks his damage from the front but not displacement, so keep away from walls before his R."]},
+    {"you": 80, "you_name": "Pantheon", "enemy": 897, "enemy_name": "K'Sante", "text": ["Your W stun applies during his charge but cannot interrupt it, and he can recast while stunned. Use it near the endpoint or after the ram; E blocks front-facing damage but not displacement, so keep away from walls before his R."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 43, "enemy_name": "Karma", "text": ["Tap Q until her shield is spent, then W before the movement speed carries her away. E blocks Q damage while facing her, but the tether can still root you."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 10, "enemy_name": "Kayle", "text": ["Pressure every early last hit with tap Q and empowered W. After 6, hold empowered Q until her R ends and use E to block her return damage while invulnerable."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 85, "enemy_name": "Kennen", "text": ["W after he spends E, then face E toward him during his R. The shield blocks damage but not mark stuns, so leave before the third mark interrupts your retreat."]},
@@ -13292,7 +13292,7 @@
     {"you": 80, "you_name": "Pantheon", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Fight beside minions so his Q loses isolated damage. Face E toward him during passive, and save W to interrupt his spacing after he pulls you or uses R."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 75, "enemy_name": "Nasus", "text": ["Punish every early Q stack with tap Q and empowered W. E blocks his Q while facing him, but do not remain in E's armor reduction during his R."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse W after the stun lands and remain immune. Force Ragnarok with an early W, then kite axes and re-engage after the immunity ends."]},
-    {"you": 80, "you_name": "Pantheon", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not W into his W because displacement immunity prevents the stun. Wait for the breath to end, then empowered W and use E while facing the brittle auto."]},
+    {"you": 80, "you_name": "Pantheon", "enemy": 516, "enemy_name": "Ornn", "text": ["Your W stun still applies during his W, but it cannot interrupt the breath's march. Stun near the end so control remains after the cast, then use E while facing the brittle auto."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 78, "enemy_name": "Poppy", "text": ["Her W stops your W dash and grounds you, so bait it with Q first. Fight away from walls and face E toward her after the buckler auto begins."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 133, "enemy_name": "Quinn", "text": ["W after she uses vault, then face E toward her marked autos. Q nearsight limits targeting but does not stop an already-started E retreat."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 58, "enemy_name": "Renekton", "text": ["Use E to block the fury-empowered W burst while facing him, then W after his second dash. Keep trades short so empowered Q cannot heal back your damage."]},
@@ -13318,7 +13318,7 @@
     {"you": 80, "you_name": "Pantheon", "enemy": 106, "enemy_name": "Volibear", "text": ["Stunning him during Q refreshes that cooldown, so W only if the burst wins or after his stun lands. E toward him blocks the follow-up, then disengage before second W."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 19, "enemy_name": "Warwick", "text": ["Held Q follows your W and ignores displacement, so wait until it ends. Use E before his R suppression begins and keep your health above his accelerated healing range."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 62, "enemy_name": "Wukong", "text": ["His clone can take W and the empowered attacks, so confirm the moving target. Face E toward the real Wukong through R, but its knock-up still interrupts you."]},
-    {"you": 80, "you_name": "Pantheon", "enemy": 157, "enemy_name": "Yasuo", "text": ["Wind Wall blocks charged Q and the spear from R, but not tap Q or W. Engage through the wall, break his passive shield, then use empowered Q."]},
+    {"you": 80, "you_name": "Pantheon", "enemy": 157, "enemy_name": "Yasuo", "text": ["Wind Wall blocks charged Q, but not tap Q, W, or Grand Starfall's spear and landing. Use the non-projectile engage to break his passive shield, then throw Q only after the wall expires."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 777, "enemy_name": "Yone", "text": ["W his real body after E returns, not the spirit near expiry. Face E toward his stored burst; it blocks damage but Q3 and R can still displace you."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 83, "enemy_name": "Yorick", "text": ["Q clears ghouls before they absorb your empowered attacks. Do not W while caged with Maiden active; break the wall, then engage Yorick after the summons thin out."]},
     {"you": 80, "you_name": "Pantheon", "enemy": 904, "enemy_name": "Zaahen", "text": ["Use empowered W before his passive stacks build and E toward his return combo. Save execute Q until the revive is spent so it finishes the second health bar."]},
@@ -13339,7 +13339,7 @@
     {"you": 78, "you_name": "Poppy", "enemy": 74, "enemy_name": "Heimerdinger", "text": ["Do not E into a full turret nest. Use passive and Q to clear one side, then wall-stun after his grenade misses and finish before the beams recharge."]},
     {"you": 78, "you_name": "Poppy", "enemy": 420, "enemy_name": "Illaoi", "text": ["W stops the leap from W when she attacks from range. Stay behind minions for E, and charge R to remove her from spawned tentacles after she ults."]},
     {"you": 78, "you_name": "Poppy", "enemy": 126, "enemy_name": "Jayce", "text": ["W stops his hammer Q leap and grounds him before the knockback. Use passive shield to absorb cannon poke, then E when he switches forms near a wall."]},
-    {"you": 78, "you_name": "Poppy", "enemy": 897, "enemy_name": "K'Sante", "text": ["W stops his E dash, but charged W is unstoppable and ignores the knockdown. Wait out the charge, then E him away from terrain before he can use R."]},
+    {"you": 78, "you_name": "Poppy", "enemy": 897, "enemy_name": "K'Sante", "text": ["W stops his E dash, but charged W is displacement immune and ignores the knockdown. Wait out the charge, then E him away from terrain before he can use R."]},
     {"you": 78, "you_name": "Poppy", "enemy": 43, "enemy_name": "Karma", "text": ["Use passive buckler to remove her shield before committing E. W speed helps break the tether, and a wall stun after her movement boost ends creates the real trade."]},
     {"you": 78, "you_name": "Poppy", "enemy": 10, "enemy_name": "Kayle", "text": ["Punish her short range with passive and E before 6. Later, tap R to peel during her invulnerability and save Q damage until it ends."]},
     {"you": 78, "you_name": "Poppy", "enemy": 85, "enemy_name": "Kennen", "text": ["His E is movement speed, not a dash, so W will not knock him down. E after he spends it, shield the poke, and leave before the third mark stuns."]},
@@ -13394,7 +13394,7 @@
     {"you": 133, "you_name": "Quinn", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep the wave healthy so she cannot Q to you, then Vault after her final reset. Q nearsight before her passive-stacked auto chain."]},
     {"you": 133, "you_name": "Quinn", "enemy": 24, "enemy_name": "Jax", "text": ["Vault before Counter Strike reaches its stun, but its dodge denies the marked auto. Wait out E, then consume Vulnerable and kite his leap cooldown."]},
     {"you": 133, "you_name": "Quinn", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and trade marks when the gate is down. Vault after hammer leap, not before its knockback."]},
-    {"you": 133, "you_name": "Quinn", "enemy": 897, "enemy_name": "K'Sante", "text": ["Vault after his W charge because it is unstoppable. Stay away from walls, use Q nearsight before third Q, and keep every trade short."]},
+    {"you": 133, "you_name": "Quinn", "enemy": 897, "enemy_name": "K'Sante", "text": ["Vault after his W charge because displacement immunity ignores Vault's knockback. Stay away from walls, use Q nearsight before third Q, and keep every trade short."]},
     {"you": 133, "you_name": "Quinn", "enemy": 43, "enemy_name": "Karma", "text": ["Use Q through minions only when a clear line opens. Vault to break her W tether, then wait out the shield before consuming another mark."]},
     {"you": 133, "you_name": "Quinn", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early farm with marks and Vault whenever she walks into range. After 6, hold the marked auto until her R invulnerability ends."]},
     {"you": 133, "you_name": "Quinn", "enemy": 85, "enemy_name": "Kennen", "text": ["Match his range but leave before the third mark stuns. Vault after E ends and use Q nearsight to deny the follow-up auto."]},
@@ -13453,7 +13453,7 @@
     {"you": 58, "you_name": "Renekton", "enemy": 420, "enemy_name": "Illaoi", "text": ["Stand behind minions for E and use empowered W before her sustain starts. If she casts R, spend both dashes leaving instead of fighting tentacles."]},
     {"you": 58, "you_name": "Renekton", "enemy": 39, "enemy_name": "Irelia", "text": ["Stun after she Qs to a minion and use empowered Q to win the short trade. Dash away before she rebuilds passive through the wave."]},
     {"you": 58, "you_name": "Renekton", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions for cannon Q, then E after hammer knockback. W-Q and save the second dash for when he returns to ranged form."]},
-    {"you": 58, "you_name": "Renekton", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is unstoppable, so hold W until the charge finishes. Empowered E armor reduction matters, but never dash toward terrain that enables his R."]},
+    {"you": 58, "you_name": "Renekton", "enemy": 897, "enemy_name": "K'Sante", "text": ["Your W stun still applies during his charge, but it does not cancel the ram and he can recast through it. Stun near the endpoint or afterward, and never dash toward terrain that enables his R."]},
     {"you": 58, "you_name": "Renekton", "enemy": 43, "enemy_name": "Karma", "text": ["Empowered W destroys her shield before damage. Use it after E closes the gap, then second E breaks the tether before it roots."]},
     {"you": 58, "you_name": "Renekton", "enemy": 10, "enemy_name": "Kayle", "text": ["Punish early last hits with E-W-Q. After 6, force R with empowered W, then save second E and Q until invulnerability ends."]},
     {"you": 58, "you_name": "Renekton", "enemy": 85, "enemy_name": "Kennen", "text": ["Dash after he spends E and leave before the third mark stuns. R early if he commits his R so the bonus health absorbs the burst."]},
@@ -13496,7 +13496,7 @@
     {"you": 58, "you_name": "Renekton", "enemy": 154, "enemy_name": "Zac", "text": ["W interrupts charged E before launch if you reach him. Step on blobs, use empowered Q for sustain, and save damage for passive revive."]},
     {"you": 107, "you_name": "Rengar", "enemy": 266, "enemy_name": "Aatrox", "text": ["Leap inside his Q sweet spot, Q, then use empowered W after the combo to cleanse the knock-up and heal recent damage."]},
     {"you": 107, "you_name": "Rengar", "enemy": 84, "enemy_name": "Akali", "text": ["E her before shroud so the slow tracks the exit, then hold the brush edge. Empowered W cleanses her slows, but you still need vision to leap."]},
-    {"you": 107, "you_name": "Rengar", "enemy": 799, "enemy_name": "Ambessa", "text": ["Save empowered E until her passive dashes are spent. If she lands R, empowered W cleanses the suppression and heals the follow-up burst."]},
+    {"you": 107, "you_name": "Rengar", "enemy": 799, "enemy_name": "Ambessa", "text": ["Save empowered E until her passive dashes are spent. Empowered W can cleanse her ordinary control, but you cannot cast it during R suppression; sidestep the R or roar before she lands."]},
     {"you": 107, "you_name": "Rengar", "enemy": 893, "enemy_name": "Aurora", "text": ["Tag her with E before W invisibility and use brush to threaten the reappearance. Empowered W cleanses her R displacement after it catches you."]},
     {"you": 107, "you_name": "Rengar", "enemy": 164, "enemy_name": "Camille", "text": ["Leap after her passive shield expires and save empowered W for the second Q true-damage trade. E her landing point after the hook."]},
     {"you": 107, "you_name": "Rengar", "enemy": 31, "enemy_name": "Cho'Gath", "text": ["Leap after Q misses, then Q and retreat before silence. Empowered W cleanses the knock-up or silence, but leave before Feast range."]},
@@ -13513,7 +13513,7 @@
     {"you": 107, "you_name": "Rengar", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep the wave away from brush-side low minions, then empowered E after her final Q. Use W after her passive-stacked burst, not before."]},
     {"you": 107, "you_name": "Rengar", "enemy": 24, "enemy_name": "Jax", "text": ["His E dodges leap and Q attacks, so open with E or W and wait. Empowered W cleanses the stun, then empowered Q after Counter Strike ends."]},
     {"you": 107, "you_name": "Rengar", "enemy": 126, "enemy_name": "Jayce", "text": ["Leap after hammer knockback is spent, then Q and empowered E before he returns to range. W heals the cannon poke you could not avoid."]},
-    {"you": 107, "you_name": "Rengar", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is unstoppable, so do not throw empowered E into the charge. Use empowered W after his displacement chain and fight away from walls."]},
+    {"you": 107, "you_name": "Rengar", "enemy": 897, "enemy_name": "K'Sante", "text": ["Empowered E still roots during his W, but it does not cancel the charge and he can recast through the root. Land it near the endpoint, use empowered W after his displacement chain, and fight away from walls."]},
     {"you": 107, "you_name": "Rengar", "enemy": 43, "enemy_name": "Karma", "text": ["Empowered W cleanses the tether root, but her shield can absorb Q. Force the shield with E, then leap as its speed expires."]},
     {"you": 107, "you_name": "Rengar", "enemy": 10, "enemy_name": "Kayle", "text": ["Control brush and punish early farm with leap-Q. After 6, keep attacking through her R, then use empowered Q when invulnerability ends."]},
     {"you": 107, "you_name": "Rengar", "enemy": 85, "enemy_name": "Kennen", "text": ["Empowered W cleanses a mark stun and heals R burst. Leap after he spends E, then root before he can regain distance."]},
@@ -13523,7 +13523,7 @@
     {"you": 107, "you_name": "Rengar", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Fight beside minions so Q is not isolated. Use empowered W after his burst; once banished, its cleanse does not end the realm itself."]},
     {"you": 107, "you_name": "Rengar", "enemy": 75, "enemy_name": "Nasus", "text": ["Empowered W cleanses Wither, letting you leap back to brush. Punish early Q stacks and root him before R turns the lane into an extended duel."]},
     {"you": 107, "you_name": "Rengar", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse empowered E and ignore later roots. Use empowered Q for damage, kite his immunity, then root after it ends."]},
-    {"you": 107, "you_name": "Rengar", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not leap into displacement-immune W. Use empowered W after brittle crowd control, then root Ornn away from his Q-pillar charge."]},
+    {"you": 107, "you_name": "Rengar", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not leap into the full W damage. Empowered E still roots Ornn during the breath, but it cannot stop his march; land it late, cleanse brittle control with empowered W, then pull him away from the pillar charge."]},
     {"you": 107, "you_name": "Rengar", "enemy": 80, "enemy_name": "Pantheon", "text": ["Empowered W cleanses his stun, but E blocks your damage while he faces you. Re-enter brush, change angle, then leap after the shield ends."]},
     {"you": 107, "you_name": "Rengar", "enemy": 78, "enemy_name": "Poppy", "text": ["Her W stops brush leaps and grounds you, so force the field with E first. Fight away from walls and leap only after W expires."]},
     {"you": 107, "you_name": "Rengar", "enemy": 133, "enemy_name": "Quinn", "text": ["Her W reveals brush, so vary your timing. Leap after Vault is spent, use empowered W for Q nearsight, then root before she kites."]},
@@ -13573,7 +13573,7 @@
     {"you": 92, "you_name": "Riven", "enemy": 39, "enemy_name": "Irelia", "text": ["Fight away from low minions and W after her last Q reset. E the passive-stacked auto, then use Q3 to end the short trade."]},
     {"you": 92, "you_name": "Riven", "enemy": 24, "enemy_name": "Jax", "text": ["His E dodges passive autos and reduces Q and W area damage. Dash out, wait for the stun, then spend stored attacks after Counter Strike."]},
     {"you": 92, "you_name": "Riven", "enemy": 126, "enemy_name": "Jayce", "text": ["Use E for cannon poke, then Q back in after hammer knockback. W before he switches forms and hold R2 until his gate speed fades."]},
-    {"you": 92, "you_name": "Riven", "enemy": 897, "enemy_name": "K'Sante", "text": ["His W is unstoppable, so do not spend W or Q3 into its charge. Fight away from walls and combo after the damage-reduction window ends."]},
+    {"you": 92, "you_name": "Riven", "enemy": 897, "enemy_name": "K'Sante", "text": ["W's stun can apply during his charge but cannot cancel it, while Q3's displacement is ignored. Fight away from walls and combo after the damage-reduction window ends."]},
     {"you": 92, "you_name": "Riven", "enemy": 43, "enemy_name": "Karma", "text": ["E through Q poke and use Q casts to break her W tether. Force the shield first, then stun and spend passive autos after it expires."]},
     {"you": 92, "you_name": "Riven", "enemy": 10, "enemy_name": "Kayle", "text": ["Pressure before 6 with Q-auto chains. Later, force R with W and Q3, then hold Wind Slash until invulnerability ends."]},
     {"you": 92, "you_name": "Riven", "enemy": 85, "enemy_name": "Kennen", "text": ["E one Q hit but leave before the third mark stuns. Engage after his E is spent and save dashes to escape his R."]},
@@ -13633,7 +13633,7 @@
     {"you": 68, "you_name": "Rumble", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep your wave healthy so she cannot Q through it for free. E her after the final dash, shield the empowered auto, and angle Q away from low minions she could use to escape."]},
     {"you": 68, "you_name": "Rumble", "enemy": 24, "enemy_name": "Jax", "text": ["Q continues damaging through his E because it is not an attack. W away from the stun, then use Overheat attacks only after Counter Strike has ended."]},
     {"you": 68, "you_name": "Rumble", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and W its splash. After hammer knockback, slow him with E and keep Q on him while he lacks the melee disengage."]},
-    {"you": 68, "you_name": "Rumble", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not waste E trying to stop his unstoppable W. Keep away from terrain, burn him after the charge, and place R where All Out must carry the fight rather than where it begins."]},
+    {"you": 68, "you_name": "Rumble", "enemy": 897, "enemy_name": "K'Sante", "text": ["E can slow him but cannot cancel displacement-immune W. Keep away from terrain, burn him after the charge, and place R where All Out must carry the fight rather than where it begins."]},
     {"you": 68, "you_name": "Rumble", "enemy": 43, "enemy_name": "Karma", "text": ["Use Danger Zone Q to outlast the shield instead of spending both E charges into it. W movement breaks the tether if you react before the root."]},
     {"you": 68, "you_name": "Rumble", "enemy": 10, "enemy_name": "Kayle", "text": ["Zone early last hits with Q and hold one E for her W speed. At 6, make her use R before laying the Equalizer, then keep the flames under her as invulnerability expires."]},
     {"you": 68, "you_name": "Rumble", "enemy": 85, "enemy_name": "Kennen", "text": ["Shield the first mark and back off before the third stuns. Once Kennen spends E, double E him and use R to punish the missing escape."]},
@@ -13693,7 +13693,7 @@
     {"you": 875, "you_name": "Sett", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep a minion behind you so E stuns when she Qs onto you. Punch-Q-punch before she can reset through the wave, and aim W after her final dash rather than at the first one."]},
     {"you": 875, "you_name": "Sett", "enemy": 24, "enemy_name": "Jax", "text": ["Jax E dodges both passive punches and Q attacks, so stop attacking and walk with him. Use E after Counter Strike ends, then unload Q and W while dodge is down."]},
     {"you": 875, "you_name": "Sett", "enemy": 126, "enemy_name": "Jayce", "text": ["Use Q speed after cannon knockback is unavailable. E him against the wave, alternate all four punches with the reset, then W the hammer-form return burst."]},
-    {"you": 875, "you_name": "Sett", "enemy": 897, "enemy_name": "K'Sante", "text": ["K'Sante's W is unstoppable, so save E until his charge ends. Fight away from walls and R him toward open lane before All Out can choose the terrain."]},
+    {"you": 875, "you_name": "Sett", "enemy": 897, "enemy_name": "K'Sante", "text": ["E's stun can apply during K'Sante's W but cannot cancel the charge, and its pull is ignored. Use E near the endpoint or after it ends, fight away from walls, and R him toward open lane before All Out chooses the terrain."]},
     {"you": 875, "you_name": "Sett", "enemy": 43, "enemy_name": "Karma", "text": ["Q speed can close through her slow, but do not E into a minionless shielded trade. Pull her against the wave for a stun and use W as the tether is about to root."]},
     {"you": 875, "you_name": "Sett", "enemy": 10, "enemy_name": "Kayle", "text": ["Freeze early and use Q speed to punish each ranged last hit. After 6, hold W damage until her invulnerability ends; the shield can still protect you while you wait."]},
     {"you": 875, "you_name": "Sett", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not collect a third mark while walking in. Engage after E, pull him against a minion, and use W shield before his R stun locks your cast."]},
@@ -13753,7 +13753,7 @@
     {"you": 98, "you_name": "Shen", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep the blade near low minions and activate W when Irelia dashes in, denying her empowered attacks. Taunt after her final Q and drag the blade through before she can leave."]},
     {"you": 98, "you_name": "Shen", "enemy": 24, "enemy_name": "Jax", "text": ["Do not spend empowered Q attacks into Counter Strike. W blocks Jax's attacks after it ends, so taunt through him, wait out dodge, then use all three blade hits."]},
     {"you": 98, "you_name": "Shen", "enemy": 126, "enemy_name": "Jayce", "text": ["W blocks Jayce's basic attacks but not cannon Q. Use the wave as cover, taunt after hammer knockback, then Q through him while his melee disengage is down."]},
-    {"you": 98, "you_name": "Shen", "enemy": 897, "enemy_name": "K'Sante", "text": ["K'Sante's W ignores taunt while charging, so E after it finishes. Keep away from walls, use passive shields for spell damage, and W his empowered attacks during All Out."]},
+    {"you": 98, "you_name": "Shen", "enemy": 897, "enemy_name": "K'Sante", "text": ["Taunt still applies during K'Sante's W, but it cannot interrupt the charge and he can recast while taunted. Aim E at the endpoint or after the ram, keep away from walls, and W his empowered attacks during All Out."]},
     {"you": 98, "you_name": "Shen", "enemy": 43, "enemy_name": "Karma", "text": ["Shield her Q poke with a timed ability cast, then E after she spends the speed boost. Drag the blade through her and use the slow to break the tether before it roots."]},
     {"you": 98, "you_name": "Shen", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early last hits with blade-through Q attacks. After 6, taunt to force R, then hold the remaining empowered attacks until invulnerability ends."]},
     {"you": 98, "you_name": "Shen", "enemy": 85, "enemy_name": "Kennen", "text": ["W blocks Kennen's marked basic attack and can deny one source of a third stack. Taunt after he spends E, but leave his R before trying to finish all three Q attacks."]},
@@ -13763,7 +13763,7 @@
     {"you": 98, "you_name": "Shen", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Fight beside minions to reduce isolated Q, then E out of his passive after a short trade. In the realm, place the blade behind him before pulling Q so your strongest three attacks remain available."]},
     {"you": 98, "you_name": "Shen", "enemy": 75, "enemy_name": "Nasus", "text": ["Use W to deny Nasus Q when he walks up to stack, then punish with blade-through attacks. Save E for Wither's strongest seconds rather than starting a long fight inside his R."]},
     {"you": 98, "you_name": "Shen", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse taunt after it lands and ignore later E. Force his R, block an attack with W, then kite axes until blade slows matter again."]},
-    {"you": 98, "you_name": "Shen", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not E during Ornn's displacement-immune W. Taunt after the breath, use W to block the brittle-consuming attack, and dash away from his Q pillar line."]},
+    {"you": 98, "you_name": "Shen", "enemy": 516, "enemy_name": "Ornn", "text": ["Taunt still applies during Ornn's W, but it cannot stop the breath's march. Aim E near the end or after the cast, use W to block the brittle-consuming attack, and dash away from his Q pillar line."]},
     {"you": 98, "you_name": "Shen", "enemy": 80, "enemy_name": "Pantheon", "text": ["W blocks Pantheon's empowered W follow-up attacks but not the stun itself. Taunt through him after his E ends, then pull the blade from the side he no longer faces."]},
     {"you": 98, "you_name": "Shen", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy's W stops E and grounds you, so walk up with Q before dashing. Fight away from walls and use W to block her passive throw after the buckler returns."]},
     {"you": 98, "you_name": "Shen", "enemy": 133, "enemy_name": "Quinn", "text": ["W blocks Quinn's marked attacks, but Vault can interrupt your E path if she times it first. Wait for Vault, then taunt and drag the blade through her retreat."]},
@@ -13813,7 +13813,7 @@
     {"you": 27, "you_name": "Singed", "enemy": 39, "enemy_name": "Irelia", "text": ["Spread poison through your low minions so every Q reset costs health. W removes her dash route, then fling after the empowered attack instead of dueling full passive stacks."]},
     {"you": 27, "you_name": "Singed", "enemy": 24, "enemy_name": "Jax", "text": ["Fling is not an attack, so Counter Strike cannot dodge it. Throw Jax as E begins, lay W on his landing, and avoid autoing into the dodge while poison works."]},
     {"you": 27, "you_name": "Singed", "enemy": 126, "enemy_name": "Jayce", "text": ["Use the wave against cannon Q, then W before Jayce switches to hammer and leaps. Fling after knockback, turn on poison, and run alongside him instead of chasing behind."]},
-    {"you": 27, "you_name": "Singed", "enemy": 897, "enemy_name": "K'Sante", "text": ["W grounds K'Sante's E but does not stop unstoppable W. Run across the charge, fling afterward, and fight away from walls so his R cannot choose a long displacement."]},
+    {"you": 27, "you_name": "Singed", "enemy": 897, "enemy_name": "K'Sante", "text": ["W grounds K'Sante's E but does not stop his displacement-immune W charge. Run across the charge, fling afterward, and fight away from walls so his R cannot choose a long displacement."]},
     {"you": 27, "you_name": "Singed", "enemy": 43, "enemy_name": "Karma", "text": ["W limits Karma's shield speed and starts the approach, but leave the tether radius before it roots. Fling only after her speed is spent so poison covers the full retreat."]},
     {"you": 27, "you_name": "Singed", "enemy": 10, "enemy_name": "Kayle", "text": ["Punish early farm by placing W behind her and flinging away from tower. After 6, keep Q active through invulnerability and save E damage until her R ends."]},
     {"you": 27, "you_name": "Singed", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not collect a third mark while approaching. Ground Kennen after he spends E, fling him through poison, and use R speed to leave his ultimate instead of circling inside it."]},
@@ -13873,7 +13873,7 @@
     {"you": 14, "you_name": "Sion", "enemy": 39, "enemy_name": "Irelia", "text": ["Do not charge Q beside low minions she can dash through. E after her final reset, then release Q early enough that another minion does not become an escape."]},
     {"you": 14, "you_name": "Sion", "enemy": 24, "enemy_name": "Jax", "text": ["Jax E dodges zombie attacks but not Q, E, or W detonation. Charge Q as Counter Strike begins, shield the stun, then release and attack only after dodge ends."]},
     {"you": 14, "you_name": "Sion", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and shield its splash. Hammer knockback interrupts charged Q, so bait it first, then E and charge while he cannot disengage."]},
-    {"you": 14, "you_name": "Sion", "enemy": 897, "enemy_name": "K'Sante", "text": ["K'Sante's W is unstoppable, so release Q before his charge reaches you. Fight away from walls and use R down open lane so All Out cannot redirect you through terrain."]},
+    {"you": 14, "you_name": "Sion", "enemy": 897, "enemy_name": "K'Sante", "text": ["K'Sante's W is displacement immune, so release Q before his charge reaches you rather than expecting the knock-up to stop him. Fight away from walls and use R down open lane so All Out cannot redirect you through terrain."]},
     {"you": 14, "you_name": "Sion", "enemy": 43, "enemy_name": "Karma", "text": ["E through a minion to remove her easy spacing, then charge Q after the shield speed is spent. W can absorb tether damage, but leave its radius before the root interrupts your cast."]},
     {"you": 14, "you_name": "Sion", "enemy": 10, "enemy_name": "Kayle", "text": ["E and Q every early last hit she contests. After 6, hold W detonation until invulnerability ends, and use the shield to survive while your charged Q zones her exit."]},
     {"you": 14, "you_name": "Sion", "enemy": 85, "enemy_name": "Kennen", "text": ["Shield the first mark and avoid a third before beginning Q. Engage after Kennen spends E, then release Q before his R stun can interrupt the channel."]},
@@ -13933,7 +13933,7 @@
     {"you": 72, "you_name": "Skarner", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep your wave healthy so Irelia cannot Q around E. Use W after her final dash, then Q3 slow and carry her toward a wall before passive stacks fall."]},
     {"you": 72, "you_name": "Skarner", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges all three Q attacks, consuming them without their area damage. Throw the boulder instead, shield the stun, then E once dodge ends."]},
     {"you": 72, "you_name": "Skarner", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and shield its splash. After hammer knockback, throw Q to slow, then E through nearby terrain while his disengage is unavailable."]},
-    {"you": 72, "you_name": "Skarner", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not collide E into K'Sante's unstoppable W; let the charge finish first. Keep away from walls, then use R's displacement-immune windup before All Out can reposition you."]},
+    {"you": 72, "you_name": "Skarner", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not collide E into K'Sante's displacement-immune W; let the charge finish first. Keep away from walls, then use R's displacement-immune windup before All Out can reposition you."]},
     {"you": 72, "you_name": "Skarner", "enemy": 43, "enemy_name": "Karma", "text": ["Q throw and W slow force Karma's shield before E. If she tethers, charge through terrain to break range, then re-enter after the root window is gone."]},
     {"you": 72, "you_name": "Skarner", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early last hits with Q throw and W slow. After 6, use R to force her invulnerability, then hold Q3 and E damage until it ends."]},
     {"you": 72, "you_name": "Skarner", "enemy": 85, "enemy_name": "Kennen", "text": ["Shield the first mark and avoid taking a third during E's approach. Engage after Kennen spends E, then drag him out of his R with your own R if the windup is safe."]},
@@ -13993,7 +13993,7 @@
     {"you": 901, "you_name": "Smolder", "enemy": 39, "enemy_name": "Irelia", "text": ["Do not leave low minions between you and Irelia. Q only from a healthy wave, W after her final dash, and save E until she has no marked target following your route."]},
     {"you": 901, "you_name": "Smolder", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges Q because it is a targeted attack-like spell. Use W during dodge, fly away from the stun, then resume Q stacking after E ends."]},
     {"you": 901, "you_name": "Smolder", "enemy": 126, "enemy_name": "Jayce", "text": ["Farm behind minions so accelerated Q cannot hit you. W after his ranged gate is spent, and save E until hammer knockback so he cannot swap back and chase freely."]},
-    {"you": 901, "you_name": "Smolder", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not E near walls where K'Sante can redirect you with R. Q from range, wait out unstoppable W, then fly across open lane after the charge finishes."]},
+    {"you": 901, "you_name": "Smolder", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not E near walls where K'Sante can redirect you with R. Q from range, wait out his displacement-immune W, then fly across open lane after the charge finishes."]},
     {"you": 901, "you_name": "Smolder", "enemy": 43, "enemy_name": "Karma", "text": ["Use Q for stacks without walking into tether range. W after her shield speed falls, and keep E for breaking the tether before its root rather than for extra poke."]},
     {"you": 901, "you_name": "Smolder", "enemy": 10, "enemy_name": "Kayle", "text": ["Both champions want time, so gain Q stacks while forcing her to spend mana on sustain. At 6, hold R damage until her invulnerability ends but let the healing wave reach you during it."]},
     {"you": 901, "you_name": "Smolder", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark for one Q stack. W after Kennen spends E, and fly out before his R stun locks you out of E."]},
@@ -14005,7 +14005,7 @@
     {"you": 901, "you_name": "Smolder", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf R cleanses W's slow and ignores later control, so never rely on it after he commits. Fly over terrain between axe pickups and cast R along his chase line."]},
     {"you": 901, "you_name": "Smolder", "enemy": 516, "enemy_name": "Ornn", "text": ["Stand away from his Q pillar angle and use E only after the charge. Ornn W is displacement immune but still takes your damage, so Q from range and save R heal for brittle follow-up."]},
     {"you": 901, "you_name": "Smolder", "enemy": 80, "enemy_name": "Pantheon", "text": ["Pantheon's E blocks Q, W, and R damage while he faces you. Stop casting into the shield, fly across its side if safe, then resume damage after it ends."]},
-    {"you": 901, "you_name": "Smolder", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W stops E's flight dash and grounds you, so never start flying while the field is active. Fight away from walls and use W to keep her approach slow."]},
+    {"you": 901, "you_name": "Smolder", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W does not stop E because the flight grants movement speed and terrain crossing rather than a dash. Fight away from walls and use the flight only after her E angle is clear."]},
     {"you": 901, "you_name": "Smolder", "enemy": 133, "enemy_name": "Quinn", "text": ["Do not E until Quinn uses Vault; she can follow your predictable flight start with a marked attack. W her landing and R down the lane when she loses the movement burst."]},
     {"you": 901, "you_name": "Smolder", "enemy": 58, "enemy_name": "Renekton", "text": ["Respect both E casts and farm outside the first dash. W after he enters, then fly only once the second dash is committed so his stun cannot reach your landing."]},
     {"you": 901, "you_name": "Smolder", "enemy": 107, "enemy_name": "Rengar", "text": ["Stand away from brush and W the leap landing. His empowered W cleanses your slow, so save E for the second approach and do not fly along the brush edge."]},
@@ -14053,7 +14053,7 @@
     {"you": 517, "you_name": "Sylas", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep your wave healthy and E2 after her final Q, then W before she resets away. Stolen R creates a slowing blade wall; place it between Irelia and low minions to limit her reset path."]},
     {"you": 517, "you_name": "Sylas", "enemy": 24, "enemy_name": "Jax", "text": ["Jax E dodges passive attacks but not Q, W, or E2's spell damage. Save your stacks until Counter Strike ends; stolen R grants defenses after hitting nearby champions, so cast it at contact."]},
     {"you": 517, "you_name": "Sylas", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and E1 after hammer knockback. Stolen R swaps forms and gives you Jayce's alternate basics; take it only when you know which form supplies the cooldowns you need."]},
-    {"you": 517, "you_name": "Sylas", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not throw E2 into his unstoppable W. Fight away from walls, chain after the charge, and use stolen R to carry him through terrain only when All Out's lower defenses favor your burst."]},
+    {"you": 517, "you_name": "Sylas", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not throw E2 into his displacement-immune W. Fight away from walls, chain after the charge, and use stolen R to carry him through terrain only when All Out's lower defenses favor your burst."]},
     {"you": 517, "you_name": "Sylas", "enemy": 43, "enemy_name": "Karma", "text": ["E1 to break tether range, then chain after her shield speed ends. Stolen R empowers your next basic spell, so pair it with W for sustain or Q for range rather than casting without a plan."]},
     {"you": 517, "you_name": "Sylas", "enemy": 10, "enemy_name": "Kayle", "text": ["Punish early farm with E2-W and passive attacks. Stolen R makes you invulnerable around a target; cast it before her burst, then save W for when the effect ends."]},
     {"you": 517, "you_name": "Sylas", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not collect a third mark during E1. Engage after Kennen spends E, and stolen R gives you the same repeated area marks; chain him inside it before he escapes."]},
@@ -14113,7 +14113,7 @@
     {"you": 223, "you_name": "Tahm Kench", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep your wave healthy and Q after her last dash. Shield her passive-stacked burst, then Devour before she can reset back through low minions."]},
     {"you": 223, "you_name": "Tahm Kench", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges your passive attacks, so use Q and wait. W after the stun, then rebuild three stacks while his dodge is down."]},
     {"you": 223, "you_name": "Tahm Kench", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and heal with Q when he steps forward. W after hammer knockback, then Devour before he can switch back and kite."]},
-    {"you": 223, "you_name": "Tahm Kench", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not W into his unstoppable charge. Stack passive after it ends, stay away from walls, and Devour before All Out carries you through terrain."]},
+    {"you": 223, "you_name": "Tahm Kench", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not W into his displacement-immune charge. Stack passive after it ends, stay away from walls, and Devour before All Out carries you through terrain."]},
     {"you": 223, "you_name": "Tahm Kench", "enemy": 43, "enemy_name": "Karma", "text": ["Q after her shield speed fades and W behind her retreat. E shield absorbs tether burst, but walk out before the root delays your three-stack finish."]},
     {"you": 223, "you_name": "Tahm Kench", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early last hits with Q and passive attacks. At 6, force her R with a three-stack stun, then save Devour damage until invulnerability ends."]},
     {"you": 223, "you_name": "Tahm Kench", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark while stacking passive. Engage after Kennen spends E, shield before R stuns, then Devour as soon as control returns."]},
@@ -14173,7 +14173,7 @@
     {"you": 17, "you_name": "Teemo", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position and blind after her final Q. Kite full passive stacks through mushrooms, then attack once she has no reset target."]},
     {"you": 17, "you_name": "Teemo", "enemy": 24, "enemy_name": "Jax", "text": ["Stop attacking during Counter Strike and W away from its stun. Blind as dodge ends, then use the full poison window while his E is unavailable."]},
     {"you": 17, "you_name": "Teemo", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and blind his ranged attack burst. W after hammer knockback, then poison while he cannot switch forms and leap again."]},
-    {"you": 17, "you_name": "Teemo", "enemy": 897, "enemy_name": "K'Sante", "text": ["Stay away from walls and use W across his charged W line. Blind empowered attacks after the unstoppable charge and trap open lane so All Out cannot choose favorable terrain."]},
+    {"you": 17, "you_name": "Teemo", "enemy": 897, "enemy_name": "K'Sante", "text": ["Stay away from walls and use W across his charged W line. Blind empowered attacks after the displacement-immune charge and trap open lane so All Out cannot choose favorable terrain."]},
     {"you": 17, "you_name": "Teemo", "enemy": 43, "enemy_name": "Karma", "text": ["Poison between Q casts and save W for breaking tether range. Blind her follow-up attack after the shield speed ends, then trap the retreat rather than shooting into the shield."]},
     {"you": 17, "you_name": "Teemo", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early last hits with poison and blind her E-enhanced attack. After 6, keep attacking through R only to refresh positioning, then spend Q and poison damage as invulnerability ends."]},
     {"you": 17, "you_name": "Teemo", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark for one attack. Blind his W-marked basic attack, trade after E, and use mushrooms to keep his R from staying on you."]},
@@ -14233,7 +14233,7 @@
     {"you": 48, "you_name": "Trundle", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position, then pillar after her final Q. Q steals attack damage and W matches her attack speed only if you avoid fighting full passive stacks."]},
     {"you": 48, "you_name": "Trundle", "enemy": 24, "enemy_name": "Jax", "text": ["Stop Q and attacks during Counter Strike, then pillar his retreat. Place W after the stun and use Q repeatedly while dodge is unavailable."]},
     {"you": 48, "you_name": "Trundle", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and pillar after hammer knockback. W closes the gap, and Q steals the attack damage that powers both forms."]},
-    {"you": 48, "you_name": "Trundle", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not pillar into unstoppable W; place it after the charge to block his exit. R his tank-form defenses before All Out removes them, and fight away from walls."]},
+    {"you": 48, "you_name": "Trundle", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not pillar into displacement-immune W; place it after the charge to block his exit. R his tank-form defenses before All Out removes them, and fight away from walls."]},
     {"you": 48, "you_name": "Trundle", "enemy": 43, "enemy_name": "Karma", "text": ["Pillar slows after her shield speed begins and can break the tether path. Use W to leave the root radius, then Q once the shield expires."]},
     {"you": 48, "you_name": "Trundle", "enemy": 10, "enemy_name": "Kayle", "text": ["Freeze early and pillar behind her for Q trades. After 6, keep attacking through invulnerability only to hold position, then save Q damage for when R ends."]},
     {"you": 48, "you_name": "Trundle", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not collect a third mark while entering W. Pillar after Kennen spends E, Q him, then leave his R instead of relying on healing through the stun."]},
@@ -14293,7 +14293,7 @@
     {"you": 23, "you_name": "Tryndamere", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position and spin after her final Q. W lowers attack damage whether or not she turns away; disengage full passive stacks."]},
     {"you": 23, "you_name": "Tryndamere", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges attacks, so stop swinging and spin away from the stun. Re-enter when E ends, using crits to shorten the next spin before his dodge returns."]},
     {"you": 23, "you_name": "Tryndamere", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and spin after hammer knockback. W reduces his attack damage and slows only when he turns, giving you the window before he swaps back."]},
-    {"you": 23, "you_name": "Tryndamere", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not spin into unstoppable W. Fight away from walls, use W's attack-damage reduction before All Out, and save R for the lower-defense burst phase."]},
+    {"you": 23, "you_name": "Tryndamere", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not spin into displacement-immune W. Fight away from walls, use W's attack-damage reduction before All Out, and save R for the lower-defense burst phase."]},
     {"you": 23, "you_name": "Tryndamere", "enemy": 43, "enemy_name": "Karma", "text": ["Spin only after shield speed ends and use W to reduce tether follow-up. Break the root range before committing fury, then heal after her poke window."]},
     {"you": 23, "you_name": "Tryndamere", "enemy": 10, "enemy_name": "Kayle", "text": ["Build fury while denying early farm, then spin after her W speed. At 6, hold attacks through invulnerability and save the finishing crit for when her R ends."]},
     {"you": 23, "you_name": "Tryndamere", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark before spinning. Engage after Kennen spends E, and cast R during his stun if the ultimate burst becomes lethal."]},
@@ -14353,7 +14353,7 @@
     {"you": 4, "you_name": "Twisted Fate", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position and Gold Card after her final Q. Red Card the wave only when it will not create more easy reset targets."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges every card attack, so hold Pick a Card and walk away. Gold Card after dodge ends, then Q before his leap returns."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against accelerated Q and Gold Card after hammer knockback. Blue Card sustains mana, but do not walk into leap range simply to trigger Stacked Deck."]},
-    {"you": 4, "you_name": "Twisted Fate", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not throw Gold Card into unstoppable W. Stun after the charge, stay away from walls, and Gate only after All Out can no longer interrupt the channel."]},
+    {"you": 4, "you_name": "Twisted Fate", "enemy": 897, "enemy_name": "K'Sante", "text": ["Gold Card still stuns during K'Sante's W, but it cannot interrupt the charge and he can recast while stunned. Throw it late or at the endpoint, stay away from walls, and Gate only when All Out cannot interrupt the channel."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 43, "enemy_name": "Karma", "text": ["Red Card slows after her shield speed and Q through the wave. Hold Gold until the tether is broken so its stun secures your retreat rather than being absorbed by shield tempo."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early farm with Stacked Deck plus Gold Card. After 6, force R with the stun, then hold Q and your next empowered attack until invulnerability ends."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark for a card trade. Gold Card after Kennen spends E, Q, then leave before R can interrupt your Gate channel."]},
@@ -14363,7 +14363,7 @@
     {"you": 4, "you_name": "Twisted Fate", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Fight beside minions to reduce isolated Q and Gold Card after his pull. In the realm, use Red slow to kite; Gate cannot take you out once banishment forms."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 75, "enemy_name": "Nasus", "text": ["Punish early Q stacks with Gold Card and Stacked Deck. Red Card after Wither begins, then walk out before the slow peaks and his R turns the lane into a stat check."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse Gold Card even after it lands and ignore later stuns, including suppression. Force Ragnarok, kite axes with Red Card before immunity, then stun after it ends."]},
-    {"you": 4, "you_name": "Twisted Fate", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not Gold Card during displacement-immune W. Stun afterward, stay off his Q pillar line, and use Gate to answer his roam only from outside R's path."]},
+    {"you": 4, "you_name": "Twisted Fate", "enemy": 516, "enemy_name": "Ornn", "text": ["Gold Card still stuns during Ornn's W, but it cannot stop the breath's march. Throw it late or after the cast, stay off his Q pillar line, and use Gate to answer his roam only from outside R's path."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 80, "enemy_name": "Pantheon", "text": ["Pantheon's E blocks card and Q damage while he faces you. Walk around before Gold Card, and use R to reveal his ultimate destination before choosing your own Gate."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 78, "enemy_name": "Poppy", "text": ["Fight away from walls and Gold Card after Poppy E misses. Her W does not affect Gate because it is a blink, but any crowd control during the channel cancels it."]},
     {"you": 4, "you_name": "Twisted Fate", "enemy": 133, "enemy_name": "Quinn", "text": ["Gold Card after Vault and Q her landing. R reveals Quinn's roaming path through fog, letting you Gate to the threatened lane or punish her departure."]},
@@ -14413,7 +14413,7 @@
     {"you": 77, "you_name": "Udyr", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position and E-stun after her final Q. R slows her escape, but disengage full passive stacks and awaken W if her burst already began."]},
     {"you": 77, "you_name": "Udyr", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges Q and W stance attacks, so use R and movement until it ends. Awaken E can ignore the stun, then Q after dodge is gone."]},
     {"you": 77, "you_name": "Udyr", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and E after hammer knockback. Awaken W absorbs the ranged burst; once he swaps back, R slow keeps him in Q attack range."]},
-    {"you": 77, "you_name": "Udyr", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not E-stun into his unstoppable W. Awaken E before the charge or All Out displacement, fight away from walls, then use Q against his reduced defenses."]},
+    {"you": 77, "you_name": "Udyr", "enemy": 897, "enemy_name": "K'Sante", "text": ["Your E stun applies during K'Sante's W but cannot interrupt the charge, and he can recast while stunned. Save the stun for late in the cast or the endpoint, awaken E before All Out displacement, and fight away from walls."]},
     {"you": 77, "you_name": "Udyr", "enemy": 43, "enemy_name": "Karma", "text": ["R slow forces her shield before you commit. E breaks tether range, and awakened E ignores the root only if activated before it lands; otherwise awaken W and absorb the follow-up."]},
     {"you": 77, "you_name": "Udyr", "enemy": 10, "enemy_name": "Kayle", "text": ["Pressure early farm with E stun into Q or R. After 6, keep R active through invulnerability and save stance attacks until her R ends."]},
     {"you": 77, "you_name": "Udyr", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark before engaging. Awaken E ignores his R stun and reaches him after E, then Q during the immunity window."]},
@@ -14423,7 +14423,7 @@
     {"you": 77, "you_name": "Udyr", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Fight beside minions to reduce isolated Q and use E to cross his pull line. In the realm, awakened W buys time, while isolated awakened Q punishes him after shield is spent."]},
     {"you": 77, "you_name": "Udyr", "enemy": 75, "enemy_name": "Nasus", "text": ["Punish early Q stacks with E into Q. Awaken E temporarily ignores Wither's slow, but any remaining duration resumes after immunity; use that window to create distance."]},
     {"you": 77, "you_name": "Udyr", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse E stun and ignore new control, even suppression. Use Q or W awakening instead, dodge axes, and stun only after Ragnarok ends."]},
-    {"you": 77, "you_name": "Udyr", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not stun during displacement-immune W. Awaken E before brittle control, then use Q after the breath and keep away from his Q pillar angle."]},
+    {"you": 77, "you_name": "Udyr", "enemy": 516, "enemy_name": "Ornn", "text": ["Your E stun still applies during Ornn's W, but it cannot stop the breath's march. Stun late or after the cast, awaken E before brittle control, then use Q away from his pillar angle."]},
     {"you": 77, "you_name": "Udyr", "enemy": 80, "enemy_name": "Pantheon", "text": ["Stop Q attacks while his E faces you. R continues controlling space, E around the shield, then awaken Q from the exposed side after it ends."]},
     {"you": 77, "you_name": "Udyr", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W does not stop E because it is movement speed, not a dash. Fight away from walls, stun after her E misses, and awaken W for the burst."]},
     {"you": 77, "you_name": "Udyr", "enemy": 133, "enemy_name": "Quinn", "text": ["E after Vault and stun the landing, then R so she cannot kite. Awaken W for the marked attack burst if she saved nearsight for your approach."]},
@@ -14473,7 +14473,7 @@
     {"you": 6, "you_name": "Urgot", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position, Q after her final dash, then E. W prioritizes the marked champion, but disengage if her passive is fully stacked."]},
     {"you": 6, "you_name": "Urgot", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges W shots and your normal attacks, wasting shotgun opportunities. Turn W off, shield the stun with E, then mark and fire after dodge ends."]},
     {"you": 6, "you_name": "Urgot", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and E after hammer knockback. Mark him for W and circle toward spent shotgun legs only after his melee disengage is unavailable."]},
-    {"you": 6, "you_name": "Urgot", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not E into unstoppable W. Fight away from walls, throw him after the charge, and use R during All Out's lower-health, lower-defense phase."]},
+    {"you": 6, "you_name": "Urgot", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not E into displacement-immune W. Fight away from walls, throw him after the charge, and use R during All Out's lower-health, lower-defense phase."]},
     {"you": 6, "you_name": "Urgot", "enemy": 43, "enemy_name": "Karma", "text": ["Q after her shield speed fades and E only once tether cannot root you mid-approach. W through the mark, then stop before the shield baits extra shotgun cooldowns."]},
     {"you": 6, "you_name": "Urgot", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early last hits with Q and shotgun threat. At 6, make her use R before your execute recast; the chains cannot kill through invulnerability."]},
     {"you": 6, "you_name": "Urgot", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not collect a third mark while W slows you. Engage after Kennen spends E, buffer E shield before R stun, then execute once he leaves the storm."]},
@@ -14532,7 +14532,7 @@
     {"you": 67, "you_name": "Vayne", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position and E after her final Q. Tumble through R-Q invisibility to break her attack rhythm, then resume W stacks once passive falls."]},
     {"you": 67, "you_name": "Vayne", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges attacks and Tumble's empowered shot, so stop firing and E him away before the stun. Rebuild W stacks only after dodge ends."]},
     {"you": 67, "you_name": "Vayne", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and Tumble after hammer knockback. E him before he changes back to ranged form, then finish the three-hit proc while leap is down."]},
-    {"you": 67, "you_name": "Vayne", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not E into unstoppable W. Fight away from walls, Condemn after the charge, and use R-Q invisibility during All Out's burst rather than Tumble toward terrain."]},
+    {"you": 67, "you_name": "Vayne", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not Condemn into displacement-immune W. Fight away from walls, Condemn after the charge, and use R-Q invisibility during All Out's burst rather than Tumble toward terrain."]},
     {"you": 67, "you_name": "Vayne", "enemy": 43, "enemy_name": "Karma", "text": ["Tumble out of tether range before it roots and do not spend a third hit into a fresh shield. E after the speed boost ends, then rebuild stacks."]},
     {"you": 67, "you_name": "Vayne", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early last hits with three-hit trades. At 6, force R with two stacks ready, hold the third attack through invulnerability, then fire as it ends."]},
     {"you": 67, "you_name": "Vayne", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark for your own third hit. Tumble after Kennen spends E, E him away, and use R invisibility to leave his ultimate."]},
@@ -14591,8 +14591,8 @@
     {"you": 8, "you_name": "Vladimir", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position and empowered Q after her final dash. Pool full passive burst, then release charged E as she loses reset targets."]},
     {"you": 8, "you_name": "Vladimir", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike does not dodge Q, E, or R spell damage. Pool the stun, then surface with empowered Q while his defensive window is down."]},
     {"you": 8, "you_name": "Vladimir", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and pool after hammer leap, before knockback. Empowered Q and E during his form lock, then retreat before ranged cooldowns return."]},
-    {"you": 8, "you_name": "Vladimir", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not pool into unstoppable W too early; use it to avoid the charged displacement. Fight away from walls and R-Q during All Out's reduced defenses."]},
-    {"you": 8, "you_name": "Vladimir", "enemy": 43, "enemy_name": "Karma", "text": ["Q through her shield only when empowered, and pool to break tether before the root. Charge E while untargetable, then release after her speed expires."]},
+    {"you": 8, "you_name": "Vladimir", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not pool too early into his displacement-immune W; use it to avoid the charged damage and displacement. Fight away from walls and R-Q during All Out's reduced defenses."]},
+    {"you": 8, "you_name": "Vladimir", "enemy": 43, "enemy_name": "Karma", "text": ["Q through her shield only when empowered. Pool does not break an attached W tether, so leave its range before the root or wait to pool the damage after it catches you. Charge E underneath, then release after her speed expires."]},
     {"you": 8, "you_name": "Vladimir", "enemy": 10, "enemy_name": "Kayle", "text": ["Use Q sustain to control early farm. After 6, apply R before her invulnerability, hold empowered Q through it, and cast as soon as the protection ends."]},
     {"you": 8, "you_name": "Vladimir", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark for one Q. Pool after Kennen commits R, then surface outside its center and answer with R plus empowered Q."]},
     {"you": 8, "you_name": "Vladimir", "enemy": 240, "enemy_name": "Kled", "text": ["Pool the Q pull or four-hit W, not scattered poke. Wait through dismount untargetability, then release E and empowered Q before he rebuilds courage."]},
@@ -14650,7 +14650,7 @@
     {"you": 106, "you_name": "Volibear", "enemy": 420, "enemy_name": "Illaoi", "text": ["Hide behind minions until E misses, then Q-W. If she casts R, use your unstoppable R to leave the tentacle zone rather than waiting for a second bite."]},
     {"you": 106, "you_name": "Volibear", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep your wave healthy and Q after her final dash. E the landing, W once, and disengage full passive stacks before attempting the marked heal."]},
     {"you": 106, "you_name": "Volibear", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and let hammer knockback reset Q before running again. E ahead of him, then mark and bite before he changes back to range."]},
-    {"you": 106, "you_name": "Volibear", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not Q into unstoppable W; let the charge end, then stun. Fight away from walls and use R's unstoppable leap before All Out can select terrain."]},
+    {"you": 106, "you_name": "Volibear", "enemy": 897, "enemy_name": "K'Sante", "text": ["Q still stuns during K'Sante's W, but it cannot interrupt the charge and he can recast while stunned. Land it late or after the ram, fight away from walls, and use R's unstoppable leap before All Out can select terrain."]},
     {"you": 106, "you_name": "Volibear", "enemy": 43, "enemy_name": "Karma", "text": ["E ahead of her shield speed and Q only after the tether cannot root you short. The second W heal wins the trade only if you remain close without eating another empowered Q."]},
     {"you": 106, "you_name": "Volibear", "enemy": 10, "enemy_name": "Kayle", "text": ["Deny early farm with Q-E-W. At 6, force R with the stun and first bite, then save R landing and second W until invulnerability ends."]},
     {"you": 106, "you_name": "Volibear", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not collect a third mark while running Q. Engage after Kennen spends E, shield with your E, and use R to leave his ultimate if the stun chain begins."]},
@@ -14660,7 +14660,7 @@
     {"you": 106, "you_name": "Volibear", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Fight beside minions to reduce isolated Q and Q across his pull. In the realm, E shields passive damage and second W can sustain only after his shield is forced."]},
     {"you": 106, "you_name": "Volibear", "enemy": 75, "enemy_name": "Nasus", "text": ["Punish early Q stacks with Q-W and E the retreat. Wither slows Q movement and attacks, so use R to reposition or disengage until the strongest seconds pass."]},
     {"you": 106, "you_name": "Volibear", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse Q stun and ignore later control, even suppression. Mark with W, kite axes through E, and use Q only after Ragnarok ends."]},
-    {"you": 106, "you_name": "Volibear", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not Q during displacement-immune W. E the brittle fight, stun afterward, and use R to cross his R knock-up or leave the Q pillar angle."]},
+    {"you": 106, "you_name": "Volibear", "enemy": 516, "enemy_name": "Ornn", "text": ["Q still stuns during Ornn's W, but it cannot stop the breath's march. Land it late or afterward, place E for the brittle fight, and use R to cross his R knock-up or leave the pillar angle."]},
     {"you": 106, "you_name": "Volibear", "enemy": 80, "enemy_name": "Pantheon", "text": ["Pantheon's E blocks Q, W, E, and R damage while he faces you. Walk around before the stun attack, then place E on the exposed side."]},
     {"you": 106, "you_name": "Volibear", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W does not stop Q because it is movement speed, but her E can interrupt and reset it. Fight away from walls, then stun after her charge."]},
     {"you": 106, "you_name": "Volibear", "enemy": 133, "enemy_name": "Quinn", "text": ["Vault interrupts Q before the attack and gives the cooldown back, so run again immediately if safe. E her landing and W before the marked attack."]},
@@ -14710,7 +14710,7 @@
     {"you": 19, "you_name": "Warwick", "enemy": 39, "enemy_name": "Irelia", "text": ["Keep low minions away from your position and hold Q after her final dash. E-recast during full passive burst, then R only once she has no minion escape."]},
     {"you": 19, "you_name": "Warwick", "enemy": 24, "enemy_name": "Jax", "text": ["Counter Strike dodges your attacks and Q's attack effects but not all spell damage; use E reduction and wait. R after dodge ends, then Q-heal during the stun window."]},
     {"you": 19, "you_name": "Warwick", "enemy": 126, "enemy_name": "Jayce", "text": ["Use minions against cannon Q and hold Q after hammer leap to follow knockback. E the burst, fear, then use W speed before he returns to range."]},
-    {"you": 19, "you_name": "Warwick", "enemy": 897, "enemy_name": "K'Sante", "text": ["Do not fear into unstoppable W. Hold Q after the charge, stay away from walls, and use E reduction plus R healing during All Out's damage window."]},
+    {"you": 19, "you_name": "Warwick", "enemy": 897, "enemy_name": "K'Sante", "text": ["Fear still applies during K'Sante's W, but it cannot interrupt the charge and he can recast while feared. Trigger it near the endpoint, stay away from walls, and use E reduction plus R healing during All Out's damage window."]},
     {"you": 19, "you_name": "Warwick", "enemy": 43, "enemy_name": "Karma", "text": ["Use W speed only after her shield boost begins and hold Q to stay attached through movement. E fear breaks tether positioning before the root, then Q again."]},
     {"you": 19, "you_name": "Warwick", "enemy": 10, "enemy_name": "Kayle", "text": ["Pressure early farm with Q and low-health attack speed. At 6, force R with fear or suppression, then hold Q until invulnerability ends."]},
     {"you": 19, "you_name": "Warwick", "enemy": 85, "enemy_name": "Kennen", "text": ["Do not take a third mark before starting E. Reduce R damage, fear Kennen out of the storm, then suppress after his E speed is spent."]},
@@ -14720,7 +14720,7 @@
     {"you": 19, "you_name": "Warwick", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Fight beside minions to reduce isolated Q and hold Q across his pull. In the realm, E buys time and R heals only after his W shield is forced."]},
     {"you": 19, "you_name": "Warwick", "enemy": 75, "enemy_name": "Nasus", "text": ["Punish early Q stacks before Wither ranks rise. Hold Q through his movement, use E during Wither's peak, and disengage his R rather than relying on low-health attacks."]},
     {"you": 19, "you_name": "Warwick", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse fear or your R suppression after it lands, even though suppression normally disables casts. Force Ragnarok first, then suppress after immunity ends."]},
-    {"you": 19, "you_name": "Warwick", "enemy": 516, "enemy_name": "Ornn", "text": ["Do not fear during displacement-immune W. Hold Q through his charge movement, reduce brittle damage with E, then R once his control chain ends."]},
+    {"you": 19, "you_name": "Warwick", "enemy": 516, "enemy_name": "Ornn", "text": ["Fear still applies during Ornn's W, but it cannot stop the breath's march. Trigger it late or after the cast, hold Q through his charge movement, and reduce brittle damage with E."]},
     {"you": 19, "you_name": "Warwick", "enemy": 80, "enemy_name": "Pantheon", "text": ["Pantheon's E blocks damage while he faces you, including R. Hold Q to move through or around him, fear after the shield, then suppress from the exposed side."]},
     {"you": 19, "you_name": "Warwick", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W cannot knock down R's leap because you are crowd-control immune during it. Fight away from walls, use Q pressure to draw E, then suppress after her charge."]},
     {"you": 19, "you_name": "Warwick", "enemy": 133, "enemy_name": "Quinn", "text": ["Held Q follows Vault and places you at her landing, then fear before she kites. R only after nearsight ends so the leap direction remains reliable."]},
@@ -14841,7 +14841,7 @@
     {"you": 157, "you_name": "Yasuo", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Dash across Mordekaiser's Q to avoid the isolated hit and Wind Wall neither Q nor E. Inside his R there are no minions, so keep tornado ready before he removes your escape routes."]},
     {"you": 157, "you_name": "Yasuo", "enemy": 75, "enemy_name": "Nasus", "text": ["Wither cripples both your movement and attack speed, so dash away early rather than after it ramps. Poke with Q through the wave and save R for after Nasus commits his ultimate."]},
     {"you": 157, "you_name": "Yasuo", "enemy": 2, "enemy_name": "Olaf", "text": ["Wind Wall blocks axes, but Olaf can cast R to cleanse a landed knock-up and then becomes crowd-control immune, denying Last Breath. Kite through minions until R ends before rebuilding tornado."]},
-    {"you": 157, "you_name": "Yasuo", "enemy": 516, "enemy_name": "Ornn", "text": ["Wind Wall destroys Ornn's returning ram before he can headbutt it. Dash inside Bellows Breath, avoid the Brittle attack, then use tornado after his unstoppable W finishes."]},
+    {"you": 157, "you_name": "Yasuo", "enemy": 516, "enemy_name": "Ornn", "text": ["Wind Wall destroys Ornn's returning ram before he can headbutt it. Dash inside Bellows Breath, avoid the Brittle attack, then use tornado after his displacement-immune W finishes."]},
     {"you": 157, "you_name": "Yasuo", "enemy": 80, "enemy_name": "Pantheon", "text": ["Wind Wall blocks Pantheon's Q spear but not his leap. Dash behind Aegis Assault to damage him from the open side, then leave before his passive is ready again."]},
     {"you": 157, "you_name": "Yasuo", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W stops your E and knocks you down, so force it with walking pressure before dashing. Fight away from walls and use tornado after her charge misses."]},
     {"you": 157, "you_name": "Yasuo", "enemy": 133, "enemy_name": "Quinn", "text": ["Wind Wall blocks Quinn Q and the attack that applies her mark, while tornado interrupts her approach. Save E until after Vault so you can immediately close the space she creates."]},
@@ -14898,7 +14898,7 @@
     {"you": 777, "you_name": "Yone", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Use E to sidestep Mordekaiser's isolated Q, but do not leave the body as your only plan against Realm of Death. Save third Q and R to deny his passive uptime inside."]},
     {"you": 777, "you_name": "Yone", "enemy": 75, "enemy_name": "Nasus", "text": ["Wither cuts your movement and attack speed, so begin E before it ramps and take a short trade. Return rather than fighting Nasus through R and repeated Q healing."]},
     {"you": 777, "you_name": "Yone", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse third Q or Fate Sealed's control, then ignores further crowd control. Use E to dodge axes and disengage until his immunity expires."]},
-    {"you": 777, "you_name": "Yone", "enemy": 516, "enemy_name": "Ornn", "text": ["Cross Ornn's W cone with E and do not third Q into his unstoppable cast. R can move you away from the returning ram line, then W the Brittle follow-up."]},
+    {"you": 777, "you_name": "Yone", "enemy": 516, "enemy_name": "Ornn", "text": ["Cross Ornn's W cone with E and do not third Q into his displacement-immune cast. R can move you away from the returning ram line, then W the Brittle follow-up."]},
     {"you": 777, "you_name": "Yone", "enemy": 80, "enemy_name": "Pantheon", "text": ["Place your E body behind Pantheon, then move through him so Aegis Assault faces the wrong way. Return before his passive rebuilds and never start within empowered-W range."]},
     {"you": 777, "you_name": "Yone", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W knocks down your third-Q dash, so force the field with W poke or walking pressure. Keep your E body away from walls and use R only after her charge is spent."]},
     {"you": 777, "you_name": "Yone", "enemy": 133, "enemy_name": "Quinn", "text": ["Use W as Quinn triggers her mark, then E after Vault creates distance. Hold third Q for her landing spot and return before another Harrier mark cycles."]},
@@ -15018,7 +15018,7 @@
     {"you": 904, "you_name": "Zaahen", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["E across Mordekaiser's isolated Q and save Q2 for inside Realm of Death. R reduction and healing buy time, but do not stand in his passive after your control ends."]},
     {"you": 904, "you_name": "Zaahen", "enemy": 75, "enemy_name": "Nasus", "text": ["Use Q1 and outer E whenever Nasus approaches a stack, then pull him away. Wither ruins your attack sequence, so disengage before it ramps and never duel through his R."]},
     {"you": 904, "you_name": "Zaahen", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse your pull or Q2 knock-up, then ignores both controls. Dash away and save R reduction for his immune window; resume the combo only after it ends."]},
-    {"you": 904, "you_name": "Zaahen", "enemy": 516, "enemy_name": "Ornn", "text": ["E inside Ornn's W cone and do not Q2 into the unstoppable cast. Pull him away from terrain, then use outer E magic damage and R penetration against his defenses."]},
+    {"you": 904, "you_name": "Zaahen", "enemy": 516, "enemy_name": "Ornn", "text": ["E inside Ornn's W cone and do not Q2 into its displacement immunity. The knock-up will not move him during the breath, although its control still applies; pull him away from terrain after the cast, then use outer E magic damage and R penetration against his defenses."]},
     {"you": 904, "you_name": "Zaahen", "enemy": 80, "enemy_name": "Pantheon", "text": ["E through Pantheon so Aegis Assault faces away, then Q1 from the open side. Hold Q2 for after his empowered leap, and use W to pull him off his retreat."]},
     {"you": 904, "you_name": "Zaahen", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W knocks down your E, so force the field with Q pressure before dashing. Fight away from walls, pull after her charge, and use Q2 only once her interruption is gone."]},
     {"you": 904, "you_name": "Zaahen", "enemy": 133, "enemy_name": "Quinn", "text": ["Save E for after Quinn's Vault so you immediately close the space she creates. Pull her landing, Q2-knock her up, and Q1-heal through the marked attack."]},
@@ -15078,7 +15078,7 @@
     {"you": 154, "you_name": "Zac", "enemy": 82, "enemy_name": "Mordekaiser", "text": ["Mordekaiser's R removes access to chunks left outside the realm, so collect before he casts it. Inside, use Q and R to deny passive uptime and E only after his pull."]},
     {"you": 154, "you_name": "Zac", "enemy": 75, "enemy_name": "Nasus", "text": ["Your ability damage is not slowed by Wither's attack-speed reduction. Q Nasus away from stacks, W for percent-health damage, and save E to leave his R aura."]},
     {"you": 154, "you_name": "Zac", "enemy": 2, "enemy_name": "Olaf", "text": ["Olaf can cast R to cleanse a landed knock-up or slow, even suppression from other sources, then ignores all your displacement. Use E to escape and collect chunks until his immunity ends."]},
-    {"you": 154, "you_name": "Zac", "enemy": 516, "enemy_name": "Ornn", "text": ["Ornn's W is unstoppable, so he can resist E or R displacement during the cast. Wait it out, avoid the Brittle attack, then Q him to his own pillar or a minion."]},
+    {"you": 154, "you_name": "Zac", "enemy": 516, "enemy_name": "Ornn", "text": ["Ornn's W is displacement immune, so he resists E or R movement during the cast. Wait it out, avoid the Brittle attack, then Q him to his own pillar or a minion."]},
     {"you": 154, "you_name": "Zac", "enemy": 80, "enemy_name": "Pantheon", "text": ["Pantheon's stun interrupts E charge if he has vision. Launch from fog, land behind Aegis Assault, and Q him toward the open side before bouncing."]},
     {"you": 154, "you_name": "Zac", "enemy": 78, "enemy_name": "Poppy", "text": ["Poppy W knocks down E's leap, so force the field before charging. Fight away from walls, then Q-slam and bounce only after her charge and anti-dash zone are spent."]},
     {"you": 154, "you_name": "Zac", "enemy": 133, "enemy_name": "Quinn", "text": ["Quinn can Vault to interrupt a visible E charge, so launch from fog or after she uses it. Q her landing to a minion, then bounce before she regains spacing."]},

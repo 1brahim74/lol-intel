@@ -77,7 +77,7 @@
     },
     "805": {
       "name": "Locke",
-      "text": "Locke's Q nails slow you harder the more of them hit you, and his next autos cash them in for damage. Take one nail, not the whole spread. His E teleport is his engage (10 seconds) and resets when he gets a takedown, so once he's committed, fight back. His W burns his own health for attack speed and heals it back afterwards; walk away until it ends (18 seconds at rank 1). At 6 his R marks you and seals you away if you drop below a threshold, so leave at low health."
+      "text": "Locke's Q nails slow you harder the more of them hit you, and his next attack or E cashes the stacks in for damage. Take one nail, not the whole spread. His E blink is his engage (10 seconds) and resets when he gets a takedown, so once he's committed, fight back. His W spends health for attack speed and movement, stores champion damage as gray health, and can heal that gray health on recast; disengage during its six-second window (18 seconds at rank 1). At 6 his R marks you and executes you below its health threshold, so leave before you get low."
     },
     "99": {
       "name": "Lux",
@@ -89,15 +89,15 @@
     },
     "800": {
       "name": "Mel",
-      "text": "Mel's W reflects your projectiles back at you. It's 38 seconds at rank 1, so bait it before throwing skillshots, or hit her with something that isn't a projectile while it's up. Her E roots only at the center of the orb; the edge just slows, so step off-center. Every ability and auto she lands stacks Overwhelm on you, and at 6 her R cashes all of it in at once. Back off once you're heavily stacked."
+      "text": "Mel's W shields her and reflects champion projectiles for 0.75 seconds. It's 38 seconds at rank 1, so bait it before throwing a projectile, or use damage that is not a projectile while the barrier is up. Her E's traveling orb roots on contact, while the expanding field around it slows, so sidestep the orb instead of only leaving the center. Each damage instance from her abilities and attacks adds Overwhelm, and at 6 her R damages every marked enemy with extra damage per stack. Back off once you're heavily stacked."
     },
     "25": {
       "name": "Morgana",
-      "text": "Morgana's Q root is her only way to hold you, and it stops on the first enemy it hits. Stay behind minions. It's 10 seconds; once it misses, she can't stop you. Her E shield blocks your crowd control until it breaks, so burst through it or wait for it to end. Her W pool does more damage the lower you are, so step out of it."
+      "text": "Before 6, Morgana's Q root is her only way to hold you, and it stops on the first enemy it hits. Stay behind minions and trade during its 10-second cooldown. Her E shield absorbs magic damage and prevents crowd control while it holds, so break it before using control. Her W pool does more damage the lower you are, so step out early. At 6, leave R tether range before its delayed stun completes."
     },
     "950": {
       "name": "Naafiri",
-      "text": "Naafiri's packmates attack whatever she attacks, and much of her damage comes from them; killing them takes a big chunk of her trade away. Her Q bleeds you, and the recast cashes in the rest of the bleed with extra damage, so step away after the first hit. W makes her untargetable for a moment and sends the pack at you (26 seconds at rank 1). After she uses it to engage, her only way out is E."
+      "text": "Naafiri's packmates attack whatever she attacks, and much of her damage comes from them; killing them takes a big chunk of her trade away. Her Q bleeds you, and the second dagger cashes in the remaining bleed and heals her, so step away after the first hit. W makes her untargetable for its first second, then grants bonus attack damage, movement speed, and extra packmates for a five-second hunt; disengage until that window ends. E is her pre-6 dash. At 6, R channels on a champion before Naafiri and her pack dash to the target, so save your peel for the arrival."
     },
     "518": {
       "name": "Neeko",
@@ -125,7 +125,7 @@
     },
     "163": {
       "name": "Taliyah",
-      "text": "Taliyah's E scatters stones that stun you if you dash or get knocked through them. Never dash across her stones, and watch for her W knocking you into them. W is her setup (14 seconds at rank 1); when it misses, she can't land the stun. Her Q is cheaper and faster while she stands on ground she has already worked, and weaker once she has to step off it."
+      "text": "Taliyah's E scatters stones that stun you if you dash or get knocked through them. Never dash across her stones, and watch for her W knocking you into them. W is her setup (14 seconds at rank 1); when it misses, she cannot force you across the field. A normal Q throws five shards and creates Worked Ground; from Worked Ground, Q costs only 10 mana, has half cooldown, consumes the area, and throws one larger slowing boulder instead."
     },
     "91": {
       "name": "Talon",
@@ -137,7 +137,7 @@
     },
     "18": {
       "name": "Tristana",
-      "text": "Tristana's W jump is both her engage and her escape (22 seconds at rank 1), and it resets on kills. When she jumps in, she can't jump out, so fight back. Her E bomb grows with every hit she lands on you; back off or end the fight before it goes off. At 6 her R knocks you away from her, so don't fight between her and her tower."
+      "text": "Tristana's W jump is both her engage and her escape (22 seconds at rank 1), and it resets on champion takedowns or when she detonates a fully stacked E on a champion. If she jumps in without a reset available, fight back. Her E bomb grows with every hit she lands on you; break range before she reaches four stacks. At 6 her R knocks you away from her, so don't fight between her and her tower."
     },
     "45": {
       "name": "Veigar",
@@ -185,7 +185,7 @@
     },
     "893": {
       "name": "Aurora",
-      "text": "Aurora has no hard crowd control before 6, and W is her only way out. It's 22 seconds at rank 1, so when she spends it to trade, walk at her. Her Q recast hits harder the lower you are and only exists if the first cast hit you; dodge the first one and the second never comes. E hops her backwards after she casts it, so she can't chase you with it. At 6, R makes a zone she can hop around inside; walk out of it instead of fighting in it."
+      "text": "Aurora has no hard crowd control before 6, and W is her safest escape. It's 22 seconds at rank 1, so when she spends it to trade, walk at her; E can still hop her backward, but it is much shorter. Her Q recast hits harder the lower you are and only exists if the first cast hit you; dodge the first one and the second never comes. E hops her backwards after she casts it, so she can't chase you with it. At 6, R makes a zone she can hop around inside; walk out of it instead of fighting in it."
     },
     "79": {
       "name": "Gragas",
@@ -406,7 +406,7 @@
       "enemy": 3,
       "enemy_name": "Galio",
       "text": [
-        "Keep minions between you and Galio's E, then punish its miss with Q. When he charges W, use W movement speed or R to leave the taunt radius; save E for after his magic shield is chipped down."
+        "Sidestep Galio's E because minions do not block the champion-seeking dash, then punish its miss with Q. When he charges W, use W movement speed or R to leave the taunt radius; save E for after his magic shield is chipped down."
       ]
     },
     {
@@ -559,7 +559,7 @@
       "enemy": 950,
       "enemy_name": "Naafiri",
       "text": [
-        "Naafiri's packmates can block E, so thin them with Q before looking for charm. When she locks onto you with W, aim E down her fixed approach and use R only after she arrives so her follow-up cannot track your first position."
+        "Naafiri's packmates can block E, so thin them with Q before looking for charm. Hold E through the untargetable first second of her W; after 6, dash sideways during her targeted R pursuit and charm the arrival before she can finish the second dagger trade."
       ]
     },
     {
@@ -1072,7 +1072,7 @@
       "enemy": 238,
       "enemy_name": "Zed",
       "text": [
-        "Your W cancels his R. The mark does all its damage when it pops, and you're untargetable in the pool, so W just before it pops and it deals nothing. Never use W early when he has R."
+        "Pool does not erase a Death Mark that is already attached; untargetability alone does not stop its delayed detonation. Use W after Zed reappears to deny his follow-up attacks and Qs, reducing the damage stored before the mark pops."
       ]
     },
     {
@@ -1090,7 +1090,7 @@
       "enemy": 238,
       "enemy_name": "Zed",
       "text": [
-        "Your E cancels his R. Hop just before the mark pops; you're untargetable and it deals nothing."
+        "Your E cannot erase a Death Mark that is already attached; untargetability alone does not stop its delayed detonation. Hop after Zed reappears to deny the attacks and Qs that would add damage before the mark pops."
       ]
     },
     {
