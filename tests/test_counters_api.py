@@ -274,6 +274,32 @@ def test_repeat_tier_list_requests_are_served_from_the_bounded_cache():
     assert store.champion_band_reads == 2
 
 
+def test_the_whole_table_patch_lookups_are_remembered_across_different_requests():
+    class LookupCountingStore(FakeCounterStore):
+        serving_calls = 0
+        previous_calls = 0
+
+        def serving_patch(self):
+            type(self).serving_calls += 1
+            return super().serving_patch()
+
+        def previous_serving_patch(self, patch):
+            type(self).previous_calls += 1
+            return super().previous_serving_patch(patch)
+
+    store = LookupCountingStore(
+        patch="16.19",
+        band_rows_by_patch={"16.19": [band_row(122, 260, 500)]},
+    )
+    with make_client(store) as http:
+        for band in ("HIGH", "LOW", "MID", "ALL"):
+            assert http.get(f"/api/v1/counters/tier-list?role=TOP&band={band}").status_code == 200
+
+    # Four distinct responses were built, but the patch scans ran once.
+    assert LookupCountingStore.serving_calls == 1
+    assert LookupCountingStore.previous_calls == 1
+
+
 def test_tier_list_region_is_validated_and_defaults_to_all():
     with make_client(FakeCounterStore()) as http:
         bad = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH&region=NA")

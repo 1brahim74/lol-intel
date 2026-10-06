@@ -77,6 +77,35 @@ class ApiError(Exception):
         self.message = message
 
 
+class _MemoizedPatches:
+    """A counter store whose two whole-table patch lookups are remembered."""
+
+    def __init__(self, store: Any, cache: Any) -> None:
+        self._store = store
+        self._cache = cache
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._store, name)
+
+    # Values are wrapped in a 1-tuple so "the answer is None" (no mature
+    # earlier patch yet) is remembered too, and told apart from a cache miss.
+    def serving_patch(self) -> str | None:
+        key = ("patch", "serving")
+        cached = self._cache.get(key)
+        if cached is None:
+            cached = (self._store.serving_patch(),)
+            self._cache.set(key, cached)
+        return cached[0]
+
+    def previous_serving_patch(self, patch: str) -> str | None:
+        key = ("patch", "previous", patch)
+        cached = self._cache.get(key)
+        if cached is None:
+            cached = (self._store.previous_serving_patch(patch),)
+            self._cache.set(key, cached)
+        return cached[0]
+
+
 class LookupRequest(BaseModel):
     riot_id: StrictStr
     full_history: StrictBool = False
@@ -135,6 +164,19 @@ def create_app(
         if counters_cache is not None
         else BoundedResponseCache(clock=deps.clock)
     )
+    # Which patch is serving, and which came before it, only change when a new
+    # patch matures, yet each answer scans the whole match table (about 2 s and
+    # 6 s in production). The response cache above lives 30 s, so without this
+    # one visitor in every half minute waited on those scans, and the rest
+    # timed out behind them. Five minutes is well inside how often patches move.
+    patch_cache = BoundedResponseCache(
+        clock=deps.clock, max_entries=64, ttl_seconds=300.0
+    )
+
+    def counters(session: Any) -> Any:
+        store = session.counter_store
+        return None if store is None else _MemoizedPatches(store, patch_cache)
+
     request_limiter = (
         counters_limiter
         if counters_limiter is not None
@@ -427,13 +469,13 @@ def create_app(
         if role not in ROLES or band not in BANDS:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
         with deps.stores() as session:
-            if session.counter_store is None:
+            if counters(session) is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
-            patch = session.counter_store.serving_patch()
+            patch = counters(session).serving_patch()
             champion_ids = (
                 []
                 if patch is None
-                else session.counter_store.popular_champion_ids(
+                else counters(session).popular_champion_ids(
                     patch, role, band, _SHORTCUT_LIMIT
                 )
             )
@@ -443,7 +485,7 @@ def create_app(
             pair_ready = (
                 []
                 if patch is None
-                else session.counter_store.pair_ready_opponent_ids(patch, role)
+                else counters(session).pair_ready_opponent_ids(patch, role)
             )
         return {
             "patch": patch,
@@ -532,13 +574,13 @@ def create_app(
 
         try:
             with deps.stores() as session:
-                if session.counter_store is None:
+                if counters(session) is None:
                     raise ApiError(500, "internal_error", _INTERNAL_ERROR)
                 body = build_tier_list_response(
-                    session.counter_store, role=role, band=band, region=region
+                    counters(session), role=role, band=band, region=region
                 )
                 body["refreshed_at"] = _utc_timestamp(
-                    session.counter_store.last_refresh_at()
+                    counters(session).last_refresh_at()
                 )
         except Exception:
             response_cache.abandon(cache_key)
@@ -562,13 +604,13 @@ def create_app(
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
         with deps.stores() as session:
-            if session.counter_store is None:
+            if counters(session) is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
             body = build_champion_builds_response(
-                session.counter_store, role=role, champion_id=champion_id
+                counters(session), role=role, champion_id=champion_id
             )
             body["refreshed_at"] = _utc_timestamp(
-                session.counter_store.last_refresh_at()
+                counters(session).last_refresh_at()
             )
         return body
 
@@ -587,16 +629,16 @@ def create_app(
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
         with deps.stores() as session:
-            if session.counter_store is None:
+            if counters(session) is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
             body = build_item_timeline_response(
-                session.counter_store,
+                counters(session),
                 role=role,
                 champion_id=champion_id,
                 enemy_champion_id=enemy_champion_id,
             )
             body["refreshed_at"] = _utc_timestamp(
-                session.counter_store.last_refresh_at()
+                counters(session).last_refresh_at()
             )
         return body
 
@@ -614,10 +656,10 @@ def create_app(
         if cached is not None:
             return cached
         with deps.stores() as session:
-            if session.counter_store is None:
+            if counters(session) is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
             body = build_level_duel_response(
-                session.counter_store,
+                counters(session),
                 role=role,
                 champion_id=champion_id,
                 enemy_champion_id=enemy_champion_id,
@@ -635,10 +677,10 @@ def create_app(
         if role not in ROLES:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
         with deps.stores() as session:
-            if session.counter_store is None:
+            if counters(session) is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
             body = build_provisional_matchup_response(
-                session.counter_store,
+                counters(session),
                 role=role,
                 champion_id=champion_id,
                 enemy_champion_id=enemy_champion_id,
@@ -683,18 +725,18 @@ def create_app(
 
         try:
             with deps.stores() as session:
-                if session.counter_store is None:
+                if counters(session) is None:
                     raise ApiError(500, "internal_error", _INTERNAL_ERROR)
                 # The store reads through this session's connection, so the response
                 # has to be assembled before the context closes.
                 body = build_counters_response(
-                    session.counter_store,
+                    counters(session),
                     role=role,
                     band=band,
                     enemy_champion_id=enemy_champion_id,
                 )
                 body["refreshed_at"] = _utc_timestamp(
-                    session.counter_store.last_refresh_at()
+                    counters(session).last_refresh_at()
                 )
         except Exception:
             response_cache.abandon(cache_key)
