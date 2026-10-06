@@ -111,3 +111,9 @@ def test_account_lookup_uses_europe_account_endpoint():
 
     assert client.calls[0]["region"] == "europe"
     assert client.calls[0]["method"] == "account-v1.getByRiotId"
+
+
+def test_invisible_characters_copied_with_a_name_are_ignored():
+    # zero-width space, left-to-right mark, BOM, and a no-break space
+    assert parse_riot_id("​Zilean‎Bring#﻿123") == ("ZileanBring", "123")
+    assert parse_riot_id(" Name#tag ") == ("Name", "tag")

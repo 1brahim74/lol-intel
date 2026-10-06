@@ -30,7 +30,9 @@ export const RIOT_ID_REASON_MESSAGE: Record<RiotIdValidationReason, string> = {
 };
 
 export function validateRiotId(input: string): RiotIdValidation {
-  const trimmed = input.trim();
+  // Copying a name from another site often carries invisible format characters
+  // (zero-width spaces, direction marks). Riot IDs never contain them.
+  const trimmed = input.replace(/\p{Cf}/gu, "").trim();
 
   const hashCount = (trimmed.match(/#/g) ?? []).length;
   if (hashCount !== 1) {

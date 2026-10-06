@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import unicodedata
 from dataclasses import dataclass
 from typing import Any, Protocol
 from urllib.parse import quote
@@ -59,8 +60,20 @@ class InMemoryPuuidCache:
         self._entries[key] = (puuid, self._clock.now() + ttl_seconds)
 
 
+def _without_invisible_characters(value: str) -> str:
+    """Drop format characters (zero-width spaces, direction marks, BOM...).
+
+    Copying a name from a web page or the Riot client often carries one along.
+    It is invisible in the input box but makes Riot answer "no such account",
+    and a real Riot ID can never contain one.
+    """
+    return "".join(ch for ch in value if unicodedata.category(ch) != "Cf")
+
+
 def parse_riot_id(raw: str) -> tuple[str, str]:
     """Trim and validate a Riot ID using the intentionally loose contract."""
+    if isinstance(raw, str):
+        raw = _without_invisible_characters(raw)
     if not isinstance(raw, str) or raw.count("#") != 1:
         raise InvalidRiotId("Riot ID must contain exactly one '#' character")
     game_name, tag_line = (part.strip() for part in raw.split("#"))
