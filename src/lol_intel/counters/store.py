@@ -66,6 +66,19 @@ SELECT patch
 FROM agg_counter_window_serving_patch
 """
 
+# Written by the refresh job (counters/refresh.py::record_patch_state).
+SQL_STORED_SERVING_PATCH = """
+SELECT serving_patch
+FROM counter_patch_state
+WHERE singleton AND serving_patch IS NOT NULL
+"""
+
+SQL_STORED_PREVIOUS_PATCH = """
+SELECT previous_patch
+FROM counter_patch_state
+WHERE singleton AND serving_patch = %s
+"""
+
 SQL_LAST_REFRESH_AT = """
 SELECT refreshed_at
 FROM counter_refresh_state
@@ -441,6 +454,15 @@ class PgCounterStore:
 
     # ------------------------------------------------------------- reading --
     def serving_patch(self) -> str | None:
+        # The refresh job keeps this one-row table current, which spares every
+        # request the scan below. The scan remains for a database whose first
+        # refresh has not run yet.
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_STORED_SERVING_PATCH)
+            stored = cur.fetchone()
+        self._conn.commit()
+        if stored is not None:
+            return str(stored[0])
         with self._conn.cursor() as cur:
             cur.execute(SQL_SERVING_PATCH)
             row = cur.fetchone()
@@ -466,6 +488,13 @@ class PgCounterStore:
         )
 
     def previous_serving_patch(self, patch: str) -> str | None:
+        # Only trust the stored answer for the patch it was computed for.
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_STORED_PREVIOUS_PATCH, (patch,))
+            stored = cur.fetchone()
+        self._conn.commit()
+        if stored is not None:
+            return None if stored[0] is None else str(stored[0])
         with self._conn.cursor() as cur:
             cur.execute(SQL_PREVIOUS_SERVING_PATCH, (patch, patch, patch))
             row = cur.fetchone()

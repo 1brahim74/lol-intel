@@ -27,6 +27,16 @@ www.{$PUBLIC_SITE_HOST:localhost} {
 	handle /api/* {
 		reverse_proxy api:8000
 	}
+	# These pages are built from corpus data that only changes when the refresh
+	# job runs, and they are the same for every visitor. Saying so lets a CDN
+	# (and the browser) serve a copy for a few minutes instead of rendering the
+	# page again for each visitor. Only successful responses are cached.
+	@shared_pages path /tier-list /champions/* /counters/*
+	handle @shared_pages {
+		reverse_proxy web:3000 {
+			header_down Cache-Control "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+		}
+	}
 	handle {
 		reverse_proxy web:3000
 	}

@@ -300,6 +300,26 @@ def test_the_whole_table_patch_lookups_are_remembered_across_different_requests(
     assert LookupCountingStore.previous_calls == 1
 
 
+def test_shared_counter_data_is_cacheable_but_errors_and_personal_data_are_not():
+    store = FakeCounterStore(
+        patch="16.19",
+        band_rows_by_patch={"16.19": [band_row(122, 260, 500)]},
+    )
+    with make_client(store) as http:
+        ok = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH")
+        bad = http.get("/api/v1/counters/tier-list?role=NOPE&band=HIGH")
+        history = http.get("/api/v1/players/anyone/history")
+        job = http.get("/api/v1/jobs/missing")
+
+    assert ok.status_code == 200
+    assert "s-maxage=300" in ok.headers["cache-control"]
+    assert "public" in ok.headers["cache-control"]
+    # Errors must not be kept by a cache, and nothing about a player ever is.
+    assert "cache-control" not in bad.headers
+    assert "cache-control" not in history.headers
+    assert "cache-control" not in job.headers
+
+
 def test_tier_list_region_is_validated_and_defaults_to_all():
     with make_client(FakeCounterStore()) as http:
         bad = http.get("/api/v1/counters/tier-list?role=TOP&band=HIGH&region=NA")

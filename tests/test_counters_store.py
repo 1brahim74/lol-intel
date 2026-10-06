@@ -45,6 +45,8 @@ from lol_intel.counters.store import (
     SQL_CHAMPION_RUNES,
     SQL_CHAMPION_BAND_GAMES,
     SQL_SERVING_PATCH,
+    SQL_STORED_PREVIOUS_PATCH,
+    SQL_STORED_SERVING_PATCH,
     PgCounterStore,
     _group_served_rows,
     patch_sort_key,
@@ -302,6 +304,9 @@ def test_nothing_in_the_phase_5_read_path_writes_patch_state():
     # promoted a patch as a side effect of a page view would make the served
     # patch depend on who loaded the site.
     for source in (STORE_SOURCE, REFRESH_SOURCE, SCRIPT_SOURCE):
+        # The refresh job caches which patch is serving in its own table. That
+        # records the rollover policy's answer; it does not decide one.
+        source = source.replace("INSERT INTO counter_patch_state", "")
         for keyword in (
             "INSERT INTO",
             "DELETE FROM",
@@ -359,8 +364,14 @@ class StoreCursor:
     def execute(self, statement, params=None):
         self._conn.queries.append(statement)
         self._conn.last_params = params
+        self._statement = statement
 
     def fetchone(self):
+        if getattr(self, "_statement", None) in (
+            SQL_STORED_SERVING_PATCH,
+            SQL_STORED_PREVIOUS_PATCH,
+        ):
+            return self._conn.stored
         return self._conn.one
 
     def fetchall(self):
@@ -368,7 +379,10 @@ class StoreCursor:
 
 
 class StoreConn:
-    def __init__(self, one=None, all_rows=()):
+    def __init__(self, one=None, all_rows=(), stored=None):
+        # `stored` answers the refresh job's one-row patch table; None means it
+        # has not been written yet, so readers fall back to the table scans.
+        self.stored = stored
         self.one = one
         self.all_rows = list(all_rows)
         self.last_params = None
@@ -385,7 +399,27 @@ class StoreConn:
 def test_serving_patch_is_none_when_no_patch_qualifies():
     conn = StoreConn(one=None)
     assert PgCounterStore(conn).serving_patch() is None
-    assert conn.commits == 1
+    assert conn.commits == 2  # the stored-state lookup, then the scan
+
+
+def test_the_stored_patch_state_answers_without_scanning_the_match_table():
+    conn = StoreConn(one=("SCAN",), stored=("16.19",))
+    store = PgCounterStore(conn)
+
+    assert store.serving_patch() == "16.19"
+    assert conn.queries == [SQL_STORED_SERVING_PATCH]
+
+    conn = StoreConn(one=("SCAN",), stored=("16.18",))
+    assert PgCounterStore(conn).previous_serving_patch("16.19") == "16.18"
+    assert conn.queries == [SQL_STORED_PREVIOUS_PATCH]
+    assert conn.last_params == ("16.19",)
+
+
+def test_a_stored_none_previous_patch_is_trusted_not_rescanned():
+    conn = StoreConn(one=("SCAN",), stored=(None,))
+
+    assert PgCounterStore(conn).previous_serving_patch("16.19") is None
+    assert conn.queries == [SQL_STORED_PREVIOUS_PATCH]
 
 
 def test_serving_patch_returns_the_label_the_view_selected():
@@ -396,7 +430,7 @@ def test_serving_patch_returns_the_label_the_view_selected():
 def test_previous_serving_patch_is_none_when_nothing_older_qualifies():
     conn = StoreConn(one=None)
     assert PgCounterStore(conn).previous_serving_patch("16.19") is None
-    assert conn.commits == 1
+    assert conn.commits == 2
 
 
 def test_previous_serving_patch_passes_the_given_patch_three_times():
@@ -540,6 +574,10 @@ class RefreshCursor:
             self._conn.pending = self._conn.lock_result
         elif "relispopulated" in statement:
             self._conn.pending = (self._conn.populated.get(params[0], True),)
+        elif statement == SQL_SERVING_PATCH:
+            self._conn.pending = ("16.19",)
+        elif statement == SQL_PREVIOUS_SERVING_PATCH:
+            self._conn.pending = ("16.18",)
         else:
             self._conn.pending = None
 
@@ -610,6 +648,23 @@ def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
     assert any(
         "UPDATE counter_refresh_state" in statement
         for statement, _ in conn.executed
+    )
+
+
+def test_refresh_records_the_serving_and_previous_patch_for_cheap_reads():
+    conn = RefreshConn(lock=True)
+    refresh_counters(conn)
+
+    upserts = [
+        params for statement, params in conn.executed
+        if "INSERT INTO counter_patch_state" in statement
+    ]
+    assert upserts == [("16.19", "16.18")]
+    # Written before the refresh timestamp, so "refreshed" never outruns it.
+    order = [statement for statement, _ in conn.executed]
+    assert (
+        next(i for i, s in enumerate(order) if "INSERT INTO counter_patch_state" in s)
+        < next(i for i, s in enumerate(order) if "UPDATE counter_refresh_state" in s)
     )
 
 

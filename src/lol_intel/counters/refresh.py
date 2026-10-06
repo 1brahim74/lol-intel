@@ -69,6 +69,14 @@ UPDATE counter_refresh_state
 SET refreshed_at = clock_timestamp()
 WHERE singleton
 """
+SQL_UPSERT_PATCH_STATE = """
+INSERT INTO counter_patch_state (singleton, serving_patch, previous_patch, computed_at)
+VALUES (TRUE, %s, %s, clock_timestamp())
+ON CONFLICT (singleton) DO UPDATE
+SET serving_patch = EXCLUDED.serving_patch,
+    previous_patch = EXCLUDED.previous_patch,
+    computed_at = EXCLUDED.computed_at
+"""
 SQL_IS_POPULATED = """
 SELECT c.relispopulated
 FROM pg_class c
@@ -85,6 +93,34 @@ def _is_populated(conn: Any, view: str) -> bool:
             f"materialized view {view!r} does not exist; run alembic upgrade head"
         )
     return bool(row[0])
+
+
+def record_patch_state(conn: Any) -> None:
+    """Store which patch is serving and which preceded it.
+
+    Both answers scan the whole match table, which is far too slow to repeat on
+    every request. They only move when a patch matures, so this pass computes
+    them once and readers look them up (see PgCounterStore.serving_patch).
+    """
+    # Imported here: the store module imports this package's models, and the
+    # refresh script should not pull the whole store in just to name two queries.
+    from lol_intel.counters.store import (
+        SQL_PREVIOUS_SERVING_PATCH,
+        SQL_SERVING_PATCH,
+    )
+
+    with conn.cursor() as cur:
+        cur.execute(SQL_SERVING_PATCH)
+        row = cur.fetchone()
+    serving = None if row is None else str(row[0])
+    previous = None
+    if serving is not None:
+        with conn.cursor() as cur:
+            cur.execute(SQL_PREVIOUS_SERVING_PATCH, (serving, serving, serving))
+            row = cur.fetchone()
+        previous = None if row is None else str(row[0])
+    with conn.cursor() as cur:
+        cur.execute(SQL_UPSERT_PATCH_STATE, (serving, previous))
 
 
 def refresh_counters(conn: Any, *, include_slow: bool = False) -> dict[str, Any]:
@@ -126,6 +162,7 @@ def refresh_counters(conn: Any, *, include_slow: bool = False) -> dict[str, Any]
             with conn.cursor() as cur:
                 cur.execute(statement)
             refreshed.append({"view": view, "concurrently": concurrently})
+        record_patch_state(conn)
         # Only a fully completed pass earns a timestamp. A partial refresh must
         # leave the previous time visible rather than claim fresh data.
         with conn.cursor() as cur:

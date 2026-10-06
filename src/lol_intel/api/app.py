@@ -77,6 +77,11 @@ class ApiError(Exception):
         self.message = message
 
 
+SHARED_DATA_CACHE_CONTROL = (
+    "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+)
+
+
 class _MemoizedPatches:
     """A counter store whose two whole-table patch lookups are remembered."""
 
@@ -206,6 +211,24 @@ def create_app(
             shutdown(wait=False)
 
     app = FastAPI(lifespan=lifespan)
+
+    @app.middleware("http")
+    async def shared_data_cache_headers(request: Request, call_next):
+        """Let browsers and a CDN keep corpus-derived answers for a few minutes.
+
+        Everything under /api/v1/counters/ is the same for every visitor and only
+        moves when the refresh job runs, so a copy a few minutes old is correct.
+        Nothing personal lives there: history, rank and tracking are elsewhere
+        and are never given these headers.
+        """
+        response = await call_next(request)
+        if (
+            request.method == "GET"
+            and response.status_code == 200
+            and request.url.path.startswith("/api/v1/counters/")
+        ):
+            response.headers["Cache-Control"] = SHARED_DATA_CACHE_CONTROL
+        return response
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(deps.cors_origins),
