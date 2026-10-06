@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from lol_intel.viewer.rank import InMemoryRankStore, RankSnapshot, lp_changes
+from lol_intel.viewer.rank import InMemoryRankStore, RankSnapshot, hash_token, lp_changes
 
 T0 = datetime(2026, 10, 1, 12, 0, tzinfo=timezone.utc)
 
@@ -73,14 +73,16 @@ def test_only_ranked_queues_are_matched_to_their_own_ladder():
 
 def test_unchanged_rank_is_not_saved_twice_and_stopping_forgets_everything():
     store = InMemoryRankStore()
-    store.start_tracking("p")
+    store.start_tracking("p", hash_token("t"))
     store.save_if_changed("p", snap(0, 40, 10, 10))
     store.save_if_changed("p", snap(5, 40, 10, 10))
     store.save_if_changed("p", snap(10, 59, 11, 10))
 
     assert len(store.snapshots("p")) == 2
 
-    store.stop_tracking("p")
+    assert not store.stop_tracking("p", hash_token("wrong"))
+    assert store.is_tracking("p")
+    assert store.stop_tracking("p", hash_token("t"))
 
     assert not store.is_tracking("p")
     assert store.snapshots("p") == []

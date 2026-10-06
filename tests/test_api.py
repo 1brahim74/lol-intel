@@ -508,12 +508,31 @@ def test_tracking_can_be_started_and_stopped():
     ]
     with running_client(_ranked_client(league_entries=entries)) as http:
         _lookup(http)
-        assert http.post("/api/v1/players/p-viewer/rank-tracking").json() == {"rank_tracking": True}
+        started = http.post("/api/v1/players/p-viewer/rank-tracking").json()
+        assert started["rank_tracking"] is True
+        token = started["token"]
         tracked = http.get("/api/v1/players/p-viewer/history").json()
         assert tracked["rank_tracking"] is True
         assert tracked["recent_matches"][0]["lp_change"] is None
-        assert http.delete("/api/v1/players/p-viewer/rank-tracking").json() == {"rank_tracking": False}
+        assert http.delete("/api/v1/players/p-viewer/rank-tracking", headers={"X-Rank-Token": token}).json() == {"rank_tracking": False}
         assert http.get("/api/v1/players/p-viewer/history").json()["rank_tracking"] is False
+
+
+def test_only_the_browser_that_started_tracking_can_stop_it():
+    with running_client(_ranked_client(league_entries=[])) as http:
+        _lookup(http)
+        first = http.post("/api/v1/players/p-viewer/rank-tracking").json()
+        second = http.post("/api/v1/players/p-viewer/rank-tracking").json()
+
+        assert first["token"] and second["token"] is None
+        for headers in ({}, {"X-Rank-Token": "guess"}):
+            denied = http.delete("/api/v1/players/p-viewer/rank-tracking", headers=headers)
+            assert denied.status_code == 403
+            assert denied.json()["error"] == "forbidden"
+        assert http.get("/api/v1/players/p-viewer/history").json()["rank_tracking"] is True
+        assert http.delete(
+            "/api/v1/players/p-viewer/rank-tracking", headers={"X-Rank-Token": first["token"]}
+        ).status_code == 200
 
 
 def test_tracking_an_unknown_player_is_a_404():

@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { Button } from "@/components/ui/button";
-import { setRankTracking, type PlayerRank, type RankEntry } from "@/lib/api";
+import { hasRankToken, setRankTracking, IS_MOCK, type PlayerRank, type RankEntry } from "@/lib/api";
 
 const TIER_COLOURS: Record<string, string> = {
   IRON: "text-stone-400",
@@ -17,6 +17,8 @@ const TIER_COLOURS: Record<string, string> = {
   GRANDMASTER: "text-red-400",
   CHALLENGER: "text-amber-300",
 };
+
+const subscribeNever = () => () => {};
 
 function titleCase(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();
@@ -60,6 +62,14 @@ export function RankCards({
   const [on, setOn] = useState(tracking);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Tracking started from another browser can only be stopped from there.
+  // Read on the client only (false while rendering on the server); it is
+  // re-read whenever `on` changes, which is when the token appears or goes.
+  const canStop = useSyncExternalStore(
+    subscribeNever,
+    () => IS_MOCK || hasRankToken(puuid),
+    () => false
+  );
 
   async function toggle() {
     setBusy(true);
@@ -84,11 +94,15 @@ export function RankCards({
         <p className="px-4 py-3 text-sm text-muted-foreground">Rank is unavailable right now.</p>
       )}
       <div className="space-y-2 px-4 py-3">
-        <Button type="button" size="sm" variant={on ? "outline" : "default"} disabled={busy} onClick={() => void toggle()}>
-          {on ? "Stop tracking my rank" : "Track my rank"}
-        </Button>
+        {on && !canStop ? null : (
+          <Button type="button" size="sm" variant={on ? "outline" : "default"} disabled={busy} onClick={() => void toggle()}>
+            {on ? "Stop tracking my rank" : "Track my rank"}
+          </Button>
+        )}
         <p className="text-xs text-muted-foreground">
-          {on
+          {on && !canStop
+            ? "Rank tracking is on for this player, started in another browser. It can only be stopped from that browser."
+            : on
             ? "Tracking. Open this page again after your games and LP change appears on ranked matches played between visits. Stopping deletes what we saved."
             : "Saves your rank each time you open this page so ranked games can show LP change. Off by default; stop any time."}
         </p>

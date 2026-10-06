@@ -10,7 +10,10 @@ short in-memory response cache. Nothing about it is written to the database.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
+import secrets
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, NamedTuple, Protocol
@@ -96,10 +99,11 @@ class RankSnapshot(NamedTuple):
 class RankStore(Protocol):
     def is_tracking(self, puuid: str) -> bool: ...
 
-    def start_tracking(self, puuid: str) -> None: ...
+    def start_tracking(self, puuid: str, token_hash: str) -> bool:
+        """Opt in. True when this call owns the opt-in (new, or same token)."""
 
-    def stop_tracking(self, puuid: str) -> None:
-        """Forget the player: remove the opt-in and every snapshot."""
+    def stop_tracking(self, puuid: str, token_hash: str) -> bool:
+        """Forget the player if the token matches; False when it does not."""
 
     def touch(self, puuid: str) -> None: ...
 
@@ -110,18 +114,22 @@ class RankStore(Protocol):
 
 class InMemoryRankStore:
     def __init__(self) -> None:
-        self.tracking: set[str] = set()
+        self.tracking: dict[str, str] = {}
         self.rows: dict[str, list[RankSnapshot]] = {}
 
     def is_tracking(self, puuid: str) -> bool:
         return puuid in self.tracking
 
-    def start_tracking(self, puuid: str) -> None:
-        self.tracking.add(puuid)
+    def start_tracking(self, puuid: str, token_hash: str) -> bool:
+        return hmac.compare_digest(self.tracking.setdefault(puuid, token_hash), token_hash)
 
-    def stop_tracking(self, puuid: str) -> None:
-        self.tracking.discard(puuid)
+    def stop_tracking(self, puuid: str, token_hash: str) -> bool:
+        stored = self.tracking.get(puuid)
+        if stored is not None and not hmac.compare_digest(stored, token_hash):
+            return False
+        self.tracking.pop(puuid, None)
         self.rows.pop(puuid, None)
+        return True
 
     def touch(self, puuid: str) -> None:
         return None
@@ -147,6 +155,14 @@ def snapshots_from_rank(
         for queue, e in rank.items()
         if e is not None
     ]
+
+
+def new_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 _QUEUE_FOR_ID = {420: "solo", 440: "flex"}

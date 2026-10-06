@@ -28,6 +28,7 @@ display as-is. The frontend branches on `error`, never on `message`.
 | 404 | `account_not_found` | account-v1 has no such Riot ID |
 | 404 | `job_not_found` | Unknown `job_id` |
 | 404 | `player_not_found` | No completed lookup exists yet for that `puuid` |
+| 403 | `forbidden` | `DELETE .../rank-tracking` without the token its `POST` issued |
 | 503 | `riot_unavailable` | Riot kept failing after retries — frontend shows "try again shortly" |
 | 500 | `internal_error` | Anything else. Never leaks a stack trace. |
 
@@ -173,7 +174,7 @@ Rules both sides rely on:
   apart (S3-D). `game_index` is the 1-based position within its session. A 45:00 gap starts a new
   session.
 - `rank` is `{solo, flex}` (each `{tier, division, lp, wins, losses, hot_streak}` or `null` when unranked), or `null` when Riot could not be asked. It is fetched live from League-v4 when the history opens and cached briefly in memory. Nothing is stored unless the player opted in (below).
-- `rank_tracking` is true once the player pressed "Track my rank": `POST /api/v1/players/{puuid}/rank-tracking` opts in (404 `player_not_found` for an unknown player) and saves the current rank; `DELETE` opts out and deletes every saved snapshot. While tracking, ranked matches in `recent_matches` carry `lp_change` (integer, or `null`). It is set only when exactly one game of that queue falls between two saved snapshots in the same tier and division; promotions, demotions and gaps with several games give `null`. Riot provides no per-game LP, so earlier games never get a value.
+- `rank_tracking` is true once the player pressed "Track my rank": `POST /api/v1/players/{puuid}/rank-tracking` opts in (404 `player_not_found` for an unknown player), saves the current rank and returns `{rank_tracking, token}`. The random token is shown once and only its SHA-256 hash is stored; `token` is `null` when someone else already tracks that player. `DELETE` must send it as `X-Rank-Token` (otherwise 403 `forbidden`) and then deletes every saved snapshot. While tracking, ranked matches in `recent_matches` carry `lp_change` (integer, or `null`). It is set only when exactly one game of that queue falls between two saved snapshots in the same tier and division; promotions, demotions and gaps with several games give `null`. Riot provides no per-game LP, so earlier games never get a value.
 - `game_count` counts games in the selected `mode`. `mode_counts` always counts the whole fetched
   history per mode, whatever the filter, so a client can show how many games each mode holds.
   The history covers the newest games the lookup fetched (40 by default, 100 with `full_history`),

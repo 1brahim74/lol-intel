@@ -651,16 +651,29 @@ class PgRankStore:
             self._run("SELECT 1 FROM rank_tracking WHERE puuid = %s", (puuid,), True)
         )
 
-    def start_tracking(self, puuid: str) -> None:
-        self._run(
-            "INSERT INTO rank_tracking (puuid) VALUES (%s) "
-            "ON CONFLICT (puuid) DO UPDATE SET last_seen_at = now()",
-            (puuid,),
+    def start_tracking(self, puuid: str, token_hash: str) -> bool:
+        # An existing opt-in keeps its owner: a second browser cannot take it over.
+        rows = self._run(
+            "INSERT INTO rank_tracking (puuid, token_hash) VALUES (%s, %s) "
+            "ON CONFLICT (puuid) DO UPDATE SET last_seen_at = now() "
+            "RETURNING token_hash",
+            (puuid, token_hash),
+            True,
         )
+        return bool(rows) and rows[0][0] == token_hash
 
-    def stop_tracking(self, puuid: str) -> None:
+    def stop_tracking(self, puuid: str, token_hash: str) -> bool:
+        # One statement so the check and the delete cannot be separated.
+        rows = self._run(
+            "DELETE FROM rank_tracking WHERE puuid = %s AND token_hash = %s "
+            "RETURNING 1",
+            (puuid, token_hash),
+            True,
+        )
+        if not rows:
+            return not self.is_tracking(puuid)
         self._run("DELETE FROM rank_snapshot WHERE puuid = %s", (puuid,))
-        self._run("DELETE FROM rank_tracking WHERE puuid = %s", (puuid,))
+        return True
 
     def touch(self, puuid: str) -> None:
         self._run(

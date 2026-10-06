@@ -28,6 +28,7 @@ export type ApiErrorCode =
   | "account_not_found"
   | "job_not_found"
   | "player_not_found"
+  | "forbidden"
   | "riot_unavailable"
   | "internal_error";
 
@@ -1370,17 +1371,54 @@ mockRecentMatches.push(
 
 let mockRankTracking = false;
 
-/** POST/DELETE /api/v1/players/{puuid}/rank-tracking */
+const rankTokenKey = (puuid: string) => `laninglab.rank-token.${puuid}`;
+
+/** The stop-tracking token this browser was issued, if any. */
+export function hasRankToken(puuid: string): boolean {
+  try {
+    return window.localStorage.getItem(rankTokenKey(puuid)) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * POST/DELETE /api/v1/players/{puuid}/rank-tracking. Starting returns a token
+ * kept only in this browser; stopping must present it.
+ */
 export async function setRankTracking(puuid: string, enabled: boolean): Promise<boolean> {
   if (IS_MOCK) {
     mockRankTracking = enabled;
     return enabled;
   }
-  await request<{ rank_tracking: boolean }>(
-    `/players/${encodeURIComponent(puuid)}/rank-tracking`,
-    { method: enabled ? "POST" : "DELETE" }
-  );
-  return enabled;
+  const path = `/players/${encodeURIComponent(puuid)}/rank-tracking`;
+  if (enabled) {
+    const body = await request<{ rank_tracking: boolean; token: string | null }>(path, { method: "POST" });
+    if (body.token) {
+      try {
+        window.localStorage.setItem(rankTokenKey(puuid), body.token);
+      } catch {
+        // Storage blocked: tracking runs, but this browser cannot stop it.
+      }
+    }
+    return true;
+  }
+  let token = "";
+  try {
+    token = window.localStorage.getItem(rankTokenKey(puuid)) ?? "";
+  } catch {
+    // Falls through; the server will refuse the empty token.
+  }
+  await request<{ rank_tracking: boolean }>(path, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json", "X-Rank-Token": token },
+  });
+  try {
+    window.localStorage.removeItem(rankTokenKey(puuid));
+  } catch {
+    // Nothing to clean up.
+  }
+  return false;
 }
 
 /** GET /api/v1/players/{puuid}/matches/{match_id} */

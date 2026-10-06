@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, Path, Query, Request, Response
+from fastapi import FastAPI, Header, Path, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -26,7 +26,9 @@ from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.queues import VALID_FILTERS
 from lol_intel.viewer.rank import (
     fetch_rank,
+    hash_token,
     lp_changes,
+    new_token,
     platform_of,
     snapshots_from_rank,
 )
@@ -155,8 +157,8 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(deps.cors_origins),
-        allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Content-Type", "X-Rank-Token"],
     )
 
     @app.middleware("http")
@@ -354,17 +356,30 @@ def create_app(
             if job is None:
                 raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
             rows = session.match_store.rows_for(puuid)
-            session.rank_store.start_tracking(puuid)
+            token = new_token()
+            owned = session.rank_store.start_tracking(puuid, hash_token(token))
         platform = platform_of(rows)
         if platform is not None:
             # Take the first snapshot now, bypassing the cache so it is current.
             current_rank(puuid, platform, True, force=True)
-        return {"rank_tracking": True}
+        # The token is shown once. When someone else already tracks this player
+        # no token is issued: only the browser that started it can stop it.
+        return {"rank_tracking": True, "token": token if owned else None}
 
     @app.delete("/api/v1/players/{puuid}/rank-tracking")
-    def stop_rank_tracking(puuid: str) -> dict[str, Any]:
+    def stop_rank_tracking(
+        puuid: str, x_rank_token: str | None = Header(default=None)
+    ) -> dict[str, Any]:
         with deps.stores() as session:
-            session.rank_store.stop_tracking(puuid)
+            stopped = session.rank_store.stop_tracking(
+                puuid, hash_token(x_rank_token or "")
+            )
+        if not stopped:
+            raise ApiError(
+                403,
+                "forbidden",
+                "Tracking can only be stopped from the browser that started it.",
+            )
         return {"rank_tracking": False}
 
     @app.get("/api/v1/players/{puuid}/matches/{match_id}")

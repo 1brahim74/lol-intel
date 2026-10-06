@@ -36,6 +36,10 @@ const ERROR_MESSAGES: Record<ApiErrorCode, FriendlyError> = {
     title: "That lookup hasn't finished yet",
     description: "Your games were not ready to read. Try the lookup again.",
   },
+  forbidden: {
+    title: "Only the original browser can stop tracking",
+    description: "Rank tracking can only be stopped from the browser that started it.",
+  },
   riot_unavailable: {
     title: "Riot's servers are having trouble. Try again shortly",
     description:
