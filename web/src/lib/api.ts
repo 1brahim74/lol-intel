@@ -847,10 +847,16 @@ export async function getHistory(
   mode: GameModeFilter = "all"
 ): Promise<PlayerHistory> {
   if (IS_MOCK) return mockGetHistory(puuid, mode);
+  // The browser that started rank tracking proves it by sending its token; the
+  // server only keeps tracking alive for visits that carry it.
+  const token = readRankToken(puuid);
   return request<PlayerHistory>(
     `/players/${encodeURIComponent(puuid)}/history?tz_offset_minutes=${encodeURIComponent(
       String(tzOffsetMinutes)
-    )}&mode=${encodeURIComponent(mode)}`
+    )}&mode=${encodeURIComponent(mode)}`,
+    token
+      ? { headers: { "Content-Type": "application/json", "X-Rank-Token": token } }
+      : undefined
   );
 }
 
@@ -1373,13 +1379,19 @@ let mockRankTracking = false;
 
 const rankTokenKey = (puuid: string) => `laninglab.rank-token.${puuid}`;
 
+function readRankToken(puuid: string): string | null {
+  try {
+    return typeof window === "undefined"
+      ? null
+      : window.localStorage.getItem(rankTokenKey(puuid));
+  } catch {
+    return null;
+  }
+}
+
 /** The stop-tracking token this browser was issued, if any. */
 export function hasRankToken(puuid: string): boolean {
-  try {
-    return window.localStorage.getItem(rankTokenKey(puuid)) !== null;
-  } catch {
-    return false;
-  }
+  return readRankToken(puuid) !== null;
 }
 
 /**

@@ -103,7 +103,7 @@ export function RankCards({
           {on && !canStop
             ? "Rank tracking is on for this player, started in another browser. It can only be stopped from that browser."
             : on
-            ? "Tracking. Open this page again after your games and LP change appears on ranked matches played between visits. Stopping deletes what we saved."
+            ? "Tracking. Open this page again after your games and LP change appears on ranked matches played between visits. It switches itself off after 30 days without a visit from this browser. Stopping deletes what we saved."
             : "Saves your rank each time you open this page so ranked games can show LP change. Off by default; stop any time."}
         </p>
         {error ? <p role="alert" className="text-xs text-destructive">{error}</p> : null}

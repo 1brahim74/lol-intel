@@ -6,7 +6,10 @@ import spellData from "@/data/spells.json";
 const CDN = `https://ddragon.leagueoflegends.com/cdn/${championData.version}/img`;
 
 export function itemIconUrl(itemId: number): string {
-  return `${CDN}/item/${itemId}.png`;
+  // Ids come from first-party integer columns; the guard keeps the CDN path a
+  // plain number even if that ever changes.
+  const id = Number.isInteger(itemId) ? itemId : 0;
+  return `${CDN}/item/${id}.png`;
 }
 
 // Every Data Dragon item from every map, so items that exist only in ARAM
