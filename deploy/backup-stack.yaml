@@ -37,19 +37,19 @@ Resources:
               DaysAfterInitiation: 1
             ExpirationInDays: 14
             NoncurrentVersionExpiration:
-              NoncurrentDays: 2
+              NoncurrentDays: 30
           - Id: WeeklyRetention
             Prefix: weekly/
             Status: Enabled
             ExpirationInDays: 42
             NoncurrentVersionExpiration:
-              NoncurrentDays: 2
+              NoncurrentDays: 30
           - Id: MonthlyRetention
             Prefix: monthly/
             Status: Enabled
             ExpirationInDays: 400
             NoncurrentVersionExpiration:
-              NoncurrentDays: 2
+              NoncurrentDays: 30
           - Id: StagingCleanup
             Prefix: staging/
             Status: Enabled
@@ -58,6 +58,24 @@ Resources:
             ExpirationInDays: 1
             NoncurrentVersionExpiration:
               NoncurrentDays: 1
+
+  BackupBucketTlsOnly:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref BackupBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt BackupBucket.Arn
+              - !Sub "${BackupBucket.Arn}/*"
+            Condition:
+              Bool:
+                aws:SecureTransport: false
 
   BackupUploader:
     Type: AWS::IAM::User
@@ -73,12 +91,23 @@ Resources:
                   - s3:ListBucket
                   - s3:ListBucketMultipartUploads
                 Resource: !GetAtt BackupBucket.Arn
+              # Write only where backups belong. A stolen server key cannot touch
+              # verification/ results, and cannot read anything but the object
+              # it is copying (staging/ -> daily/ -> weekly/ or monthly/).
               - Effect: Allow
                 Action:
                   - s3:AbortMultipartUpload
-                  - s3:GetObject
                   - s3:PutObject
-                Resource: !Sub "${BackupBucket.Arn}/*"
+                Resource:
+                  - !Sub "${BackupBucket.Arn}/staging/*"
+                  - !Sub "${BackupBucket.Arn}/daily/*"
+                  - !Sub "${BackupBucket.Arn}/weekly/*"
+                  - !Sub "${BackupBucket.Arn}/monthly/*"
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource:
+                  - !Sub "${BackupBucket.Arn}/staging/*"
+                  - !Sub "${BackupBucket.Arn}/daily/*"
               - Effect: Allow
                 Action: s3:DeleteObject
                 Resource: !Sub "${BackupBucket.Arn}/staging/*"
@@ -105,10 +134,14 @@ Resources:
                 Action: s3:ListBucket
                 Resource: !GetAtt BackupBucket.Arn
               - Effect: Allow
-                Action:
-                  - s3:GetObject
-                  - s3:PutObject
-                Resource: !Sub "${BackupBucket.Arn}/*"
+                Action: s3:GetObject
+                Resource:
+                  - !Sub "${BackupBucket.Arn}/daily/*"
+                  - !Sub "${BackupBucket.Arn}/weekly/*"
+                  - !Sub "${BackupBucket.Arn}/monthly/*"
+              - Effect: Allow
+                Action: s3:PutObject
+                Resource: !Sub "${BackupBucket.Arn}/verification/*"
 
   RestoreVerifierProfile:
     Type: AWS::IAM::InstanceProfile
