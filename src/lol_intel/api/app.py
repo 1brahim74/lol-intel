@@ -54,6 +54,7 @@ from lol_intel.counters.serve import (
 )
 from lol_intel.counters.guides import guide_items, matchup_guide
 from lol_intel.counters.level_duels import build_level_duel_response
+from lol_intel.feedback import CONTACT_MAX, CONTEXT_MAX, MESSAGE_MAX, Feedback, clean
 from lol_intel.metrics import WebVitalSample
 
 _LOG = logging.getLogger(__name__)
@@ -120,6 +121,16 @@ class LookupRequest(BaseModel):
     full_history: StrictBool = False
 
 
+class FeedbackRequest(BaseModel):
+    # The page the message was sent from: a plain site path, nothing else.
+    path: StrictStr = Field(pattern=r"^/[A-Za-z0-9/_-]{0,150}$", max_length=200)
+    context: StrictStr | None = Field(default=None, max_length=CONTEXT_MAX)
+    message: StrictStr = Field(min_length=3, max_length=MESSAGE_MAX)
+    contact: StrictStr | None = Field(default=None, max_length=CONTACT_MAX)
+    # Hidden from people, so only a script fills it in.
+    website: StrictStr | None = Field(default=None, max_length=200)
+
+
 class WebVitalRequest(BaseModel):
     metric: str = Field(pattern="^(LCP|INP|CLS)$")
     value: float = Field(ge=0, le=3_600_000)
@@ -161,6 +172,7 @@ _ID_PATTERN = r"^[A-Za-z0-9_-]{1,100}$"
 MAX_QUEUED_LOOKUPS = 100
 _LOOKUPS_BUSY = "Too many lookups are waiting. Please try again in a minute."
 _TRACKING_BUSY = "Too many tracking requests. Please try again later."
+_FEEDBACK_BUSY = "Thanks, that is plenty for now. Please try again later."
 
 
 def _client_key(request: Request) -> str:
@@ -199,6 +211,7 @@ def create_app(
     lookup_limiter: PerClientTokenBucket | None = None,
     cold_limiter: PerClientTokenBucket | None = None,
     tracking_limiter: PerClientTokenBucket | None = None,
+    feedback_limiter: PerClientTokenBucket | None = None,
 ) -> FastAPI:
     """Build an API from injected clients, caches, stores, and clock.
 
@@ -362,6 +375,34 @@ def create_app(
     def healthcheck() -> dict[str, str]:
         """Cheap process-level liveness check for Compose and the proxy."""
         return {"status": "ok"}
+
+    # Everyone gets a share of this, so a spam run cannot fill the table: a
+    # handful of messages a minute site-wide is far above real use.
+    feedback_global = TokenBucket(clock=deps.clock, capacity=30, refill_per_second=1 / 20)
+
+    @app.post("/api/v1/feedback", status_code=204)
+    def send_feedback(request: Request, payload: FeedbackRequest) -> Response:
+        if payload.website:
+            return Response(status_code=204)  # a bot filled the hidden field; drop it quietly
+        if feedback_limiter is not None and not feedback_limiter.allow(_client_key(request)):
+            raise ApiError(429, "rate_limited", _FEEDBACK_BUSY)
+        if not feedback_global.allow():
+            raise ApiError(429, "rate_limited", _FEEDBACK_BUSY)
+        message = clean(payload.message, MESSAGE_MAX)
+        if message is None or len(message) < 3:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        with deps.stores() as session:
+            if session.feedback_store is None:
+                raise ApiError(503, "metrics_unavailable", _COUNTERS_UNAVAILABLE)
+            session.feedback_store.record(
+                Feedback(
+                    path=payload.path,
+                    message=message,
+                    context=clean(payload.context, CONTEXT_MAX),
+                    contact=clean(payload.contact, CONTACT_MAX),
+                )
+            )
+        return Response(status_code=204)
 
     @app.post("/api/v1/metrics/web-vitals", status_code=204)
     def record_web_vital(payload: WebVitalRequest) -> Response:

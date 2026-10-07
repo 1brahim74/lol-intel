@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
+import { FeedbackButton } from "@/components/FeedbackButton";
 import { SideRailAds } from "@/components/ads/SideRailAds";
 import { SiteNav } from "@/components/SiteNav";
 import { ChampionBuildDetails } from "@/components/tierlist/ChampionBuildPanel";
@@ -212,11 +213,12 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
         </Card>
       </section>
 
-      <p className="text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2 text-xs text-muted-foreground">
         <Link href="/methodology" className="underline underline-offset-4">
           How this works
         </Link>
-      </p>
+        <FeedbackButton context={`${name} ${lane.toLowerCase()} build`} />
+      </div>
     </main>
   );
 }

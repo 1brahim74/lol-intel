@@ -1375,6 +1375,28 @@ mockRecentMatches.push(
   }))
 );
 
+export interface FeedbackInput {
+  path: string;
+  context?: string;
+  message: string;
+  contact?: string;
+  /** Hidden honeypot field; always empty for a real visitor. */
+  website?: string;
+}
+
+/** POST /api/v1/feedback ("Wrong? Tell me"). */
+export async function sendFeedback(input: FeedbackInput): Promise<void> {
+  if (IS_MOCK) return;
+  const response = await fetch(`${API_BASE_URL}${API_PREFIX}/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+    cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok) throw new ApiError("internal_error", "Could not send feedback.", response.status);
+}
+
 let mockRankTracking = false;
 
 const rankTokenKey = (puuid: string) => `laninglab.rank-token.${puuid}`;

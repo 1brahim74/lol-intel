@@ -25,6 +25,7 @@ RETENTION_RULES = (
         "jobs", "job", "created_at", 90, "status IN ('DONE', 'FAILED')"
     ),
     RetentionRule("performance_samples", "web_vital_sample", "created_at", 30),
+    RetentionRule("feedback", "feedback", "created_at", 180),
     RetentionRule("rank_snapshots", "rank_snapshot", "captured_at", 90),
     # Tracking lapses after 30 days without the browser that started it opening
     # the player's history, so an opt-in someone else started cannot linger.

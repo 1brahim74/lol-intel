@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { FeedbackButton } from "@/components/FeedbackButton";
 import { ItemTimeline } from "@/components/counters/ItemTimeline";
 import { LevelDuelChart } from "@/components/counters/LevelDuelChart";
 import { Button } from "@/components/ui/button";
@@ -270,6 +271,9 @@ export function MatchupGuide({
             )}
           </div>
           )}
+          <div className="mt-3">
+            <FeedbackButton context={`${championName} vs ${enemyName} ${role.toLowerCase()}`} />
+          </div>
         </div>
       ) : null}
     </section>

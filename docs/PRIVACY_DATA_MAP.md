@@ -10,6 +10,7 @@ is added.
 | PUUID to regional route | Riot match-v5 probes | Route match requests | Redis | 30 days; empty result 1 hour |
 | Lookup job status, tag line, route | Public lookup | Run and diagnose requested job | PostgreSQL `job` | 90 days after done/failed |
 | Requested player match detail (any game mode; includes the queue id) | Riot match-v5 | Recent matches and aggregates, filterable by game mode | PostgreSQL `viewer_match` | 365 days from fetch |
+| "Wrong? Tell me" message, page path, optional contact | The visitor, by choice | Fix mistakes the visitor points out | PostgreSQL `feedback` | 180 days |
 | Core Web Vitals + page path | Browser, opt-in only | Performance diagnosis | PostgreSQL `web_vital_sample` | 30 days |
 | Rank snapshots (tier, division, LP, wins, losses, time), only for a player who pressed "Track my rank" | Riot league-v4, when the history opens and about every 10 minutes from the viewer worker while tracking is on | Per-game LP change on ranked matches | PostgreSQL `rank_snapshot`, `rank_tracking` | Snapshots 90 days; tracking lapses after 30 days without a visit from the browser that started it (only that browser's token renews it); "Stop tracking" deletes it at once |
 | Public corpus match aggregates | Riot API crawler | Tier lists, counters, builds | PostgreSQL corpus tables | Band/patch retention policy |

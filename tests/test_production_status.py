@@ -20,6 +20,7 @@ def test_privacy_retention_overdue_names_only_failing_rules():
         "viewer_matches": False,
         "jobs": True,
         "performance_samples": True,
+        "feedback": False,
         "rank_snapshots": False,
         "rank_tracking": False,
     }

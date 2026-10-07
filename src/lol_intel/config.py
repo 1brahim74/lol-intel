@@ -124,6 +124,9 @@ class Settings(BaseSettings):
     interactive_riot_max_wait_seconds: float = Field(
         10.0, alias="INTERACTIVE_RIOT_MAX_WAIT_SECONDS"
     )
+    # "Wrong? Tell me" messages per visitor (burst, then per hour).
+    feedback_burst: int = Field(3, alias="FEEDBACK_BURST")
+    feedback_per_hour: int = Field(6, alias="FEEDBACK_PER_HOUR")
     # Upper bound for any single API database statement (milliseconds).
     api_statement_timeout_ms: int = Field(20000, alias="API_STATEMENT_TIMEOUT_MS")
 
@@ -164,6 +167,8 @@ class Settings(BaseSettings):
         "cold_read_requests_per_minute",
         "cold_read_request_burst",
         "rank_tracking_starts_per_hour",
+        "feedback_burst",
+        "feedback_per_hour",
     )
     @classmethod
     def _positive_counter_request_limit(cls, v: int) -> int:

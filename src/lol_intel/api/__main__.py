@@ -101,6 +101,11 @@ def create_production_app(settings: Settings) -> FastAPI:
             capacity=settings.cold_read_request_burst,
             refill_per_second=settings.cold_read_requests_per_minute / 60.0,
         ),
+        feedback_limiter=PerClientTokenBucket(
+            clock=clock,
+            capacity=settings.feedback_burst,
+            refill_per_second=settings.feedback_per_hour / 3600.0,
+        ),
         tracking_limiter=PerClientTokenBucket(
             clock=clock,
             capacity=settings.rank_tracking_starts_per_hour,

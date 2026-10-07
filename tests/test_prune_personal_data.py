@@ -5,7 +5,7 @@ from scripts.prune_personal_data import LOCK_ID, prune
 
 
 class FakeCursor:
-    def __init__(self, *, lock_acquired: bool = True, rowcounts=(3, 2, 1, 4, 5)):
+    def __init__(self, *, lock_acquired: bool = True, rowcounts=(3, 2, 1, 4, 5, 6)):
         self.lock_acquired = lock_acquired
         self.rowcounts = list(rowcounts)
         self.statements: list[tuple[str, tuple | None]] = []
