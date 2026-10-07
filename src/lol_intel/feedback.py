@@ -80,3 +80,65 @@ class PgFeedbackStore:
             rows = cur.fetchall()
         self._conn.commit()
         return rows
+
+
+# --------------------------------------------------------------- the alert --
+# Optional: a message in the owner's private Discord channel for each new
+# piece of feedback, so nobody has to remember to read the table. Off until
+# FEEDBACK_WEBHOOK_URL is set on the server.
+
+_WEBHOOK_HOSTS = {"discord.com", "ptb.discord.com", "canary.discord.com", "discordapp.com"}
+_DISCORD_LIMIT = 1900
+
+
+def valid_webhook_url(url: str) -> bool:
+    """Only an https Discord webhook URL: the URL comes from the server's own
+    configuration, and this keeps a typo or a mistake from sending visitor text
+    to some other host."""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url or "")
+    return (
+        parts.scheme == "https"
+        and parts.hostname in _WEBHOOK_HOSTS
+        and parts.path.startswith("/api/webhooks/")
+        and not parts.username
+    )
+
+
+def webhook_payload(item: Feedback) -> dict[str, Any]:
+    """The Discord message. `allowed_mentions` is empty, so nothing a visitor
+    types can ping anyone; the text is shown as plain quoted text."""
+    quoted = "\n".join("> " + line for line in item.message.splitlines() or [""])
+    head = f"**Wrong? Tell me** `{item.path}`" + (f" ({item.context})" if item.context else "")
+    text = f"{head}\n{quoted}" + (f"\ncontact: {item.contact}" if item.contact else "")
+    return {
+        "content": text[:_DISCORD_LIMIT],
+        "allowed_mentions": {"parse": []},
+        "username": "Laning Lab feedback",
+    }
+
+
+def make_webhook_notifier(url: str, *, post: Any = None):
+    """A function that sends one alert; failures are swallowed (the message is
+    already saved) and never logged with the URL, which is a secret."""
+    if not valid_webhook_url(url):
+        return None
+    import logging
+
+    log = logging.getLogger(__name__)
+
+    def notify(item: Feedback) -> None:
+        try:
+            sender = post
+            if sender is None:
+                import httpx
+
+                sender = lambda target, body: httpx.post(  # noqa: E731
+                    target, json=body, timeout=5.0, follow_redirects=False
+                )
+            sender(url, webhook_payload(item))
+        except Exception as exc:  # noqa: BLE001 - an alert must never break the form
+            log.warning("feedback alert not sent: %s", type(exc).__name__)
+
+    return notify

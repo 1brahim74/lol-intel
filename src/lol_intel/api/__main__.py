@@ -5,6 +5,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 
 from lol_intel.config import Settings, get_settings
+from lol_intel.feedback import make_webhook_notifier
 from lol_intel.counters.cache import BoundedResponseCache, TokenBucket
 from lol_intel.riot.client import HttpxTransport, RiotClient
 from lol_intel.riot.clock import RealClock
@@ -101,6 +102,7 @@ def create_production_app(settings: Settings) -> FastAPI:
             capacity=settings.cold_read_request_burst,
             refill_per_second=settings.cold_read_requests_per_minute / 60.0,
         ),
+        feedback_notifier=make_webhook_notifier(settings.feedback_webhook_url),
         feedback_limiter=PerClientTokenBucket(
             clock=clock,
             capacity=settings.feedback_burst,

@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import FastAPI, Header, Path, Query, Request, Response
+from fastapi import BackgroundTasks, FastAPI, Header, Path, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -212,6 +212,7 @@ def create_app(
     cold_limiter: PerClientTokenBucket | None = None,
     tracking_limiter: PerClientTokenBucket | None = None,
     feedback_limiter: PerClientTokenBucket | None = None,
+    feedback_notifier: Any = None,
 ) -> FastAPI:
     """Build an API from injected clients, caches, stores, and clock.
 
@@ -381,7 +382,9 @@ def create_app(
     feedback_global = TokenBucket(clock=deps.clock, capacity=30, refill_per_second=1 / 20)
 
     @app.post("/api/v1/feedback", status_code=204)
-    def send_feedback(request: Request, payload: FeedbackRequest) -> Response:
+    def send_feedback(
+        request: Request, payload: FeedbackRequest, background: BackgroundTasks
+    ) -> Response:
         if payload.website:
             return Response(status_code=204)  # a bot filled the hidden field; drop it quietly
         if feedback_limiter is not None and not feedback_limiter.allow(_client_key(request)):
@@ -394,14 +397,16 @@ def create_app(
         with deps.stores() as session:
             if session.feedback_store is None:
                 raise ApiError(503, "metrics_unavailable", _COUNTERS_UNAVAILABLE)
-            session.feedback_store.record(
-                Feedback(
-                    path=payload.path,
-                    message=message,
-                    context=clean(payload.context, CONTEXT_MAX),
-                    contact=clean(payload.contact, CONTACT_MAX),
-                )
+            item = Feedback(
+                path=payload.path,
+                message=message,
+                context=clean(payload.context, CONTEXT_MAX),
+                contact=clean(payload.contact, CONTACT_MAX),
             )
+            session.feedback_store.record(item)
+        if feedback_notifier is not None:
+            # After the response, so a slow alert never slows the visitor.
+            background.add_task(feedback_notifier, item)
         return Response(status_code=204)
 
     @app.post("/api/v1/metrics/web-vitals", status_code=204)

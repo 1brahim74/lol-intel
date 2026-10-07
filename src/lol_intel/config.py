@@ -124,6 +124,9 @@ class Settings(BaseSettings):
     interactive_riot_max_wait_seconds: float = Field(
         10.0, alias="INTERACTIVE_RIOT_MAX_WAIT_SECONDS"
     )
+    # Optional Discord webhook that gets a message for each new feedback. A
+    # secret: it stays in the server .env and is never logged.
+    feedback_webhook_url: str = Field("", alias="FEEDBACK_WEBHOOK_URL")
     # "Wrong? Tell me" messages per visitor (burst, then per hour).
     feedback_burst: int = Field(3, alias="FEEDBACK_BURST")
     feedback_per_hour: int = Field(6, alias="FEEDBACK_PER_HOUR")

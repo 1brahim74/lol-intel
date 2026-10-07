@@ -124,3 +124,39 @@ def test_the_postgres_store_writes_one_parameterized_insert():
     assert len(calls) == 1
     assert calls[0][0].lstrip().upper().startswith("INSERT INTO FEEDBACK")
     assert calls[0][1] == ("/x", None, "abc", None)
+
+
+# ----------------------------------------------------------- Discord alert --
+
+
+def test_only_https_discord_webhook_urls_are_accepted():
+    from lol_intel.feedback import valid_webhook_url
+
+    assert valid_webhook_url("https://discord.com/api/webhooks/1/abc")
+    assert not valid_webhook_url("")
+    assert not valid_webhook_url("http://discord.com/api/webhooks/1/abc")
+    assert not valid_webhook_url("https://evil.example/api/webhooks/1/abc")
+    assert not valid_webhook_url("https://discord.com.evil.example/api/webhooks/1/abc")
+    assert not valid_webhook_url("https://user@discord.com/api/webhooks/1/abc")
+    assert not valid_webhook_url("https://discord.com/other")
+
+
+def test_the_alert_cannot_ping_anyone_and_fits_discord():
+    from lol_intel.feedback import Feedback, webhook_payload
+
+    body = webhook_payload(Feedback(path="/x", message="@everyone hi\n" + "a" * 5000, contact="me"))
+
+    assert body["allowed_mentions"] == {"parse": []}
+    assert len(body["content"]) <= 1900
+    assert "> @everyone hi" in body["content"]
+
+
+def test_a_failing_alert_is_swallowed():
+    from lol_intel.feedback import Feedback, make_webhook_notifier
+
+    def boom(url, body):
+        raise RuntimeError("down")
+
+    notify = make_webhook_notifier("https://discord.com/api/webhooks/1/abc", post=boom)
+    notify(Feedback(path="/x", message="hello"))  # must not raise
+    assert make_webhook_notifier("not a url") is None
