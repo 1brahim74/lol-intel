@@ -198,10 +198,6 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
           <h2 id="measured-builds-heading" className="text-2xl font-semibold">
             Measured builds and rune pages
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Routes are grouped from games that actually bought the same core.
-            Rune pages belong to those same build games.
-          </p>
         </div>
         <Card>
           <CardContent>
@@ -216,12 +212,10 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
         </Card>
       </section>
 
-      <p className="text-xs leading-5 text-muted-foreground">
-        These are observed outcomes, not guarantees. Read the{" "}
+      <p className="text-xs text-muted-foreground">
         <Link href="/methodology" className="underline underline-offset-4">
-          methodology
-        </Link>{" "}
-        for patch promotion, regional pooling and sample-floor rules.
+          How this works
+        </Link>
       </p>
     </main>
   );

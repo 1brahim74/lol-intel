@@ -43,7 +43,6 @@ export function HistoryView({
               {routeLabel(history.route)} · refreshed {formatDateTime(history.generated_at)}
             </p>
           </div>
-          <p className="text-xs text-muted-foreground">Public lookup · no account login required</p>
         </div>
         <dl className="grid grid-cols-3 divide-x divide-border">
           <div className="p-4"><dt className="data-label">{history.mode === "all" ? "Games" : `${modeLabel(history.mode)} games`}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{history.game_count}</dd></div>

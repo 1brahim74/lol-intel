@@ -2,13 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { InfoTooltip } from "@/components/InfoTooltip";
 import { SiteNav } from "@/components/SiteNav";
-import {
-  BandNoticeBanner,
-  BaselineDisclosureBanner,
-  LaningScopeBanner,
-} from "@/components/banners";
 import { ErrorNotice } from "@/components/deep-history/ErrorNotice";
 import { HistoryView } from "@/components/deep-history/HistoryView";
 import { JobProgress } from "@/components/deep-history/JobProgress";
@@ -298,20 +292,10 @@ export default function Home() {
     <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-10 ${showingHistory ? "max-w-[90rem]" : "max-w-6xl"}`}>
       <SiteNav />
 
-      <header className="space-y-2">
+      <header>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Player history with the evidence attached
+          Match history
         </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Enter a Riot ID to inspect recent matches in every game mode, with
-          champion and role records, session trends, and time-of-day results.
-          Filter by Ranked, Normal, ARAM or Arena at any time.
-          Every aggregate keeps its sample visible.
-          <InfoTooltip label="What this site asks for" className="ml-1">
-            This page asks for exactly one thing: your Riot ID. Rank, region and
-            role are all derived.
-          </InfoTooltip>
-        </p>
       </header>
 
       <LookupForm
@@ -331,11 +315,6 @@ export default function Home() {
         onRememberRiotIdChange={setRememberRiotId}
       />
 
-      <div className="space-y-3">
-        <BaselineDisclosureBanner />
-        <BandNoticeBanner />
-      </div>
-
       {busy ? job ? <JobProgress job={job} /> : <LookupSkeleton /> : null}
 
       {phase === "error" ? <ErrorNotice error={error} /> : null}
@@ -345,7 +324,6 @@ export default function Home() {
           <NoRankedGames otherQueueGames={history.other_queue_games} />
         ) : (
           <div className="space-y-4">
-            <LaningScopeBanner />
             <HistoryView
               history={history}
               championNames={championNames}

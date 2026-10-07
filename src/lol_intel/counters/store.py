@@ -79,6 +79,13 @@ FROM counter_patch_state
 WHERE singleton AND serving_patch = %s
 """
 
+SQL_PUBLISHED_COUNTERS = """
+SELECT champion_id, published
+FROM counter_published
+WHERE role = %s AND patch = %s
+ORDER BY champion_id
+"""
+
 SQL_LAST_REFRESH_AT = """
 SELECT refreshed_at
 FROM counter_refresh_state
@@ -468,6 +475,14 @@ class PgCounterStore:
             row = cur.fetchone()
         self._conn.commit()
         return None if row is None else str(row[0])
+
+    def published_counter_ids(self, patch: str, role: str) -> tuple[list[int], int]:
+        """(enemy ids whose page lists a pick, how many enemies were checked)."""
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_PUBLISHED_COUNTERS, (role, patch))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [int(r[0]) for r in rows if r[1]], len(rows)
 
     def last_refresh_at(self) -> datetime | None:
         with self._conn.cursor() as cur:

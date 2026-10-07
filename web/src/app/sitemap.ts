@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { championName, championSlug, fetchChampionNames } from "@/lib/champions";
 import {
   getServerCounterShortcuts,
+  getServerPublishedCounterIds,
   getServerTierList,
 } from "@/lib/server-api";
 
@@ -11,12 +12,14 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const generatedAt = new Date();
-  const [names, top, middle, topOpponents, middleOpponents] = await Promise.all([
+  const [names, top, middle, topOpponents, middleOpponents, topPublished, middlePublished] = await Promise.all([
     fetchChampionNames(),
     getServerTierList("TOP", "HIGH", "ALL"),
     getServerTierList("MIDDLE", "HIGH", "ALL"),
     getServerCounterShortcuts("TOP", "HIGH"),
     getServerCounterShortcuts("MIDDLE", "HIGH"),
+    getServerPublishedCounterIds("TOP"),
+    getServerPublishedCounterIds("MIDDLE"),
   ]);
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -63,14 +66,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const counterPages: MetadataRoute.Sitemap = [];
-  for (const [role, shortcuts, roleData] of [
-    ["top", topOpponents, top],
-    ["middle", middleOpponents, middle],
+  for (const [role, shortcuts, roleData, published] of [
+    ["top", topOpponents, top, topPublished],
+    ["middle", middleOpponents, middle, middlePublished],
   ] as const) {
-    const ids = new Set([
-      ...(shortcuts?.champion_ids ?? []),
-      ...(shortcuts?.pair_ready_champion_ids ?? []),
-    ]);
+    // A counters page with no pick to list is thin content: it stays out of the
+    // sitemap (and is marked noindex) until data arrives. If the list cannot be
+    // read, list none rather than guess.
+    const publishable = new Set(published ?? []);
+    const ids = new Set(
+      [
+        ...(shortcuts?.champion_ids ?? []),
+        ...(shortcuts?.pair_ready_champion_ids ?? []),
+      ].filter((id) => publishable.has(id))
+    );
     for (const championId of ids) {
       counterPages.push({
         url: `${SITE_URL}/counters/${championSlug(championName(names, championId))}/${role}`,

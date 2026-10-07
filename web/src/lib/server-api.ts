@@ -94,6 +94,27 @@ export async function getServerCounters(
   }
 }
 
+/** Enemy champion ids whose counters page lists at least one pick (sitemap use). */
+export async function getServerPublishedCounterIds(
+  role: CounterRole
+): Promise<number[] | null> {
+  try {
+    const response = await fetch(
+      `${SERVER_API_BASE_URL}/api/v1/counters/published?${new URLSearchParams({ role }).toString()}`,
+      {
+        next: { revalidate: 1800 },
+        signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+      }
+    );
+    if (!response.ok) return null;
+    const body = (await response.json()) as { champion_ids?: number[]; ready?: boolean };
+    // Before the refresh job has stored an answer, say "unknown", not "none".
+    return body.ready && Array.isArray(body.champion_ids) ? body.champion_ids : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Read one champion's measured high-elo build and rune snapshot. */
 export async function getServerChampionBuilds(
   role: CounterRole,

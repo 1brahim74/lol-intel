@@ -732,6 +732,33 @@ def create_app(
         response_cache.fulfill(cache_key, body)
         return body
 
+    @app.get("/api/v1/counters/published")
+    def get_published_counters(role: str = Query(...)) -> dict[str, Any]:
+        """Enemies whose counters page lists at least one pick, for the sitemap.
+
+        A page with nothing to list is thin content, so the sitemap leaves it
+        out and the page marks itself noindex. The refresh job works the answer
+        out (it builds every page) and this only reads it. `ready` is false
+        until the first refresh after a patch has stored it.
+        """
+        if role not in ROLES:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        with deps.stores() as session:
+            if counters(session) is None:
+                raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+            store = counters(session)
+            patch = store.serving_patch()
+            ids, checked = (
+                ([], 0) if patch is None else store.published_counter_ids(patch, role)
+            )
+        return {
+            "patch": patch,
+            "role": role,
+            "champion_ids": ids,
+            "checked": checked,
+            "ready": checked > 0,
+        }
+
     @app.get("/api/v1/counters/champion-builds")
     def get_champion_builds(
         request: Request,

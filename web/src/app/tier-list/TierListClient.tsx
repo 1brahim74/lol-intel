@@ -33,8 +33,8 @@ import { describeError } from "@/lib/errorMessages";
 import { formatDateTime, roleLabel } from "@/lib/format";
 
 const ROLE_OPTIONS: readonly SegmentedOption<CounterRole>[] = [
-  { value: "TOP", label: "Top", hint: "the solo lane" },
-  { value: "MIDDLE", label: "Middle", hint: "the mid lane" },
+  { value: "TOP", label: "Top" },
+  { value: "MIDDLE", label: "Middle" },
 ];
 
 const BAND_OPTIONS: readonly SegmentedOption<TierListBand>[] = [
@@ -51,8 +51,8 @@ function tierListBandLabel(band: TierListBand): string {
 }
 
 const SORT_OPTIONS: readonly SegmentedOption<"win_rate" | "delta">[] = [
-  { value: "win_rate", label: "Win rate", hint: "this patch, highest first" },
-  { value: "delta", label: "Patch change", hint: "biggest gainers first" },
+  { value: "win_rate", label: "Win rate" },
+  { value: "delta", label: "Patch change" },
 ];
 
 /**
@@ -60,10 +60,10 @@ const SORT_OPTIONS: readonly SegmentedOption<"win_rate" | "delta">[] = [
  * default. SEA is Singapore's platform (sg2).
  */
 const REGION_OPTIONS: readonly SegmentedOption<TierListRegion>[] = [
-  { value: "ALL", label: "All servers", hint: "EUW + KR pooled" },
-  { value: "EUW", label: "EUW", hint: "Europe West only" },
-  { value: "KR", label: "KR", hint: "Korea only" },
-  { value: "SEA", label: "SEA", hint: "Singapore only" },
+  { value: "ALL", label: "All" },
+  { value: "EUW", label: "EUW" },
+  { value: "KR", label: "KR" },
+  { value: "SEA", label: "SEA" },
 ];
 
 type Phase = "loading" | "done" | "error";
@@ -190,8 +190,7 @@ export function TierListClient({
           Tier List
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Every champion&apos;s win rate for one lane and skill band, ranked,
-          with how much it moved since the last patch.
+          Win rate by lane and rank.
           <InfoTooltip label="Why this reads differently from the Counter Finder" className="ml-1">
             The Counter Finder pools several patches together so Low and Mid
             have enough games to show at all. This page compares two single
@@ -239,11 +238,6 @@ export function TierListClient({
               value={region}
               onChange={setRegion}
             />
-            <p className="text-xs text-muted-foreground">
-              A named server reads that platform&apos;s own games, unpooled.
-              &quot;All servers&quot; is EUW and KR pooled together when they
-              agree closely enough, the same basis the Counter Finder uses.
-            </p>
           </div>
           <div className="space-y-2">
             <p id="tier-sort-help" className="text-sm font-medium">

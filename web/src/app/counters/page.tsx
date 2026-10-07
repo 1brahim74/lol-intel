@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -49,8 +48,8 @@ import { roleLabel } from "@/lib/format";
 
 /** The two roles the laning corpus has data for. Jungle is not offered. */
 const ROLE_OPTIONS: readonly SegmentedOption<CounterRole>[] = [
-  { value: "TOP", label: "Top", hint: "the solo lane" },
-  { value: "MIDDLE", label: "Middle", hint: "the mid lane" },
+  { value: "TOP", label: "Top" },
+  { value: "MIDDLE", label: "Middle" },
 ];
 
 /** Built from BAND_ORDER so the ladder can never be rendered out of order. */
@@ -333,9 +332,7 @@ export default function CountersPage() {
           Counter Finder
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Choose the lane opponent to see favorable, practical answers for your
-          selected skill band. Add your own champion when you want its matchup
-          guide even if it is difficult or has a negative direct record.
+          Pick the enemy champion.
           <InfoTooltip label="Where these numbers come from" className="ml-1">
             Low uses up to five patches from EUW, KR, NA, EUNE, and Singapore.
             Mid uses up to three EUW/KR patches. High uses the latest EUW/KR
@@ -346,10 +343,7 @@ export default function CountersPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>What are you laning into?</CardTitle>
-          <CardDescription>
-            Choose the opponent, lane, and skill band. Your champion is optional.
-          </CardDescription>
+          <CardTitle>Who are you laning against?</CardTitle>
         </CardHeader>
         <CardContent className="space-y-5">
           <ChampionPicker
@@ -383,10 +377,6 @@ export default function CountersPage() {
               value={role}
               onChange={setRole}
             />
-            <p className="text-xs text-muted-foreground">
-              The role decides whose games are counted. Champion, role and enemy
-              champion together are the whole question this page asks.
-            </p>
           </div>
 
           <div className="space-y-2">
@@ -400,10 +390,6 @@ export default function CountersPage() {
               value={band}
               onChange={setBand}
             />
-            <p className="text-xs text-muted-foreground">
-              This choice controls recommendation order and filtering. Limited
-              direct records stay hidden until you choose to inspect them.
-            </p>
           </div>
 
           <div className="space-y-2">
@@ -456,11 +442,7 @@ export default function CountersPage() {
       {phase === "idle" ? (
         <Card>
           <CardHeader>
-            <CardTitle>Choose an enemy champion to begin</CardTitle>
-            <CardDescription>
-              Nothing has been asked of the API yet. Pick a champion above, or
-              use a shortcut.
-            </CardDescription>
+            <CardTitle>Pick an enemy champion</CardTitle>
           </CardHeader>
         </Card>
       ) : null}

@@ -126,10 +126,8 @@ export function TierListTable({
   return (
     <Table>
       <TableCaption className="mt-2 text-left text-xs">
-        {previousPatch === null
-          ? "No earlier patch was mature enough to compare against, so every change is unknown."
-          : `Change is measured against patch ${previousPatch}, one real patch, not a pooled window.`}
-        {" "}Click a champion to see its measured builds and runes.
+        {previousPatch === null ? "No earlier patch to compare." : `Change vs patch ${previousPatch}.`}
+        {" "}Tap a champion for its build.
       </TableCaption>
       <TableHeader>
         <TableRow>

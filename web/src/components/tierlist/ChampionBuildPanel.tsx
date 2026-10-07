@@ -268,9 +268,7 @@ export function ChampionBuildDetails({
             </p>
           ) : !data.builds_differ_significantly && orderedBuilds.length >= 2 ? (
             <p className="text-xs text-muted-foreground">
-              The win rates of these builds do not separate at this sample, so{" "}
-              {orderedBuilds.length === 2 ? "both are" : "all are"} shown for
-              that reason.
+              Win rates are about equal, so all are shown.
             </p>
           ) : null}
           {orderedBuilds.map((build, index) => (

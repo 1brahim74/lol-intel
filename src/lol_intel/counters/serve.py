@@ -229,6 +229,30 @@ def _sample_totals(rows: Iterable[Any], *, pooled: bool) -> dict[str, int] | Non
     return {band.lower(): int(totals[band]) for band in BANDS}
 
 
+def published_recommendation_count(counters: Sequence[dict[str, Any]]) -> int:
+    """How many of an enemy's counter picks the counters page actually lists.
+
+    This mirrors `isPublishedRecommendation` in
+    web/src/app/counters/[enemy]/[role]/page.tsx: a pick is listed when it has a
+    low-rank result, is not a Hard matchup, and wins at least 47.5% (Easy) or 51%
+    of the time. The sitemap uses it to leave out pages that would say "No
+    matchup currently clears the publication rules"; change both together
+    (tests/test_published_counters.py pins the thresholds).
+    """
+    count = 0
+    for candidate in counters:
+        selected = candidate.get("selected_matchup")
+        if selected is None:
+            selected = (candidate.get("matchup") or {}).get("wr_low")
+        difficulty = candidate.get("matchup_difficulty")
+        if selected is None or difficulty == "Hard":
+            continue
+        minimum = 0.475 if difficulty == "Easy" else 0.51
+        if float(selected["win_rate"]) >= minimum:
+            count += 1
+    return count
+
+
 def build_counters_response(
     store: CounterStore,
     *,

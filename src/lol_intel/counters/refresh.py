@@ -77,6 +77,16 @@ SET serving_patch = EXCLUDED.serving_patch,
     previous_patch = EXCLUDED.previous_patch,
     computed_at = EXCLUDED.computed_at
 """
+SQL_PUBLISHED_IS_FRESH = """
+SELECT 1 FROM counter_published
+WHERE patch = %s AND computed_at > now() - INTERVAL '6 hours'
+LIMIT 1
+"""
+SQL_DELETE_PUBLISHED = "DELETE FROM counter_published"
+SQL_INSERT_PUBLISHED = """
+INSERT INTO counter_published (role, champion_id, patch, published)
+VALUES (%s, %s, %s, %s)
+"""
 SQL_IS_POPULATED = """
 SELECT c.relispopulated
 FROM pg_class c
@@ -123,6 +133,52 @@ def record_patch_state(conn: Any) -> None:
         cur.execute(SQL_UPSERT_PATCH_STATE, (serving, previous))
 
 
+def record_published_counters(conn: Any, store: Any = None, *, force: bool = False) -> int:
+    """Store, per enemy champion and lane, whether its counters page lists a pick.
+
+    Runs only when the serving patch changed or the stored answer is over six
+    hours old, because it builds every enemy's page (about 0.7 s each). Returns
+    the number of rows written, 0 when nothing needed doing.
+    """
+    from lol_intel.counters.roster import CHAMPION_IDS
+    from lol_intel.counters.serve import (
+        build_counters_response,
+        published_recommendation_count,
+    )
+    from lol_intel.counters.store import PgCounterStore
+
+    store = store or PgCounterStore(conn)
+    patch = store.serving_patch()
+    if patch is None:
+        return 0
+    if not force:
+        with conn.cursor() as cur:
+            cur.execute(SQL_PUBLISHED_IS_FRESH, (patch,))
+            if cur.fetchone() is not None:
+                return 0
+    rows = []
+    for role in ("TOP", "MIDDLE"):
+        enemies = {
+            *store.popular_champion_ids(patch, role, "HIGH", 6),
+            *store.pair_ready_opponent_ids(patch, role),
+        } & CHAMPION_IDS
+        for champion_id in sorted(enemies):
+            body = build_counters_response(
+                store, role=role, band="LOW", enemy_champion_id=champion_id, patch=patch
+            )
+            rows.append(
+                (role, champion_id, patch, published_recommendation_count(body["counters"]) > 0)
+            )
+    if not rows:
+        return 0
+    # One transaction, so a reader never sees the table half rewritten.
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute(SQL_DELETE_PUBLISHED)
+            cur.executemany(SQL_INSERT_PUBLISHED, rows)
+    return len(rows)
+
+
 def refresh_counters(conn: Any, *, include_slow: bool = False) -> dict[str, Any]:
     """Refresh the counter views, or decline if another refresh is running.
 
@@ -163,6 +219,10 @@ def refresh_counters(conn: Any, *, include_slow: bool = False) -> dict[str, Any]
                 cur.execute(statement)
             refreshed.append({"view": view, "concurrently": concurrently})
         record_patch_state(conn)
+        try:
+            record_published_counters(conn)
+        except Exception as exc:  # noqa: BLE001 - secondary; never fail the refresh
+            print(f"published-counters step skipped: {type(exc).__name__}")
         # Only a fully completed pass earns a timestamp. A partial refresh must
         # leave the previous time visible rather than claim fresh data.
         with conn.cursor() as cur:

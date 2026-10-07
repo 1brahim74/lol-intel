@@ -551,10 +551,7 @@ function TimelineBody({
         <div className="mt-3 space-y-3">
           {showMeasuredWinRates && !data.builds_differ_significantly && builds.length >= 2 ? (
             <p className="text-xs text-muted-foreground">
-              The win rates of these builds do not separate at this sample, so{" "}
-              {builds.length === 2 ? "both are" : "all three are"} shown for
-              that reason. The most-played build is not necessarily the stronger
-              one.
+              Win rates are about equal, so all are shown.
             </p>
           ) : null}
           {orderedBuilds.map((build, index) => (

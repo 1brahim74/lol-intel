@@ -62,10 +62,16 @@ export async function generateMetadata({
   const description = `Measured League of Legends counters to ${info.name} in ${lane.toLowerCase()}, with matchup win rates, samples, confidence intervals and rank-band differences.`;
   const canonical = `/counters/${enemySlug}/${roleParam}`;
 
+  // With nothing to list the page is thin content. Keep it out of search
+  // results (links on it still count) until a pick clears the rules; it
+  // becomes indexable again by itself.
+  const hasPicks = (data?.counters ?? []).some(isPublishedRecommendation);
+
   return {
     title,
     description,
     alternates: { canonical },
+    robots: hasPicks ? undefined : { index: false, follow: true },
     openGraph: { title, description, url: canonical, type: "website" },
     twitter: { card: "summary_large_image", title, description },
   };
@@ -170,27 +176,10 @@ export default async function OpponentCounterPage({
             Counters to {enemyName} in {lane}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Patch {data?.patch ?? "not available"} · Gold through Challenger
+            Patch {data?.patch ?? "n/a"} · direct games only
           </p>
         </div>
       </header>
-
-      <Card>
-        <CardHeader>
-          <h2 className="text-lg font-semibold">How these picks are selected</h2>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm leading-6 text-muted-foreground">
-          <p>
-            Results use direct games against {enemyName}, not a champion&apos;s
-            overall win rate. Difficult matchups and results below the published
-            recommendation threshold are excluded.
-          </p>
-          <p>
-            Low, Mid and High use their own sample windows. Confidence intervals
-            and game counts stay attached so a thin result cannot look settled.
-          </p>
-        </CardContent>
-      </Card>
 
       <section aria-labelledby="counter-results-heading" className="space-y-3">
         <div>
@@ -257,10 +246,8 @@ export default async function OpponentCounterPage({
         )}
       </section>
 
-      <p className="text-xs leading-5 text-muted-foreground">
-        These are observed outcomes, not guarantees. See the{" "}
-        <Link href="/methodology" className="underline underline-offset-4">methodology</Link>{" "}
-        for sample floors, regional pooling and patch rollover rules.
+      <p className="text-xs text-muted-foreground">
+        <Link href="/methodology" className="underline underline-offset-4">How this works</Link>
       </p>
     </main>
   );

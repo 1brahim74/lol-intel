@@ -8,23 +8,19 @@ import { cn } from "cn";
 const NAV_LINKS = [
   {
     href: "/",
-    label: "Deep History",
-    description: "one Riot ID at a time",
+    label: "History",
   },
   {
     href: "/counters",
-    label: "Counter Finder",
-    description: "compare lane matchups",
+    label: "Counters",
   },
   {
     href: "/tier-list",
     label: "Tier List",
-    description: "ranked win rates by band",
   },
   {
     href: "/methodology",
-    label: "Methodology",
-    description: "how the numbers are made",
+    label: "Method",
   },
 ] as const;
 
@@ -57,9 +53,6 @@ export function SiteNav() {
                 )}
               >
                 <span>{link.label}</span>
-                <span className="hidden text-xs text-muted-foreground sm:inline">
-                  {link.description}
-                </span>
               </Link>
             </li>
           );

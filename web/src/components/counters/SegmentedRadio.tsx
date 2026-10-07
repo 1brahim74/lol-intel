@@ -6,7 +6,7 @@ import { cn } from "cn";
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;
-  hint: string;
+  hint?: string;
 }
 
 /**
@@ -80,14 +80,16 @@ export function SegmentedRadio<T extends string>({
               {selected ? <Check aria-hidden="true" className="size-3.5" /> : null}
               {option.label}
             </span>
-            <span
-              className={cn(
-                "text-xs",
-                selected ? "text-primary-foreground/80" : "text-muted-foreground"
-              )}
-            >
-              {option.hint}
-            </span>
+            {option.hint ? (
+              <span
+                className={cn(
+                  "text-xs",
+                  selected ? "text-primary-foreground/80" : "text-muted-foreground"
+                )}
+              >
+                {option.hint}
+              </span>
+            ) : null}
           </button>
         );
       })}

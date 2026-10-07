@@ -307,6 +307,9 @@ def test_nothing_in_the_phase_5_read_path_writes_patch_state():
         # The refresh job caches which patch is serving in its own table. That
         # records the rollover policy's answer; it does not decide one.
         source = source.replace("INSERT INTO counter_patch_state", "")
+        # Likewise the refresh job's per-page "has a pick to publish" answers.
+        source = source.replace("INSERT INTO counter_published", "")
+        source = source.replace("DELETE FROM counter_published", "")
         for keyword in (
             "INSERT INTO",
             "DELETE FROM",

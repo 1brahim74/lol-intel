@@ -196,10 +196,7 @@ export function ChampionPicker({
       )}
 
       {namesLoaded && matches.length > visible.length ? (
-        <p className="text-xs text-muted-foreground">
-          Showing the first {MAX_VISIBLE} of {matches.length} matches. Type to
-          narrow the list.
-        </p>
+        <p className="text-xs text-muted-foreground">Keep typing to narrow the list.</p>
       ) : null}
     </div>
   );

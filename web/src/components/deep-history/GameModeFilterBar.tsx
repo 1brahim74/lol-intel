@@ -50,10 +50,6 @@ export function GameModeFilterBar({
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Counts cover the {counts.all} games collected for this player so far.
-        Extended history collects more.
-      </p>
     </div>
   );
 }
