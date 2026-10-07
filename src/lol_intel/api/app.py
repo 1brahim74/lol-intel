@@ -247,6 +247,10 @@ def create_app(
         clock=deps.clock, max_entries=512, ttl_seconds=120.0
     )
     heavy_limiter = TokenBucket(clock=deps.clock, capacity=40, refill_per_second=3.0)
+    # The rank lookup is one cheap Riot call per history view. It has its own
+    # budget so heavy counters traffic cannot make it silently return nothing
+    # (which would also skip saving a rank snapshot for that visit).
+    rank_limiter = TokenBucket(clock=deps.clock, capacity=30, refill_per_second=2.0)
 
     def cold_read_allowed(request: Request) -> bool:
         if cold_limiter is None:
@@ -504,7 +508,7 @@ def create_app(
         cached = None if force else response_cache.get(cache_key)
         if cached is not None:
             return cached
-        if not request_limiter.allow():
+        if not rank_limiter.allow():
             return None
         try:
             rank = fetch_rank(deps.client, platform, puuid)

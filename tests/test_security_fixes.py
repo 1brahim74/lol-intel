@@ -457,3 +457,16 @@ def test_the_api_database_connection_carries_a_statement_timeout(monkeypatch):
     seen.clear()
     connect("postgresql://u:p@h/db")
     assert "options" not in seen
+
+
+def test_the_rank_lookup_is_not_starved_by_the_counters_cold_read_budget():
+    clock = FakeClock(1_700_000_000)
+    drained = TokenBucket(clock=clock, capacity=1, refill_per_second=0.0001)
+    drained.allow()  # the counters budget is empty
+    entries = [{"queueType": "RANKED_SOLO_5x5", "tier": "BRONZE", "rank": "III", "leaguePoints": 47, "wins": 7, "losses": 6}]
+    with build(ranked_client(league_entries=entries), clock=clock, counters_limiter=drained) as http:
+        http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        history = http.get("/api/v1/players/p-viewer/history").json()
+
+    assert history["rank"]["solo"]["lp"] == 47
+
