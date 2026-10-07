@@ -58,5 +58,5 @@ echo -n "redis with password: "; docker compose exec -T redis redis-cli ping < /
 echo -n "old database password rejected: "
 docker compose exec -T -e PGPASSWORD=lolintel postgres psql -h 127.0.0.1 -U "$user" -d "$db" -Atc 'select 1' < /dev/null 2>&1 | head -1 || true
 docker compose --profile operations run --rm --no-deps refresh < /dev/null | tail -3
-curl -s -o /dev/null -w "site health: %{http_code}\n" http://127.0.0.1:8000/api/v1/health || true
+curl -s -o /dev/null -w "site health: %{http_code}\n" http://127.0.0.1:8000/api/healthz || true
 echo "done. old .env kept as /opt/lol-intel/.env.pre-rotation-$stamp"
