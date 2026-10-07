@@ -33,10 +33,15 @@ services:
     # per-region counters here, and an eviction under memory pressure would make
     # the limiter lose track and burst straight into 429s. Fail loudly instead.
     # appendonly keeps counters across a restart so the limiter resumes coherent.
+    # REDIS_PASSWORD empty means no password (local development); production
+    # sets it in .env together with the password inside REDIS_URL.
     command: >
       redis-server
       --maxmemory-policy noeviction
       --appendonly yes
+      --requirepass "${REDIS_PASSWORD:-}"
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:-}"
     ports:
       - "${REDIS_PORT:-127.0.0.1:6379}:6379"
     volumes:
