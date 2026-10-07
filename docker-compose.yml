@@ -183,6 +183,7 @@ services:
     ports: ["80:80", "443:443"]
     environment:
       PUBLIC_SITE_HOST: "${PUBLIC_SITE_HOST:-localhost}"
+      CLOUDFLARE_RANGES: "${CLOUDFLARE_RANGES:-127.0.0.1/32}"
       AD_CSP_SOURCES: "${AD_CSP_SOURCES:-}"
       AD_CSP_SCRIPT_SOURCES: "${AD_CSP_SCRIPT_SOURCES:-}"
     volumes:

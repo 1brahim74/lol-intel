@@ -1,3 +1,15 @@
+# Behind Cloudflare, every request reaches Caddy from a Cloudflare address and
+# the visitor's address arrives in CF-Connecting-IP. Caddy believes that header
+# only when the connection comes from a range listed here. The default trusts
+# nobody but this machine, so nothing changes until docs/CLOUDFLARE_SETUP.md
+# puts the Cloudflare ranges in .env as CLOUDFLARE_RANGES.
+{
+	servers {
+		trusted_proxies static {$CLOUDFLARE_RANGES:127.0.0.1/32}
+		client_ip_headers CF-Connecting-IP X-Forwarded-For
+	}
+}
+
 # One origin in front of both containers: the browser loads the page and calls
 # /api/v1/... on the same host, so production needs no CORS and the API port is
 # never published to the internet. The /api/* prefix is kept intact on the way
@@ -30,7 +42,12 @@ www.{$PUBLIC_SITE_HOST:localhost} {
 		request_body {
 			max_size 64KB
 		}
-		reverse_proxy api:8000
+		reverse_proxy api:8000 {
+			# The API rate-limits on the first X-Forwarded-For entry. Cloudflare
+			# passes along whatever a visitor sent, so write the address Caddy
+			# worked out itself instead of trusting the incoming header.
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 	# These pages are built from corpus data that only changes when the refresh
 	# job runs, and they are the same for every visitor. Saying so lets a CDN
