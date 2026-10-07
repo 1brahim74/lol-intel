@@ -726,3 +726,49 @@ class TestRequeueFailed:
 
         assert second.counts == {DONE: 1}
         assert len(store.rows_for("EUW1_1")) == 4
+
+
+class TestHostilePayloads:
+    """A field Riot sends as null, or in an unexpected shape, ends that match
+    only. It used to raise out of ingest_match, end the crawler process, and
+    leave the row PENDING so the restarted crawler died on it again."""
+
+    def test_a_null_team_id_marks_that_match_malformed(self):
+        body = summary()
+        body["info"]["participants"][0]["teamId"] = None
+
+        status = ingest_match(make_client(ok(body)), EUW, QUEUED, InMemoryMatchStore())
+
+        assert status == MALFORMED
+
+    def test_participants_in_the_wrong_shape_are_malformed_not_a_crash(self):
+        body = summary()
+        body["info"]["participants"] = "not a list"
+
+        status = ingest_match(make_client(ok(body)), EUW, QUEUED, InMemoryMatchStore())
+
+        assert status == MALFORMED
+
+    def test_a_bad_match_does_not_stop_the_rest_of_the_batch(self):
+        from lol_intel.crawler.worker import run_once
+
+        class Queue:
+            def __init__(self):
+                self.marked = []
+
+            def claim_pending(self, limit):
+                return [QueuedMatch("EUW1_1", "euw1", "LOW"), QueuedMatch("EUW1_2", "euw1", "LOW")]
+
+            def mark(self, match_id, status):
+                self.marked.append((match_id, status))
+
+        bad = summary()
+        bad["info"]["participants"][0]["teamId"] = None
+        transport = OneShotTransport(
+            [RiotResponse(status=200, body=bad), RiotResponse(status=200, body=summary())]
+        )
+
+        queue = Queue()
+        run_once(make_client(transport), {"euw1": EUW}, queue, InMemoryMatchStore())
+
+        assert [status for _, status in queue.marked] == [MALFORMED, DONE]

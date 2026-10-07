@@ -19,6 +19,7 @@ from lol_intel.crawler.worker import (
     BAD_REQUEST,
     DONE,
     FAILED,
+    MALFORMED,
     NOT_FOUND,
     SKIPPED_ROLES,
 )
@@ -107,9 +108,14 @@ def process_batch(
         # Pass the id we actually fetched by, rather than trusting the payload
         # to name itself: crawl_queue/match/lane_matchup all key on this exact
         # string, and a mismatch orphans every row silently (see parse_timeline).
-        store.save_timeline(
-            parse_timeline(timeline, laners, match_id=queued.match_id)
-        )
+        try:
+            rows = parse_timeline(timeline, laners, match_id=queued.match_id)
+        except (TypeError, ValueError, KeyError, AttributeError, IndexError):
+            # Null or oddly shaped frames: this timeline is unusable. Mark it so
+            # it is not claimed again, rather than crash the crawler on it.
+            queue.mark(queued.match_id, MALFORMED)
+            continue
+        store.save_timeline(rows)
         queue.mark(queued.match_id, DONE)
         completed += 1
     return completed

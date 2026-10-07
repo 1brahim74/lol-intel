@@ -133,3 +133,16 @@ def test_process_batch_uses_the_queued_match_id_not_the_payloads():
     [saved] = store.saved
     assert saved.match_id == queued().match_id  # "EUW1_7963243107"
     assert all(r.match_id == queued().match_id for r in saved.item_events)
+
+
+def test_a_timeline_with_null_frames_is_malformed_not_a_crash():
+    from lol_intel.crawler.corpus_b import MALFORMED
+
+    broken = fixture()
+    broken["info"]["frames"] = None
+    queue, store = Queue([queued()]), Store()
+
+    done = process_batch(Client(broken), queue, store, EUW)
+
+    assert queue.marked == [(queued().match_id, MALFORMED)]
+    assert store.saved == [] and done == 0

@@ -561,6 +561,12 @@ def ingest_match(
         )
     except MatchParseError as exc:
         return exc.status
+    except (TypeError, ValueError, KeyError, AttributeError, IndexError):
+        # A field Riot sent as null or in an unexpected shape. It is this one
+        # match that is unusable, not a reason to stop the crawler: left
+        # uncaught it ended the process, the row stayed PENDING, and the
+        # restarted crawler claimed the same row first and died again.
+        return MALFORMED
 
     store.save(match, matchups)
     return DONE
