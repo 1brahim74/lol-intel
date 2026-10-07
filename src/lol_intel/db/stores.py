@@ -612,6 +612,18 @@ class PgViewerMatchStore:
             self._conn.rollback()
             raise
 
+    def platform_for(self, puuid: str) -> str | None:
+        """The platform of the player's newest stored game, if any."""
+        with self._conn.cursor() as cur:
+            cur.execute(
+                "SELECT platform FROM viewer_match WHERE puuid = %s "
+                "ORDER BY game_start DESC LIMIT 1",
+                (puuid,),
+            )
+            row = cur.fetchone()
+        self._conn.commit()
+        return str(row[0]).lower() if row and row[0] else None
+
     def rows_for(self, puuid: str) -> list[Any]:
         from lol_intel.viewer.history import ViewerMatchRow
 
@@ -683,6 +695,14 @@ class PgRankStore:
             return not self.is_tracking(puuid)
         self._run("DELETE FROM rank_snapshot WHERE puuid = %s", (puuid,))
         return True
+
+    def tracked_puuids(self, limit: int) -> list[str]:
+        rows = self._run(
+            "SELECT puuid FROM rank_tracking ORDER BY last_seen_at DESC LIMIT %s",
+            (int(limit),),
+            True,
+        )
+        return [str(row[0]) for row in rows]
 
     def owns(self, puuid: str, token_hash: str) -> bool:
         return bool(

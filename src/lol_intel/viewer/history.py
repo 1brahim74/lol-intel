@@ -54,6 +54,8 @@ class ViewerMatchStore(Protocol):
 
     def rows_for(self, puuid: str) -> list[ViewerMatchRow]: ...
 
+    def platform_for(self, puuid: str) -> str | None: ...
+
 
 class InMemoryViewerMatchStore:
     """In-memory store with the same key semantics as viewer_match."""
@@ -72,6 +74,13 @@ class InMemoryViewerMatchStore:
     def save_many(self, rows: Iterable[ViewerMatchRow]) -> None:
         for row in rows:
             self.rows.setdefault((row.match_id, row.puuid), row)
+
+    def platform_for(self, puuid: str) -> str | None:
+        rows = [row for (_, row_puuid), row in self.rows.items() if row_puuid == puuid]
+        if not rows:
+            return None
+        newest = max(rows, key=lambda row: row.game_start)
+        return str(newest.platform).lower()
 
     def rows_for(self, puuid: str) -> list[ViewerMatchRow]:
         return [

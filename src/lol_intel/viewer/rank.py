@@ -107,6 +107,9 @@ class RankStore(Protocol):
 
     def owns(self, puuid: str, token_hash: str) -> bool: ...
 
+    def tracked_puuids(self, limit: int) -> list[str]:
+        """Players with an active opt-in, most recently renewed first."""
+
     def touch(self, puuid: str) -> None: ...
 
     def save_if_changed(self, puuid: str, snapshot: RankSnapshot) -> None: ...
@@ -136,6 +139,9 @@ class InMemoryRankStore:
     def owns(self, puuid: str, token_hash: str) -> bool:
         stored = self.tracking.get(puuid)
         return stored is not None and hmac.compare_digest(stored, token_hash)
+
+    def tracked_puuids(self, limit: int) -> list[str]:
+        return list(self.tracking)[:limit]
 
     def touch(self, puuid: str) -> None:
         return None

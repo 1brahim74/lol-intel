@@ -732,3 +732,4 @@ count but no winner. `400 invalid_request` for an unsupported role.
 - `GET /api/v1/players/{puuid}/history` accepts an optional `X-Rank-Token`. Only a request carrying the token of the browser that started rank tracking renews that tracking; it lapses after 30 days without one. `POST .../rank-tracking` is limited to 5 starts an hour per client.
 - Per-client limits key an IPv6 client on its /64 prefix.
 - Request bodies over 64 KB are refused at the proxy (`413`).
+- While tracking is on, the viewer worker also fetches the player's rank about every 10 minutes (one league-v4 call per tracked player, at most 200 per pass) and saves a snapshot when it changed, so LP change can be attached to each ranked game even if the page was not open.

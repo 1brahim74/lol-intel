@@ -11,9 +11,10 @@ from types import FrameType
 from lol_intel.api.__main__ import build_viewer_client
 from lol_intel.config import get_settings
 from lol_intel.db import connect
-from lol_intel.db.stores import PgJobStore, PgViewerMatchStore
+from lol_intel.db.stores import PgJobStore, PgRankStore, PgViewerMatchStore
 from lol_intel.viewer.caches import RedisRouteCache
 from lol_intel.viewer.jobs import run_lookup_job
+from lol_intel.viewer.rank_poller import POLL_INTERVAL_SECONDS, poll_tracked_ranks
 
 HEARTBEAT = Path("/tmp/viewer-worker-heartbeat")
 POLL_SECONDS = 2
@@ -37,6 +38,9 @@ def main() -> int:
     conn = connect(settings.database_url)
     jobs = PgJobStore(conn)
     matches = PgViewerMatchStore(conn)
+    ranks = PgRankStore(conn)
+    # First pass a minute after start, so a restart does not delay lookups.
+    next_rank_poll = time.monotonic() + 60
 
     recovered = jobs.requeue_running()
     if recovered:
@@ -48,6 +52,24 @@ def main() -> int:
     try:
         while not _stopping:
             HEARTBEAT.touch()
+            if time.monotonic() >= next_rank_poll:
+                next_rank_poll = time.monotonic() + POLL_INTERVAL_SECONDS
+                try:
+                    counts = poll_tracked_ranks(
+                        client=client, rank_store=ranks, match_store=matches
+                    )
+                    if counts["polled"] or counts["failed"]:
+                        print(f"[viewer-worker] rank poll {counts}", flush=True)
+                except Exception as exc:  # noqa: BLE001 - never stop the worker
+                    print(
+                        f"[viewer-worker] rank poll failed: {type(exc).__name__}",
+                        flush=True,
+                    )
+                    try:
+                        conn.rollback()
+                    except Exception:  # noqa: BLE001
+                        pass
+                HEARTBEAT.touch()
             job = jobs.claim_next()
             if job is None:
                 time.sleep(POLL_SECONDS)
