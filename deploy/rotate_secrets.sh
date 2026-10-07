@@ -7,7 +7,7 @@ cd /opt/lol-intel
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
 echo "1/6 backup"
-/opt/lol-intel/scripts/backup_database.sh
+/opt/lol-intel/scripts/backup_database.sh < /dev/null
 
 echo "2/6 keep a copy of the current .env"
 cp -p .env ".env.pre-rotation-$stamp"
