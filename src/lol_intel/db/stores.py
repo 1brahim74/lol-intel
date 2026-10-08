@@ -33,7 +33,7 @@ from typing import Any, Iterable, Sequence
 
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.seeders import SeededPlayer
-from lol_intel.crawler.worker import LaneMatchupRow, MatchRow
+from lol_intel.crawler.worker import BotLaneRow, LaneMatchupRow, MatchRow
 from lol_intel.crawler.timeline import ItemEventRow
 
 
@@ -379,13 +379,27 @@ ON CONFLICT (match_id, participant_id) DO NOTHING
 """
 
 
+INSERT_BOT_LANE = """
+INSERT INTO bot_lane_game (
+    match_id, team_id, platform, patch, band,
+    adc_id, support_id, enemy_adc_id, enemy_support_id, win
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (match_id, team_id) DO NOTHING
+"""
+
+
 class PgMatchStore:
     """worker.MatchStore -- one match and its four laners, one transaction."""
 
     def __init__(self, conn: Any) -> None:
         self._conn = conn
 
-    def save(self, match: MatchRow, matchups: Sequence[LaneMatchupRow]) -> None:
+    def save(
+        self,
+        match: MatchRow,
+        matchups: Sequence[LaneMatchupRow],
+        bot_lane: Sequence[BotLaneRow] = (),
+    ) -> None:
         try:
             with self._conn.cursor() as cur:
                 cur.execute(
@@ -406,6 +420,18 @@ class PgMatchStore:
                 cur.executemany(
                     INSERT_MATCHUP, [_matchup_params(row) for row in matchups]
                 )
+                if bot_lane:
+                    cur.executemany(
+                        INSERT_BOT_LANE,
+                        [
+                            (
+                                d.match_id, d.team_id, d.platform, d.patch, d.band,
+                                d.adc_id, d.support_id, d.enemy_adc_id,
+                                d.enemy_support_id, d.win,
+                            )
+                            for d in bot_lane
+                        ],
+                    )
             # Both statements or neither. A partial write leaves a match with
             # fewer than four laners, which is exactly what the S1-H acceptance
             # query hunts for.

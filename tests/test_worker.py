@@ -772,3 +772,61 @@ class TestHostilePayloads:
         run_once(make_client(transport), {"euw1": EUW}, queue, InMemoryMatchStore())
 
         assert [status for _, status in queue.marked] == [MALFORMED, DONE]
+
+
+class TestBotLaneCollection:
+    """The ADC/support duo of each team is stored beside the top and mid rows,
+    from the same summary, and never costs a match its top and mid rows."""
+
+    def test_each_team_gets_its_duo_and_the_enemy_duo(self):
+        store = InMemoryMatchStore()
+
+        assert ingest_match(make_client(ok(summary())), EUW, QUEUED, store) == DONE
+
+        blue = store.bot_lane[("EUW1_1", 100)]
+        red = store.bot_lane[("EUW1_1", 200)]
+        assert (blue.adc_id, blue.support_id) == (104, 105)
+        assert (blue.enemy_adc_id, blue.enemy_support_id) == (109, 110)
+        assert (red.adc_id, red.support_id) == (109, 110)
+        assert (red.enemy_adc_id, red.enemy_support_id) == (104, 105)
+        assert blue.win is True and red.win is False
+        assert (blue.patch, blue.band, blue.platform) == ("26.17", "HIGH", "euw1")
+
+    def test_no_player_identifier_is_stored_with_a_duo(self):
+        from lol_intel.crawler.worker import BotLaneRow
+
+        assert not any("puuid" in name for name in BotLaneRow.__slots__)
+
+    def test_a_missing_support_gives_no_bot_rows_but_keeps_top_and_mid(self):
+        body = summary()
+        body["info"]["participants"][4]["teamPosition"] = ""
+        store = InMemoryMatchStore()
+
+        assert ingest_match(make_client(ok(body)), EUW, QUEUED, store) == DONE
+
+        assert store.bot_lane == {}
+        assert len(store.rows_for("EUW1_1")) == 4
+
+    def test_two_adcs_on_one_team_give_no_bot_rows(self):
+        body = summary()
+        body["info"]["participants"][4]["teamPosition"] = "BOTTOM"
+        store = InMemoryMatchStore()
+
+        assert ingest_match(make_client(ok(body)), EUW, QUEUED, store) == DONE
+        assert store.bot_lane == {}
+
+    def test_a_null_champion_id_on_the_bot_lane_does_not_lose_the_match(self):
+        body = summary()
+        body["info"]["participants"][3]["championId"] = None
+        store = InMemoryMatchStore()
+
+        assert ingest_match(make_client(ok(body)), EUW, QUEUED, store) == DONE
+        assert store.bot_lane == {}
+        assert len(store.rows_for("EUW1_1")) == 4
+
+    def test_saving_the_same_match_twice_keeps_one_duo_per_team(self):
+        store = InMemoryMatchStore()
+        ingest_match(make_client(ok(summary())), EUW, QUEUED, store)
+        ingest_match(make_client(ok(summary())), EUW, QUEUED, store)
+
+        assert len(store.bot_lane) == 2

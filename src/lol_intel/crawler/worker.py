@@ -58,6 +58,9 @@ from lol_intel.riot.client import (
 
 # The two roles this project is about. Riot spells mid "MIDDLE" in teamPosition.
 ROLES: tuple[str, ...] = ("TOP", "MIDDLE")
+# Collected separately, as duos (see build_bot_lane); not part of ROLES, which the
+# top/mid aggregates and the skip rule depend on.
+BOT_ROLES: tuple[str, ...] = ("BOTTOM", "UTILITY")
 TEAMS: tuple[int, ...] = (100, 200)
 
 # Anything shorter is a remake or an early surrender. Five minutes is the
@@ -161,6 +164,22 @@ class LaneMatchupRow:
     laning_end_s: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class BotLaneRow:
+    """One team's bot lane in one game: our ADC and support, theirs, and the result."""
+
+    match_id: str
+    team_id: int
+    platform: str
+    patch: str
+    band: str
+    adc_id: int
+    support_id: int
+    enemy_adc_id: int
+    enemy_support_id: int
+    win: bool
+
+
 class MatchStore(Protocol):
     """Persistence for one ingested match.
 
@@ -169,7 +188,12 @@ class MatchStore(Protocol):
     laners, which is exactly what the S1-H acceptance query looks for.
     """
 
-    def save(self, match: MatchRow, matchups: Sequence[LaneMatchupRow]) -> None: ...
+    def save(
+        self,
+        match: MatchRow,
+        matchups: Sequence[LaneMatchupRow],
+        bot_lane: Sequence[BotLaneRow] = (),
+    ) -> None: ...
 
 
 class QueueStore(Protocol):
@@ -207,9 +231,15 @@ class InMemoryMatchStore:
     def __init__(self) -> None:
         self.matches: dict[str, MatchRow] = {}
         self.matchups: dict[tuple[str, int], LaneMatchupRow] = {}
+        self.bot_lane: dict[tuple[str, int], BotLaneRow] = {}
         self.saves = 0
 
-    def save(self, match: MatchRow, matchups: Sequence[LaneMatchupRow]) -> None:
+    def save(
+        self,
+        match: MatchRow,
+        matchups: Sequence[LaneMatchupRow],
+        bot_lane: Sequence[BotLaneRow] = (),
+    ) -> None:
         self.saves += 1
         if match.match_id in self.matches:
             return
@@ -217,6 +247,8 @@ class InMemoryMatchStore:
         self.matches[match.match_id] = match
         for row in matchups:
             self.matchups.setdefault((row.match_id, row.participant_id), row)
+        for duo in bot_lane:
+            self.bot_lane.setdefault((duo.match_id, duo.team_id), duo)
 
     def rows_for(self, match_id: str) -> list[LaneMatchupRow]:
         return [r for r in self.matchups.values() if r.match_id == match_id]
@@ -422,6 +454,58 @@ def select_laners(participants: Sequence[dict[str, Any]]) -> dict[tuple[int, str
     return laners
 
 
+def build_bot_lane(
+    participants: Sequence[dict[str, Any]], queued: QueuedMatch, patch: str
+) -> list[BotLaneRow]:
+    """Each team's ADC and support, when both teams have exactly one of each.
+
+    Unlike the top and mid rows this never skips the match: a game whose bot
+    roles are ambiguous simply contributes no bot-lane rows, and it is still
+    ingested for top and mid. Roles are Riot's `teamPosition` (BOTTOM, UTILITY),
+    never guessed.
+    """
+    found: dict[tuple[int, str], list[dict]] = {}
+    for participant in participants:
+        role = participant.get("teamPosition") or ""
+        team = int(participant.get("teamId", 0) or 0)
+        if role in BOT_ROLES and team in TEAMS:
+            found.setdefault((team, role), []).append(participant)
+    for team in TEAMS:
+        for role in BOT_ROLES:
+            if len(found.get((team, role), [])) != 1:
+                return []
+
+    def champion(team: int, role: str) -> int:
+        return int(found[(team, role)][0].get("championId", 0) or 0)
+
+    rows = []
+    for team in TEAMS:
+        enemy = 200 if team == 100 else 100
+        ids = (
+            champion(team, "BOTTOM"),
+            champion(team, "UTILITY"),
+            champion(enemy, "BOTTOM"),
+            champion(enemy, "UTILITY"),
+        )
+        if not all(ids):
+            return []
+        rows.append(
+            BotLaneRow(
+                match_id=queued.match_id,
+                team_id=team,
+                platform=queued.platform,
+                patch=patch,
+                band=queued.band,
+                adc_id=ids[0],
+                support_id=ids[1],
+                enemy_adc_id=ids[2],
+                enemy_support_id=ids[3],
+                win=bool(found[(team, "BOTTOM")][0].get("win", False)),
+            )
+        )
+    return rows
+
+
 def build_rows(
     body: dict[str, Any],
     queued: QueuedMatch,
@@ -568,7 +652,13 @@ def ingest_match(
         # restarted crawler claimed the same row first and died again.
         return MALFORMED
 
-    store.save(match, matchups)
+    try:
+        info = body.get("info") or {}
+        bot_lane = build_bot_lane(info.get("participants") or [], queued, match.patch)
+    except (TypeError, ValueError, KeyError, AttributeError, IndexError):
+        bot_lane = []  # the bot-lane extra never costs a match its top and mid rows
+
+    store.save(match, matchups, bot_lane)
     return DONE
 
 
