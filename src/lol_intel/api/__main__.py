@@ -22,6 +22,12 @@ from lol_intel.api.deps import ApiDeps, pg_store_provider
 from lol_intel.api.rate_limit import PerClientTokenBucket
 
 
+# A normal Riot response takes well under half a second. The general 10 s
+# timeout meant one stuck request froze a visitor's lookup for 10 s plus the
+# retry wait; at 4 s the retry starts while they are still watching.
+VIEWER_REQUEST_TIMEOUT_SECONDS = 4.0
+
+
 def build_viewer_client(settings: Settings, *, background: bool = False) -> RiotClient:
     """Build the viewer client against the crawler's shared Redis counters.
 
@@ -52,7 +58,7 @@ def build_viewer_client(settings: Settings, *, background: bool = False) -> Riot
     return RiotClient(
         api_key=settings.riot_api_key,
         limiter=limiter,
-        transport=HttpxTransport(),
+        transport=HttpxTransport(timeout=VIEWER_REQUEST_TIMEOUT_SECONDS),
         clock=RealClock(),
     )
 

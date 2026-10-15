@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterable, Protocol
@@ -17,9 +17,9 @@ PAGE_SIZE = 100
 # one Riot request on the same budget scoreboards and the crawler use.
 DEFAULT_MAX_IDS = 40
 FULL_HISTORY_MAX_IDS = 100
-# Match summaries fetched at once. Kept small: the limiter bounds the request
-# rate either way, and every extra thread is another connection held open.
-FETCH_WORKERS = 4
+# Match summaries fetched at once. The limiter bounds the request rate either
+# way; more in flight means one slow Riot response no longer holds up the rest.
+FETCH_WORKERS = 8
 
 
 @dataclass(frozen=True, slots=True)
@@ -441,7 +441,10 @@ def collect_history(
     with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
         futures = [pool.submit(fetch_summary, match_id) for match_id in to_fetch]
         try:
-            for future in futures:
+            # Counted as each one arrives, not in request order: a single slow
+            # response used to freeze the progress bar while later games had
+            # already finished.
+            for future in as_completed(futures):
                 try:
                     body = future.result()
                     if body is not None:

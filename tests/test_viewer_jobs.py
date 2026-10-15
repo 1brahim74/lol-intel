@@ -222,7 +222,7 @@ def test_lookup_failures_are_stored_and_do_not_escape(raised, expected):
     job = store.create("p-viewer")
     client = HistoryClient(
         ["m-1", "m-2", "m-3"],
-        {"m-1": summary("m-1"), "m-2": raised},
+        {"m-1": summary("m-1"), "m-2": raised, "m-3": summary("m-3")},
     )
 
     run_with(store, job.job_id, client, clock)
@@ -231,7 +231,9 @@ def test_lookup_failures_are_stored_and_do_not_escape(raised, expected):
     assert result is not None
     assert result.status == FAILED
     assert result.error == expected
-    assert result.completed == 2
+    # Progress is counted as summaries arrive, so how many finished before the
+    # failure depends on timing; the failing one itself is always counted.
+    assert 1 <= result.completed <= 3
     assert result.total == 3
 
 

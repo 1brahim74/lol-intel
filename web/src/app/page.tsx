@@ -66,6 +66,30 @@ function LookupSkeleton() {
   );
 }
 
+/**
+ * Same outline as the finished history (header panel, side column, match
+ * list), so the results replace it in place instead of pushing the page around.
+ */
+function ResultsPlaceholder() {
+  return (
+    <div className="space-y-5" aria-hidden="true">
+      <Skeleton className="h-40 w-full rounded-xl" />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] lg:items-start">
+        <div className="order-2 space-y-5 lg:order-1">
+          <Skeleton className="h-44 w-full rounded-xl" />
+          <Skeleton className="h-72 w-full rounded-xl" />
+        </div>
+        <div className="order-1 space-y-3 lg:order-2">
+          <Skeleton className="h-11 w-full rounded-xl" />
+          {Array.from({ length: 6 }, (_, index) => (
+            <Skeleton key={index} className="h-24 w-full rounded-md" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [riotId, setRiotId] = useState("");
   const [validationMessage, setValidationMessage] = useState<string | null>(
@@ -86,6 +110,9 @@ export default function Home() {
   // Bumped whenever a new lookup starts or the component unmounts, so in-flight
   // work from a previous lookup is ignored.
   const runTokenRef = useRef(0);
+  // History per mode for the player on screen. Filled by the first load and a
+  // quiet prefetch of the other modes; cleared when a new lookup starts.
+  const modeCacheRef = useRef(new Map<GameModeFilter, PlayerHistory>());
 
   useEffect(() => {
     let active = true;
@@ -122,9 +149,6 @@ export default function Home() {
 
   const busy =
     phase === "starting" || phase === "polling" || phase === "loading";
-  // The three-column results need more room than the lookup form does.
-  const showingHistory =
-    phase === "done" && history !== null && !history.no_ranked_games;
 
   async function loadHistory(puuid: string, token: number) {
     setPhase("loading");
@@ -132,10 +156,31 @@ export default function Home() {
     // A new lookup always starts on every mode; the filter is a view of it.
     const data = await getHistory(puuid, tzOffsetMinutes, "all");
     if (runTokenRef.current !== token) return;
+    modeCacheRef.current = new Map([["all", data]]);
     setMode("all");
     setFilterError(null);
     setHistory(data);
     setPhase("done");
+    void prefetchModes(data, tzOffsetMinutes, token);
+  }
+
+  // One request per mode that has games, one at a time, after the page is
+  // already showing. A failure is ignored: that mode just loads on click.
+  async function prefetchModes(data: PlayerHistory, tzOffsetMinutes: number, token: number) {
+    const modes = (Object.keys(data.mode_counts) as GameModeFilter[]).filter(
+      (key) => key !== "all" && data.mode_counts[key] > 0
+    );
+    for (const key of modes) {
+      if (runTokenRef.current !== token) return;
+      if (modeCacheRef.current.has(key)) continue;
+      try {
+        const result = await getHistory(data.puuid, tzOffsetMinutes, key);
+        if (runTokenRef.current !== token) return;
+        modeCacheRef.current.set(key, result);
+      } catch {
+        // Not needed for the page to work; the click path fetches it again.
+      }
+    }
   }
 
   // The server applies the filter, so every chart and table follows it. The
@@ -143,12 +188,20 @@ export default function Home() {
   async function handleModeChange(next: GameModeFilter) {
     if (!history || next === mode || refreshing) return;
     const token = runTokenRef.current;
+    const cached = modeCacheRef.current.get(next);
+    if (cached) {
+      setFilterError(null);
+      setMode(next);
+      setHistory(cached);
+      return;
+    }
     setRefreshing(true);
     setFilterError(null);
     try {
       const tzOffsetMinutes = -new Date().getTimezoneOffset();
       const data = await getHistory(history.puuid, tzOffsetMinutes, next);
       if (runTokenRef.current !== token) return;
+      modeCacheRef.current.set(next, data);
       setMode(next);
       setHistory(data);
     } catch {
@@ -170,6 +223,7 @@ export default function Home() {
     const token = ++runTokenRef.current;
     setError(null);
     setHistory(null);
+    modeCacheRef.current = new Map();
     setMode("all");
     setFilterError(null);
     setJob(null);
@@ -289,7 +343,7 @@ export default function Home() {
   }
 
   return (
-    <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-10 ${showingHistory ? "max-w-[90rem]" : "max-w-6xl"}`}>
+    <main className="mx-auto flex w-full max-w-[90rem] flex-1 flex-col gap-6 px-4 py-8 sm:px-6 lg:py-10">
       <SiteNav />
 
       <header>
@@ -298,6 +352,7 @@ export default function Home() {
         </h1>
       </header>
 
+      <div className="w-full max-w-3xl">
       <LookupForm
         value={riotId}
         onChange={(value) => {
@@ -314,8 +369,14 @@ export default function Home() {
         rememberRiotId={rememberRiotId}
         onRememberRiotIdChange={setRememberRiotId}
       />
+      </div>
 
-      {busy ? job ? <JobProgress job={job} /> : <LookupSkeleton /> : null}
+      {busy ? (
+        <div className="space-y-5">
+          <div className="w-full max-w-3xl">{job ? <JobProgress job={job} /> : <LookupSkeleton />}</div>
+          <ResultsPlaceholder />
+        </div>
+      ) : null}
 
       {phase === "error" ? <ErrorNotice error={error} /> : null}
 
