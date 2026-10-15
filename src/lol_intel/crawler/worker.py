@@ -180,6 +180,30 @@ class BotLaneRow:
     win: bool
 
 
+@dataclass(frozen=True, slots=True)
+class JungleRow:
+    """One team's jungler in one game, and the enemy jungler. No player id."""
+
+    match_id: str
+    team_id: int
+    platform: str
+    patch: str
+    band: str
+    champion_id: int
+    enemy_champion_id: int
+    win: bool
+    kills: int
+    deaths: int
+    assists: int
+    gold_earned: int
+    jungle_cs: int
+    dmg_to_champs: int
+    vision_score: int
+    game_duration_s: int
+    summoner1_id: int | None = None
+    summoner2_id: int | None = None
+
+
 class MatchStore(Protocol):
     """Persistence for one ingested match.
 
@@ -193,6 +217,7 @@ class MatchStore(Protocol):
         match: MatchRow,
         matchups: Sequence[LaneMatchupRow],
         bot_lane: Sequence[BotLaneRow] = (),
+        jungle: Sequence[JungleRow] = (),
     ) -> None: ...
 
 
@@ -232,6 +257,7 @@ class InMemoryMatchStore:
         self.matches: dict[str, MatchRow] = {}
         self.matchups: dict[tuple[str, int], LaneMatchupRow] = {}
         self.bot_lane: dict[tuple[str, int], BotLaneRow] = {}
+        self.jungle: dict[tuple[str, int], JungleRow] = {}
         self.saves = 0
 
     def save(
@@ -239,6 +265,7 @@ class InMemoryMatchStore:
         match: MatchRow,
         matchups: Sequence[LaneMatchupRow],
         bot_lane: Sequence[BotLaneRow] = (),
+        jungle: Sequence[JungleRow] = (),
     ) -> None:
         self.saves += 1
         if match.match_id in self.matches:
@@ -249,6 +276,8 @@ class InMemoryMatchStore:
             self.matchups.setdefault((row.match_id, row.participant_id), row)
         for duo in bot_lane:
             self.bot_lane.setdefault((duo.match_id, duo.team_id), duo)
+        for row in jungle:
+            self.jungle.setdefault((row.match_id, row.team_id), row)
 
     def rows_for(self, match_id: str) -> list[LaneMatchupRow]:
         return [r for r in self.matchups.values() if r.match_id == match_id]
@@ -506,6 +535,57 @@ def build_bot_lane(
     return rows
 
 
+def build_jungle(
+    participants: Sequence[dict[str, Any]],
+    queued: QueuedMatch,
+    patch: str,
+    duration_s: int,
+) -> list[JungleRow]:
+    """Each team's jungler, when both teams have exactly one JUNGLE.
+
+    Like the bot-lane rows this never skips the match: an ambiguous jungle just
+    contributes no rows. Roles are Riot's `teamPosition`, never guessed.
+    """
+    found: dict[int, list[dict]] = {}
+    for participant in participants:
+        team = int(participant.get("teamId", 0) or 0)
+        if (participant.get("teamPosition") or "") == "JUNGLE" and team in TEAMS:
+            found.setdefault(team, []).append(participant)
+    if any(len(found.get(team, [])) != 1 for team in TEAMS):
+        return []
+    rows = []
+    for team in TEAMS:
+        mine = found[team][0]
+        theirs = found[200 if team == 100 else 100][0]
+        champion = int(mine.get("championId", 0) or 0)
+        enemy = int(theirs.get("championId", 0) or 0)
+        if not champion or not enemy:
+            return []
+        rows.append(
+            JungleRow(
+                match_id=queued.match_id,
+                team_id=team,
+                platform=queued.platform,
+                patch=patch,
+                band=queued.band,
+                champion_id=champion,
+                enemy_champion_id=enemy,
+                win=bool(mine.get("win", False)),
+                kills=int(mine.get("kills", 0) or 0),
+                deaths=int(mine.get("deaths", 0) or 0),
+                assists=int(mine.get("assists", 0) or 0),
+                gold_earned=int(mine.get("goldEarned", 0) or 0),
+                jungle_cs=_cs(mine),
+                dmg_to_champs=int(mine.get("totalDamageDealtToChampions", 0) or 0),
+                vision_score=int(mine.get("visionScore", 0) or 0),
+                game_duration_s=int(duration_s),
+                summoner1_id=mine.get("summoner1Id"),
+                summoner2_id=mine.get("summoner2Id"),
+            )
+        )
+    return rows
+
+
 def build_rows(
     body: dict[str, Any],
     queued: QueuedMatch,
@@ -658,7 +738,14 @@ def ingest_match(
     except (TypeError, ValueError, KeyError, AttributeError, IndexError):
         bot_lane = []  # the bot-lane extra never costs a match its top and mid rows
 
-    store.save(match, matchups, bot_lane)
+    try:
+        jungle = build_jungle(
+            info.get("participants") or [], queued, match.patch, match.game_duration_s
+        )
+    except (TypeError, ValueError, KeyError, AttributeError, IndexError):
+        jungle = []  # likewise for the jungle extra
+
+    store.save(match, matchups, bot_lane, jungle)
     return DONE
 
 

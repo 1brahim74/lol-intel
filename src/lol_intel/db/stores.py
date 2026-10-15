@@ -33,7 +33,7 @@ from typing import Any, Iterable, Sequence
 
 from lol_intel.crawler.discovery import QueuedMatch
 from lol_intel.crawler.seeders import SeededPlayer
-from lol_intel.crawler.worker import BotLaneRow, LaneMatchupRow, MatchRow
+from lol_intel.crawler.worker import BotLaneRow, JungleRow, LaneMatchupRow, MatchRow
 from lol_intel.crawler.timeline import ItemEventRow
 
 
@@ -388,6 +388,16 @@ ON CONFLICT (match_id, team_id) DO NOTHING
 """
 
 
+INSERT_JUNGLE = """
+INSERT INTO jungle_game (
+    match_id, team_id, platform, patch, band, champion_id, enemy_champion_id,
+    win, kills, deaths, assists, gold_earned, jungle_cs, dmg_to_champs,
+    vision_score, summoner1_id, summoner2_id, game_duration_s
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (match_id, team_id) DO NOTHING
+"""
+
+
 class PgMatchStore:
     """worker.MatchStore -- one match and its four laners, one transaction."""
 
@@ -399,6 +409,7 @@ class PgMatchStore:
         match: MatchRow,
         matchups: Sequence[LaneMatchupRow],
         bot_lane: Sequence[BotLaneRow] = (),
+        jungle: Sequence[JungleRow] = (),
     ) -> None:
         try:
             with self._conn.cursor() as cur:
@@ -430,6 +441,20 @@ class PgMatchStore:
                                 d.enemy_support_id, d.win,
                             )
                             for d in bot_lane
+                        ],
+                    )
+                if jungle:
+                    cur.executemany(
+                        INSERT_JUNGLE,
+                        [
+                            (
+                                j.match_id, j.team_id, j.platform, j.patch, j.band,
+                                j.champion_id, j.enemy_champion_id, j.win, j.kills,
+                                j.deaths, j.assists, j.gold_earned, j.jungle_cs,
+                                j.dmg_to_champs, j.vision_score, j.summoner1_id,
+                                j.summoner2_id, j.game_duration_s,
+                            )
+                            for j in jungle
                         ],
                     )
             # Both statements or neither. A partial write leaves a match with

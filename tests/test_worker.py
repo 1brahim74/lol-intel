@@ -830,3 +830,60 @@ class TestBotLaneCollection:
         ingest_match(make_client(ok(summary())), EUW, QUEUED, store)
 
         assert len(store.bot_lane) == 2
+
+
+class TestJungleCollection:
+    """Each team's jungler is stored beside the lane rows, from the same summary."""
+
+    def test_each_team_gets_its_jungler_and_the_enemy_jungler(self):
+        store = InMemoryMatchStore()
+
+        assert ingest_match(make_client(ok(summary())), EUW, QUEUED, store) == DONE
+
+        blue = store.jungle[("EUW1_1", 100)]
+        red = store.jungle[("EUW1_1", 200)]
+        assert (blue.champion_id, blue.enemy_champion_id) == (102, 107)
+        assert (red.champion_id, red.enemy_champion_id) == (107, 102)
+        assert blue.win is True and red.win is False
+        assert blue.jungle_cs == 202 + 10
+        assert blue.game_duration_s == 1800
+        assert (blue.patch, blue.band, blue.platform) == ("26.17", "HIGH", "euw1")
+
+    def test_no_player_identifier_is_stored(self):
+        from lol_intel.crawler.worker import JungleRow
+
+        assert not any("puuid" in name for name in JungleRow.__slots__)
+
+    def test_a_missing_jungler_gives_no_rows_but_keeps_the_match(self):
+        body = summary()
+        body["info"]["participants"][1]["teamPosition"] = ""
+        store = InMemoryMatchStore()
+
+        assert ingest_match(make_client(ok(body)), EUW, QUEUED, store) == DONE
+
+        assert store.jungle == {}
+        assert len(store.rows_for("EUW1_1")) == 4
+
+    def test_two_junglers_on_one_team_give_no_rows(self):
+        body = summary()
+        body["info"]["participants"][0]["teamPosition"] = "JUNGLE"
+        store = InMemoryMatchStore()
+
+        ingest_match(make_client(ok(body)), EUW, QUEUED, store)
+
+        assert store.jungle == {}
+
+    def test_a_bad_value_in_the_jungler_does_not_lose_the_match(self):
+        body = summary()
+        body["info"]["participants"][1]["totalMinionsKilled"] = "oops"
+        store = InMemoryMatchStore()
+
+        assert ingest_match(make_client(ok(body)), EUW, QUEUED, store) == DONE
+        assert store.jungle == {}
+
+    def test_the_same_match_twice_keeps_one_row_per_team(self):
+        store = InMemoryMatchStore()
+        ingest_match(make_client(ok(summary())), EUW, QUEUED, store)
+        ingest_match(make_client(ok(summary())), EUW, QUEUED, store)
+
+        assert len(store.jungle) == 2
