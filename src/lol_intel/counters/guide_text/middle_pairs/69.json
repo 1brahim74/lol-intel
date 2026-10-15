@@ -61,9 +61,15 @@
     "112": "Cross Viktor E line and leave W before its stun arms. Land Q after the field is down, place W, and move out of his R storm.",
     "8": "Back off when Vladimir's empowered Q is ready and do not use R before his W. Place W on the pool path, then poison as he becomes targetable.",
     "101": "Keep a minion between you and Xerath E and sidestep charged Q. Once stun misses, land Q, ground him, and use repeated E before he resets range.",
-    "157": "Wind Wall does not block your ground-targeted Q, but it blocks E. Poison him first, fight away from minions, dodge third Q, then cast E around the wall or after it expires.",
+    "157": [
+      "Wind Wall does not block your ground-targeted Q, but it blocks E. Poison him first, fight away from minions, dodge third Q, then cast E around the wall or after it expires.",
+      "Your R only stuns Yasuo if he faces you, so use it when he dashes toward you."
+    ],
     "777": "Count Yone Q casts and sidestep the third. Place W on the body he must return to during E, hold R for that return, and poison after he snaps back.",
-    "238": "Trade after Zed spends W and avoid aligned shadows. When he uses R, place W behind you, turn for R on reappearance, then kite before the mark pops.",
+    "238": [
+      "Trade after Zed spends W and avoid aligned shadows. When he uses R, place W behind you, turn for R on reappearance, then kite before the mark pops.",
+      "Poke with Q while Zed farms, then E the poisoned target; it deals extra damage and heals you."
+    ],
     "115": "Use movement to avoid Ziggs Q and walk around mines. Once W is spent, land Q, place W behind him, and chase with E.",
     "142": "Stay behind minions for Zoe E and away from wall extensions. Place W on her R return portal, hold Q for reappearance, and sidestep redirected Q."
   }

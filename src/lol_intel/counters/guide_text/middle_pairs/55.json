@@ -2,7 +2,11 @@
   "you": 55,
   "you_name": "Katarina",
   "notes": {
-    "103": "Shunpo away from Ahri E, then trade around the dagger after charm misses. Save R until her last dash is spent.",
+    "103": [
+      "Shunpo away from Ahri E, then trade around the dagger after charm misses. Save R until her last dash is spent.",
+      "Do not Shunpo onto Ahri while her E is up; a charm lets her land a free combo on you.",
+      "Your abilities cost no mana, so keep trading after Ahri has spent Q and E and her mana runs low."
+    ],
     "84": "Do not R inside Akali W. Track her E return, place a dagger there, and fight when she becomes visible.",
     "166": "Fight Akshan away from walls and Shunpo to avoid his swing path. R only after E cannot carry him away.",
     "34": "Shunpo past Anivia Q and keep a dagger to cross W. Make sure you can finish the egg after the first kill.",
@@ -14,56 +18,115 @@
     "69": "Never Shunpo into Cassiopeia W and turn away from R. Commit after grounding fades, using daggers to stay behind her.",
     "31": "Shunpo out of Cho'Gath Q and avoid W silence before R. Leave before your health reaches his execute.",
     "42": "Use minions against Corki R and Shunpo to his W landing. Channel R only after the dash is unavailable.",
-    "131": "Dodge Diana Q before trading so E cannot reset. Save Shunpo to leave her R pull after your dagger lands.",
-    "245": "Do not jump into Ekko W or chase toward his echo. Place daggers on his escape and disengage before the third hit.",
+    "131": [
+      "Dodge Diana Q before trading so E cannot reset. Save Shunpo to leave her R pull after your dagger lands.",
+      "Don't jump onto Diana with E while her W shield is up; it absorbs your trade and its orbs hit back."
+    ],
+    "245": [
+      "Do not jump into Ekko W or chase toward his echo. Place daggers on his escape and disengage before the third hit.",
+      "Don't channel R on Ekko while his R is ready; he turns untargetable and rewinds out of it."
+    ],
     "105": "Fizz E avoids daggers and R, so bait it first. Shunpo to his landing and channel only after it resolves.",
-    "3": "Avoid Galio E-W and never R before his controls are down. Use daggers to reposition outside the taunt radius.",
+    "3": [
+      "Avoid Galio E-W and never R before his controls are down. Use daggers to reposition outside the taunt radius.",
+      "Galio's R lets him land on an ally from anywhere, so roam when it is on cooldown and he cannot answer."
+    ],
     "86": "Do not trade through Garen W or Q silence. Shunpo away from E, then return to a dagger after his defenses fade.",
     "79": "Keep minions between you and Gragas E. Shunpo after the body slam misses and hold R until his displacement is spent.",
     "887": "Do not throw daggers from outside Gwen W and avoid stacked Q center. Shunpo away after her first R slow.",
     "74": "Clear Heimerdinger turrets before committing. Shunpo around E, pick up one dagger, and leave before turret beams charge.",
-    "910": "Use minions against Hwei E and Shunpo after control misses. R during his E cooldown, away from delayed damage zones.",
+    "910": [
+      "Use minions against Hwei E and Shunpo after control misses. R during his E cooldown, away from delayed damage zones.",
+      "Step out from under the signature mark after his second spell lands, because it detonates after a short delay.",
+      "His spells cost a lot of mana, so look to trade when he is low on mana."
+    ],
     "39": "Avoid low minions that give Irelia Q resets. Fight around your daggers only after her passive falls and E misses.",
     "126": "Shunpo past Jayce's accelerated Q, but respect hammer E. Channel R only after the knockback is spent.",
     "43": "Shunpo out of Karma W tether and leave empowered Q's second zone. Re-enter once shield and root are unavailable.",
     "10": "Pressure Kayle early with dagger pickups, but stop R during her invulnerability. Shunpo after the swords land.",
     "96": "Kog'Maw has no dash, so approach through minions and R after W ends. Shunpo away from his passive explosion.",
     "7": "Watch LeBlanc's W return pad and place a dagger on it. Do not R until chain breaks and her return is spent.",
-    "127": "Never Shunpo beside Lissandra while W is ready. Bait self-R, then channel after her root and invulnerability end.",
+    "127": [
+      "Never Shunpo beside Lissandra while W is ready. Bait self-R, then channel after her root and invulnerability end.",
+      "Stay out of Lissandra's W radius while it is ready; the root holds you for her Q slow and follow-up."
+    ],
     "805": "Dodge Locke's nail spread and disengage during W. Shunpo away before his R threshold, then return after healing.",
     "236": "Do not line up behind minions for Lucian Q. Shunpo onto him after E, then leave before passive doubles stack.",
     "99": "Stand behind two minions against Lux Q. Shunpo in after root misses and save a dagger to follow Flash.",
     "54": "Chip Malphite's shield before committing and respect R. His attack-speed slow matters little; burst after W defenses fade.",
-    "90": "Break Malzahar's passive with Q before Shunpo. Never channel R while his suppression is available.",
-    "800": "Do not throw Q into Mel W. Shunpo off E center and channel R only after reflection and root are down.",
+    "90": [
+      "Break Malzahar's passive with Q before Shunpo. Never channel R while his suppression is available.",
+      "His W voidlings chase anyone his E has marked, so step out of the wave while marked and trade once the voidlings die or expire.",
+      "Malzahar has no dash, so ward the river and dive with your jungler while his R is on cooldown."
+    ],
+    "800": [
+      "Do not throw Q into Mel W. Shunpo off E center and channel R only after reflection and root are down.",
+      "Trade when her W is on cooldown, since it makes her take no damage and reflects your projectiles.",
+      "When you are low, stay out of her E root range, since the root plus stacked Overwhelm can execute you."
+    ],
     "25": "Use minions against Morgana Q and wait out Black Shield. Shunpo away early if her R tether starts.",
     "950": "Your daggers and passive clear Naafiri's pack. Shunpo away from her E or post-6 R arrival, wait out W untargetability, then burst before the second dagger lands.",
     "75": "Punish Nasus before stacks grow, but Shunpo away when W slow starts or R activates. Re-enter after R ends.",
     "518": "Dodge Neeko E sideways and save Shunpo for her R glow. Channel only after the knockup and disguise trick are resolved.",
-    "61": "Track Orianna's ball and Shunpo away from its R radius. Jump in when shield and W are down.",
+    "61": [
+      "Track Orianna's ball and Shunpo away from its R radius. Jump in when shield and W are down.",
+      "Katarina roams much faster than Orianna thanks to W and E, so look for roams after you shove."
+    ],
     "80": "Never channel into Pantheon E and respect empowered W. Shunpo behind his shield or wait until it ends.",
     "246": "Keep away from walls that empower Qiyana. Fight around your dagger after her W-E combo and avoid her R angle.",
     "68": "Shunpo out of Rumble's flamethrower and R line. Commit when he overheats and cannot interrupt your damage.",
     "13": "Avoid fluxed minions and Shunpo after Ryze W is spent. Your repeated movement can dodge Q during the all-in.",
     "901": "Punish Smolder's weak early lane and Shunpo to his E landing. Do not chase through W explosion and R heal.",
     "50": "Dodge Swain E before jumping in and leave his R drain. Shunpo to a dagger after transformation ends.",
-    "517": "Keep minions between you and Sylas E2. Burst around daggers, then disengage before low-health W restores him.",
+    "517": [
+      "Keep minions between you and Sylas E2. Burst around daggers, then disengage before low-health W restores him.",
+      "Sylas's passive stores a charge after each spell and boosts his next auto, so avoid auto trades right after he casts."
+    ],
     "134": "Shunpo around Syndra E's sphere line and channel R during its cooldown. Leave before her missing-health execute.",
     "163": "Do not Shunpo through Taliyah E because each dash triggers stones. Walk around it, then engage after W misses.",
-    "91": "Track Talon's returning W and avoid his passive proc. Place daggers at wall exits and R after his melee Q.",
+    "91": [
+      "Track Talon's returning W and avoid his passive proc. Place daggers at wall exits and R after his melee Q.",
+      "Your abilities cost no mana but Talon's do, so make him spend mana trading and outlast him in lane."
+    ],
     "44": "Shunpo around Taric's mirrored E and stop damage during R invulnerability. Resume as soon as its glow ends.",
     "18": "Shunpo away from Tristana's stacked bomb and track her jump reset. Re-engage only after W has no reset.",
     "4": "Respect Twisted Fate Gold Card, then Shunpo in during W cooldown. R before he can walk out, not into the stun.",
-    "45": "Never Shunpo through Veigar cage. Wait outside it, then jump in and channel while E is down.",
+    "45": [
+      "Never Shunpo through Veigar cage. Wait outside it, then jump in and channel while E is down.",
+      "Veigar's R deals more damage the lower your health is, so do not trade into him with R up while you are low."
+    ],
     "161": "Use minions against Vel'Koz Q and Shunpo around E. Save movement to escape his passive proc after the burst.",
-    "711": "Do not jump in while Vex fear is ready or while marked. Bait passive, then use daggers during its cooldown.",
-    "112": "Avoid Viktor W and evolved R. Shunpo across his laser angle and fight after his Q shield expires.",
-    "8": "Back off from Vladimir's empowered Q and hold R until pool is spent. Shunpo to his exit and deny healing range.",
+    "711": [
+      "Do not jump in while Vex fear is ready or while marked. Bait passive, then use daggers during its cooldown.",
+      "At 6 hold R until her passive fear is spent; a fear would interrupt your channel."
+    ],
+    "112": [
+      "Avoid Viktor W and evolved R. Shunpo across his laser angle and fight after his Q shield expires.",
+      "Do not die to Viktor early; each kill gives him Hex Fragments toward permanent ability upgrades.",
+      "Push the wave and roam to a side lane while Viktor is stuck clearing, rather than trading poke for poke."
+    ],
+    "8": [
+      "Back off from Vladimir's empowered Q and hold R until pool is spent. Shunpo to his exit and deny healing range.",
+      "Do not stand in his W pool; it slows you and drains your health while he is untargetable for 2 seconds."
+    ],
     "101": "Use minions against Xerath E and Shunpo after stun misses. Save one reset to follow his Flash during R.",
-    "157": "Break Yasuo's shield before committing and never Q into Wind Wall. Use daggers away from minions to limit his dashes.",
-    "777": "Back away during Yone E and place a dagger on his return body. Shunpo there after Q3 passes.",
-    "238": "Keep minions between you and Zed Q and track both shadows. Shunpo away after his R landing, then return to a dagger.",
+    "157": [
+      "Break Yasuo's shield before committing and never Q into Wind Wall. Use daggers away from minions to limit his dashes.",
+      "Keep the wave small and near your side early; a big wave gives Yasuo minions to dash through to reach you.",
+      "Your spike is level 6 plus a cooldown reset from a kill, so play for one clean pick instead of poking him down with Q."
+    ],
+    "777": [
+      "Back away during Yone E and place a dagger on his return body. Shunpo there after Q3 passes.",
+      "Yone's W shield absorbs your burst, so wait for it to fade before committing to R."
+    ],
+    "238": [
+      "Keep minions between you and Zed Q and track both shadows. Shunpo away after his R landing, then return to a dagger.",
+      "Don't dive Zed while his R is ready; once he is untargetable and marks you the fight turns, so use E to leave rather than to enter."
+    ],
     "115": "Shunpo across safe gaps in Ziggs mines and engage after W is spent. Save a reset for his displacement.",
-    "142": "Use minions against Zoe E and Shunpo to dodge her Q follow-up. Place a dagger at her portal return."
+    "142": [
+      "Use minions against Zoe E and Shunpo to dodge her Q follow-up. Place a dagger at her portal return.",
+      "Do not dive her while her E is ready; the sleep lands on you and her R lets her blink back out."
+    ]
   }
 }

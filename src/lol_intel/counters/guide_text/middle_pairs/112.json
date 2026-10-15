@@ -2,8 +2,15 @@
   "you": 112,
   "you_name": "Viktor",
   "notes": {
-    "103": "Keep minions from Ahri E. W after charm misses and laser her dash path.",
-    "84": "Do not chase Akali in W. Place W on reappearance or E2 landing.",
+    "103": [
+      "Keep minions from Ahri E. W after charm misses and laser her dash path.",
+      "Ahri's R is her only dash, so once she has spent its recasts, push and trade aggressively because she has little to escape a gank or all-in.",
+      "At level 6 hold R until she commits E or her dash. A storm on her landing spot punishes the all-in."
+    ],
+    "84": [
+      "Do not chase Akali in W. Place W on reappearance or E2 landing.",
+      "At levels 1-2 use Q and its shield to poke, since Akali's Q costs a lot at rank 1 and she cannot spam it."
+    ],
     "166": "Fight Akshan away from walls. W his swing landing and Q after shield.",
     "34": "Sidestep Anivia Q and avoid completed R. Save evolved E for egg.",
     "1": "Track Annie stun. W after it is spent and shield her burst with Q.",
@@ -14,10 +21,21 @@
     "69": "Avoid poison and grounding. Turn from Cassiopeia R, then W after hers.",
     "31": "Sidestep Cho'Gath Q and avoid silence. Q shield before execute range.",
     "42": "Use minions against Corki R. W his dash landing and shield cone.",
-    "131": "Dodge Diana Q. W her dash and Q shield R pull.",
+    "131": [
+      "Dodge Diana Q. W her dash and Q shield R pull.",
+      "At levels 1-2 her E has a long cooldown and mana cost, so poke with Q and punish her after she dashes.",
+      "If her Q hits you, her E to you has no cooldown, so expect an instant second dash and dodge Q first."
+    ],
     "245": "Do not place yourself in Ekko W or chase echo. Avoid third hit.",
-    "105": "Hold W until Fizz lands from E. R after untargetability.",
-    "3": "Sidestep Galio E because minions do not block the dash. Place W after his taunt and keep range with Q speed.",
+    "105": [
+      "Hold W until Fizz lands from E. R after untargetability.",
+      "Fizz's E makes him untargetable, so ping your jungler for a gank when it is on cooldown."
+    ],
+    "3": [
+      "Sidestep Galio E because minions do not block the dash. Place W after his taunt and keep range with Q speed.",
+      "Galio's R lets him land at an ally's location across the map, so watch the minimap when it is up.",
+      "Galio's passive makes his next attack hit in an area for bonus damage every few seconds, so avoid melee trades when it is ready."
+    ],
     "86": "Keep Garen passive down with E. W Q approach and wait his W.",
     "79": "Keep minions from Gragas E. W after body slam and shield burst.",
     "887": "Do not cast outside Gwen W. W after dash and avoid stacked Q.",
@@ -27,11 +45,21 @@
     "126": "Stand behind minions from Jayce Q-E. W hammer leap and shield burst.",
     "43": "W after Karma shield and leave tether. Avoid empowered Q.",
     "38": "Pressure Kassadin before 6. W his R landing and R before next blink.",
-    "55": "Avoid Katarina daggers. W after Shunpo and interrupt channel with R.",
+    "55": [
+      "Avoid Katarina daggers. W after Shunpo and interrupt channel with R.",
+      "Keep Q ready to shield when Katarina jumps in; wasting it early leaves you without the shield when she arrives."
+    ],
     "10": "Punish Kayle early. Stop during R, then laser as it ends.",
     "96": "Use minions against Kog'Maw Q. W after his W and outrange.",
-    "7": "Track LeBlanc return pad. Place W there and laser real body.",
-    "127": "Stay beyond Lissandra Q splash. W claw endpoint and wait self-R.",
+    "7": [
+      "Track LeBlanc return pad. Place W there and laser real body.",
+      "Use Q for a shield when she bursts, and step away from her E chain; it roots only if you stay shackled for 1.5 seconds."
+    ],
+    "127": [
+      "Stay beyond Lissandra Q splash. W claw endpoint and wait self-R.",
+      "Ward the river: Lissandra's R stuns you and her E can carry her in, which makes a jungler gank very deadly.",
+      "Any champion who dies near Lissandra becomes a Frozen Thrall that slows and shatters, so avoid fighting near her when low."
+    ],
     "805": "Place W on Locke's E arrival and cross your laser through both him and his retreat path. Use Q's shield and speed to kite his six-second W, then commit R after his gray-health heal is spent so your burst is not simply restored.",
     "236": "Avoid minion-line Lucian Q. W after dash and Q shield passive.",
     "99": "Stand behind two minions from Lux Q. W after root and shield laser.",
@@ -49,21 +77,37 @@
     "13": "Avoid fluxed minions. W after Ryze root and Q shield.",
     "901": "Deny Smolder stacks with E. W flight landing and R.",
     "50": "Sidestep Swain E. Leave R drain and W afterward.",
-    "517": "Keep minions from Sylas E2. W after commit and burst before heal.",
+    "517": [
+      "Keep minions from Sylas E2. W after commit and burst before heal.",
+      "Poke with Q while his W is on cooldown; his W heals him off champions, so trading into it gives him the health.",
+      "Respect the first spell he casts: it stores a charge that makes his next auto stronger and faster, so do not stay in melee range."
+    ],
     "134": "Avoid Syndra stun line. W during cooldown and shield R.",
     "163": "Walk around Taliyah E. W after displacement and laser.",
     "91": "Track Talon W return. W his Q arrival and shield passive.",
     "44": "Sidestep Taric E. Stop during R, then W-R.",
     "18": "W Tristana after jump. Shield bomb and deny reset.",
-    "4": "Respect Gold Card. Q shield stun and W during cooldown.",
+    "4": [
+      "Respect Gold Card. Q shield stun and W during cooldown.",
+      "When Twisted Fate reaches 6, Gate can bring him onto your lane, so ward the river and watch the minimap."
+    ],
     "45": "Do not cross Veigar cage. W during E cooldown.",
     "161": "Use minions against Vel'Koz Q. W after E and interrupt R.",
     "711": "Do not cast into Vex fear. W during passive cooldown.",
-    "8": "Back off empowered Vladimir Q. Hold W and R through pool.",
-    "101": "Use minions against Xerath E. W after stun and interrupt R.",
+    "8": [
+      "Back off empowered Vladimir Q. Hold W and R through pool.",
+      "Do not fight over Vladimir's pool; he is untargetable in it, and it slows and drains you."
+    ],
+    "101": [
+      "Use minions against Xerath E. W after stun and interrupt R.",
+      "Xerath cannot move while channeling his R, so a gank or your R, which interrupts channels, can punish it."
+    ],
     "157": "Break Yasuo shield and bait Wind Wall. W away from minions.",
     "777": "Back away during Yone E. W return body after Q3.",
-    "238": "Keep minions from Zed Q. Q shield R burst and W landing.",
+    "238": [
+      "Keep minions from Zed Q. Q shield R burst and W landing.",
+      "Keep the wave close to your tower so a Zed all-in has to go under it to reach you."
+    ],
     "115": "Control Ziggs around mines with E. W after satchel and shield poke.",
     "142": "Use minions against Zoe E. Q shield sleep and W portal return."
   }

@@ -2,7 +2,10 @@
   "you": 517,
   "you_name": "Sylas",
   "notes": {
-    "103": "Keep minions from Ahri E. E2 after charm misses and steal R for chase.",
+    "103": [
+      "Keep minions from Ahri E. E2 after charm misses and steal R for chase.",
+      "Do not chase her once she uses R; it has three dashes and your W lunge would leave you out of position."
+    ],
     "84": "Do not chase Akali in W. Hold E2 for reappearance and W her E2.",
     "166": "Fight away from walls. E2 Akshan's swing landing and W after shield.",
     "34": "Sidestep Anivia Q before E2. Steal R for zone control and save damage for egg.",
@@ -14,9 +17,15 @@
     "69": "Never E through Cassiopeia W. Turn from stolen R too; commit after grounding.",
     "31": "Sidestep Cho'Gath Q and avoid silence. Steal R for true-damage finish.",
     "42": "Use minions against Corki R. E2 his W landing and W through cone.",
-    "131": "Dodge Diana Q. W after shield and steal R for the grouped pull.",
+    "131": [
+      "Dodge Diana Q. W after shield and steal R for the grouped pull.",
+      "Diana's burst is all magic damage, so an early magic resist item shrinks her trades."
+    ],
     "245": "Do not E into Ekko W or chase echo. W before third hit.",
-    "105": "Hold E2 until Fizz lands from E. Steal R fish before committing.",
+    "105": [
+      "Hold E2 until Fizz lands from E. Steal R fish before committing.",
+      "Trade while Fizz's E is on cooldown, since it makes him untargetable and dodges your hits."
+    ],
     "3": "Sidestep Galio E because minions do not block the dash. Steal R for roaming and use E2 only after his taunt is spent.",
     "86": "Keep Garen passive down. Hold W through his W and leave execute range.",
     "79": "Keep minions from Gragas E. Steal R for displacement and E2 after body slam.",
@@ -27,7 +36,10 @@
     "126": "Stand behind minions from Jayce Q-E. E2 after hammer knockback; he offers no R.",
     "43": "E out of Karma tether and steal R to empower a basic spell. Commit after shield.",
     "38": "Pressure Kassadin before 6. E2 his landing and stolen R gives matching mobility.",
-    "55": "Avoid Katarina daggers. E2 after Shunpo and steal R for channel damage.",
+    "55": [
+      "Avoid Katarina daggers. E2 after Shunpo and steal R for channel damage.",
+      "Katarina's abilities cost no mana, so you cannot outlast her; take short trades and heal with W."
+    ],
     "10": "Punish Kayle early. Steal R invulnerability and W after it ends.",
     "96": "Use minions against Kog'Maw Q. E2 after W; his R provides long poke.",
     "7": "Track LeBlanc return pad. E2 real body; her stolen R copies your last basic spell.",
@@ -44,7 +56,10 @@
     "518": "Dodge Neeko E sideways. Steal R for disguised area knockup and E2 after.",
     "61": "Watch Orianna ball. Steal R only when your position can center the pull.",
     "80": "Respect Pantheon empowered W. Wait out E; stolen R gives a roam tool.",
-    "246": "Avoid walls. E2 after Qiyana dash and steal R for terrain stun.",
+    "246": [
+      "Avoid walls. E2 after Qiyana dash and steal R for terrain stun.",
+      "Trade after Qiyana has spent her W or E dash and keep your distance, since her passive makes her first hits strong."
+    ],
     "68": "Avoid Rumble flame and R line. Steal R for ranged zoning before E2.",
     "13": "Avoid fluxed minions. E2 after Ryze root and steal R for team reposition.",
     "901": "Pressure Smolder early. E2 flight landing and steal R for damage plus heal.",
@@ -55,12 +70,22 @@
     "44": "Sidestep Taric E. Steal R and time invulnerability before the fight.",
     "18": "E2 Tristana after jump. Steal R for displacement and deny reset.",
     "4": "Respect Gold Card. E2 during cooldown and steal R for map pressure.",
-    "45": "Do not dash through Veigar cage. Steal R for execute after E cooldown.",
+    "45": [
+      "Do not dash through Veigar cage. Steal R for execute after E cooldown.",
+      "Stay out of his Q lines early; each minion his Q kills gives him permanent AP.",
+      "His passive adds permanent AP over time, so look to trade early before his stacks grow."
+    ],
     "161": "Use minions against Vel'Koz Q. E2 after knockup and steal R beam.",
     "711": "Do not E into Vex fear. Steal R for long engage after passive.",
-    "112": "Avoid Viktor W and R. E2 after shield; steal R for moving storm.",
+    "112": [
+      "Avoid Viktor W and R. E2 after shield; steal R for moving storm.",
+      "Wait until Viktor's Q shield fades after he uses Q on a minion, then trade while his Q is on cooldown."
+    ],
     "8": "Back off empowered Vladimir Q. Hold E2 through pool and steal R amplification.",
-    "101": "Use minions against Xerath E. E2 after stun and steal R artillery.",
+    "101": [
+      "Use minions against Xerath E. E2 after stun and steal R artillery.",
+      "Xerath immobilizes himself while casting R, so close in with E and W to punish him."
+    ],
     "157": "Break Yasuo shield and bait Wind Wall. Stolen R requires a knockup target.",
     "777": "Back away during Yone E. E2 return body and steal R for line engage.",
     "238": "Keep minions from Zed Q. E from R landing and steal his mark for burst.",

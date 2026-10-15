@@ -48,10 +48,16 @@
     "13": "Avoid fluxed minions, activate W after Ryze root is spent, and use E to dodge the empowered Q. Target R only when he cannot root your arrival.",
     "901": "Pressure Smolder early with Q and pack attacks. Activate W for speed after his E lands, use your E away from his W explosion, and save R to follow the next flight only after it ends.",
     "50": "Sidestep Swain E, leave his R drain, then activate W after the transformation ends. Use E across the returning claw and R only when he cannot pull the arrival.",
-    "517": "Keep minions between you and Sylas E2. Activate W after he commits, use E to avoid the chain line, and burst with both daggers before his low-health W heals.",
+    "517": [
+      "Keep minions between you and Sylas E2. Activate W after he commits, use E to avoid the chain line, and burst with both daggers before his low-health W heals.",
+      "Once you cast R, Sylas can steal it with his own R, so use yours to finish a kill rather than to open a trade."
+    ],
     "134": "Avoid Syndra's sphere-to-E lines. Activate W during the stun cooldown, use E to cross her Q placement, and R only when she cannot push your pursuit away.",
     "163": "Do not use E or R through Taliyah's minefield. Walk around it, activate W after her displacement misses, then dash only when the stones no longer punish movement.",
-    "91": "Track Talon's returning W and wall routes. Use W's brief untargetability on his Q arrival, E before the third passive stack, and target R only after he leaves invisibility.",
+    "91": [
+      "Track Talon's returning W and wall routes. Use W's brief untargetability on his Q arrival, E before the third passive stack, and target R only after he leaves invisibility.",
+      "Talon can vault over thin walls, so terrain alone won't keep you safe."
+    ],
     "44": "Sidestep Taric's mirrored E and stop damage during his R. Activate W as invulnerability ends, save E for the next stun line, and use your R pursuit only while that control is down.",
     "18": "Activate W after Tristana jumps, E away from a fully stacked bomb, and deny her reset. Do not use R until her knockback is spent or it will peel the pursuit.",
     "4": "Respect Twisted Fate Gold Card, then activate W during its cooldown and use E to stay on him. Your R is a targeted pursuit, not a roaming speed tool, so push the wave when he Gates away.",

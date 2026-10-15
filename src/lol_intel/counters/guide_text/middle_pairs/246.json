@@ -15,7 +15,10 @@
     "31": "Dash around Cho'Gath Q, avoid silence, and R before execute range.",
     "42": "Use minions against Corki R. Ice Q his W landing and R nearby terrain.",
     "131": "Dodge Diana Q. Grass Q her R pull, then burst after shield.",
-    "245": "Do not enter Ekko W or chase echo. Ice Q after E and disengage.",
+    "245": [
+      "Do not enter Ekko W or chase echo. Ice Q after E and disengage.",
+      "Aim R so Ekko is pushed into a wall or terrain, because that is what gives its stun."
+    ],
     "105": "Hold ice Q until Fizz lands from E. Burst while untargetability is down.",
     "3": "Sidestep Galio E because minions do not block the dash. Use grass Q to avoid his taunt follow-up, then R after both controls are spent.",
     "86": "Keep Garen passive down. Grass Q his Q-E and wait out W.",
@@ -39,7 +42,10 @@
     "90": "Break Malzahar passive before ice Q. Never engage into suppression.",
     "800": "Do not throw Q into Mel W. E after reflection and avoid root center.",
     "25": "Use minions against Morgana Q. Break Black Shield before ice Q or R.",
-    "950": "Q splash thins Naafiri's pack. Hold ice Q through her opening W untargetability, then root her E or post-6 R arrival and burst before the second dagger.",
+    "950": [
+      "Q splash thins Naafiri's pack. Hold ice Q through her opening W untargetability, then root her E or post-6 R arrival and burst before the second dagger.",
+      "Never chase Naafiri with E into her pack while her W is ready; she goes untargetable and her packmates punish you."
+    ],
     "75": "Punish Nasus stacks. Grass Q before slow grows and leave during R.",
     "518": "Dodge Neeko E sideways. Grass Q her R glow, then counter-burst.",
     "61": "Watch Orianna's ball. E-Q outside R radius after shield moves.",
@@ -51,7 +57,10 @@
     "517": "Keep minions from Sylas E2. Ice Q after commit and burst before heal.",
     "134": "Avoid Syndra's stun line. E-Q-R during cooldown.",
     "163": "Do not dash through Taliyah E. Walk around, then burst after W.",
-    "91": "Track Talon W return. Ice Q his Q arrival and R wall escape.",
+    "91": [
+      "Track Talon W return. Ice Q his Q arrival and R wall escape.",
+      "Talon's R makes him invisible but the blade ring stays visible; fight him once the blades converge and he reappears."
+    ],
     "44": "Sidestep Taric E. Stop damage during R, then burst as protection ends.",
     "18": "Ice Q Tristana after jump. Burst before bomb detonation and reset.",
     "4": "Respect Gold Card. E-Q during cooldown and R his roam channel.",

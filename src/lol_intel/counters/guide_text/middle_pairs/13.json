@@ -2,8 +2,14 @@
   "you": 13,
   "you_name": "Ryze",
   "notes": {
-    "103": "Keep minions from Ahri E. Root after charm misses and sidestep returning Q.",
-    "84": "Do not chase Akali in W. Root when she reappears or returns with E2.",
+    "103": [
+      "Keep minions from Ahri E. Root after charm misses and sidestep returning Q.",
+      "Avoid giving Ahri a takedown: her R gains extra recasts and her passive heals her for more."
+    ],
+    "84": [
+      "Do not chase Akali in W. Root when she reappears or returns with E2.",
+      "At levels 1-2 trade with E then Q while her W is on cooldown, so she cannot hide in smoke to reset the trade."
+    ],
     "166": "Fight Akshan away from walls. Root his swing landing and break shield first.",
     "34": "Sidestep Anivia Q and do not fight in completed R. Save combo for egg.",
     "1": "Track Annie's stun. Root and combo after it is spent.",
@@ -27,7 +33,10 @@
     "126": "Stand behind minions from Jayce Q-E. Root after hammer leap and knockback.",
     "43": "Root after Karma shield and leave tether range. Avoid empowered Q zone.",
     "38": "Pressure Kassadin before 6. Root each R landing and punish rising mana costs.",
-    "55": "Avoid Katarina daggers. Root after Shunpo and stop her channel with W.",
+    "55": [
+      "Avoid Katarina daggers. Root after Shunpo and stop her channel with W.",
+      "Shunpo can jump to wards and minions, so do not let a wave or stray wards give her a path in."
+    ],
     "10": "Punish Kayle early. Stop damage during R, then root as it ends.",
     "96": "Use minions against Kog'Maw Q. Root after W and burst dashless target.",
     "7": "Track LeBlanc return pad. Root real body after return and dodge chain.",
@@ -63,7 +72,11 @@
     "101": "Use minions against Xerath E. Root after stun and punish casts.",
     "157": "Break Yasuo shield and bait Wind Wall. Root away from minions.",
     "777": "Back away during Yone E. Root return body after Q3.",
-    "238": "Keep minions from Zed Q. Root R landing and punish W cooldown.",
+    "238": [
+      "Keep minions from Zed Q. Root R landing and punish W cooldown.",
+      "Zed's shadows also cast Q and his E slows, so stay out of his straight lines.",
+      "Once Zed's R marks you, stop trading and move away; the mark pops for a share of the damage he dealt."
+    ],
     "115": "Cross safe Ziggs mines. Root after satchel and punish.",
     "142": "Use minions against Zoe E. Root portal return after bubble misses."
   }

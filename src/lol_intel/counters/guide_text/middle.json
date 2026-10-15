@@ -271,7 +271,8 @@
       "enemy": 103,
       "enemy_name": "Ahri",
       "text": [
-        "Your W blocks her E charm. Hold it for the charm instead of using it on her Q."
+        "Your W blocks her E charm. Hold it for the charm instead of using it on her Q.",
+        "Ahri's Q deals true damage on its return, so sidestep it and avoid long fights before you have items."
       ]
     },
     {
@@ -883,7 +884,8 @@
       "enemy": 101,
       "enemy_name": "Xerath",
       "text": [
-        "Your W blocks his E stun. With it blocked, he can't stop you reaching him."
+        "Your W blocks his E stun. With it blocked, he can't stop you reaching him.",
+        "Dash through minions with E to close the gap on Xerath; his charged Q is a line you can sidestep."
       ]
     },
     {
@@ -973,7 +975,8 @@
       "enemy": 38,
       "enemy_name": "Kassadin",
       "text": [
-        "His Q interrupts your R. Use R only once his Q is on cooldown."
+        "His Q interrupts your R. Use R only once his Q is on cooldown.",
+        "Kassadin scales into the late game, so shove the wave, roam and look for kills before he reaches level 6."
       ]
     },
     {
