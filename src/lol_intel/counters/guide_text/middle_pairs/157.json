@@ -12,15 +12,9 @@
     "31": "E around Cho'Gath Q and avoid silence. Leave execute range.",
     "42": "Wind Wall Corki R. E his W landing and fight outside cone.",
     "131": "Dodge Diana Q. E after shield and R only off a knockup.",
-    "245": [
-      "Do not enter Ekko W or chase echo. Avoid third hit.",
-      "Save your dash for when his R dives in."
-    ],
+    "245": "Do not enter Ekko W or chase echo. Avoid third hit.",
     "105": "Hold Q3 until Fizz lands from E. Wind Wall his R fish.",
-    "3": [
-      "Sidestep Galio E because minions do not block the dash. Use your own E after his taunt and kite until the magic shield is broken.",
-      "Duel him when his E and W are on cooldown; he has few answers to you otherwise."
-    ],
+    "3": "Sidestep Galio E because minions do not block the dash. Use your own E after his taunt and kite until the magic shield is broken.",
     "86": "Keep Garen passive down. E from Q-E and wait out W.",
     "79": "Keep minions from Gragas E. Wind Wall Q or R and E after body slam.",
     "887": "Do not attack outside Gwen W. Avoid stacked Q and E after dash.",
@@ -33,10 +27,7 @@
     "10": "Punish Kayle early. Stop during R, then Q3 as it ends.",
     "96": "Wind Wall Kog'Maw Q and R. E after W ends and leave passive.",
     "7": "Track LeBlanc return pad. Wind Wall chain and Q3 real body.",
-    "127": [
-      "Stay beyond Lissandra Q splash. Do not E into root; wait self-R.",
-      "Farm and scale, and only go for a clear opening before 6."
-    ],
+    "127": "Stay beyond Lissandra Q splash. Do not E into root; wait self-R.",
     "805": "Wind Wall the repeated Q nails, then hold tornado for Locke's E arrival. Dash through the wave to deny his empowered attack and six-second W, returning only after the gray-health heal has been used and Purgatory cannot catch you low.",
     "236": "Avoid minion-line Lucian Q. Wind Wall R and E after dash.",
     "54": "Break Malphite shield. Hold E for after R and wait defenses.",
@@ -52,10 +43,7 @@
     "901": "Wind Wall Smolder W and R. E his flight landing.",
     "50": "Sidestep Swain E or Wind Wall it. Leave R drain.",
     "517": "Keep minions from Sylas E2. Wind Wall chain and burst before heal.",
-    "134": [
-      "Wind Wall does not block Syndra W or R, but it stops spheres pushed by E. Save it for the stun line and trade during E cooldown.",
-      "Never stand still when her E is ready; use your dashes to leave her stun line and let her spells whiff."
-    ],
+    "134": "Wind Wall does not block Syndra W or R, but it stops spheres pushed by E. Save it for the stun line and trade during E cooldown.",
     "163": "Do not E through Taliyah stones. Wind Wall Q and engage after W.",
     "91": "Track Talon W return. Wind Wall blades and Q3 his Q arrival.",
     "44": "Sidestep Taric E. Stop during R, then Q3.",

@@ -2,10 +2,7 @@
   "you": 517,
   "you_name": "Sylas",
   "notes": {
-    "103": [
-      "Keep minions from Ahri E. E2 after charm misses and steal R for chase.",
-      "Never dash in with E while her E is ready; bait it out first, then go."
-    ],
+    "103": "Keep minions from Ahri E. E2 after charm misses and steal R for chase.",
     "84": "Do not chase Akali in W. Hold E2 for reappearance and W her E2.",
     "166": "Fight away from walls. E2 Akshan's swing landing and W after shield.",
     "34": "Sidestep Anivia Q before E2. Steal R for zone control and save damage for egg.",
@@ -17,16 +14,10 @@
     "69": "Never E through Cassiopeia W. Turn from stolen R too; commit after grounding.",
     "31": "Sidestep Cho'Gath Q and avoid silence. Steal R for true-damage finish.",
     "42": "Use minions against Corki R. E2 his W landing and W through cone.",
-    "131": [
-      "Dodge Diana Q. W after shield and steal R for the grouped pull.",
-      "Once you hold her R and have levels, you win the duel, so play more aggressively then."
-    ],
+    "131": "Dodge Diana Q. W after shield and steal R for the grouped pull.",
     "245": "Do not E into Ekko W or chase echo. W before third hit.",
     "105": "Hold E2 until Fizz lands from E. Steal R fish before committing.",
-    "3": [
-      "Sidestep Galio E because minions do not block the dash. Steal R for roaming and use E2 only after his taunt is spent.",
-      "Farm safely until you outscale around level 9."
-    ],
+    "3": "Sidestep Galio E because minions do not block the dash. Steal R for roaming and use E2 only after his taunt is spent.",
     "86": "Keep Garen passive down. Hold W through his W and leave execute range.",
     "79": "Keep minions from Gragas E. Steal R for displacement and E2 after body slam.",
     "887": "Do not cast from outside Gwen W. Avoid stacked Q and steal R for chase.",
@@ -36,10 +27,7 @@
     "126": "Stand behind minions from Jayce Q-E. E2 after hammer knockback; he offers no R.",
     "43": "E out of Karma tether and steal R to empower a basic spell. Commit after shield.",
     "38": "Pressure Kassadin before 6. E2 his landing and stolen R gives matching mobility.",
-    "55": [
-      "Avoid Katarina daggers. E2 after Shunpo and steal R for channel damage.",
-      "Look to commit once you have R and before she finishes her first big item; stalling past that point favors her."
-    ],
+    "55": "Avoid Katarina daggers. E2 after Shunpo and steal R for channel damage.",
     "10": "Punish Kayle early. Steal R invulnerability and W after it ends.",
     "96": "Use minions against Kog'Maw Q. E2 after W; his R provides long poke.",
     "7": "Track LeBlanc return pad. E2 real body; her stolen R copies your last basic spell.",
@@ -48,10 +36,7 @@
     "236": "Avoid minion-line Lucian Q. E2 after dash and steal R for ranged channel.",
     "99": "Stand behind two minions from Lux Q. E2 after root; steal R for finish.",
     "54": "Break Malphite shield. Steal R for reliable engage after his defenses.",
-    "90": [
-      "Break Malzahar passive before E2. Steal R suppression only when safe to channel.",
-      "Never hard-engage while his R is ready; once suppressed you cannot cast anything and his jungler gets a free kill."
-    ],
+    "90": "Break Malzahar passive before E2. Steal R suppression only when safe to channel.",
     "800": "Do not throw E2 into Mel W. Steal R after building stacks and avoid root.",
     "25": "Use minions against Morgana Q. Break Black Shield; stolen R provides tether stun.",
     "950": "Q thins Naafiri's pack. Hold E2 through her opening W untargetability, chain her E or post-6 R arrival, and steal Hounds' Pursuit for a targeted pack-assisted chase.",
@@ -64,20 +49,13 @@
     "13": "Avoid fluxed minions. E2 after Ryze root and steal R for team reposition.",
     "901": "Pressure Smolder early. E2 flight landing and steal R for damage plus heal.",
     "50": "Sidestep Swain E. Steal R for drain fight, then W near low health.",
-    "134": [
-      "Avoid Syndra stun line. E2 during cooldown and steal R for execute burst.",
-      "Your strength grows with levels and items, so trade only while her E is spent and let the mid game come to you."
-    ],
+    "134": "Avoid Syndra stun line. E2 during cooldown and steal R for execute burst.",
     "163": "Do not dash through Taliyah E. Steal R for map wall, then commit after W.",
     "91": "Track Talon W return. E2 his Q arrival; stolen R gives terrain escape.",
     "44": "Sidestep Taric E. Steal R and time invulnerability before the fight.",
     "18": "E2 Tristana after jump. Steal R for displacement and deny reset.",
     "4": "Respect Gold Card. E2 during cooldown and steal R for map pressure.",
-    "45": [
-      "Do not dash through Veigar cage. Steal R for execute after E cooldown.",
-      "Dodge his Q at level 1; it hurts and he can poke you freely.",
-      "Buy Mercury's Treads early to blunt his burst."
-    ],
+    "45": "Do not dash through Veigar cage. Steal R for execute after E cooldown.",
     "161": "Use minions against Vel'Koz Q. E2 after knockup and steal R beam.",
     "711": "Do not E into Vex fear. Steal R for long engage after passive.",
     "112": "Avoid Viktor W and R. E2 after shield; steal R for moving storm.",
@@ -85,11 +63,7 @@
     "101": "Use minions against Xerath E. E2 after stun and steal R artillery.",
     "157": "Break Yasuo shield and bait Wind Wall. Stolen R requires a knockup target.",
     "777": "Back away during Yone E. E2 return body and steal R for line engage.",
-    "238": [
-      "Keep minions from Zed Q. E from R landing and steal his mark for burst.",
-      "Never cast R on him while his own R is available; he can slip away and waste it, so wait until it is spent.",
-      "Fight after he has spent Q on minions; landing E2 on him in the early levels wins the short trade."
-    ],
+    "238": "Keep minions from Zed Q. E from R landing and steal his mark for burst.",
     "115": "Cross safe Ziggs mines. E2 after satchel and steal R for long finish.",
     "142": "Use minions against Zoe E. E2 portal return and steal R for another spell pickup."
   }

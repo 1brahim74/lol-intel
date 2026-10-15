@@ -35,10 +35,7 @@
     "236": "Use W to break Lucian's passive auto sequence, then punish after he dashes with E. Do not recast your E in a straight line through his R; approach from the side or wait for the channel to end.",
     "99": "Stay behind two minions to block Lux Q, then use W to cross her E zone after Q misses. E2 gives her an easy root line if Q is still ready, so never recast before it is spent.",
     "54": "Break Malphite's passive shield with Q before trading and kite his E attack-speed slow with W. At 6, keep R available to dodge his unstoppable R rather than trying to interrupt it with E.",
-    "90": [
-      "Pop Malzahar's passive shield with Q before using E, and clear voidlings so they cannot block the shuriken. W does not stop his targeted R, so do not commit while he can suppress you near his jungler.",
-      "Kill his voidlings the moment they appear; they carry much of his wave clear."
-    ],
+    "90": "Pop Malzahar's passive shield with Q before using E, and clear voidlings so they cannot block the shuriken. W does not stop his targeted R, so do not commit while he can suppress you near his jungler.",
     "800": "Mel's W can reflect E back at you, so bait or wait out the reflection before marking her. Use W to avoid stacking her passive through autos, and leave the center of E before taking R2.",
     "25": "Morgana's E blocks your slow and prevents useful control, so chip it with Q before committing. Stay behind minions for her Q and use W movement to break the R tether if she starts it.",
     "950": "Naafiri's packmates can intercept E, so clear them with Q first. Shroud her E or post-6 R arrival after W untargetability ends, trade once, and keep R to avoid the second dagger.",
@@ -52,11 +49,7 @@
     "901": "Pressure Smolder before he builds Q stacks and hold E until he uses his E flight. W lets you approach without free autos, but move off his W line before recasting and follow his landing with R only if safe.",
     "50": "Dodge the returning half of Swain's E before entering W. If he activates R, disengage with E or R and wait it out; shroud does not stop the area drain from healing him.",
     "517": "Keep a minion between you and Sylas's second E. Use W after he commits so he cannot easily land passive autos, and save R2 for after his low-health W heal rather than trying to chip through it.",
-    "134": [
-      "Stand away from Syndra's ground spheres so she cannot push one through W and stun you. Once E is down, mark her from the side and use shroud to wait out the spheres before taking E2.",
-      "Save R for when her E is on cooldown, since she has no answer to your dash then.",
-      "Close the game before her late items, because she scales hard."
-    ],
+    "134": "Stand away from Syndra's ground spheres so she cannot push one through W and stun you. Once E is down, mark her from the side and use shroud to wait out the spheres before taking E2.",
     "163": "Never E2 or R across Taliyah's E stones because your dash triggers them. Dodge W, wait for the field to fade, then use W movement speed to close on a target with no dash.",
     "91": "Back off after Talon applies two passive stacks and sidestep the returning W. Use your W after he enters with Q; if he uses R, hold E or R2 until he becomes visible instead of guessing inside the blades.",
     "44": "Move out of Taric's delayed E beam before taking E2. When his R light appears, disengage with W and E, then return after the invulnerability ends rather than spending R2 into it.",
@@ -65,19 +58,12 @@
     "45": "Do not dash across Veigar's E wall with E2 or R. Stay inside or outside the cage, use W to dodge his delayed W, and commit only after the cage fades while keeping health above his R finish range.",
     "161": "Dodge the sideways split of Vel'Koz Q and never take three passive hits. Once E misses, use W and E to close; save a dash to leave his R beam because stealth alone does not stop the channel damage.",
     "711": "Do not dash at Vex while her fear is ready because it stops E2 and R. Poke until she spends the fear, then use W to wait out her shield and commit before the passive returns.",
-    "112": [
-      "Cross Viktor's E line and leave W before it stuns. Your shroud does not protect against his R storm, so use E or R to exit it, then return only after his control field is down.",
-      "Play behind your minions at levels 1-3 and do not stand in his poke; let him spend mana first, then step in once you have more energy and abilities.",
-      "Never trade at range early, because his Q and passive autos out-poke you."
-    ],
+    "112": "Cross Viktor's E line and leave W before it stuns. Your shroud does not protect against his R storm, so use E or R to exit it, then return only after his control field is down.",
     "8": "Back off when Vladimir's empowered Q is ready and never spend R2 before he uses W. Mark him after the pool ends, use shroud to wait out his R amplification, and finish before his next empowered heal.",
     "101": "Keep a minion between you and Xerath E, then use W movement speed to close after it misses. Approach sideways during charged Q and hold E2 until his stun is unavailable.",
     "157": "Yasuo's W blocks E, so force the wall with Q pressure before throwing the shuriken. Fight away from the minion wave to limit his E routes, and use W after his third-Q tornado is spent.",
     "777": "Count Yone's Q casts and sidestep the third. When he uses E, fight near the body he must return to, mark him after he commits, and save R2 for the return instead of chasing the spirit.",
-    "238": [
-      "Trade after Zed spends W and use your W to deny his follow-up autos. When he uses R, wait for his reappearance before casting E, then dash away from the shadow line so the mark stores less damage.",
-      "Never commit E while he already has a shadow down."
-    ],
+    "238": "Trade after Zed spends W and use your W to deny his follow-up autos. When he uses R, wait for his reappearance before casting E, then dash away from the shadow line so the mark stores less damage.",
     "115": "Use W movement speed to sidestep Ziggs Q and walk around his E mines. Once he spends W, mark him from the side and follow after the knockback option is gone.",
     "142": "Stay behind minions for Zoe E and away from wall extensions. When she uses R, place E on the portal return point; take E2 only after the sleep bubble is unavailable and use W to dodge the redirected Q."
   }

@@ -2,14 +2,8 @@
   "you": 131,
   "you_name": "Diana",
   "notes": {
-    "103": [
-      "Keep minions between you and Ahri E, land Q before dashing, and save the reset. Use W on arrival and R only after her first dash.",
-      "Before 6 she has no dash to escape with, so look to commit early and kill her."
-    ],
-    "84": [
-      "Do not E into Akali W without a Q mark and exit plan. Hold R for her E2 arrival, then use W to absorb the passive trade.",
-      "Group for teamfights; avoid side lanes against her."
-    ],
+    "103": "Keep minions between you and Ahri E, land Q before dashing, and save the reset. Use W on arrival and R only after her first dash.",
+    "84": "Do not E into Akali W without a Q mark and exit plan. Hold R for her E2 arrival, then use W to absorb the passive trade.",
     "166": "Fight away from walls that improve Akshan E. Land Q, dash after his swing ends, and use W before his passive third hit.",
     "34": "Sidestep Anivia Q before committing. Use E to cross her wall only after stun is down, R her out of position, and reserve damage for egg.",
     "1": "Track Annie's stun and do not E while it is ready. Poke with Q, then dash and W after she spends it; R before she regains spacing.",
@@ -21,43 +15,27 @@
     "31": "Sidestep Cho'Gath Q and stay outside W silence. Land Q, dash after both controls are down, and leave before R execute range.",
     "42": "Use minions to block Corki R and land Q after his W. E to the landing, use W, and avoid standing in his E cone.",
     "245": "Do not E into Ekko W or toward his R echo. Mark him after Q misses, hold R for his blink, and break off before the third hit.",
-    "105": [
-      "Fizz E avoids Q, E, and R damage timing. Bait it first, then mark the landing and commit before he can become untargetable again.",
-      "Win the first wave and use your level 2 to take wave state."
-    ],
+    "105": "Fizz E avoids Q, E, and R damage timing. Bait it first, then mark the landing and commit before he can become untargetable again.",
     "3": "Sidestep Galio E because minions do not block the dash and poke down his magic shield. Dash only after taunt is spent, then W and R outside his defensive window.",
     "86": "Keep Garen's passive off with Q but do not dash into opening W. Wait out shield and tenacity, then E-R while staying above execute range.",
     "79": "Stand behind minions for Gragas E and land Q after it misses. Dash only when his empowered auto or R cannot immediately disengage you.",
     "887": "Gwen W blocks Q from outside, so enter only after stacked Q is spent. Use W on arrival, R before later needles, and avoid her Q center.",
     "74": "Clear Heimerdinger turrets before committing. Bait E, land Q from the side, and never dash into a charged turret nest.",
     "910": "Keep minions between you and Hwei fear. Once he spends an E spell, land Q, dash, and use R before his control returns.",
-    "39": [
-      "Do not fight Irelia beside low-health minions or full passive stacks. Dodge E, land Q after resets thin, and hold your second E for her retreat.",
-      "Keep the wave near your tower and trade only where she cannot follow with her Q.",
-      "Never go to side lane against her; she runs you down there."
-    ],
+    "39": "Do not fight Irelia beside low-health minions or full passive stacks. Dodge E, land Q after resets thin, and hold your second E for her retreat.",
     "126": "Move off Jayce's gate line and land Q after he changes form. If he jumps, use W, wait for knockback, then E back with the mark.",
     "43": "Avoid empowered Q and break Karma W tether before committing. Land Q after shield fades, dash, then use R while root is unavailable.",
     "38": "Punish Kassadin before 6 with Q and passive autos. After 6, mark before he blinks, save E reset, and follow only when his mana cost is rising.",
-    "55": [
-      "Stay away from Katarina daggers and land Q on her jump landing. R interrupts her channel through displacement, then hold E for the next dagger.",
-      "Never take a long fight into her; hit hard, leave, and let her cooldowns work against her."
-    ],
+    "55": "Stay away from Katarina daggers and land Q on her jump landing. R interrupts her channel through displacement, then hold E for the next dagger.",
     "10": "Pressure Kayle before 6 with Q and passive autos. Stop during her R, keep E reset, and resume the all-in as invulnerability ends.",
     "96": "Use minions to block Kog'Maw Q and R, then engage after W ends. He has no dash; Q-E-W-R him and leave the passive explosion.",
     "7": "Track LeBlanc's W return pad before dashing. Mark both positions with Q, break her chain, and use R only after she chooses where to stay.",
     "127": "Stay outside Lissandra E endpoint and point-blank W. Do not E in while her root or R is ready; punish after she commits and self-R ends.",
     "805": "Dodge Locke Q nails and mark his E arrival. Use W after he commits, R during his attack-speed window, and save E to disengage.",
     "236": "Avoid standing behind a minion Lucian can Q through. Land Q after his dash, E to him, and use W before passive double-shots.",
-    "99": [
-      "Stand behind two minions for Lux Q. Once it misses, land Q around the wave, dash, and save the E reset to dodge her R line.",
-      "Bait her Q or E before you commit."
-    ],
+    "99": "Stand behind two minions for Lux Q. Once it misses, land Q around the wave, dash, and save the E reset to dodge her R line.",
     "54": "Break Malphite's shield with Q before committing. His R is unstoppable, so use W after impact and counter with E-R rather than trying to interrupt.",
-    "90": [
-      "Break Malzahar's passive shield with Q and clear voidlings. Never dash inside suppression range unless R is down, then commit before the shield returns.",
-      "From 6, watch his jungler before you stand forward."
-    ],
+    "90": "Break Malzahar's passive shield with Q and clear voidlings. Never dash inside suppression range unless R is down, then commit before the shield returns.",
     "800": "Mel W reflects Q, so bait it before marking her. Dodge E center, then Q-E after reflection ends and R before passive stacks build.",
     "25": "Stay behind minions for Morgana Q and chip E shield with Q. Dash only after root and shield are down, then use R before she can tether.",
     "950": "Your Q passes through Naafiri's pack, so mark her before she presses W. Shield her E or post-6 R arrival, then use R before the second dagger cashes the bleed.",
@@ -65,10 +43,7 @@
     "518": "Count minions to identify Neeko and dodge E sideways. Hold E during her R windup, then mark the real target and commit after the knock-up misses.",
     "61": "Track Orianna's ball and land Q when it moves away. Do not E into its R radius; commit only while the ball cannot shield her quickly.",
     "80": "Respect Pantheon's empowered W and do not dash first. Use W after his stun, wait out front-facing E, then Q-E-R as the block ends.",
-    "246": [
-      "Fight away from walls after Qiyana reaches 6. Mark her before E, use W on arrival, and keep the reset toward open lane.",
-      "Take the wave at level 1 and never give it back; free farm is how she gets ahead."
-    ],
+    "246": "Fight away from walls after Qiyana reaches 6. Mark her before E, use W on arrival, and keep the reset toward open lane.",
     "68": "Back off while Rumble is above half heat. Land Q during overheat, dash and R while he cannot cast, then cross his R carpet quickly.",
     "13": "Keep distance when Ryze marks you with E because W roots next. Land Q after root is spent, dash, and finish before cooldowns repeat.",
     "901": "Pressure Smolder before Q stacks grow. Hold E until his flight, land Q on the landing after dodging W, and follow with the reset.",
@@ -79,19 +54,12 @@
     "91": "Back off after Talon applies two passive stacks. Land Q on his Q approach, hold E through R invisibility, then follow when he reappears.",
     "44": "Move out of Taric's delayed E before dashing. Commit after it misses, but stop damage and disengage when his R light appears.",
     "18": "Do not stand for autos while Tristana stacks E. Mark her W landing, use W, then E after the bomb threat is controlled.",
-    "4": [
-      "Watch Twisted Fate's card cycle and stay away from Gold Card. Land Q after W is spent, then dash; mark his fixed R arrival if nearby.",
-      "Win the short trades early and aim to kill before his R roams start."
-    ],
+    "4": "Watch Twisted Fate's card cycle and stay away from Gold Card. Land Q after W is spent, then dash; mark his fixed R arrival if nearby.",
     "45": "Stay inside or outside Veigar E rather than dashing across it. Wait for cage to fade, then Q-E while staying above his R finish range.",
     "161": "Dodge the sideways Vel'Koz Q split and avoid a third passive hit. Once E misses, mark and dash; use R to interrupt his channel.",
     "711": "Do not dash at Vex while fear is ready. Poke until she spends it, then Q-E after her W shield fades.",
     "112": "Cross Viktor E line and leave W before stun. Mark after the field is down, dash, and keep E reset for exiting his R.",
-    "8": [
-      "Back off when Vladimir's empowered Q is ready and never commit before pool. Mark the exit, then E-R as he becomes targetable.",
-      "Dive on a crashing wave after he spends W.",
-      "Play fast and reset often."
-    ],
+    "8": "Back off when Vladimir's empowered Q is ready and never commit before pool. Mark the exit, then E-R as he becomes targetable.",
     "101": "Keep a minion between you and Xerath E. Once stun misses, land Q, dash, and use the reset to stay off his charged line.",
     "157": "Yasuo W blocks Q, so force it before marking him. Fight away from minions, dodge third Q, then dash after the wall expires.",
     "777": "Count Yone Q casts and sidestep the third. Mark his E spirit, hold R for the fixed return, and save E reset for his R line.",
