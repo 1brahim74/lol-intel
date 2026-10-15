@@ -14,6 +14,7 @@ import {
   type MatchupBuildStep,
   type MatchupGuideItem,
   type MatchupItemsResponse,
+  type MatchupSummoner,
 } from "@/lib/api";
 import { EUW_KR_NOTE, formatCi95, formatSample } from "@/lib/counters";
 import { formatGames, formatPercent } from "@/lib/format";
@@ -566,7 +567,37 @@ function TimelineBody({
         </div>
       )}
       <BootsRow boots={boots} names={data.names} showWinRates={showMeasuredWinRates} />
+      <SummonersRow options={data.summoners ?? []} />
     </div>
+  );
+}
+
+const SPELL_NAMES: Record<number, string> = {
+  1: "Cleanse",
+  3: "Exhaust",
+  4: "Flash",
+  6: "Ghost",
+  7: "Heal",
+  11: "Smite",
+  12: "Teleport",
+  14: "Ignite",
+  21: "Barrier",
+};
+
+/** The spell pairs players actually took into this matchup, most played first. */
+function SummonersRow({ options }: { options: MatchupSummoner[] }) {
+  if (options.length === 0) return null;
+  return (
+    <p className="mt-3 text-xs text-muted-foreground">
+      <span className="font-medium text-foreground">Spells</span>{" "}
+      {options
+        .map((option) => {
+          const [a, b] = option.spells;
+          const name = (id: number) => SPELL_NAMES[id] ?? `Spell ${id}`;
+          return `${name(a)} + ${name(b)} ${Math.round(option.share * 100)}%`;
+        })
+        .join(" · ")}
+    </p>
   );
 }
 

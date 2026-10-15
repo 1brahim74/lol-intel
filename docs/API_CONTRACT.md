@@ -441,9 +441,17 @@ a statistic rather than one lucky game.
     {"item_id": 3047, "games": 11, "wins": 6, "win_rate": 0.545, "ci95": 0.294}
   ],
   "names": {"1055": "Doran's Blade", "3047": "Plated Steelcaps", "3161": "Spear of Shojin",
-            "3742": "Dead Man's Plate", "6631": "Stridebreaker"}
+            "3742": "Dead Man's Plate", "6631": "Stridebreaker"},
+  "summoners": [
+    {"spells": [4, 14], "games": 600, "share": 0.592, "win_rate": 0.55}
+  ]
 }
 ```
+
+`summoners` (added after §4.1): the summoner-spell pairs this champion took into this opponent, in the
+same policy window as the build but across every rank. `spells` are Riot spell ids, low to high.
+Only pairs with at least 25 games appear, at most three, most played first; a thin matchup returns
+`[]` and the page shows no spell line.
 
 Rules both sides rely on:
 

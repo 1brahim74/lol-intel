@@ -11,6 +11,26 @@ const YOU = "#3b82f6";
 const ENEMY = "#ef4444";
 const MAX_LEVEL = 13;
 
+const PHASE_MIN_FIGHTS = 40;
+
+/**
+ * "Who is ahead before / after level 6", from the same solo fights the rows
+ * below show. A side is named only when there are enough fights and the 95%
+ * Wilson interval around its share excludes 50%; otherwise it reads "Even",
+ * so a lucky streak cannot claim a winner.
+ */
+export function phaseVerdict(wins: number, fights: number, you: string, enemy: string): string | null {
+  if (fights < PHASE_MIN_FIGHTS) return null;
+  const z = 1.96;
+  const p = wins / fights;
+  const denom = 1 + (z * z) / fights;
+  const centre = (p + (z * z) / (2 * fights)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / fights + (z * z) / (4 * fights * fights))) / denom;
+  if (centre - half > 0.5) return `${you} ahead`;
+  if (centre + half < 0.5) return `${enemy} ahead`;
+  return "Even";
+}
+
 function percent(part: number, whole: number): number {
   return whole === 0 ? 0 : Math.round((part / whole) * 100);
 }
@@ -81,6 +101,17 @@ export function LevelDuelChart({
     return byLevel.get(level) ?? { level, wins: 0, losses: 0, fights: 0, enough: false };
   });
   const anyEnough = rows.some((duel) => duel.enough);
+  const phase = (from: number, to: number) => {
+    const part = data.levels.filter((duel) => duel.level >= from && duel.level <= to);
+    return {
+      wins: part.reduce((sum, duel) => sum + duel.wins, 0),
+      fights: part.reduce((sum, duel) => sum + duel.fights, 0),
+    };
+  };
+  const early = phase(1, 5);
+  const late = phase(6, 99);
+  const earlyVerdict = phaseVerdict(early.wins, early.fights, championName, enemyName);
+  const lateVerdict = phaseVerdict(late.wins, late.fights, championName, enemyName);
   const patchCount = data.patches.length;
   const patchLabel = data.patches.join(", ");
 
@@ -91,6 +122,13 @@ export function LevelDuelChart({
         Solo kills between these two laners while both were the same level, from {data.games.toLocaleString()} analysed games
         {patchCount > 0 ? ` across ${patchCount} ${patchCount === 1 ? "patch" : "patches"} (${patchLabel}).` : "."}
       </p>
+      {earlyVerdict || lateVerdict ? (
+        <p className="mt-2 text-sm">
+          {earlyVerdict ? <span><span className="text-muted-foreground">Before 6</span> {earlyVerdict}</span> : null}
+          {earlyVerdict && lateVerdict ? <span className="text-muted-foreground"> · </span> : null}
+          {lateVerdict ? <span><span className="text-muted-foreground">After 6</span> {lateVerdict}</span> : null}
+        </p>
+      ) : null}
       <div className="mt-2 flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: YOU }} />{championName}</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: ENEMY }} />{enemyName}</span>

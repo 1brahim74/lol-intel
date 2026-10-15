@@ -616,6 +616,7 @@ def build_item_timeline_response(
         "builds": [],
         "boots": [],
         "names": {},
+        "summoners": [],
     }
     if selected_patch is None:
         return body
@@ -639,11 +640,40 @@ def build_item_timeline_response(
     body["builds"] = _strip_match_ids(clustered["builds"])
     body["boots"] = clustered["boots"]
     body["names"] = _item_names(body["builds"], body["boots"])
+    body["summoners"] = _summoner_options(
+        store.pair_summoners(selected_patch, role, champion_id, enemy_champion_id)
+    )
     if clustered["games_with_items"] >= floor:
         body["builds_differ_significantly"] = bool(
             clustered["builds_differ_significantly"]
         )
     return body
+
+
+SUMMONER_MIN_GAMES = 25
+SUMMONER_MAX_OPTIONS = 3
+
+
+def _summoner_options(
+    rows: Sequence[tuple[int, int, int, int]],
+) -> list[dict[str, Any]]:
+    """The spell pairs worth showing: at least 25 games, most played first.
+
+    Below 25 games a share is noise, so a thin matchup shows no spell line at
+    all rather than a confident-looking one.
+    """
+    total = sum(games for _, _, games, _ in rows)
+    options = [
+        {
+            "spells": [int(a), int(b)],
+            "games": int(games),
+            "share": round(games / total, 3) if total else 0.0,
+            "win_rate": round(wins / games, 3) if games else 0.0,
+        }
+        for a, b, games, wins in rows
+        if games >= SUMMONER_MIN_GAMES
+    ]
+    return options[:SUMMONER_MAX_OPTIONS]
 
 
 def _strip_match_ids(builds: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:

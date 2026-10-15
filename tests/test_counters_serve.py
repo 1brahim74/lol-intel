@@ -86,6 +86,9 @@ class FakeStore:
     def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
 
+    def pair_summoners(self, patch, role, champion_id, opponent_id):
+        return getattr(self, "summoners", [])
+
     def champion_purchases(self, patch, role, champion_id):
         return self._champion_purchases
 
@@ -792,3 +795,15 @@ def test_champion_builds_below_floor_still_reports_the_route():
     assert body["builds"][0]["core"] == [3078]
     assert body["builds_differ_significantly"] is False
     assert body["minimum_sample"] == 25
+
+
+def test_summoner_spells_list_the_common_pairs_and_hide_thin_ones():
+    from lol_intel.counters.serve import _summoner_options
+
+    rows = [(4, 14, 600, 330), (4, 12, 300, 150), (4, 7, 90, 40), (4, 3, 24, 20)]
+    options = _summoner_options(rows)
+
+    assert [o["spells"] for o in options] == [[4, 14], [4, 12], [4, 7]]
+    assert options[0]["share"] == round(600 / 1014, 3)
+    assert options[0]["win_rate"] == 0.55
+    assert _summoner_options([(4, 14, 24, 12)]) == []

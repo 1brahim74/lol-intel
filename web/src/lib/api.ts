@@ -421,6 +421,14 @@ export interface LevelDuelsResponse {
   levels: LevelDuel[];
 }
 
+export interface MatchupSummoner {
+  /** Riot summoner-spell ids, low to high. */
+  spells: [number, number];
+  games: number;
+  share: number;
+  win_rate: number;
+}
+
 export interface MatchupItemsResponse {
   /** `null` when no patch is served yet; every list below is then empty. */
   patch: string | null;
@@ -446,6 +454,8 @@ export interface MatchupItemsResponse {
    * Keys are ids as strings; an id missing from it is one we cannot name.
    */
   names: Record<string, string>;
+  /** Common summoner-spell pairs (25+ games each); absent or empty when thin. */
+  summoners?: MatchupSummoner[];
 }
 
 export interface MatchupGuideItem {

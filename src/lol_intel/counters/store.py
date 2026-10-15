@@ -347,6 +347,26 @@ WHERE patch = %s AND role = %s AND champion_id = %s AND opponent_id = %s
 # to SQL_PAIR_PURCHASES minus the opponent_id scope: a champion's build is a
 # fact about the champion, not about which lane opponent this game happened
 # to seed.
+# Summoner spells this champion took into this opponent, every rank in the same
+# policy window the build uses. The two spell slots are ordered so the pair has
+# one identity whichever slot Flash sat in.
+SQL_PAIR_SUMMONERS = """
+SELECT LEAST(lm.summoner1_id, lm.summoner2_id) AS spell_a,
+       GREATEST(lm.summoner1_id, lm.summoner2_id) AS spell_b,
+       count(*) AS games,
+       count(*) FILTER (WHERE lm.win) AS wins
+FROM counter_patch_window w
+JOIN lane_matchup lm
+  ON lm.patch = ANY(w.member_patches)
+ AND lm.platform = ANY(w.platforms)
+JOIN match m ON m.match_id = lm.match_id AND m.is_corpus
+WHERE w.band = 'HIGH' AND w.patch = %s
+  AND lm.role = %s AND lm.champion_id = %s AND lm.opponent_id = %s
+  AND lm.summoner1_id IS NOT NULL AND lm.summoner2_id IS NOT NULL
+GROUP BY 1, 2
+ORDER BY games DESC
+"""
+
 SQL_CHAMPION_PURCHASES = """
 SELECT lm.match_id, lm.win, ie.item_id, ie.ts_ms
 FROM counter_patch_window w
@@ -715,6 +735,15 @@ class PgCounterStore:
             )
             for match_id, win, item_id, ts_ms in rows
         ]
+
+    def pair_summoners(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> Sequence[tuple[int, int, int, int]]:
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_PAIR_SUMMONERS, (patch, role, champion_id, opponent_id))
+            rows = cur.fetchall()
+        self._conn.commit()
+        return [(int(a), int(b), int(g), int(w)) for a, b, g, w in rows]
 
     def pair_lane_kills(
         self, patch: str, role: str, champion_id: int, opponent_id: int

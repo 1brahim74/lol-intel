@@ -82,6 +82,9 @@ class FakeCounterStore:
     def pair_purchases(self, patch, role, champion_id, opponent_id):
         return self.purchases
 
+    def pair_summoners(self, patch, role, champion_id, opponent_id):
+        return getattr(self, "summoners", [])
+
     def pair_lane_kills(self, patch, role, champion_id, opponent_id):
         self.lane_kill_request = (patch, role, champion_id, opponent_id)
         return (
@@ -536,6 +539,7 @@ def test_the_builds_endpoint_has_the_documented_shape():
         "builds",
         "boots",
         "names",
+        "summoners",
         "refreshed_at",
     }
     # Item art is served by id, so the names travel with the response or the

@@ -409,6 +409,13 @@ class CounterStore(Protocol):
         against hand-written games rather than a database.
         """
 
+    def pair_summoners(
+        self, patch: str, role: str, champion_id: int, opponent_id: int
+    ) -> Sequence[tuple[int, int, int, int]]:
+        """(spell_a, spell_b, games, wins) for each summoner-spell pair this
+        champion took against this opponent, spell ids ordered low to high so
+        Flash+Ignite and Ignite+Flash count as one."""
+
     def pair_lane_kills(
         self, patch: str, role: str, champion_id: int, opponent_id: int
     ) -> tuple[Sequence[str], int, Sequence[Any]]:
