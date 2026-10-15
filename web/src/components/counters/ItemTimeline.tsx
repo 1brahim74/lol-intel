@@ -16,6 +16,7 @@ import {
   type MatchupItemsResponse,
   type MatchupSummoner,
 } from "@/lib/api";
+import { spellIcon } from "@/lib/game-assets";
 import { EUW_KR_NOTE, formatCi95, formatSample } from "@/lib/counters";
 import { formatGames, formatPercent } from "@/lib/format";
 
@@ -572,32 +573,38 @@ function TimelineBody({
   );
 }
 
-const SPELL_NAMES: Record<number, string> = {
-  1: "Cleanse",
-  3: "Exhaust",
-  4: "Flash",
-  6: "Ghost",
-  7: "Heal",
-  11: "Smite",
-  12: "Teleport",
-  14: "Ignite",
-  21: "Barrier",
-};
-
 /** The spell pairs players actually took into this matchup, most played first. */
 function SummonersRow({ options }: { options: MatchupSummoner[] }) {
   if (options.length === 0) return null;
   return (
-    <p className="mt-3 text-xs text-muted-foreground">
-      <span className="font-medium text-foreground">Spells</span>{" "}
-      {options
-        .map((option) => {
-          const [a, b] = option.spells;
-          const name = (id: number) => SPELL_NAMES[id] ?? `Spell ${id}`;
-          return `${name(a)} + ${name(b)} ${Math.round(option.share * 100)}%`;
-        })
-        .join(" · ")}
-    </p>
+    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+      <span className="font-medium text-foreground">Spells</span>
+      {options.map((option) => {
+        const icons = option.spells.map((id) => spellIcon(id));
+        const label = icons.map((icon, index) => icon?.name ?? `Spell ${option.spells[index]}`).join(" + ");
+        return (
+          <span key={option.spells.join("-")} className="flex items-center gap-1.5" title={label}>
+            {icons.map((icon, index) =>
+              icon ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  key={option.spells[index]}
+                  src={icon.url}
+                  alt={icon.name}
+                  width={28}
+                  height={28}
+                  loading="lazy"
+                  className="h-7 w-7 rounded-md ring-1 ring-foreground/15"
+                />
+              ) : (
+                <span key={option.spells[index]}>{`Spell ${option.spells[index]}`}</span>
+              ),
+            )}
+            <span className="tabular-nums">{Math.round(option.share * 100)}%</span>
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
