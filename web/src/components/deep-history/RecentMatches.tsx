@@ -175,6 +175,10 @@ function MatchCard({
             <p className={`mt-1 font-semibold tabular-nums ${match.lp_change >= 0 ? "text-blue-400" : "text-red-400"}`}>
               {match.lp_change >= 0 ? "+" : "−"}{Math.abs(match.lp_change)} LP
             </p>
+          ) : match.rank_event ? (
+            <p className={`mt-1 font-semibold ${match.rank_event === "promoted" ? "text-blue-400" : "text-red-400"}`}>
+              {match.rank_event === "promoted" ? "Promoted" : "Demoted"}
+            </p>
           ) : null}
         </div>
 

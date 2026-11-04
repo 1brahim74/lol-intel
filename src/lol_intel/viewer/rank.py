@@ -180,38 +180,118 @@ def hash_token(token: str) -> str:
 _QUEUE_FOR_ID = {420: "solo", 440: "flex"}
 
 
+# Riot drops a game shorter than this (a remake) without touching wins, losses
+# or LP, so it can neither own a rank change nor block one.
+_REMAKE_SECONDS = 300
+_DIVISION_STEP = {"IV": 0, "III": 100, "II": 200, "I": 300}
+# Master, Grandmaster and Challenger share one LP scale, so moving between them
+# is a plain LP difference, not a tier change.
+_APEX_TIERS = ("MASTER", "GRANDMASTER", "CHALLENGER")
+_TIER_ORDER = (
+    "IRON", "BRONZE", "SILVER", "GOLD", "PLATINUM", "EMERALD", "DIAMOND", "APEX",
+)
+
+
+def _tier_group(snap: RankSnapshot) -> str:
+    return "APEX" if snap.tier in _APEX_TIERS else snap.tier
+
+
+def _ladder_lp(snap: RankSnapshot) -> int | None:
+    """LP counted from the bottom of the snapshot's tier, so a division change
+    inside one tier is a plain difference (Gold IV 99 -> Gold III 18 is +19)."""
+    if snap.tier in _APEX_TIERS:
+        return snap.lp
+    step = _DIVISION_STEP.get(snap.division or "")
+    return None if step is None else step + snap.lp
+
+
+def _rank_pairs(
+    matches: Iterable[Any], snapshots: list[RankSnapshot]
+) -> dict[str, tuple[RankSnapshot, RankSnapshot]]:
+    """The (before, after) snapshots that bracket exactly one ranked game.
+
+    `before` is the last snapshot taken before the game ENDED: the result is
+    only recorded at the end, and a snapshot is stored only when something
+    changed, so in a run of back-to-back games the one taken after the previous
+    game is this game's starting point. `after` is the first later snapshot
+    whose game count moved. A game is matched only when the count moved by
+    exactly one, the win or loss agrees, and no other game of that queue ended
+    in between; anything ambiguous gets nothing rather than a guess.
+    """
+    by_queue: dict[str, list[RankSnapshot]] = {"solo": [], "flex": []}
+    for snap in sorted(snapshots, key=lambda s: s.captured_at):
+        by_queue[snap.queue].append(snap)
+
+    def ends(match: Any) -> datetime:
+        start = match.game_start
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=timezone.utc)
+        return start + timedelta(seconds=match.game_duration_s)
+
+    games = [
+        m for m in matches
+        if m.queue_id in _QUEUE_FOR_ID and m.game_duration_s >= _REMAKE_SECONDS
+    ]
+    pairs: dict[str, tuple[RankSnapshot, RankSnapshot]] = {}
+    for match in games:
+        queue = _QUEUE_FOR_ID[match.queue_id]
+        snaps = by_queue[queue]
+        end = ends(match)
+        before = [s for s in snaps if s.captured_at < end]
+        if not before:
+            continue
+        a = before[-1]
+        played = a.wins + a.losses
+        b = next(
+            (s for s in snaps if s.captured_at >= end and s.wins + s.losses > played),
+            None,
+        )
+        if b is None or b.wins + b.losses != played + 1:
+            continue
+        if (b.wins - a.wins == 1) != bool(match.win):
+            continue
+        others = [
+            m for m in games
+            if m is not match
+            and _QUEUE_FOR_ID[m.queue_id] == queue
+            and a.captured_at < ends(m) <= b.captured_at
+        ]
+        if others:
+            continue
+        pairs[match.match_id] = (a, b)
+    return pairs
+
+
 def lp_changes(
     matches: Iterable[Any], snapshots: list[RankSnapshot]
 ) -> dict[str, int]:
     """LP change per ranked match id, only where it can be stated honestly.
 
-    A game gets a value when a snapshot taken before it started and one taken
-    after it ended differ by exactly one game played (wins + losses) in the
-    same tier and division. Anything else - several games in the gap, a
-    promotion or demotion, or no snapshot on a side - gets no value.
+    Covers division changes inside one tier. A move to another tier gets no
+    number (Riot resets LP on promotion, so the difference would mislead);
+    `rank_events` reports those instead.
     """
-    by_queue: dict[str, list[RankSnapshot]] = {"solo": [], "flex": []}
-    for snap in sorted(snapshots, key=lambda s: s.captured_at):
-        by_queue[snap.queue].append(snap)
     changes: dict[str, int] = {}
-    for match in matches:
-        queue = _QUEUE_FOR_ID.get(match.queue_id)
-        if queue is None:
+    for match_id, (a, b) in _rank_pairs(matches, snapshots).items():
+        if _tier_group(a) != _tier_group(b):
             continue
-        start = match.game_start
-        if start.tzinfo is None:
-            start = start.replace(tzinfo=timezone.utc)
-        end = start + timedelta(seconds=match.game_duration_s)
-        before = [s for s in by_queue[queue] if s.captured_at <= start]
-        after = [s for s in by_queue[queue] if s.captured_at >= end]
-        if not before or not after:
+        before, after = _ladder_lp(a), _ladder_lp(b)
+        if before is None or after is None:
             continue
-        a, b = before[-1], after[0]
-        if (a.tier, a.division) != (b.tier, b.division):
-            continue
-        if (b.wins + b.losses) - (a.wins + a.losses) != 1:
-            continue
-        if (b.wins - a.wins == 1) != bool(match.win):
-            continue
-        changes[match.match_id] = b.lp - a.lp
+        changes[match_id] = after - before
     return changes
+
+
+def rank_events(
+    matches: Iterable[Any], snapshots: list[RankSnapshot]
+) -> dict[str, str]:
+    """"promoted" or "demoted" for a game that moved the player to another tier."""
+    events: dict[str, str] = {}
+    for match_id, (a, b) in _rank_pairs(matches, snapshots).items():
+        ga, gb = _tier_group(a), _tier_group(b)
+        if ga == gb or ga not in _TIER_ORDER or gb not in _TIER_ORDER:
+            continue
+        events[match_id] = (
+            "promoted" if _TIER_ORDER.index(gb) > _TIER_ORDER.index(ga) else "demoted"
+        )
+    return events

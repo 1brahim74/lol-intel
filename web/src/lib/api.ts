@@ -102,6 +102,8 @@ export interface RecentMatch {
   win: boolean;
   /** LP gained or lost, only for ranked games of a player who opted in to tracking, and only when it can be stated exactly. */
   lp_change?: number | null;
+  /** Set instead of `lp_change` when the game moved the player to another tier. */
+  rank_event?: "promoted" | "demoted" | null;
   game_start: string;
   game_duration_s: number;
   kills: number;

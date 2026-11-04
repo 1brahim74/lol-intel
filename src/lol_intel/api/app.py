@@ -29,6 +29,7 @@ from lol_intel.viewer.rank import (
     fetch_rank,
     hash_token,
     lp_changes,
+    rank_events,
     new_token,
     platform_of,
     snapshots_from_rank,
@@ -540,9 +541,12 @@ def create_app(
         body["rank_tracking"] = tracking
         if tracking:
             with deps.stores() as session:
-                changes = lp_changes(rows, session.rank_store.snapshots(puuid))
+                snapshots = session.rank_store.snapshots(puuid)
+            changes = lp_changes(rows, snapshots)
+            events = rank_events(rows, snapshots)
             for match in body["recent_matches"]:
                 match["lp_change"] = changes.get(match["match_id"])
+                match["rank_event"] = events.get(match["match_id"])
         return body
 
     def current_rank(
