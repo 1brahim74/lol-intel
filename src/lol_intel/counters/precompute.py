@@ -23,7 +23,7 @@ MAX_AGE_HOURS = 6
 # The most-played list the shortcuts endpoint returns (api/app.py _SHORTCUT_LIMIT).
 SHORTCUT_LIMIT = 6
 # Stop adding answers after this long; the rest are built live on request.
-TIME_BUDGET_SECONDS = 45 * 60
+TIME_BUDGET_SECONDS = 75 * 60
 
 
 def counters_key(role: str, band: str, enemy_champion_id: int) -> str:
@@ -63,6 +63,24 @@ def build_shortcuts_body(store: Any, role: str, band: str) -> dict[str, Any]:
     }
 
 
+def _by_popularity(store: Any, role: str) -> list[int]:
+    """Every roster champion, the most-visited ones first.
+
+    If the time budget runs out, the answers left to build live are the
+    champions almost nobody looks up.
+    """
+    patch = store.serving_patch()
+    first: list[int] = []
+    if patch is not None:
+        for champion_id in [
+            *store.popular_champion_ids(patch, role, "HIGH", 60),
+            *store.pair_ready_opponent_ids(patch, role),
+        ]:
+            if champion_id in CHAMPION_IDS and champion_id not in first:
+                first.append(int(champion_id))
+    return first + sorted(set(CHAMPION_IDS) - set(first))
+
+
 def iter_answers(
     store: Any, *, clock: Callable[[], float] = time.monotonic
 ) -> Iterator[tuple[str, dict[str, Any]]]:
@@ -89,16 +107,20 @@ def iter_answers(
                 yield tier_list_key(role, band, region), stamped(
                     build_tier_list_response(store, role=role, band=band, region=region)
                 )
-    for role in ROLES:
-        for band in BANDS:
-            for champion_id in sorted(CHAMPION_IDS):
+    order = {role: _by_popularity(store, role) for role in ROLES}
+    # Popular champions' counters and builds pages first, then the long tail,
+    # so a budget cut only ever leaves rarely visited pages to build live.
+    for rank in range(len(CHAMPION_IDS)):
+        for role in ROLES:
+            if rank >= len(order[role]):
+                continue
+            champion_id = order[role][rank]
+            for band in BANDS:
                 if clock() - started > TIME_BUDGET_SECONDS:
                     return
                 yield counters_key(role, band, champion_id), stamped(
                     build_counters_response(store, role=role, band=band, enemy_champion_id=champion_id)
                 )
-    for role in ROLES:
-        for champion_id in sorted(CHAMPION_IDS):
             if clock() - started > TIME_BUDGET_SECONDS:
                 return
             yield champion_builds_key(role, champion_id), stamped(

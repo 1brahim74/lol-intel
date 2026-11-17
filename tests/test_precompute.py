@@ -135,3 +135,10 @@ def test_the_whole_set_is_replaced_in_one_transaction(monkeypatch):
     assert kinds == ["begin", "execute", "insert", "commit"]
     assert events[1] == ("execute", "DELETE")
     assert events[2][1] == written > 0
+
+
+def test_popular_champions_are_built_first():
+    answers = list(precompute.iter_answers(StoredAnswers(patch="16.17", popular=(58, 266), pair_ready=(54, 266))))
+    first_counters = [key for key, _ in answers if key.startswith("counters:TOP:")][:3]
+
+    assert first_counters == [precompute.counters_key("TOP", band, 58) for band in ("LOW", "MID", "HIGH")]
