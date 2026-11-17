@@ -1,0 +1,131 @@
+"""Finished API answers, built once per counters refresh.
+
+Every answer here is assembled by the same function the API calls on a cache
+miss, with the same `refreshed_at` field, so a stored answer and a live one are
+identical. The refresh job (worker host) builds the whole set and replaces the
+table in one transaction; the API looks an answer up by its key and only builds
+live when there is no entry or the entry is older than `MAX_AGE_HOURS`
+(docs/WORKER_SPLIT.md).
+"""
+
+from __future__ import annotations
+
+import time
+from datetime import datetime, timezone
+from typing import Any, Callable, Iterator
+
+from lol_intel.counters.models import BANDS, REGIONS, ROLES, TIER_LIST_BANDS
+from lol_intel.counters.roster import CHAMPION_IDS
+
+# An entry older than this is ignored and the answer is built live, so a refresh
+# that failed to precompute can never pin a page to old data for long.
+MAX_AGE_HOURS = 6
+# The most-played list the shortcuts endpoint returns (api/app.py _SHORTCUT_LIMIT).
+SHORTCUT_LIMIT = 6
+# Stop adding answers after this long; the rest are built live on request.
+TIME_BUDGET_SECONDS = 45 * 60
+
+
+def counters_key(role: str, band: str, enemy_champion_id: int) -> str:
+    return f"counters:{role}:{band}:{int(enemy_champion_id)}"
+
+
+def tier_list_key(role: str, band: str, region: str) -> str:
+    return f"tier-list:{role}:{band}:{region}"
+
+
+def shortcuts_key(role: str, band: str) -> str:
+    return f"shortcuts:{role}:{band}"
+
+
+def champion_builds_key(role: str, champion_id: int) -> str:
+    return f"champion-builds:{role}:{int(champion_id)}"
+
+
+def _utc_timestamp(value: datetime | None) -> str | None:
+    """Same rendering as api/app.py `_utc_timestamp`."""
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def build_shortcuts_body(store: Any, role: str, band: str) -> dict[str, Any]:
+    """The shortcuts answer, exactly as the API assembles it."""
+    patch = store.serving_patch()
+    return {
+        "patch": patch,
+        "role": role,
+        "band": band,
+        "champion_ids": [] if patch is None else list(store.popular_champion_ids(patch, role, band, SHORTCUT_LIMIT)),
+        "pair_ready_champion_ids": [] if patch is None else list(store.pair_ready_opponent_ids(patch, role)),
+    }
+
+
+def iter_answers(
+    store: Any, *, clock: Callable[[], float] = time.monotonic
+) -> Iterator[tuple[str, dict[str, Any]]]:
+    """(key, body) for every common request, cheapest families first."""
+    from lol_intel.counters.serve import (
+        build_champion_builds_response,
+        build_counters_response,
+        build_tier_list_response,
+    )
+
+    started = clock()
+    refreshed_at = _utc_timestamp(store.last_refresh_at())
+
+    def stamped(body: dict[str, Any]) -> dict[str, Any]:
+        body["refreshed_at"] = refreshed_at
+        return body
+
+    for role in ROLES:
+        for band in BANDS:
+            yield shortcuts_key(role, band), build_shortcuts_body(store, role, band)
+    for role in ROLES:
+        for band in TIER_LIST_BANDS:
+            for region in REGIONS:
+                yield tier_list_key(role, band, region), stamped(
+                    build_tier_list_response(store, role=role, band=band, region=region)
+                )
+    for role in ROLES:
+        for band in BANDS:
+            for champion_id in sorted(CHAMPION_IDS):
+                if clock() - started > TIME_BUDGET_SECONDS:
+                    return
+                yield counters_key(role, band, champion_id), stamped(
+                    build_counters_response(store, role=role, band=band, enemy_champion_id=champion_id)
+                )
+    for role in ROLES:
+        for champion_id in sorted(CHAMPION_IDS):
+            if clock() - started > TIME_BUDGET_SECONDS:
+                return
+            yield champion_builds_key(role, champion_id), stamped(
+                build_champion_builds_response(store, role=role, champion_id=champion_id)
+            )
+
+
+SQL_DELETE_ALL = "DELETE FROM precomputed_response"
+SQL_INSERT = "INSERT INTO precomputed_response (key, body) VALUES (%s, %s)"
+
+
+def record_precomputed_responses(conn: Any, store: Any = None) -> int:
+    """Rebuild every stored answer; returns how many were written.
+
+    Answers are built first and written in one transaction, so a reader on the
+    replica sees the whole old set or the whole new set, never a mix.
+    """
+    from psycopg.types.json import Jsonb
+
+    from lol_intel.counters.store import PgCounterStore
+
+    store = store or PgCounterStore(conn)
+    rows = [(key, Jsonb(body)) for key, body in iter_answers(store)]
+    if not rows:
+        return 0
+    with conn.transaction():
+        with conn.cursor() as cur:
+            cur.execute(SQL_DELETE_ALL)
+            cur.executemany(SQL_INSERT, rows)
+    return len(rows)

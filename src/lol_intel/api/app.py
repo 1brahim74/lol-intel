@@ -55,6 +55,7 @@ from lol_intel.counters.serve import (
 )
 from lol_intel.counters.guides import guide_items, matchup_guide
 from lol_intel.counters.level_duels import build_level_duel_response
+from lol_intel.counters import precompute
 from lol_intel.feedback import CONTACT_MAX, CONTEXT_MAX, MESSAGE_MAX, Feedback, clean
 from lol_intel.metrics import WebVitalSample
 
@@ -282,6 +283,22 @@ def create_app(
         if "x-forwarded-for" not in request.headers:
             return True
         return cold_limiter.allow(_client_key(request))
+
+    def stored_answer(key: str) -> dict[str, Any] | None:
+        """The refresh's finished answer for this request, if it has one.
+
+        One primary-key read on the corpus replica instead of seconds of
+        aggregate queries; None (no entry, too old, or any read error) means
+        build the answer live as before.
+        """
+        try:
+            with deps.stores() as session:
+                store = counters(session)
+                lookup = getattr(store, "precomputed_response", None) if store is not None else None
+                return lookup(key) if lookup is not None else None
+        except Exception:  # noqa: BLE001 - the live path still answers
+            _LOG.warning("precomputed lookup failed for %s", key)
+            return None
 
     def heavy_read(key: Any, request: Request, build: Any) -> dict[str, Any]:
         cached = heavy_cache.get(key)
@@ -665,6 +682,14 @@ def create_app(
         """Most-played enemy champions for the lane and band currently chosen."""
         if role not in ROLES or band not in BANDS:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        cache_key = ("shortcuts", role, band)
+        cached = response_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        stored = stored_answer(precompute.shortcuts_key(role, band))
+        if stored is not None:
+            response_cache.set(cache_key, stored)
+            return stored
         with deps.stores() as session:
             if counters(session) is None:
                 raise ApiError(500, "internal_error", _INTERNAL_ERROR)
@@ -684,13 +709,15 @@ def create_app(
                 if patch is None
                 else counters(session).pair_ready_opponent_ids(patch, role)
             )
-        return {
+        body = {
             "patch": patch,
             "role": role,
             "band": band,
             "champion_ids": champion_ids,
             "pair_ready_champion_ids": list(pair_ready),
         }
+        response_cache.set(cache_key, body)
+        return body
 
     @app.get("/api/v1/counters/guides/items")
     def get_guide_items() -> dict[str, list[dict[str, Any]]]:
@@ -758,6 +785,10 @@ def create_app(
         cached = response_cache.get(cache_key)
         if cached is not None:
             return cached
+        stored = stored_answer(precompute.tier_list_key(role, band, region))
+        if stored is not None:
+            response_cache.set(cache_key, stored)
+            return stored
 
         producer, event = response_cache.reserve(cache_key)
         if not producer:
@@ -844,7 +875,13 @@ def create_app(
                 )
                 return body
 
-        return heavy_read(("champion-builds", role, champion_id), request, build)
+        cache_key = ("champion-builds", role, champion_id)
+        if heavy_cache.get(cache_key) is None:
+            stored = stored_answer(precompute.champion_builds_key(role, champion_id))
+            if stored is not None:
+                heavy_cache.set(cache_key, stored)
+                return stored
+        return heavy_read(cache_key, request, build)
 
     @app.get("/api/v1/counters/{enemy_champion_id}/items")
     def get_counter_items(
@@ -950,6 +987,10 @@ def create_app(
         cached = response_cache.get(cache_key)
         if cached is not None:
             return cached
+        stored = stored_answer(precompute.counters_key(role, band, enemy_champion_id))
+        if stored is not None:
+            response_cache.set(cache_key, stored)
+            return stored
 
         # A miss has one producer. Other simultaneous requests for the same
         # page wait for its response instead of repeating the read chain.

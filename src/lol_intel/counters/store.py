@@ -86,6 +86,11 @@ WHERE role = %s AND patch = %s
 ORDER BY champion_id
 """
 
+SQL_PRECOMPUTED_RESPONSE = """
+SELECT body FROM precomputed_response
+WHERE key = %s AND computed_at > now() - make_interval(hours => %s)
+"""
+
 SQL_LAST_REFRESH_AT = """
 SELECT refreshed_at
 FROM counter_refresh_state
@@ -503,6 +508,17 @@ class PgCounterStore:
             rows = cur.fetchall()
         self._conn.commit()
         return [int(r[0]) for r in rows if r[1]], len(rows)
+
+    def precomputed_response(self, key: str) -> dict[str, Any] | None:
+        """A finished answer stored by the refresh (counters/precompute.py), or
+        None when there is none or it is too old to trust."""
+        from lol_intel.counters.precompute import MAX_AGE_HOURS
+
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_PRECOMPUTED_RESPONSE, (key, MAX_AGE_HOURS))
+            row = cur.fetchone()
+        self._conn.commit()
+        return None if row is None else row[0]
 
     def last_refresh_at(self) -> datetime | None:
         with self._conn.cursor() as cur:

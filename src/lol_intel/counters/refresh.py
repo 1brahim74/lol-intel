@@ -227,6 +227,14 @@ def refresh_counters(conn: Any, *, include_slow: bool = False) -> dict[str, Any]
         # leave the previous time visible rather than claim fresh data.
         with conn.cursor() as cur:
             cur.execute(SQL_RECORD_REFRESH)
+        # After the timestamp, so stored answers carry this refresh's time.
+        try:
+            from lol_intel.counters.precompute import record_precomputed_responses
+
+            written = record_precomputed_responses(conn)
+            print(f"precomputed {written} answers")
+        except Exception as exc:  # noqa: BLE001 - secondary; the API builds live instead
+            print(f"precompute step skipped: {type(exc).__name__}")
     finally:
         # Released even when a refresh raised: a lock leaked here would make
         # every later night's run silently skip, which looks exactly like "the
