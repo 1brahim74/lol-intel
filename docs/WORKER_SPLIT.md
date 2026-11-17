@@ -18,7 +18,7 @@ out of credits without slowing the website.
 |---|---|---|
 | Public IP | 52.74.208.5 (static) | 18.142.27.20 (static) |
 | Private IP | 172.26.0.56 | 172.26.0.242 |
-| Runs | proxy, web, api, viewer_worker, redis, postgres (site data + serving copy) | crawler, postgres (full corpus), counters refresh, corpus backup |
+| Runs | proxy, web, api, viewer_worker, redis, postgres (site data), corpus_replica (read-only corpus) | crawler, postgres (corpus primary), counters refresh |
 | Writes | viewer lookups, jobs, rank tracking, feedback, web vitals | match, lane_matchup, item_event, bot_lane_game, jungle_game, crawl_queue, player, aggregates |
 
 ## Shared Riot budget
@@ -56,8 +56,8 @@ endpoints also read raw rows live (`counters/store.py`):
 - level duels: `lane_matchup` rows with lane-kill data, all bands, MID window
   (three patches).
 
-So the site needs the aggregates plus a window-sized subset of the raw tables,
-not the 30+ GB corpus.
+These live reads are why the site keeps a full replica rather than only the
+finished aggregates.
 
 ## Deploying
 
