@@ -214,6 +214,7 @@ def create_app(
     tracking_limiter: PerClientTokenBucket | None = None,
     feedback_limiter: PerClientTokenBucket | None = None,
     feedback_notifier: Any = None,
+    heavy_cache_ttl_seconds: float = 120.0,
 ) -> FastAPI:
     """Build an API from injected clients, caches, stores, and clock.
 
@@ -259,8 +260,12 @@ def create_app(
     # cannot evict the tier list or counters entries, their own shared budget,
     # and the per-client cold-read cap below.
     heavy_cache = BoundedResponseCache(
-        clock=deps.clock, max_entries=512, ttl_seconds=120.0
+        clock=deps.clock, max_entries=512, ttl_seconds=heavy_cache_ttl_seconds
     )
+    # A player's current rank changes after every game, so it keeps a short
+    # cache of its own; the counters cache above may live much longer because
+    # its data only changes when the refresh job runs.
+    rank_cache = BoundedResponseCache(clock=deps.clock, max_entries=1024, ttl_seconds=30.0)
     heavy_limiter = TokenBucket(clock=deps.clock, capacity=40, refill_per_second=3.0)
     # The rank lookup is one cheap Riot call per history view. It has its own
     # budget so heavy counters traffic cannot make it silently return nothing
@@ -555,7 +560,7 @@ def create_app(
         if platform is None:
             return None
         cache_key = ("viewer-rank", puuid)
-        cached = None if force else response_cache.get(cache_key)
+        cached = None if force else rank_cache.get(cache_key)
         if cached is not None:
             return cached
         if not rank_limiter.allow():
@@ -565,7 +570,7 @@ def create_app(
         except (RiotUnavailable, RiotKeyError):
             _LOG.warning("rank lookup failed for a history request")
             return None
-        response_cache.set(cache_key, rank)
+        rank_cache.set(cache_key, rank)
         if tracking:
             record_snapshots(puuid, rank)
         return rank

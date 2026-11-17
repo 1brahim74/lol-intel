@@ -106,6 +106,9 @@ class Settings(BaseSettings):
     counters_cache_max_entries: int = Field(
         1024, alias="COUNTERS_CACHE_MAX_ENTRIES"
     )
+    # Per-champion and per-pair reads (builds, level duels, items). Their data
+    # also only changes when the refresh runs.
+    heavy_cache_ttl_seconds: float = Field(120.0, alias="HEAVY_CACHE_TTL_SECONDS")
     counters_requests_per_minute: int = Field(
         120, alias="COUNTERS_REQUESTS_PER_MINUTE"
     )

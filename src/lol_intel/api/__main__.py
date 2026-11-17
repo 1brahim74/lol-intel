@@ -89,6 +89,7 @@ def create_production_app(settings: Settings) -> FastAPI:
             max_entries=settings.counters_cache_max_entries,
             ttl_seconds=settings.counters_cache_ttl_seconds,
         ),
+        heavy_cache_ttl_seconds=settings.heavy_cache_ttl_seconds,
         counters_limiter=TokenBucket(
             clock=clock,
             capacity=settings.counters_request_burst,
