@@ -63,25 +63,76 @@ if [ -n "$previous" ] && [ "$previous" != "$revision" ]; then
     prune_release_files "$previous" "$revision"
 fi
 
-docker compose build api crawler viewer_worker refresh privacy_maintenance migrate web
-for service in api crawler viewer_worker refresh privacy_maintenance migrate web; do
+# Which services this host runs (docs/WORKER_SPLIT.md). A host without the
+# file is the original single-host layout and runs everything.
+role=all
+if [ -f .host-role ]; then
+    role=$(tr -d ' \r\n' <.host-role)
+fi
+case "$role" in
+    all)
+        build="api crawler viewer_worker refresh privacy_maintenance migrate web"
+        start="api viewer_worker crawler web"
+        check="postgres redis api crawler viewer_worker web proxy"
+        ;;
+    site)
+        build="api viewer_worker privacy_maintenance migrate web"
+        start="api viewer_worker web"
+        check="postgres redis api viewer_worker web proxy"
+        ;;
+    worker)
+        build="crawler refresh migrate"
+        start="crawler"
+        check="postgres crawler"
+        ;;
+    *) echo "unknown host role: $role" >&2; exit 2 ;;
+esac
+echo "host role: $role"
+
+docker compose build $build
+for service in $build; do
     image="lol-intel-${service}"
     docker image inspect "${image}:latest" >/dev/null 2>&1 || continue
     docker tag "${image}:latest" "${image}:${revision}"
 done
 
 docker compose run --rm migrate
-docker compose up -d api viewer_worker crawler web
-# Caddy resolves Compose service names at startup. Recreate it after either
-# upstream is replaced so it cannot retain a dead container address.
-docker compose up -d --force-recreate proxy
-for service in postgres redis api crawler viewer_worker web proxy; do
+if [ "$role" = worker ]; then
+    # The crawler talks to the site's Redis; never start a local one for it.
+    docker compose up -d --no-deps $start
+else
+    docker compose up -d $start
+    # Caddy resolves Compose service names at startup. Recreate it after either
+    # upstream is replaced so it cannot retain a dead container address.
+    docker compose up -d --force-recreate proxy
+fi
+if [ "$role" = site ]; then
+    # The crawler belongs to the worker now; make sure no copy runs here.
+    docker compose stop crawler >/dev/null 2>&1 || true
+fi
+for service in $check; do
     wait_healthy "$service"
 done
-install -m 0644 deploy/lol-intel-refresh.cron /etc/cron.d/lol-intel-refresh
+
 chmod 0700 scripts/backup_database.sh
-install -m 0644 deploy/lol-intel-backup.cron /etc/cron.d/lol-intel-backup
-install -m 0644 deploy/lol-intel-privacy.cron /etc/cron.d/lol-intel-privacy
+if [ "$role" = site ]; then
+    # Counters refresh runs on the worker, next to the corpus.
+    rm -f /etc/cron.d/lol-intel-refresh
+else
+    install -m 0644 deploy/lol-intel-refresh.cron /etc/cron.d/lol-intel-refresh
+fi
+if [ "$role" = worker ]; then
+    rm -f /etc/cron.d/lol-intel-privacy
+else
+    install -m 0644 deploy/lol-intel-privacy.cron /etc/cron.d/lol-intel-privacy
+fi
+if [ "$role" = worker ]; then
+    # The S3 backup credentials live on the site host for now; the corpus
+    # backup moves here in the clean-up step of docs/WORKER_SPLIT.md.
+    rm -f /etc/cron.d/lol-intel-backup
+else
+    install -m 0644 deploy/lol-intel-backup.cron /etc/cron.d/lol-intel-backup
+fi
 systemctl restart cron
 
 if [ -n "$previous" ] && [ "$previous" != "$revision" ]; then

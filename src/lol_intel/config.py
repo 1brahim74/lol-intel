@@ -90,6 +90,9 @@ class Settings(BaseSettings):
 
     # ------------------------------------------------------------ services --
     database_url: str = Field(..., alias="DATABASE_URL")
+    # Read-only copy of the worker's corpus database (docs/WORKER_SPLIT.md).
+    # Empty means counters are read from DATABASE_URL, as on a single host.
+    corpus_database_url: str = Field("", alias="CORPUS_DATABASE_URL")
     redis_url: str = Field("redis://redis:6379/0", alias="REDIS_URL")
 
     # Bounds on the counters endpoint's in-process response cache. Both are

@@ -77,6 +77,7 @@ def create_production_app(settings: Settings) -> FastAPI:
             stores=pg_store_provider(
                 settings.database_url,
                 statement_timeout_ms=settings.api_statement_timeout_ms,
+                corpus_database_url=settings.corpus_database_url or None,
             ),
             runner=QueueJobRunner(),
             clock=clock,

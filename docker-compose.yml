@@ -210,8 +210,30 @@ services:
       retries: 6
       start_period: 10s
 
+  # Read-only streaming replica of the worker's corpus database, on the site
+  # host only (docs/WORKER_SPLIT.md). Its volume is seeded once with
+  # pg_basebackup -R from the worker; Postgres then follows the worker's WAL.
+  # The API reads counters, tier list and builds from here.
+  corpus_replica:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    profiles: ["replica"]
+    command: >
+      postgres
+      -c hot_standby=on
+      -c hot_standby_feedback=on
+      -c max_standby_streaming_delay=60s
+    volumes:
+      - corpusreplica:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lolintel} -d ${POSTGRES_DB:-lolintel}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   pgdata:
+  corpusreplica:
   redisdata:
   caddy_data:
   caddy_config:
