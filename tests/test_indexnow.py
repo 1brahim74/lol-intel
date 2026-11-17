@@ -11,34 +11,34 @@ KEY = "0123456789abcdef0123456789abcdef"
 def test_sitemap_urls_reads_namespaced_locations() -> None:
     xml = """<?xml version="1.0" encoding="UTF-8"?>
     <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-      <url><loc>https://laninglab.com/</loc></url>
-      <url><loc>https://laninglab.com/tier-list</loc></url>
+      <url><loc>https://laning.gg/</loc></url>
+      <url><loc>https://laning.gg/tier-list</loc></url>
     </urlset>
     """
 
     assert sitemap_urls(xml) == [
-        "https://laninglab.com/",
-        "https://laninglab.com/tier-list",
+        "https://laning.gg/",
+        "https://laning.gg/tier-list",
     ]
 
 
 def test_build_payload_deduplicates_and_uses_server_key_location() -> None:
     payload = build_payload(
         [
-            "https://laninglab.com/tier-list",
-            "https://laninglab.com/tier-list",
-            "https://laninglab.com/counters",
+            "https://laning.gg/tier-list",
+            "https://laning.gg/tier-list",
+            "https://laning.gg/counters",
         ],
         key=KEY,
     )
 
     assert payload == {
-        "host": "laninglab.com",
+        "host": "laning.gg",
         "key": KEY,
-        "keyLocation": f"https://laninglab.com/{KEY}.txt",
+        "keyLocation": f"https://laning.gg/{KEY}.txt",
         "urlList": [
-            "https://laninglab.com/tier-list",
-            "https://laninglab.com/counters",
+            "https://laning.gg/tier-list",
+            "https://laning.gg/counters",
         ],
     }
 
@@ -47,7 +47,7 @@ def test_build_payload_deduplicates_and_uses_server_key_location() -> None:
     "url",
     [
         "https://example.com/tier-list",
-        "ftp://laninglab.com/tier-list",
+        "ftp://laning.gg/tier-list",
         "/tier-list",
     ],
 )

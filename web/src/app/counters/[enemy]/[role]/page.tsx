@@ -97,7 +97,7 @@ export default async function OpponentCounterPage({
     .filter(isPublishedRecommendation)
     .slice(0, 12);
   const lane = `${roleLabel(role)} Lane`;
-  const canonical = `https://laninglab.com/counters/${enemySlug}/${roleParam}`;
+  const canonical = `https://laning.gg/counters/${enemySlug}/${roleParam}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -108,7 +108,7 @@ export default async function OpponentCounterPage({
     isPartOf: {
       "@type": "WebSite",
       name: "Laning Lab",
-      url: "https://laninglab.com",
+      url: "https://laning.gg",
     },
     breadcrumb: {
       "@type": "BreadcrumbList",
@@ -117,13 +117,13 @@ export default async function OpponentCounterPage({
           "@type": "ListItem",
           position: 1,
           name: "LoL Stats",
-          item: "https://laninglab.com/",
+          item: "https://laning.gg/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "LoL Counter Picks",
-          item: "https://laninglab.com/counters",
+          item: "https://laning.gg/counters",
         },
         {
           "@type": "ListItem",

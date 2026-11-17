@@ -20,9 +20,10 @@ www.{$PUBLIC_SITE_HOST:localhost} {
 	redir https://{$PUBLIC_SITE_HOST:localhost}{uri} permanent
 }
 
-# The short domain. It forwards to the main site instead of serving a second
-# copy, so search engines keep one address for every page.
-laning.gg, www.laning.gg {
+# The old domain. Every page forwards permanently to the same path on the main
+# site, so old links, bookmarks and search results keep working. Keep the
+# domain registered for at least a year after the move.
+laninglab.com, www.laninglab.com {
 	redir https://{$PUBLIC_SITE_HOST:localhost}{uri} permanent
 }
 

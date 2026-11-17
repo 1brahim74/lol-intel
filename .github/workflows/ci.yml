@@ -56,4 +56,4 @@ jobs:
           curl --fail --silent http://127.0.0.1:3000/ >/dev/null
           curl --fail --silent http://127.0.0.1:3000/tier-list | grep -q "Tier List"
           curl --fail --silent http://127.0.0.1:3000/robots.txt | grep -q "sitemap.xml"
-          curl --fail --silent http://127.0.0.1:3000/sitemap.xml | grep -q "laninglab.com"
+          curl --fail --silent http://127.0.0.1:3000/sitemap.xml | grep -q "laning.gg"

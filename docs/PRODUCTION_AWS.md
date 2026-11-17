@@ -7,7 +7,7 @@ Sprint 3 runbook describes the retired DigitalOcean host and is historical only.
 
 | Setting | Production value |
 |---|---|
-| Public site | `https://laninglab.com` |
+| Public site | `https://laning.gg` |
 | AWS service | Lightsail |
 | AWS region | `ap-southeast-1` |
 | Instance | `lol-intel-production` |
@@ -138,15 +138,15 @@ After any deployment:
 ssh -i "$env:USERPROFILE\.ssh\lol-intel-lightsail.pem" ubuntu@52.74.208.5 `
   "cd /opt/lol-intel && sudo docker compose ps"
 
-Invoke-WebRequest https://laninglab.com -Method Head
-Invoke-RestMethod "https://laninglab.com/api/v1/counters/tier-list?role=TOP&band=HIGH&region=ALL"
+Invoke-WebRequest https://laning.gg -Method Head
+Invoke-RestMethod "https://laning.gg/api/v1/counters/tier-list?role=TOP&band=HIGH&region=ALL"
 ```
 
 The proxy waits for both the API and frontend health checks before routing a
 fresh Compose start. The public liveness endpoint is:
 
 ```powershell
-Invoke-RestMethod "https://laninglab.com/api/healthz"
+Invoke-RestMethod "https://laning.gg/api/healthz"
 ```
 
 `PUBLIC_SITE_ORIGIN` is compiled into the Next.js bundle. A change to it needs
@@ -159,8 +159,8 @@ receive it.
 
 The frontend generates these crawler resources from tracked code:
 
-- `https://laninglab.com/robots.txt`
-- `https://laninglab.com/sitemap.xml`
+- `https://laning.gg/robots.txt`
+- `https://laning.gg/sitemap.xml`
 - canonical and Open Graph metadata on every public route
 - a server-rendered default tier list, cached against the API for five minutes
 - current Top and Middle champion detail URLs in the sitemap, each with a
@@ -302,7 +302,7 @@ normally; the deployment rebuilds `web` and recreates `proxy`. Then open a
 statistics page on a wide screen and confirm the browser console shows no
 Content-Security-Policy violations; add only the specific script host a
 violation names, never a `*.google.com` script wildcard. Also confirm
-`https://laninglab.com/ads.txt` shows the publisher line and the privacy page
+`https://laning.gg/ads.txt` shows the publisher line and the privacy page
 shows its Advertising section.
 
 Ads render only as fixed side rails on screens at least 1360 px wide on the
@@ -401,3 +401,14 @@ targets are p75 LCP 2.5 s, INP 200 ms, and CLS 0.1.
   remove volumes during a normal deployment.
 - `.env` and database credentials are server-local secrets. Inspect only the
   specific setting required for a task and do not print the whole file.
+
+## Domain move (November 2026)
+
+The site moved from `laninglab.com` to `laning.gg` (registered at Porkbun, DNS
+at Porkbun: A `laning.gg` and A `www` -> `52.74.208.5`). On the server,
+`PUBLIC_SITE_HOST=laning.gg`, `PUBLIC_SITE_ORIGIN=https://laning.gg` and
+`API_CORS_ORIGINS=https://laning.gg`. Caddy answers `laninglab.com` and
+`www.laninglab.com` with a permanent redirect to the same path on `laning.gg`,
+so `laninglab.com` must stay registered and pointed at the server for at least
+a year. Search Console: add the `laning.gg` property, submit its sitemap, then
+use Change of Address from the `laninglab.com` property.

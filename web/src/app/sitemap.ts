@@ -7,7 +7,7 @@ import {
   getServerTierList,
 } from "@/lib/server-api";
 
-const SITE_URL = "https://laninglab.com";
+const SITE_URL = "https://laning.gg";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

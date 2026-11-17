@@ -32,7 +32,7 @@ def build_payload(
     urls: Iterable[str],
     *,
     key: str,
-    site_origin: str = "https://laninglab.com",
+    site_origin: str = "https://laning.gg",
 ) -> dict[str, object]:
     """Build a validated IndexNow bulk payload for one canonical host."""
 
@@ -73,7 +73,7 @@ def submit_urls(
     urls: Iterable[str],
     *,
     key: str,
-    site_origin: str = "https://laninglab.com",
+    site_origin: str = "https://laning.gg",
     endpoint: str = INDEXNOW_ENDPOINT,
     timeout: float = 15.0,
 ) -> int:

@@ -3,8 +3,8 @@
 Examples:
 
     python scripts/submit_indexnow.py --core
-    python scripts/submit_indexnow.py --url https://laninglab.com/tier-list
-    python scripts/submit_indexnow.py --sitemap https://laninglab.com/sitemap.xml
+    python scripts/submit_indexnow.py --url https://laning.gg/tier-list
+    python scripts/submit_indexnow.py --sitemap https://laning.gg/sitemap.xml
 
 The sitemap mode is intended for the initial integration only. Routine use
 should submit only URLs that actually changed.
@@ -19,7 +19,7 @@ import httpx
 
 from lol_intel.seo.indexnow import sitemap_urls, submit_urls
 
-SITE_ORIGIN = "https://laninglab.com"
+SITE_ORIGIN = "https://laning.gg"
 SITEMAP_TIMEOUT_SECONDS = 60.0
 CORE_URLS = [
     f"{SITE_ORIGIN}/",

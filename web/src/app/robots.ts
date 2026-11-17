@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: "OAI-SearchBot", allow: "/", disallow: "/api/" },
       { userAgent: "GPTBot", allow: "/", disallow: "/api/" },
     ],
-    sitemap: "https://laninglab.com/sitemap.xml",
-    host: "https://laninglab.com",
+    sitemap: "https://laning.gg/sitemap.xml",
+    host: "https://laning.gg",
   };
 }

@@ -80,7 +80,7 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
     (entry) => entry.champion_id === championId
   );
   const lane = `${roleLabel(role)} Lane`;
-  const canonical = `https://laninglab.com/champions/${slug}/${roleParam}`;
+  const canonical = `https://laning.gg/champions/${slug}/${roleParam}`;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -90,7 +90,7 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
     isPartOf: {
       "@type": "WebSite",
       name: "Laning Lab",
-      url: "https://laninglab.com",
+      url: "https://laning.gg",
     },
     breadcrumb: {
       "@type": "BreadcrumbList",
@@ -99,13 +99,13 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
           "@type": "ListItem",
           position: 1,
           name: "LoL Stats",
-          item: "https://laninglab.com/",
+          item: "https://laning.gg/",
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "LoL Tier List",
-          item: "https://laninglab.com/tier-list",
+          item: "https://laning.gg/tier-list",
         },
         {
           "@type": "ListItem",

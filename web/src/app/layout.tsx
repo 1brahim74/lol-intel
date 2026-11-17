@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://laninglab.com"),
+  metadataBase: new URL("https://laning.gg"),
   title: {
     default: "LoL Stats, Tier Lists, Counters & Builds | Laning Lab",
     template: "%s | Laning Lab",
@@ -61,7 +61,7 @@ const websiteStructuredData = {
   "@type": "WebSite",
   name: "Laning Lab",
   alternateName: ["Laning Lab LoL Stats", "LaningLab"],
-  url: "https://laninglab.com/",
+  url: "https://laning.gg/",
   inLanguage: "en",
   description:
     "League of Legends statistics with tier lists, counter picks, champion builds, runes, player history, transparent samples and confidence intervals.",
