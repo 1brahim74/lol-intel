@@ -16,7 +16,7 @@ out of credits without slowing the website.
 
 | | `lol-intel-production` (site) | `lol-intel-worker` |
 |---|---|---|
-| Public IP | 52.74.208.5 (static) | 13.212.251.130 |
+| Public IP | 52.74.208.5 (static) | 18.142.27.20 (static) |
 | Private IP | 172.26.0.56 | 172.26.0.242 |
 | Runs | proxy, web, api, viewer_worker, redis, postgres (site data + serving copy) | crawler, postgres (full corpus), counters refresh, corpus backup |
 | Writes | viewer lookups, jobs, rank tracking, feedback, web vitals | match, lane_matchup, item_event, bot_lane_game, jungle_game, crawl_queue, player, aggregates |
@@ -28,6 +28,21 @@ Riot API key. Both use the rate-limit counters in the site's Redis (reached over
 the private network, password protected), exactly as the two processes did when
 they shared a host. A second Redis would let each side believe it owned the
 whole budget.
+
+## How the site reads the corpus
+
+The worker's Postgres is the primary for all corpus data. The site runs a
+read-only streaming replica of it (`corpus_replica`, compose profile `replica`,
+volume `corpusreplica`), seeded with `pg_basebackup -R -S site_replica` and kept
+current over the private network (replication user `replicator`, password
+`REPLICATION_PASSWORD` in both `.env` files; pg_hba on the worker admits only
+172.26.0.56). The API reads counters, tier list and builds through
+`CORPUS_DATABASE_URL` (the replica); everything the site writes stays in its own
+`postgres` (`DATABASE_URL`). Replay lag is normally under a second.
+
+The replica replaced an earlier plan to ship a "serving copy" every two hours:
+the raw rows the pages read live (about 6.6M lane rows, 1.6M games and 12.8M item
+purchases for the current windows) were too large to reload that often.
 
 ## What the site reads from corpus data
 
@@ -44,19 +59,22 @@ endpoints also read raw rows live (`counters/store.py`):
 So the site needs the aggregates plus a window-sized subset of the raw tables,
 not the 30+ GB corpus.
 
-## Serving copy
+## Deploying
 
-The worker builds the serving copy after each refresh; the site loads it into a
-fresh schema and swaps it in with a schema rename inside one transaction, so a
-reader sees either the old copy or the new one, never a mix. The API reaches the
-copy through `search_path = serving, public`; site-owned tables stay in `public`.
+Each host has `/opt/lol-intel/.host-role` (`site` or `worker`);
+`deploy/deploy_remote.sh` builds and starts only that role's services and cron
+jobs. `scripts/deploy_production.ps1` deploys the site, `scripts/deploy_worker.ps1`
+the worker. Deploy the worker first when a release changes the corpus schema.
 
-## Cut-over checklist
+## Status (17 Nov 2026)
 
-1. Worker restored from the latest S3 backup; migrations at head.
-2. Worker crawler + refresh running against the worker database, with the site
-   Redis as the shared rate-limit store.
-3. First serving copy loaded on the site and checked against the live pages.
-4. Site crawler and refresh cron disabled; API switched to the serving schema.
-5. After a week without problems: drop the corpus tables from the site database
-   and move the corpus backup to the worker.
+1. Done: worker restored from the 16 Nov S3 backup; migrations at head.
+2. Done: worker crawler and the 2-hourly refresh run on the worker, using the
+   site Redis (bound to 172.26.0.56:6380, password protected) as the shared
+   Riot rate-limit store.
+3. Done: site replica seeded and streaming; API reads the corpus from it.
+4. Done: site crawler stopped, site refresh cron removed. Site steal time fell
+   from 50-70% to about 3%.
+5. Open: after a week without problems, drop the corpus tables from the site
+   database, move the corpus backup to the worker, and add a burst-credit alarm
+   for both hosts.
