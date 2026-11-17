@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { CookieSettingsButton } from "@/components/CookieConsent";
-import { ADS_ENABLED } from "@/lib/ads";
+import { ADS_SITE_LINKED } from "@/lib/ads";
 
 const LEGAL_LINKS = [
   ["About", "/about"],
@@ -27,7 +27,7 @@ export function SiteFooter() {
             Riot Games, Inc.
           </p>
           <p>
-            {ADS_ENABLED
+            {ADS_SITE_LINKED
               ? "The service is free and supported by a few labelled ads at the sides of wide screens. It has no paid plan, checkout, or sponsored ranking."
               : "The service is currently free. It has no paid plan, checkout, sponsored ranking, or user reviews."}
           </p>

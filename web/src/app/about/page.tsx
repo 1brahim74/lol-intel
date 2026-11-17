@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage, LegalSection } from "@/components/LegalPage";
-import { ADS_ENABLED } from "@/lib/ads";
+import { ADS_SITE_LINKED } from "@/lib/ads";
 
 export const metadata: Metadata = { title: "About Laning Lab", description: "Who builds Laning Lab and why: one place for League of Legends lane matchup knowledge, built on real ranked games.", alternates: { canonical: "/about" } };
 
@@ -21,7 +21,7 @@ export default function AboutPage() {
         <p>Laning Lab is built and run by Ibrahim Mammadov, an independent developer in Singapore who plays on the SEA server at Platinum. It is a solo project, not a company, and it is not affiliated with Riot Games.</p>
       </LegalSection>
       <LegalSection title="How it is funded">
-        <p>{ADS_ENABLED
+        <p>{ADS_SITE_LINKED
           ? "The site is free. A small number of ads at the sides of wide screens help pay for servers; they never cover content and never appear on player lookups."
           : "The site is free and currently paid for out of pocket."} Player data is never sold.</p>
       </LegalSection>

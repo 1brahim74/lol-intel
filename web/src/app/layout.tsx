@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 
 import "./globals.css";
+import { ADSENSE_CLIENT } from "@/lib/ads";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,6 +20,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  // AdSense site verification; present only once a publisher id is configured.
+  ...(ADSENSE_CLIENT ? { other: { "google-adsense-account": ADSENSE_CLIENT } } : {}),
   metadataBase: new URL("https://laning.gg"),
   title: {
     default: "LoL Stats, Tier Lists, Counters & Builds | Laning Lab",

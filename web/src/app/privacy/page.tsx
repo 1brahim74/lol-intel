@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { LegalPage, LegalSection } from "@/components/LegalPage";
-import { ADS_ENABLED } from "@/lib/ads";
+import { ADS_SITE_LINKED } from "@/lib/ads";
 import { OPERATOR } from "@/lib/operator";
 
 export const metadata: Metadata = { title: "Privacy policy", description: "How Laning Lab collects, uses, retains and deletes player lookup and performance data.", alternates: { canonical: "/privacy" } };
@@ -28,9 +28,9 @@ export default function PrivacyPage() {
         <p>New player collection keeps only the requested player&apos;s row, not all ten participants. Public lookup data is limited to fields used in the visible report. Completed or failed lookup jobs are deleted after 90 days, player match details after 365 days, and optional performance samples after 30 days. Rank tracking, which is optional and starts only when someone presses the button, checks that player&apos;s rank with Riot about every 10 minutes and when the page opens, keeps the snapshots for up to 90 days, and switches off after 30 days without a visit from the browser that started it. The optional “Wrong? Tell me” form stores the message you write, the page it came from and a contact only if you add one, for 180 days, and is used only to fix mistakes; please do not include personal details. Encrypted backups of the database are kept for about 14 days (daily), 6 weeks (weekly) and 13 months (monthly), so data removed from the live service can remain in a backup for that long; backups are used only to recover from a failure.</p>
       </LegalSection>
       <LegalSection title="Service providers and transfers">
-        <p>The service uses AWS Lightsail and Amazon S3 in Singapore for hosting and encrypted backups, Riot Games APIs and Data Dragon for game data and static assets, and the domain&apos;s DNS provider. {ADS_ENABLED ? "On wide screens, statistics pages also load Google AdSense, described below. The browser does not load behavioural analytics, payment, review, chat, or social-login SDKs." : "The browser does not load advertising, behavioural analytics, payment, review, chat, or social-login SDKs."}</p>
+        <p>The service uses AWS Lightsail and Amazon S3 in Singapore for hosting and encrypted backups, Riot Games APIs and Data Dragon for game data and static assets, and the domain&apos;s DNS provider. {ADS_SITE_LINKED ? "On wide screens, statistics pages also load Google AdSense, described below. The browser does not load behavioural analytics, payment, review, chat, or social-login SDKs." : "The browser does not load advertising, behavioural analytics, payment, review, chat, or social-login SDKs."}</p>
       </LegalSection>
-      {ADS_ENABLED ? (
+      {ADS_SITE_LINKED ? (
         <LegalSection title="Advertising">
           <p>Ads appear only at the sides of statistics pages on wide screens, never on player lookups. They are served by Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website and other websites. Google&apos;s use of advertising cookies enables it and its partners to serve ads based on visits to this site and other sites on the internet.</p>
           <p>You can opt out of personalised advertising in <a href="https://www.google.com/settings/ads" className="text-foreground underline underline-offset-4">Google Ads Settings</a>, and opt out of some third-party vendors&apos; use of cookies at <a href="https://www.aboutads.info/choices/" className="text-foreground underline underline-offset-4">aboutads.info</a>. Where the law requires consent, such as in the EEA, the UK, and Switzerland, Google asks for it through a separate consent message before personalised ads are shown. Your Riot ID, PUUID, and match history are never shared with advertisers.</p>

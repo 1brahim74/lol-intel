@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ADS_ENABLED } from "@/lib/ads";
+import { ADS_SITE_LINKED } from "@/lib/ads";
 import {
   OPEN_CONSENT_EVENT,
   readPrivacyConsent,
@@ -37,7 +37,7 @@ export function CookieConsent() {
         <div className="space-y-2">
           <h2 className="text-base font-semibold">Anonymous speed stats?</h2>
           <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
-            {ADS_ENABLED ? "Google asks about ads separately." : "No ad cookies."} Page-speed numbers only, and only if you allow.
+            {ADS_SITE_LINKED ? "Google asks about ads separately." : "No ad cookies."} Page-speed numbers only, and only if you allow.
           </p>
           <p className="text-xs text-muted-foreground">
             <Link href="/cookies" className="text-foreground underline underline-offset-4">Cookies</Link> · <Link href="/privacy" className="text-foreground underline underline-offset-4">Privacy</Link>
