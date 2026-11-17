@@ -1,3 +1,5 @@
 SHELL=/bin/sh
+# Every 2 hours: the refresh is the heaviest recurring database job, and the
+# server ran out of CPU burst credits when it ran every 30 minutes.
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-*/30 * * * * root cd /opt/lol-intel && /usr/bin/docker compose --profile operations run --rm --no-deps refresh >> /var/log/lol-intel-refresh.log 2>&1
+0 */2 * * * root cd /opt/lol-intel && /usr/bin/docker compose --profile operations run --rm --no-deps refresh >> /var/log/lol-intel-refresh.log 2>&1
