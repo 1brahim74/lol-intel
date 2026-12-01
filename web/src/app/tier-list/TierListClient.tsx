@@ -274,7 +274,9 @@ export function TierListClient({
                     </span>
                   ) : null}
                 </p>
-                <p className="text-xs text-muted-foreground">
+                {/* The server writes this time in UTC and the browser in the
+                    visitor's own zone; the browser's version is the one wanted. */}
+                <p className="text-xs text-muted-foreground" suppressHydrationWarning>
                   {data.refreshed_at === null
                     ? "Stats are refreshing now; the update time will appear after the next completed refresh."
                     : `Stats last refreshed ${formatDateTime(data.refreshed_at)}.`}
