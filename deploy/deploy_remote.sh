@@ -133,6 +133,12 @@ if [ "$role" = worker ]; then
 else
     install -m 0644 deploy/lol-intel-backup.cron /etc/cron.d/lol-intel-backup
 fi
+if [ "$role" = site ]; then
+    # Watched from the other host, so an outage of this one is still noticed.
+    rm -f /etc/cron.d/lol-intel-uptime
+else
+    install -m 0644 deploy/lol-intel-uptime.cron /etc/cron.d/lol-intel-uptime
+fi
 systemctl restart cron
 
 if [ -n "$previous" ] && [ "$previous" != "$revision" ]; then

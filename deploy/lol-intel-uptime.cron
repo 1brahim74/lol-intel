@@ -1,0 +1,4 @@
+SHELL=/bin/sh
+# Every 5 minutes, from the worker: is the site reachable? See scripts/uptime_check.sh.
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+*/5 * * * * root sh /opt/lol-intel/scripts/uptime_check.sh >> /var/log/lol-intel-uptime.log 2>&1
