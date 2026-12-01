@@ -4,6 +4,8 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from lol_intel.viewer.rank import (
+    ladder_score,
+    rank_history,
     InMemoryRankStore,
     RankSnapshot,
     hash_token,
@@ -132,3 +134,27 @@ def test_unchanged_rank_is_not_saved_twice_and_stopping_forgets_everything():
 
     assert not store.is_tracking("p")
     assert store.snapshots("p") == []
+
+
+def test_the_ladder_score_is_one_line_through_divisions_and_tiers():
+    assert ladder_score(snap(0, 0, 0, 0, tier="IRON", division="IV")) == 0
+    assert ladder_score(snap(0, 99, 0, 0, tier="GOLD", division="IV")) == 3 * 400 + 99
+    assert ladder_score(snap(0, 18, 0, 0, tier="GOLD", division="III")) == 3 * 400 + 118
+    # Master and Challenger share the apex ladder: only LP matters there.
+    assert ladder_score(snap(0, 250, 0, 0, tier="MASTER", division="I")) == 7 * 400 + 250
+    assert ladder_score(snap(0, 900, 0, 0, tier="CHALLENGER", division="I")) == 7 * 400 + 900
+
+
+def test_rank_history_is_solo_only_oldest_first_and_drops_unreadable_rows():
+    rows = [
+        snap(30, 40, 11, 10),
+        snap(0, 20, 10, 10),
+        snap(10, 5, 3, 3, queue="flex"),
+        snap(20, 60, 11, 10, division="??"),
+    ]
+
+    points = rank_history(rows)
+
+    assert [p["lp"] for p in points] == [20, 40]
+    assert points[0]["captured_at"] < points[1]["captured_at"]
+    assert points[0]["division"] == "IV" and points[0]["score"] == 3 * 400 + 20

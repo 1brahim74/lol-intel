@@ -32,6 +32,7 @@ from lol_intel.viewer.rank import (
     hash_token,
     lp_changes,
     rank_events,
+    rank_history,
     new_token,
     platform_of,
     snapshots_from_rank,
@@ -592,11 +593,13 @@ def create_app(
         # answer, the history still loads and the page says rank is unavailable.
         body["rank"] = current_rank(puuid, platform_of(rows), tracking)
         body["rank_tracking"] = tracking
+        body["rank_history"] = []
         if tracking:
             with deps.stores() as session:
                 snapshots = session.rank_store.snapshots(puuid)
             changes = lp_changes(rows, snapshots)
             events = rank_events(rows, snapshots)
+            body["rank_history"] = rank_history(snapshots)
             for match in body["recent_matches"]:
                 match["lp_change"] = changes.get(match["match_id"])
                 match["rank_event"] = events.get(match["match_id"])

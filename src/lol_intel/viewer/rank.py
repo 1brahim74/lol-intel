@@ -295,3 +295,35 @@ def rank_events(
             "promoted" if _TIER_ORDER.index(gb) > _TIER_ORDER.index(ga) else "demoted"
         )
     return events
+
+
+# A tier spans 400 LP (four divisions of 100); the apex tiers share one ladder.
+_TIER_SPAN = 400
+RANK_HISTORY_POINTS = 200
+
+
+def ladder_score(snap: RankSnapshot) -> int | None:
+    """One number for the whole ladder (Iron IV 0 LP = 0), so a chart can draw
+    a single line through division and tier changes."""
+    group = _tier_group(snap)
+    lp = _ladder_lp(snap)
+    if group not in _TIER_ORDER or lp is None:
+        return None
+    return _TIER_ORDER.index(group) * _TIER_SPAN + lp
+
+
+def rank_history(snapshots: Iterable[RankSnapshot], queue: str = "solo") -> list[dict[str, Any]]:
+    """Solo/Duo rank over time for a tracked player, oldest first, newest kept."""
+    points = []
+    for snap in sorted(snapshots, key=lambda s: s.captured_at):
+        score = ladder_score(snap) if snap.queue == queue else None
+        if score is None:
+            continue
+        points.append({
+            "captured_at": snap.captured_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tier": snap.tier,
+            "division": None if snap.tier in _APEX_TIERS else snap.division,
+            "lp": snap.lp,
+            "score": score,
+        })
+    return points[-RANK_HISTORY_POINTS:]

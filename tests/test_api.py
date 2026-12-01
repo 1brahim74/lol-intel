@@ -249,6 +249,7 @@ def test_lookup_job_and_history_end_to_end_have_contract_shapes():
             "recent_matches",
             "rank",
             "rank_tracking",
+            "rank_history",
         }
         body = history.json()
         assert body["game_count"] == 2
@@ -388,7 +389,7 @@ def test_other_queue_games_are_distinguished_from_no_games():
     assert set(body) == {
         "puuid", "route", "generated_at", "game_count", "mode", "mode_counts",
         "no_ranked_games", "other_queue_games", "tilt_curve", "by_champion",
-        "by_role", "by_hour", "recent_matches", "rank", "rank_tracking",
+        "by_role", "by_hour", "recent_matches", "rank", "rank_tracking", "rank_history",
     }
     assert body["no_ranked_games"] is True
     assert body["other_queue_games"] is True

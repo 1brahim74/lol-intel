@@ -195,6 +195,18 @@ export interface PlayerHistory {
   rank: PlayerRank | null;
   /** True once the player pressed "Track my rank". */
   rank_tracking: boolean;
+  /** Solo/Duo rank over time while tracking, oldest first; empty otherwise. */
+  rank_history: RankHistoryPoint[];
+}
+
+export interface RankHistoryPoint {
+  captured_at: string;
+  tier: string;
+  /** Null for Master and above. */
+  division: string | null;
+  lp: number;
+  /** Position on the whole ladder: 400 per tier, Iron IV 0 LP = 0. */
+  score: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -1191,6 +1203,7 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       recent_matches: [],
       rank: null,
       rank_tracking: false,
+      rank_history: [],
     };
   }
 
@@ -1254,6 +1267,7 @@ function mockGetHistory(puuid: string, mode: GameModeFilter = "all"): PlayerHist
       flex: { tier: "IRON", division: "II", lp: 81, wins: 6, losses: 9, hot_streak: false },
     },
     rank_tracking: mockRankTracking,
+    rank_history: mockRankTracking ? MOCK_RANK_HISTORY : [],
   };
 }
 
@@ -1410,6 +1424,22 @@ export async function sendFeedback(input: FeedbackInput): Promise<void> {
 }
 
 let mockRankTracking = false;
+
+// Gold IV 40 LP down to Silver I, then up to Gold III, over a week.
+const MOCK_RANK_HISTORY: RankHistoryPoint[] = [
+  ["2026-10-01T18:00:00Z", "GOLD", "IV", 40, 1240],
+  ["2026-10-02T19:00:00Z", "GOLD", "IV", 12, 1212],
+  ["2026-10-03T20:00:00Z", "SILVER", "I", 75, 1175],
+  ["2026-10-04T21:00:00Z", "GOLD", "IV", 18, 1218],
+  ["2026-10-06T17:00:00Z", "GOLD", "IV", 86, 1286],
+  ["2026-10-07T20:00:00Z", "GOLD", "III", 22, 1322],
+].map(([captured_at, tier, division, lp, score]) => ({
+  captured_at: captured_at as string,
+  tier: tier as string,
+  division: division as string,
+  lp: lp as number,
+  score: score as number,
+}));
 
 const rankTokenKey = (puuid: string) => `laninglab.rank-token.${puuid}`;
 

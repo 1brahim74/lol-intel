@@ -7,6 +7,7 @@ import { CopyLinkButton } from "./CopyLinkButton";
 import { GameModeFilterBar } from "./GameModeFilterBar";
 import { ChampionTable, HourTable, RoleTable } from "./SplitsTables";
 import { RankCards } from "./RankCards";
+import { RankHistoryChart } from "./RankHistoryChart";
 import { RecentMatches } from "./RecentMatches";
 import { RecentSummary } from "./RecentSummary";
 import { TiltCurveChart } from "./TiltCurveChart";
@@ -56,6 +57,7 @@ export function HistoryView({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] lg:items-start">
         <aside className="order-2 min-w-0 space-y-5 lg:order-1">
           <RankCards key={history.puuid} rank={history.rank} puuid={history.puuid} tracking={history.rank_tracking} />
+          {history.rank_tracking ? <RankHistoryChart points={history.rank_history ?? []} /> : null}
           {history.game_count > 0 ? (
             <div className={refreshing ? "space-y-5 opacity-60 transition-opacity" : "space-y-5 transition-opacity"}>
               <ChampionTable buckets={history.by_champion} championNames={championNames} />
