@@ -11,6 +11,9 @@ from lol_intel.viewer.queues import ALL_MODES, MODE_KEYS, mode_for_queue
 SESSION_GAP = timedelta(minutes=45)
 TZ_OFFSET_MIN = -720
 TZ_OFFSET_MAX = 840
+# Every game a lookup collects (history.py FULL_HISTORY_MAX_IDS), so the
+# "100 games" lookup lists all 100 instead of only the newest 20.
+RECENT_MATCH_LIMIT = 100
 
 
 def win_rate(wins: int, games: int) -> float:
@@ -196,7 +199,7 @@ def build_history(
         }
         for row in sorted(
             materialized, key=lambda item: (item.game_start, item.match_id), reverse=True
-        )[:20]
+        )[:RECENT_MATCH_LIMIT]
     ]
     return {
         "puuid": puuid,

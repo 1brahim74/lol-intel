@@ -344,3 +344,15 @@ def test_rows_without_a_queue_count_as_ranked_solo_and_unknown_modes_are_rejecte
             "player-1", "europe", [], tz_offset_minutes=0,
             generated_at=generated_at, mode="quickplay",
         )
+
+
+def test_a_100_game_lookup_lists_every_game_newest_first():
+    rows = [row(number) for number in range(100)]
+
+    result = build_history(
+        "player-1", "europe", rows, tz_offset_minutes=0, generated_at=START + timedelta(days=1)
+    )
+
+    listed = [match["match_id"] for match in result["recent_matches"]]
+    assert len(listed) == 100
+    assert listed[0] == "match-99" and listed[-1] == "match-0"
