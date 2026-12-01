@@ -548,7 +548,9 @@ def create_app(
             cached = build_player_card(account.game_name, account.tag_line, rows, rank)
             card_cache.set(account.puuid, cached)
         response.headers["Cache-Control"] = "public, max-age=300"
-        return cached
+        # Riot IDs ignore case, so one account has many spellings: the cached
+        # numbers are shared, the name is always the one this request asked for.
+        return {**cached, "game_name": account.game_name, "tag_line": account.tag_line}
 
     @app.get("/api/v1/players/{puuid}/history")
     def get_history(

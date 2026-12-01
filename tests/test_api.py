@@ -736,6 +736,7 @@ def test_a_share_card_uses_only_a_player_already_looked_up():
         before = http.get("/api/v1/players/card", params={"riot_id": "a#EUW"})
         calls_before_lookup = len(client.calls)
         http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        first = http.get("/api/v1/players/card", params={"riot_id": "a#EUW"})
         card = http.get("/api/v1/players/card", params={"riot_id": "A#euw"})
         unknown = http.get("/api/v1/players/card", params={"riot_id": "stranger#EUW"})
         bad = http.get("/api/v1/players/card", params={"riot_id": "no-tag"})
@@ -747,5 +748,7 @@ def test_a_share_card_uses_only_a_player_already_looked_up():
     assert card.status_code == 200
     body = card.json()
     assert body["games"] == 2 and body["wins"] + body["losses"] == 2
+    # The cached numbers are shared; each request keeps its own spelling.
     assert body["game_name"] == "A" and body["tag_line"] == "euw"
+    assert first.json()["game_name"] == "a" and first.json()["tag_line"] == "EUW"
     assert card.headers["cache-control"] == "public, max-age=300"
