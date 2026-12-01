@@ -47,6 +47,8 @@ MATERIALIZED_VIEWS: Sequence[str] = (
     "agg_counter_window_matchup_sample",
     # The jungle tier list's counts; nothing else depends on it.
     "agg_jungle_champion_band",
+    # The bot-lane duo counts; nothing else depends on it either.
+    "agg_bot_duo",
 )
 
 # Nothing is on a slower cadence any more: the item purchase view this list was

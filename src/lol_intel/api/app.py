@@ -60,6 +60,7 @@ from lol_intel.counters.serve import (
 from lol_intel.counters.guides import guide_items, matchup_guide
 from lol_intel.counters.level_duels import build_level_duel_response
 from lol_intel.counters import precompute
+from lol_intel.counters.bot_duos import build_bot_duos_response
 from lol_intel.feedback import CONTACT_MAX, CONTEXT_MAX, MESSAGE_MAX, Feedback, clean
 from lol_intel.metrics import WebVitalSample
 
@@ -849,6 +850,44 @@ def create_app(
                 body["refreshed_at"] = _utc_timestamp(
                     counters(session).last_refresh_at()
                 )
+        except Exception:
+            response_cache.abandon(cache_key)
+            raise
+        response_cache.fulfill(cache_key, body)
+        return body
+
+    @app.get("/api/v1/counters/bot-duos")
+    def get_bot_duos(request: Request) -> dict[str, Any]:
+        """Best supports for each ADC over the newest patches (counters/bot_duos.py).
+
+        One answer for every visitor, so it is cached, precomputed by the
+        refresh, and single-flight like the tier list.
+        """
+        cache_key = ("bot-duos",)
+        cached = response_cache.get(cache_key)
+        if cached is not None:
+            return cached
+        stored = stored_answer(precompute.BOT_DUOS_KEY)
+        if stored is not None:
+            response_cache.set(cache_key, stored)
+            return stored
+
+        producer, event = response_cache.reserve(cache_key)
+        if not producer:
+            if event.wait(timeout=5.0):
+                cached = response_cache.get(cache_key)
+                if cached is not None:
+                    return cached
+            raise ApiError(503, "counters_unavailable", _COUNTERS_UNAVAILABLE)
+        if not cold_read_allowed(request) or not request_limiter.allow():
+            response_cache.abandon(cache_key)
+            raise ApiError(429, "rate_limited", _COUNTERS_BUSY)
+        try:
+            with deps.stores() as session:
+                if counters(session) is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                body = build_bot_duos_response(counters(session))
+                body["refreshed_at"] = _utc_timestamp(counters(session).last_refresh_at())
         except Exception:
             response_cache.abandon(cache_key)
             raise

@@ -34,6 +34,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1,
     },
     {
+      url: `${SITE_URL}/bot-lane`,
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
       url: `${SITE_URL}/counters`,
       lastModified: top?.refreshed_at ?? middle?.refreshed_at ?? generatedAt,
       changeFrequency: "daily",

@@ -168,3 +168,33 @@ export async function getServerPlayerCard(riotId: string): Promise<PlayerCard | 
     return null;
   }
 }
+
+export interface BotDuoSupport {
+  support_id: number;
+  n: number;
+  win_rate: number;
+  ci95: number;
+  /** This pair's rate minus the ADC's rate with every support. */
+  delta: number;
+}
+
+export interface BotDuosResponse {
+  patches: string[];
+  minimum_games: number;
+  adcs: { adc_id: number; games: number; win_rate: number; supports: BotDuoSupport[] }[];
+  refreshed_at?: string | null;
+}
+
+/** Best supports for each ADC; null while the API is unavailable. */
+export async function getServerBotDuos(): Promise<BotDuosResponse | null> {
+  try {
+    const response = await fetch(`${SERVER_API_BASE_URL}/api/v1/counters/bot-duos`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as BotDuosResponse;
+  } catch {
+    return null;
+  }
+}

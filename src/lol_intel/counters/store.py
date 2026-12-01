@@ -179,6 +179,21 @@ HAVING count(DISTINCT band) = %s
 ORDER BY champion_id
 """
 
+# The bot-lane duo page (migration 0033): the newest patches by version
+# number, then every (ADC, support) pair summed over them.
+SQL_BOT_DUO_PATCHES = """
+SELECT patch FROM (SELECT DISTINCT patch FROM agg_bot_duo) p
+ORDER BY string_to_array(patch, '.')::int[] DESC
+LIMIT %s
+"""
+
+SQL_BOT_DUO_ROWS = """
+SELECT adc_id, support_id, sum(n)::bigint AS n, sum(wins)::bigint AS wins
+FROM agg_bot_duo
+WHERE patch = ANY(%s)
+GROUP BY adc_id, support_id
+"""
+
 SQL_CHAMPION_ALL_BANDS_ROWS = """
 SELECT champion_id, max(source) AS source, bool_and(poolable) AS poolable,
        sum(n)::bigint AS n, sum(wins)::bigint AS wins
@@ -612,6 +627,20 @@ class PgCounterStore:
             )
             for champion_id, source, poolable, n, wins, winrate, ci95 in rows
         ]
+
+    def bot_duo_rows(self, patch_count: int) -> tuple[list[str], list[Any]]:
+        """(patches, duo rows) for the newest `patch_count` patches, pooled."""
+        from lol_intel.counters.bot_duos import DuoRow
+
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_BOT_DUO_PATCHES, (patch_count,))
+            patches = [str(row[0]) for row in cur.fetchall()]
+            rows = []
+            if patches:
+                cur.execute(SQL_BOT_DUO_ROWS, (patches,))
+                rows = [DuoRow(int(a), int(s), int(n), int(w)) for a, s, n, w in cur.fetchall()]
+        self._conn.commit()
+        return patches, rows
 
     def _jungle_band_rows(
         self, patch: str, band: str, region: str

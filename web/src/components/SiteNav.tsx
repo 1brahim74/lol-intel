@@ -19,6 +19,10 @@ const NAV_LINKS = [
     label: "Tier List",
   },
   {
+    href: "/bot-lane",
+    label: "Bot Lane",
+  },
+  {
     href: "/methodology",
     label: "Method",
   },

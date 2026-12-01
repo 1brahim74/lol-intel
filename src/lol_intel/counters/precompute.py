@@ -26,6 +26,9 @@ SHORTCUT_LIMIT = 6
 TIME_BUDGET_SECONDS = 75 * 60
 
 
+BOT_DUOS_KEY = "bot-duos"
+
+
 def counters_key(role: str, band: str, enemy_champion_id: int) -> str:
     return f"counters:{role}:{band}:{int(enemy_champion_id)}"
 
@@ -107,6 +110,9 @@ def iter_answers(
                 yield tier_list_key(role, band, region), stamped(
                     build_tier_list_response(store, role=role, band=band, region=region)
                 )
+    from lol_intel.counters.bot_duos import build_bot_duos_response
+
+    yield BOT_DUOS_KEY, stamped(build_bot_duos_response(store))
     order = {role: _by_popularity(store, role) for role in ROLES}
     # Popular champions' counters and builds pages first, then the long tail,
     # so a budget cut only ever leaves rarely visited pages to build live.

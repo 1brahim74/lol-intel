@@ -105,6 +105,9 @@ class FakeCounterStore:
     def previous_serving_patch(self, patch):
         return self.previous_patch
 
+    def bot_duo_rows(self, patch_count):
+        return (["16.23", "16.22", "16.21"][:patch_count], list(getattr(self, "duo_rows", ())))
+
     def champion_band_rows(self, patch, role, band, region="ALL"):
         self.champion_band_reads += 1
         self.last_region = region
