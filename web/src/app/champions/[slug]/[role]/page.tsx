@@ -17,7 +17,8 @@ import {
 } from "@/lib/champions";
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent, roleLabel } from "@/lib/format";
-import { getServerChampionBuilds, getServerTierList } from "@/lib/server-api";
+import { getServerChampionBuilds, getServerCounters, getServerTierList } from "@/lib/server-api";
+import type { CountersResponse, TierListResponse } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +28,35 @@ function parseRole(value: string): CounterRole | null {
   if (value === "top") return "TOP";
   if (value === "middle") return "MIDDLE";
   return null;
+}
+
+/**
+ * One measured sentence for the top of the page (and its search snippet):
+ * where the champion ranks, its rate and sample, and who beats it most.
+ * Nothing here is written by hand; with no data there is no sentence.
+ */
+function championSummary(
+  name: string,
+  championId: number,
+  lane: string,
+  tierList: TierListResponse | null,
+  counters: CountersResponse | null,
+  names: ChampionNameMap
+): { text: string; threats: { id: number; name: string }[] } | null {
+  const ranked = tierList?.champions ?? [];
+  const index = ranked.findIndex((entry) => entry.champion_id === championId);
+  if (index < 0 || !tierList?.patch) return null;
+  const stat = ranked[index];
+  const change =
+    stat.delta === null ? "" : `, ${formatSignedPoints(stat.delta)} since patch ${tierList.previous_patch}`;
+  const threats = (counters?.counters ?? [])
+    .filter((candidate) => candidate.selected_matchup !== null)
+    .slice(0, 3)
+    .map((candidate) => ({ id: candidate.champion_id, name: championName(names, candidate.champion_id) }));
+  return {
+    text: `${name} ranks #${index + 1} of ${ranked.length} ${lane.toLowerCase()} champions in Master+ on patch ${tierList.patch}, winning ${formatPercent(stat.win_rate)} of ${formatSample(stat.n)} games${change}.`,
+    threats,
+  };
 }
 
 function findChampion(names: ChampionNameMap, slug: string) {
@@ -45,11 +75,18 @@ export async function generateMetadata({
   if (!role || !champion) return { title: "Champion not found" };
 
   const [championIdText, info] = champion;
-  const builds = await getServerChampionBuilds(role, Number(championIdText));
+  const [builds, tierList, counters] = await Promise.all([
+    getServerChampionBuilds(role, Number(championIdText)),
+    getServerTierList(role, "HIGH", "ALL"),
+    getServerCounters(Number(championIdText), role, "HIGH"),
+  ]);
   const patch = builds?.patch ? `Patch ${builds.patch}` : "Current Patch";
   const lane = `${roleLabel(role)} Lane`;
   const title = `${info.name} ${lane} Build & Runes | ${patch}`;
-  const description = `Measured ${info.name} ${lane.toLowerCase()} builds, rune pages, item timings and win-rate confidence intervals from Master+ ranked games.`;
+  const summary = championSummary(info.name, Number(championIdText), lane, tierList, counters, names);
+  const description = summary
+    ? `${summary.text}${summary.threats.length ? ` Top counters: ${summary.threats.map((threat) => threat.name).join(", ")}.` : ""} Measured builds and runes.`
+    : `Measured ${info.name} ${lane.toLowerCase()} builds, rune pages, item timings and win-rate confidence intervals from Master+ ranked games.`;
   const canonical = `/champions/${slug}/${roleParam}`;
 
   return {
@@ -72,10 +109,12 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
   const championId = Number(champion[0]);
   const name = championName(names, championId);
 
-  const [tierList, builds] = await Promise.all([
+  const [tierList, builds, counters] = await Promise.all([
     getServerTierList(role, "HIGH", "ALL"),
     getServerChampionBuilds(role, championId),
+    getServerCounters(championId, role, "HIGH"),
   ]);
+  const summary = championSummary(name, championId, `${roleLabel(role)} Lane`, tierList, counters, names);
   const stat = tierList?.champions.find(
     (entry) => entry.champion_id === championId
   );
@@ -156,6 +195,29 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
           </p>
         </div>
       </header>
+
+      {summary ? (
+        <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
+          {summary.text}
+          {summary.threats.length > 0 ? (
+            <>
+              {" "}Top counters:{" "}
+              {summary.threats.map((threat, index) => (
+                <span key={threat.id}>
+                  {index > 0 ? ", " : ""}
+                  <Link
+                    href={`/champions/${championSlug(threat.name)}/${roleParam}`}
+                    className="text-foreground underline-offset-4 hover:underline"
+                  >
+                    {threat.name}
+                  </Link>
+                </span>
+              ))}
+              . <Link href={`/counters/${slug}/${roleParam}`} className="text-foreground underline-offset-4 hover:underline">All {name} counters</Link>.
+            </>
+          ) : null}
+        </p>
+      ) : null}
 
       <Card>
         <CardHeader>
