@@ -70,7 +70,8 @@ export function RankHistoryChart({ points }: { points: RankHistoryPoint[] }) {
                 tickFormatter={(value: number) => TIERS[Math.min(TIERS.length - 1, value / TIER_SPAN)] ?? ""}
                 tickLine={false}
                 axisLine={false}
-                width={56}
+                // Wide enough for the longest label, "Diamond" / "Master+".
+                width={68}
               />
               <RechartsTooltip content={(props) => <PointTooltip {...props} />} />
               <Line
