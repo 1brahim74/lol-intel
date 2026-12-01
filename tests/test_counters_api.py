@@ -199,7 +199,7 @@ def band_row(champion_id, wins, n, *, poolable=True):
 def test_tier_list_validation_uses_the_shared_invalid_request_envelope():
     with make_client(FakeCounterStore()) as http:
         responses = [
-            http.get("/api/v1/counters/tier-list?role=JUNGLE&band=HIGH"),
+            http.get("/api/v1/counters/tier-list?role=BOTTOM&band=HIGH"),
             http.get("/api/v1/counters/tier-list?role=TOP&band=MEDIUM"),
             http.get("/api/v1/counters/tier-list?role=TOP"),
             http.get("/api/v1/counters/tier-list?band=HIGH"),
@@ -251,6 +251,23 @@ def test_tier_list_accepts_all_ranks_without_widening_other_endpoints():
     assert response.json()["band"] == "ALL"
     assert response.json()["champions"][0]["n"] == 1500
     assert_error(counter_response)
+
+
+def test_tier_list_ranks_junglers_but_counters_stay_lane_only():
+    store = FakeCounterStore(
+        patch="16.19",
+        band_rows_by_patch={"16.19": [band_row(64, 780, 1500)]},
+    )
+    with make_client(store) as http:
+        response = http.get("/api/v1/counters/tier-list?role=JUNGLE&band=HIGH&region=KR")
+        counter_response = http.get("/api/v1/counters/64?role=JUNGLE&band=HIGH")
+        builds_response = http.get("/api/v1/counters/champion-builds?role=JUNGLE&champion_id=64")
+
+    assert response.status_code == 200
+    assert response.json()["role"] == "JUNGLE"
+    assert response.json()["champions"][0]["champion_id"] == 64
+    assert_error(counter_response)
+    assert_error(builds_response)
 
 
 def test_tier_list_is_a_200_with_empty_champions_when_no_patch_is_served():

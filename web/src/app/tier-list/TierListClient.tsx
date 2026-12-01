@@ -22,7 +22,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   getTierList,
-  type CounterRole,
+  type TierListRole,
   type TierListBand,
   type TierListRegion,
   type TierListResponse,
@@ -32,8 +32,9 @@ import { bandLabel, BAND_LABELS, BAND_ORDER, BAND_TIERS } from "@/lib/counters";
 import { describeError } from "@/lib/errorMessages";
 import { formatDateTime, roleLabel } from "@/lib/format";
 
-const ROLE_OPTIONS: readonly SegmentedOption<CounterRole>[] = [
+const ROLE_OPTIONS: readonly SegmentedOption<TierListRole>[] = [
   { value: "TOP", label: "Top" },
+  { value: "JUNGLE", label: "Jungle" },
   { value: "MIDDLE", label: "Middle" },
 ];
 
@@ -124,7 +125,7 @@ export function TierListClient({
   initialData: TierListResponse | null;
   initialNames: ChampionNameMap;
 }) {
-  const [role, setRole] = useState<CounterRole>("TOP");
+  const [role, setRole] = useState<TierListRole>("TOP");
   const [band, setBand] = useState<TierListBand>("HIGH");
   const [region, setRegion] = useState<TierListRegion>("ALL");
   const [sortBy, setSortBy] = useState<"win_rate" | "delta">("win_rate");
@@ -190,7 +191,7 @@ export function TierListClient({
           Tier List
         </h1>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Win rate by lane and rank.
+          Win rate by role and rank.
           <InfoTooltip label="Why this reads differently from the Counter Finder" className="ml-1">
             The Counter Finder pools several patches together so Low and Mid
             have enough games to show at all. This page compares two single

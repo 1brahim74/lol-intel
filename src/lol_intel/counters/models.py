@@ -54,6 +54,12 @@ TIER_LIST_BANDS: tuple[str, ...] = (*BANDS, "ALL")
 # empty.
 ROLES: tuple[str, ...] = ("TOP", "MIDDLE")
 
+# The tier list also ranks junglers, from `jungle_game` (migration 0032). Only
+# the tier list: jungler-vs-jungler matchups were measured as mostly noise, so
+# counters, builds and guides stay lane-only and keep validating with ROLES.
+JUNGLE = "JUNGLE"
+TIER_LIST_ROLES: tuple[str, ...] = (*ROLES, JUNGLE)
+
 # The tier list's server filter (contract 4.2). "ALL" is today's existing
 # behaviour: EUW+KR pooled when they agree, EUW alone otherwise (section 5.3).
 # The three named servers instead read one platform's raw single-patch rows

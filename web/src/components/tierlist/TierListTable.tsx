@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { InfoTooltip } from "@/components/InfoTooltip";
@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { CounterRole, TierListEntry } from "@/lib/api";
+import type { TierListEntry, TierListRole } from "@/lib/api";
 import {
   championName,
   championSlug,
@@ -99,7 +99,7 @@ export function TierListTable({
   sortBy,
   previousPatch,
 }: {
-  role: CounterRole;
+  role: TierListRole;
   entries: readonly TierListEntry[];
   names: ChampionNameMap;
   sortBy: TierListSort;
@@ -157,12 +157,15 @@ export function TierListTable({
       </TableHeader>
       <TableBody>
         {ordered.map((entry, index) => {
-          const expanded = expandedChampionId === entry.champion_id;
+          // Builds and champion pages exist for the lanes only.
+          const laneRole = role === "JUNGLE" ? null : role;
+          const expanded = laneRole !== null && expandedChampionId === entry.champion_id;
           return (
-            <>
-              <TableRow key={entry.champion_id}>
+            <Fragment key={entry.champion_id}>
+              <TableRow>
                 <TableCell>
                   <div className="flex items-center gap-2">
+                    {laneRole === null ? <span aria-hidden="true" className="size-3.5 shrink-0" /> : (
                     <button
                       type="button"
                       aria-expanded={expanded}
@@ -178,6 +181,7 @@ export function TierListTable({
                       <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
                     )}
                     </button>
+                    )}
                     <span className="w-6 text-right text-xs text-muted-foreground tabular-nums">
                       {index + 1}
                     </span>
@@ -186,12 +190,16 @@ export function TierListTable({
                       champions={names}
                       size={28}
                     />
-                    <Link
-                      href={`/champions/${championSlug(championName(names, entry.champion_id))}/${role.toLowerCase()}`}
-                      className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      {championName(names, entry.champion_id)}
-                    </Link>
+                    {laneRole === null ? (
+                      <span className="font-medium">{championName(names, entry.champion_id)}</span>
+                    ) : (
+                      <Link
+                        href={`/champions/${championSlug(championName(names, entry.champion_id))}/${laneRole.toLowerCase()}`}
+                        className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        {championName(names, entry.champion_id)}
+                      </Link>
+                    )}
                   </div>
                   {entry.region_sensitive ? (
                     <InfoTooltip label="Region-sensitive number" className="ml-1">
@@ -213,14 +221,14 @@ export function TierListTable({
                   <DeltaCell entry={entry} />
                 </TableCell>
               </TableRow>
-              {expanded ? (
+              {expanded && laneRole !== null ? (
                 <TableRow key={`${entry.champion_id}-builds`} className="hover:bg-transparent">
                   <TableCell colSpan={5} className="whitespace-normal bg-muted/20 p-0">
-                    <ChampionBuildPanel role={role} championId={entry.champion_id} />
+                    <ChampionBuildPanel role={laneRole} championId={entry.champion_id} />
                   </TableCell>
                 </TableRow>
               ) : null}
-            </>
+            </Fragment>
           );
         })}
       </TableBody>

@@ -90,7 +90,7 @@ def test_every_common_request_gets_an_answer():
     roster = len(precompute.CHAMPION_IDS)
 
     assert sum(k.startswith("shortcuts:") for k in answers) == 6
-    assert sum(k.startswith("tier-list:") for k in answers) == 32
+    assert sum(k.startswith("tier-list:") for k in answers) == 48
     assert sum(k.startswith("counters:") for k in answers) == 6 * roster
     assert sum(k.startswith("champion-builds:") for k in answers) == 2 * roster
 
@@ -100,7 +100,7 @@ def test_the_time_budget_stops_early_instead_of_running_forever():
 
     answers = dict(precompute.iter_answers(StoredAnswers(patch="16.17"), clock=lambda: next(ticks)))
 
-    assert len(answers) < 6 + 32 + 6 * len(precompute.CHAMPION_IDS)
+    assert len(answers) < 6 + 48 + 6 * len(precompute.CHAMPION_IDS)
 
 
 def test_the_whole_set_is_replaced_in_one_transaction(monkeypatch):

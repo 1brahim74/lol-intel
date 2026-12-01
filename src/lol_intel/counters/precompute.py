@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterator
 
-from lol_intel.counters.models import BANDS, REGIONS, ROLES, TIER_LIST_BANDS
+from lol_intel.counters.models import BANDS, REGIONS, ROLES, TIER_LIST_BANDS, TIER_LIST_ROLES
 from lol_intel.counters.roster import CHAMPION_IDS
 
 # An entry older than this is ignored and the answer is built live, so a refresh
@@ -101,7 +101,7 @@ def iter_answers(
     for role in ROLES:
         for band in BANDS:
             yield shortcuts_key(role, band), build_shortcuts_body(store, role, band)
-    for role in ROLES:
+    for role in TIER_LIST_ROLES:
         for band in TIER_LIST_BANDS:
             for region in REGIONS:
                 yield tier_list_key(role, band, region), stamped(

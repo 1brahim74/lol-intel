@@ -32,6 +32,8 @@ from lol_intel.counters.level_duels import LaneKillRow
 from lol_intel.counters.models import (
     ACTIVE_PATCH_MIN_MATCHES,
     BANDS,
+    JUNGLE,
+    MIN_BAND_SAMPLES,
     REGION_PLATFORMS,
     AgreementCounts,
     BandRow,
@@ -165,6 +167,18 @@ ORDER BY champion_id
 # verdict already requires all three bands to agree before it returns True or
 # False at all (migration 0005's agg_region_agreement) -- so any aggregate
 # over the three identical values returns that one value back.
+# The jungle tier list (migration 0032): one champion's games summed over the
+# chosen servers and bands. With several bands, every one of them must be
+# present, the same completeness rule as the lane "All ranks" read.
+SQL_JUNGLE_BAND_ROWS = """
+SELECT champion_id, sum(n)::bigint AS n, sum(wins)::bigint AS wins
+FROM agg_jungle_champion_band
+WHERE patch = %s AND platform = ANY(%s) AND band = ANY(%s)
+GROUP BY champion_id
+HAVING count(DISTINCT band) = %s
+ORDER BY champion_id
+"""
+
 SQL_CHAMPION_ALL_BANDS_ROWS = """
 SELECT champion_id, max(source) AS source, bool_and(poolable) AS poolable,
        sum(n)::bigint AS n, sum(wins)::bigint AS wins
@@ -555,6 +569,8 @@ class PgCounterStore:
     def champion_band_rows(
         self, patch: str, role: str, band: str, region: str = "ALL"
     ) -> Sequence[ChampionPatchBandRow]:
+        if role == JUNGLE:
+            return self._jungle_band_rows(patch, band, region)
         if band == "ALL":
             return self._champion_all_bands_rows(patch, role, region)
 
@@ -595,6 +611,33 @@ class PgCounterStore:
                 ci95=float(ci95),
             )
             for champion_id, source, poolable, n, wins, winrate, ci95 in rows
+        ]
+
+    def _jungle_band_rows(
+        self, patch: str, band: str, region: str
+    ) -> Sequence[ChampionPatchBandRow]:
+        """The jungle tier list: servers and bands summed first, then the
+        band's sample floor applied to the total (no pooling test: junglers
+        have no per-server agreement verdict, so "ALL" is a plain sum)."""
+        platforms = list(REGION_PLATFORMS.values()) if region == "ALL" else [REGION_PLATFORMS[region]]
+        bands = list(BANDS) if band == "ALL" else [band]
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_JUNGLE_BAND_ROWS, (patch, platforms, bands, len(bands)))
+            rows = cur.fetchall()
+        self._conn.commit()
+        floor = MIN_BAND_SAMPLES["LOW"] if band == "ALL" else MIN_BAND_SAMPLES[band]
+        return [
+            ChampionPatchBandRow(
+                champion_id=int(champion_id),
+                source=region,
+                poolable=None,
+                n=int(n),
+                wins=int(wins),
+                win_rate=win_rate(int(wins), int(n)),
+                ci95=ci95(int(wins), int(n)),
+            )
+            for champion_id, n, wins in rows
+            if int(n) >= floor
         ]
 
     def _champion_all_bands_rows(

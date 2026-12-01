@@ -221,6 +221,8 @@ export type CounterBand = "LOW" | "MID" | "HIGH";
  * other role by construction, so a Jungle request is invalid rather than empty.
  */
 export type CounterRole = "TOP" | "MIDDLE";
+/** The tier list also ranks junglers; counters, builds and guides stay lane-only. */
+export type TierListRole = CounterRole | "JUNGLE";
 
 /** `MAJOR` is the pooled EUW + KR baseline; `EUW` is the fallback basis. */
 export type BaselineSource = "MAJOR" | "EUW" | "POLICY";
@@ -630,7 +632,7 @@ export interface TierListResponse {
    * error.
    */
   previous_patch: string | null;
-  role: CounterRole;
+  role: TierListRole;
   band: TierListBand;
   region: TierListRegion;
   minimum_sample: number;
@@ -902,7 +904,7 @@ export async function getCounters(
 
 /** GET /api/v1/counters/tier-list?role=...&band=... */
 export async function getTierList(
-  role: CounterRole,
+  role: TierListRole,
   band: TierListBand,
   region: TierListRegion = "ALL",
   signal?: AbortSignal
@@ -2260,12 +2262,14 @@ function mockTierListStat(
 }
 
 function mockGetTierList(
-  role: CounterRole,
+  role: TierListRole,
   band: TierListBand,
   region: TierListRegion
 ): TierListResponse {
+  // Mock mode has no jungle roster of its own; the top list stands in for it.
+  const laneRole: CounterRole = role === "JUNGLE" ? "TOP" : role;
   const roster =
-    band === "ALL" ? mockAllRanksRoster(role) : MOCK_TIER_LIST[role][band];
+    band === "ALL" ? mockAllRanksRoster(laneRole) : MOCK_TIER_LIST[laneRole][band];
   const champions: TierListEntry[] = roster
     .map((row) => {
       const current = mockTierListStat(region, row.poolable, row.winRate, row.n);
