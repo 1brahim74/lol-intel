@@ -138,3 +138,33 @@ export async function getServerChampionBuilds(
     return null;
   }
 }
+
+export interface PlayerCard {
+  game_name: string;
+  tag_line: string;
+  games: number;
+  wins: number;
+  losses: number;
+  kda: number | null;
+  main_role: string | null;
+  top_champions: { champion_id: number; games: number; wins: number }[];
+  solo_rank: { tier: string; division: string | null; lp: number; wins: number; losses: number } | null;
+}
+
+/**
+ * Share-card numbers for a player someone already looked up, or null. The API
+ * never starts a Riot lookup for this, so an unknown name gets a plain card.
+ */
+export async function getServerPlayerCard(riotId: string): Promise<PlayerCard | null> {
+  const query = new URLSearchParams({ riot_id: riotId });
+  try {
+    const response = await fetch(`${SERVER_API_BASE_URL}/api/v1/players/card?${query.toString()}`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as PlayerCard;
+  } catch {
+    return null;
+  }
+}

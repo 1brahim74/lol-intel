@@ -133,3 +133,16 @@ def lookup_account(
 
     cache.set(key, puuid, ACCOUNT_CACHE_TTL_SECONDS)
     return AccountRef(puuid, game_name, tag_line)
+
+
+def cached_account(cache: PuuidCache, riot_id: str) -> AccountRef | None:
+    """The account for a Riot ID someone already looked up, without calling Riot.
+
+    Share cards are fetched by link-preview bots, so they may only show players
+    the site already knows; None means "not looked up recently".
+    """
+    game_name, tag_line = parse_riot_id(riot_id)
+    cached = cache.get(f"{game_name}#{tag_line}".lower())
+    if cached is None or cached == _NOT_FOUND:
+        return None
+    return AccountRef(cached, game_name, tag_line)

@@ -19,9 +19,11 @@ from lol_intel.riot.client import RiotKeyError, RiotNotFound, RiotUnavailable
 from lol_intel.viewer.account import (
     AccountNotFound,
     InvalidRiotId,
+    cached_account,
     lookup_account,
     parse_riot_id,
 )
+from lol_intel.viewer.card import build_player_card
 from lol_intel.viewer.history import ViewerMatchStore, match_detail_from_summary
 from lol_intel.viewer.jobs import ERROR_INTERNAL, run_lookup_job, submit_lookup
 from lol_intel.viewer.queues import VALID_FILTERS
@@ -267,6 +269,9 @@ def create_app(
     # cache of its own; the counters cache above may live much longer because
     # its data only changes when the refresh job runs.
     rank_cache = BoundedResponseCache(clock=deps.clock, max_entries=1024, ttl_seconds=30.0)
+    # Share cards are fetched by link-preview bots in bursts; ten minutes keeps
+    # one shared link to a handful of store reads and at most one rank call.
+    card_cache = BoundedResponseCache(clock=deps.clock, max_entries=512, ttl_seconds=600.0)
     heavy_limiter = TokenBucket(clock=deps.clock, capacity=40, refill_per_second=3.0)
     # The rank lookup is one cheap Riot call per history view. It has its own
     # budget so heavy counters traffic cannot make it silently return nothing
@@ -517,6 +522,32 @@ def create_app(
         if job is None:
             raise ApiError(404, "job_not_found", _JOB_NOT_FOUND)
         return _job_body(job)
+
+    @app.get("/api/v1/players/card")
+    def get_player_card(response: Response, riot_id: str = Query(..., max_length=100)) -> dict[str, Any]:
+        """Share-card numbers for a player the site already looked up.
+
+        Link-preview bots fetch this, so it never starts a lookup or resolves an
+        unknown Riot ID: only the cached account and stored games are used, and
+        the rank is the same rate-limited, cached read the history page makes.
+        """
+        try:
+            account = cached_account(deps.puuid_cache, riot_id)
+        except InvalidRiotId as exc:
+            raise ApiError(400, "invalid_riot_id", str(exc)) from exc
+        if account is None:
+            raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
+        cached = card_cache.get(account.puuid)
+        if cached is None:
+            with deps.stores() as session:
+                if session.job_store.latest_done(account.puuid) is None:
+                    raise ApiError(404, "player_not_found", _PLAYER_NOT_FOUND)
+                rows = session.match_store.rows_for(account.puuid)
+            rank = current_rank(account.puuid, platform_of(rows))
+            cached = build_player_card(account.game_name, account.tag_line, rows, rank)
+            card_cache.set(account.puuid, cached)
+        response.headers["Cache-Control"] = "public, max-age=300"
+        return cached
 
     @app.get("/api/v1/players/{puuid}/history")
     def get_history(

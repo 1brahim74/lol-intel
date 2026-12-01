@@ -727,3 +727,24 @@ def test_settings_parse_cors_origins_and_use_the_documented_default():
 
     assert configured.api_cors_origins == ("http://a.test", "http://b.test")
     assert default.api_cors_origins == ("http://localhost:3000",)
+
+
+def test_a_share_card_uses_only_a_player_already_looked_up():
+    client = ScriptedRiotClient(ranked_ids=["m-1", "m-2"], summaries={"m-1": summary("m-1"), "m-2": summary("m-2")})
+    with running_client(client) as http:
+        before = http.get("/api/v1/players/card", params={"riot_id": "a#EUW"})
+        calls_before_lookup = len(client.calls)
+        http.post("/api/v1/lookups", json={"riot_id": "a#EUW"})
+        card = http.get("/api/v1/players/card", params={"riot_id": "A#euw"})
+        unknown = http.get("/api/v1/players/card", params={"riot_id": "stranger#EUW"})
+        bad = http.get("/api/v1/players/card", params={"riot_id": "no-tag"})
+
+    assert_error(before, 404, "player_not_found")
+    assert calls_before_lookup == 0  # an unknown name never reaches Riot
+    assert_error(unknown, 404, "player_not_found")
+    assert_error(bad, 400, "invalid_riot_id")
+    assert card.status_code == 200
+    body = card.json()
+    assert body["games"] == 2 and body["wins"] + body["losses"] == 2
+    assert body["game_name"] == "A" and body["tag_line"] == "euw"
+    assert card.headers["cache-control"] == "public, max-age=300"

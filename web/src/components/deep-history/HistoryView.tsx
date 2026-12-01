@@ -3,6 +3,7 @@ import type { ChampionNameMap } from "@/lib/champions";
 import { formatDateTime, routeLabel } from "@/lib/format";
 import { modeLabel, type GameModeFilter } from "@/lib/gameModes";
 
+import { CopyLinkButton } from "./CopyLinkButton";
 import { GameModeFilterBar } from "./GameModeFilterBar";
 import { ChampionTable, HourTable, RoleTable } from "./SplitsTables";
 import { RankCards } from "./RankCards";
@@ -43,6 +44,7 @@ export function HistoryView({
               {routeLabel(history.route)} · refreshed {formatDateTime(history.generated_at)}
             </p>
           </div>
+          <CopyLinkButton riotId={riotId} />
         </div>
         <dl className="grid grid-cols-3 divide-x divide-border">
           <div className="p-4"><dt className="data-label">{history.mode === "all" ? "Games" : `${modeLabel(history.mode)} games`}</dt><dd className="mt-1 text-2xl font-semibold tabular-nums">{history.game_count}</dd></div>

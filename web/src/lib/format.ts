@@ -58,3 +58,12 @@ export function timeAgo(isoString: string, now: number = Date.now()): string {
   const months = Math.floor(days / 30);
   return `${months} month${months === 1 ? "" : "s"} ago`;
 }
+
+const SINGLE_LADDER_TIERS = new Set(["MASTER", "GRANDMASTER", "CHALLENGER"]);
+
+/** "Gold II 45 LP"; Master and above have no division (Riot still sends "I"). */
+export function rankLabel(rank: { tier: string; division: string | null; lp: number }): string {
+  const tier = rank.tier.charAt(0) + rank.tier.slice(1).toLowerCase();
+  const division = rank.division && !SINGLE_LADDER_TIERS.has(rank.tier) ? ` ${rank.division}` : "";
+  return `${tier}${division} ${rank.lp} LP`;
+}

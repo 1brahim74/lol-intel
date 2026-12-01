@@ -58,3 +58,25 @@ export function validateRiotId(input: string): RiotIdValidation {
     normalized: `${gameName}#${tagLine}`,
   };
 }
+
+/**
+ * A player's page path: "/player/Faker-KR1". The tag line never contains "-",
+ * so the last "-" always separates it, whatever the game name holds.
+ */
+export function playerPath(gameName: string, tagLine: string): string {
+  return `/player/${encodeURIComponent(`${gameName}-${tagLine}`)}`;
+}
+
+/** The Riot ID ("name#tag") a player path segment stands for, or null. */
+export function riotIdFromPathSegment(segment: string): string | null {
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+  const split = decoded.lastIndexOf("-");
+  if (split <= 0 || split === decoded.length - 1) return null;
+  const result = validateRiotId(`${decoded.slice(0, split)}#${decoded.slice(split + 1)}`);
+  return result.ok ? result.normalized : null;
+}
