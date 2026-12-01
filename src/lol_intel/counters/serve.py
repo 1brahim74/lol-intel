@@ -42,6 +42,8 @@ from lol_intel.counters.items import item_kind, item_name, item_recipe
 from lol_intel.counters.runes import rune_name
 from lol_intel.counters.models import (
     BANDS,
+    JUNGLE,
+    JUNGLE_MIN_SAMPLE,
     MIN_BAND_SAMPLE,
     MIN_BAND_SAMPLES,
     MIN_ITEM_TIMELINE_GAMES,
@@ -740,7 +742,7 @@ def build_tier_list_response(
         "role": role,
         "band": band,
         "region": region,
-        "minimum_sample": MIN_BAND_SAMPLE,
+        "minimum_sample": JUNGLE_MIN_SAMPLE if role == JUNGLE else MIN_BAND_SAMPLE,
         "champions": [],
     }
     if selected_patch is None:

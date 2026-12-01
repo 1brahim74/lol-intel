@@ -59,6 +59,10 @@ ROLES: tuple[str, ...] = ("TOP", "MIDDLE")
 # counters, builds and guides stay lane-only and keep validating with ROLES.
 JUNGLE = "JUNGLE"
 TIER_LIST_ROLES: tuple[str, ...] = (*ROLES, JUNGLE)
+# Jungle has far more games per champion than a lane matchup band, so its
+# tier list can ask for more: at the lane floors (25 games in High) a 30-game
+# off-meta pick topped the list. 200 still keeps every regular jungler.
+JUNGLE_MIN_SAMPLE = 200
 
 # The tier list's server filter (contract 4.2). "ALL" is today's existing
 # behaviour: EUW+KR pooled when they agree, EUW alone otherwise (section 5.3).

@@ -33,7 +33,7 @@ from lol_intel.counters.models import (
     ACTIVE_PATCH_MIN_MATCHES,
     BANDS,
     JUNGLE,
-    MIN_BAND_SAMPLES,
+    JUNGLE_MIN_SAMPLE,
     REGION_PLATFORMS,
     AgreementCounts,
     BandRow,
@@ -646,7 +646,7 @@ class PgCounterStore:
         self, patch: str, band: str, region: str
     ) -> Sequence[ChampionPatchBandRow]:
         """The jungle tier list: servers and bands summed first, then the
-        band's sample floor applied to the total (no pooling test: junglers
+        jungle sample floor applied to the total (no pooling test: junglers
         have no per-server agreement verdict, so "ALL" is a plain sum)."""
         platforms = list(REGION_PLATFORMS.values()) if region == "ALL" else [REGION_PLATFORMS[region]]
         bands = list(BANDS) if band == "ALL" else [band]
@@ -654,7 +654,7 @@ class PgCounterStore:
             cur.execute(SQL_JUNGLE_BAND_ROWS, (patch, platforms, bands, len(bands)))
             rows = cur.fetchall()
         self._conn.commit()
-        floor = MIN_BAND_SAMPLES["LOW"] if band == "ALL" else MIN_BAND_SAMPLES[band]
+        floor = JUNGLE_MIN_SAMPLE
         return [
             ChampionPatchBandRow(
                 champion_id=int(champion_id),
