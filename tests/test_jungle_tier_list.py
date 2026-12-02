@@ -35,22 +35,22 @@ class Conn:
 
 
 def test_all_servers_and_bands_are_summed_then_the_floor_applies_to_the_total():
-    conn = Conn([(64, 1000, 520), (11, 199, 80), (120, 200, 90)])
+    conn = Conn([(64, 1000, 520), (11, 399, 180), (120, 400, 190)])
 
     rows = PgCounterStore(conn).champion_band_rows("16.23", "JUNGLE", "ALL", "ALL")
 
     sql, params = conn.calls[0]
     assert sql == SQL_JUNGLE_BAND_ROWS
     assert params == ("16.23", ["euw1", "kr", "sg2"], ["LOW", "MID", "HIGH"], 3)
-    # 199 games is under the 200-game jungle floor; 200 is not.
+    # 399 games is under the 400-game jungle floor; 400 is not.
     assert [row.champion_id for row in rows] == [64, 120]
     assert rows[0].win_rate == 0.52 and rows[0].source == "ALL" and rows[0].poolable is None
 
 
 def test_one_server_and_one_band_use_the_same_jungle_floor():
-    # High's lane floor is 25 games; jungle asks for 200 in every band, so a
+    # High's lane floor is 25 games; jungle asks for 400 in every band, so a
     # 30-game off-meta pick can no longer top the list.
-    conn = Conn([(64, 200, 110), (11, 30, 20)])
+    conn = Conn([(64, 400, 220), (11, 30, 20)])
 
     rows = PgCounterStore(conn).champion_band_rows("16.23", "JUNGLE", "HIGH", "KR")
 
