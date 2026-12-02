@@ -29,6 +29,10 @@ TIME_BUDGET_SECONDS = 75 * 60
 BOT_DUOS_KEY = "bot-duos"
 
 
+def jungle_guide_key(champion_id: int) -> str:
+    return f"jungle-guide:{int(champion_id)}"
+
+
 def counters_key(role: str, band: str, enemy_champion_id: int) -> str:
     return f"counters:{role}:{band}:{int(enemy_champion_id)}"
 
@@ -113,6 +117,14 @@ def iter_answers(
     from lol_intel.counters.bot_duos import build_bot_duos_response
 
     yield BOT_DUOS_KEY, stamped(build_bot_duos_response(store))
+    from lol_intel.counters.jungle_guides import MATCHUP_PATCHES, build_jungle_guide_response
+
+    # One read of every jungler pair, then one answer per jungler in it.
+    jungle_rows = store.jungle_matchup_rows(MATCHUP_PATCHES)
+    for champion_id in sorted({row.champion_id for row in jungle_rows[1]} & set(CHAMPION_IDS)):
+        yield jungle_guide_key(champion_id), stamped(
+            build_jungle_guide_response(store, champion_id, rows=jungle_rows)
+        )
     order = {role: _by_popularity(store, role) for role in ROLES}
     # Popular champions' counters and builds pages first, then the long tail,
     # so a budget cut only ever leaves rarely visited pages to build live.

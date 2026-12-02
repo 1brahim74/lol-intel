@@ -646,6 +646,7 @@ def test_refresh_is_concurrent_for_populated_views_and_in_dependency_order():
         "agg_counter_window_matchup_sample",
         "agg_jungle_champion_band",
         "agg_bot_duo",
+        "agg_jungle_matchup",
     ]
     assert any(
         "pg_advisory_unlock" in statement for statement, _ in conn.executed
@@ -700,6 +701,7 @@ def test_refresh_falls_back_to_a_blocking_refresh_on_an_unpopulated_view():
         "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_counter_window_matchup_sample",
         "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_jungle_champion_band",
         "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_bot_duo",
+        "REFRESH MATERIALIZED VIEW CONCURRENTLY agg_jungle_matchup",
     ]
 
 

@@ -12,10 +12,11 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const generatedAt = new Date();
-  const [names, top, middle, topOpponents, middleOpponents, topPublished, middlePublished] = await Promise.all([
+  const [names, top, middle, jungle, topOpponents, middleOpponents, topPublished, middlePublished] = await Promise.all([
     fetchChampionNames(),
     getServerTierList("TOP", "HIGH", "ALL"),
     getServerTierList("MIDDLE", "HIGH", "ALL"),
+    getServerTierList("JUNGLE", "ALL", "ALL"),
     getServerCounterShortcuts("TOP", "HIGH"),
     getServerCounterShortcuts("MIDDLE", "HIGH"),
     getServerPublishedCounterIds("TOP"),
@@ -59,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   const championPages: MetadataRoute.Sitemap = [];
-  for (const [role, data] of [["top", top], ["middle", middle]] as const) {
+  for (const [role, data] of [["top", top], ["middle", middle], ["jungle", jungle]] as const) {
     for (const entry of data?.champions ?? []) {
       championPages.push({
         url: `${SITE_URL}/champions/${championSlug(championName(names, entry.champion_id))}/${role}`,

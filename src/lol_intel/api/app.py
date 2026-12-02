@@ -61,6 +61,7 @@ from lol_intel.counters.guides import guide_items, matchup_guide
 from lol_intel.counters.level_duels import build_level_duel_response
 from lol_intel.counters import precompute
 from lol_intel.counters.bot_duos import build_bot_duos_response
+from lol_intel.counters.jungle_guides import build_jungle_guide_response
 from lol_intel.feedback import CONTACT_MAX, CONTEXT_MAX, MESSAGE_MAX, Feedback, clean
 from lol_intel.metrics import WebVitalSample
 
@@ -954,6 +955,32 @@ def create_app(
         cache_key = ("champion-builds", role, champion_id)
         if heavy_cache.get(cache_key) is None:
             stored = stored_answer(precompute.champion_builds_key(role, champion_id))
+            if stored is not None:
+                heavy_cache.set(cache_key, stored)
+                return stored
+        return heavy_read(cache_key, request, build)
+
+    @app.get("/api/v1/counters/jungle-guide")
+    def get_jungle_guide(
+        request: Request,
+        champion_id: int = Query(..., ge=1),
+    ) -> dict[str, Any]:
+        """A jungle champion page: measured jungler matchups and the
+        hand-written tips (counters/jungle_guides.py). Precomputed by the
+        refresh and cached like the other per-champion reads."""
+        _require_champion(champion_id)
+
+        def build() -> dict[str, Any]:
+            with deps.stores() as session:
+                if counters(session) is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                body = build_jungle_guide_response(counters(session), champion_id)
+                body["refreshed_at"] = _utc_timestamp(counters(session).last_refresh_at())
+                return body
+
+        cache_key = ("jungle-guide", champion_id)
+        if heavy_cache.get(cache_key) is None:
+            stored = stored_answer(precompute.jungle_guide_key(champion_id))
             if stored is not None:
                 heavy_cache.set(cache_key, stored)
                 return stored

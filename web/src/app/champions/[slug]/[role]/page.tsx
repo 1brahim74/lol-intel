@@ -17,7 +17,8 @@ import {
 } from "@/lib/champions";
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent, roleLabel } from "@/lib/format";
-import { getServerChampionBuilds, getServerCounters, getServerTierList } from "@/lib/server-api";
+import { JungleChampionPage } from "@/components/jungle/JungleChampionPage";
+import { getServerChampionBuilds, getServerCounters, getServerJungleGuide, getServerTierList } from "@/lib/server-api";
 import type { CountersResponse, TierListResponse } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -69,6 +70,7 @@ export async function generateMetadata({
   params: PageParams;
 }): Promise<Metadata> {
   const { slug, role: roleParam } = await params;
+  if (roleParam === "jungle") return jungleMetadata(slug);
   const role = parseRole(roleParam);
   const names = await fetchChampionNames();
   const champion = findChampion(names, slug);
@@ -98,8 +100,41 @@ export async function generateMetadata({
   };
 }
 
+async function jungleMetadata(slug: string): Promise<Metadata> {
+  const names = await fetchChampionNames();
+  const champion = findChampion(names, slug);
+  if (!champion) return { title: "Champion not found" };
+  const [championIdText, info] = champion;
+  const guide = await getServerJungleGuide(Number(championIdText));
+  const title = `${info.name} Jungle Guide: Strengths, Weaknesses & Matchups`;
+  const description = guide?.tips
+    ? `${guide.tips.strengths[0]} Measured ${info.name} jungle win rate and matchups from ranked games.`
+    : `Measured ${info.name} jungle win rate and matchups from ranked games.`;
+  const canonical = `/champions/${slug}/jungle`;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
 export default async function ChampionPage({ params }: { params: PageParams }) {
   const { slug, role: roleParam } = await params;
+  if (roleParam === "jungle") {
+    const names = await fetchChampionNames();
+    const champion = findChampion(names, slug);
+    if (!champion) notFound();
+    const championId = Number(champion[0]);
+    const [tierList, guide] = await Promise.all([
+      getServerTierList("JUNGLE", "ALL", "ALL"),
+      getServerJungleGuide(championId),
+    ]);
+    // A champion nobody plays in the jungle has no page there.
+    if (!guide?.tips && !tierList?.champions.some((entry) => entry.champion_id === championId)) notFound();
+    return <JungleChampionPage championId={championId} names={names} tierList={tierList} guide={guide} />;
+  }
   const role = parseRole(roleParam);
   if (!role) notFound();
 

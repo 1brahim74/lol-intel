@@ -9,6 +9,7 @@ import type {
   TierListBand,
   TierListRegion,
   TierListResponse,
+  TierListRole,
 } from "@/lib/api";
 
 const SERVER_API_BASE_URL = (
@@ -31,7 +32,7 @@ const SERVER_REQUEST_TIMEOUT_MS = 20_000;
  * production materialised-view refresh cadence.
  */
 export async function getServerTierList(
-  role: CounterRole,
+  role: TierListRole,
   band: TierListBand,
   region: TierListRegion
 ): Promise<TierListResponse | null> {
@@ -194,6 +195,43 @@ export async function getServerBotDuos(): Promise<BotDuosResponse | null> {
     });
     if (!response.ok) return null;
     return (await response.json()) as BotDuosResponse;
+  } catch {
+    return null;
+  }
+}
+
+export interface JungleMatchup {
+  enemy_champion_id: number;
+  n: number;
+  win_rate: number;
+  ci95: number;
+  /** This matchup's rate minus the champion's own rate. */
+  delta: number;
+}
+
+export interface JungleGuideResponse {
+  champion_id: number;
+  patches: string[];
+  minimum_games: number;
+  games: number;
+  win_rate: number;
+  hardest: JungleMatchup[];
+  best: JungleMatchup[];
+  tips: { strengths: string[]; weaknesses: string[]; wants: string[]; struggles: string[] } | null;
+  tips_checked_against_patch: string | null;
+  refreshed_at?: string | null;
+}
+
+/** A jungle champion page's matchups and tips; null while the API is unavailable. */
+export async function getServerJungleGuide(championId: number): Promise<JungleGuideResponse | null> {
+  const query = new URLSearchParams({ champion_id: String(championId) });
+  try {
+    const response = await fetch(`${SERVER_API_BASE_URL}/api/v1/counters/jungle-guide?${query.toString()}`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as JungleGuideResponse;
   } catch {
     return null;
   }

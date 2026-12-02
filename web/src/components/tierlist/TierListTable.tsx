@@ -157,7 +157,7 @@ export function TierListTable({
       </TableHeader>
       <TableBody>
         {ordered.map((entry, index) => {
-          // Builds and champion pages exist for the lanes only.
+          // Build panels exist for the lanes only; junglers link to their jungle page.
           const laneRole = role === "JUNGLE" ? null : role;
           const expanded = laneRole !== null && expandedChampionId === entry.champion_id;
           return (
@@ -191,7 +191,12 @@ export function TierListTable({
                       size={28}
                     />
                     {laneRole === null ? (
-                      <span className="font-medium">{championName(names, entry.champion_id)}</span>
+                      <Link
+                        href={`/champions/${championSlug(championName(names, entry.champion_id))}/jungle`}
+                        className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        {championName(names, entry.champion_id)}
+                      </Link>
                     ) : (
                       <Link
                         href={`/champions/${championSlug(championName(names, entry.champion_id))}/${laneRole.toLowerCase()}`}

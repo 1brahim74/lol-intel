@@ -1,0 +1,1318 @@
+{
+  "lane": "JUNGLE",
+  "checked_against_patch": "26.23",
+  "note": "Hand-written per-champion jungle tips. Ability claims checked against Data Dragon 16.23.1; research in reports/Jungler strengths and team comps.md (not tracked).",
+  "champions": {
+    "266": {
+      "name": "Aatrox",
+      "strengths": [
+        "A mid-game drain fighter who wins long teamfights.",
+        "Your sweet spots hit hard and keep monsters knocked up longer, so aim them on camps too."
+      ],
+      "weaknesses": [
+        "Your cooldowns are long early, so don't force early duels against strong duellists.",
+        "On your first clear, don't spend a second round of Q on the same camp."
+      ],
+      "wants": [
+        "Teamfights that last.",
+        "A team that can hold the early game while you hit your items."
+      ],
+      "struggles": [
+        "Grievous Wounds.",
+        "Fast early skirmishers who punish your slow early cooldowns."
+      ]
+    },
+    "799": {
+      "name": "Ambessa",
+      "strengths": [
+        "You stack your fight damage quickly, and your R makes it easy to force an engage.",
+        "You want constant fights and can take them early."
+      ],
+      "weaknesses": [
+        "Your clear depends on your Q cooldown: hit two camps with one cast where you can.",
+        "A low win rate overall, so don't pick her into a draft that can kite."
+      ],
+      "wants": [
+        "Lots of action early, with lanes that give you fights.",
+        "Follow-up from teammates after your R."
+      ],
+      "struggles": [
+        "Kiting comps.",
+        "Junglers who out-duel you in long fights."
+      ]
+    },
+    "32": {
+      "name": "Amumu",
+      "strengths": [
+        "Closer to a battle mage than a tank: you can hard carry.",
+        "Your R can win a teamfight on its own."
+      ],
+      "weaknesses": [
+        "You need a few seconds to ramp up your damage.",
+        "Slow at soloing dragon and Herald, so bring help."
+      ],
+      "wants": [
+        "Laners with CC.",
+        "AP carries who follow your R."
+      ],
+      "struggles": [
+        "Kiting comps that never let you stick.",
+        "Duellists who beat you before your damage ramps up."
+      ]
+    },
+    "200": {
+      "name": "Bel'Veth",
+      "strengths": [
+        "A power farmer who wants to play around two to four completed items.",
+        "Dragons and Voidgrubs feed your scaling."
+      ],
+      "weaknesses": [
+        "Keep farming until your first two items; don't force early fights.",
+        "Hard CC is your classic weakness."
+      ],
+      "wants": [
+        "Teams that can stall the early game.",
+        "Objectives that keep your scaling going."
+      ],
+      "struggles": [
+        "Hard CC.",
+        "Teams that end the game early."
+      ]
+    },
+    "233": {
+      "name": "Briar",
+      "strengths": [
+        "One of the strongest early skirmishers, with huge sustain inside a fight.",
+        "Your R starts dives your team can follow from long range."
+      ],
+      "weaknesses": [
+        "Hold W2 as long as you can: the cooldown is already running from the first cast, and W2 is your execute and your main heal.",
+        "Hard CC while you're frenzied is how you die."
+      ],
+      "wants": [
+        "A dive team that follows your R.",
+        "A burst build when the enemy has three or four squishies."
+      ],
+      "struggles": [
+        "Point-and-click CC and peel.",
+        "Early anti-heal that cuts your sustain."
+      ]
+    },
+    "31": {
+      "name": "Cho'Gath",
+      "strengths": [
+        "The default answer to AD assassins and skirmishers.",
+        "A very easy clear."
+      ],
+      "weaknesses": [
+        "Mobility is your biggest weakness.",
+        "After two AP items, stop building AP; your R keeps you lethal."
+      ],
+      "wants": [
+        "A tank build into bursty comps, AP into high-DPS comps.",
+        "Enemy junglers who want to fight you up close."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "Mobile comps that never let you land your Q."
+      ]
+    },
+    "122": {
+      "name": "Darius",
+      "strengths": [
+        "One of the fastest clears, and strong in river fights from level 4.",
+        "Once your passive stacks up, you win extended fights."
+      ],
+      "weaknesses": [
+        "Sticking to targets is your biggest problem, and you often start fights losing while your passive ramps up.",
+        "In Scuttle and invade fights, hit both the champion and the monster with Q to heal from both."
+      ],
+      "wants": [
+        "Lanes with CC to set up your ganks.",
+        "Short, messy fights where nobody can run."
+      ],
+      "struggles": [
+        "Kiting comps and disengage that keep you from stacking your passive.",
+        "Ranged mages who slow you and walk away."
+      ]
+    },
+    "131": {
+      "name": "Diana",
+      "strengths": [
+        "A fast clear, and one of the fastest pushers once your passive is going.",
+        "In front-to-back fights, charge your passive on the frontline, then E to the backline."
+      ],
+      "weaknesses": [
+        "Weak ganks before level 6 without laner CC.",
+        "Build closer to a bruiser."
+      ],
+      "wants": [
+        "Teamfight comps with AoE follow-up.",
+        "Laners with CC before 6."
+      ],
+      "struggles": [
+        "Duellists who beat you before your teamfight damage matters.",
+        "Teams that spread out instead of grouping."
+      ]
+    },
+    "36": {
+      "name": "Dr. Mundo",
+      "strengths": [
+        "A self-sufficient frontline whose damage is extremely good.",
+        "Your clear is among the fastest when optimised."
+      ],
+      "weaknesses": [
+        "Your engage is unreliable.",
+        "Use Q on the healthiest monster; it hits harder the more health they have."
+      ],
+      "wants": [
+        "A team with its own engage.",
+        "A long game where you can stack items."
+      ],
+      "struggles": [
+        "Grievous Wounds.",
+        "Kiting mages."
+      ]
+    },
+    "245": {
+      "name": "Ekko",
+      "strengths": [
+        "A flanker who kites bruisers and tanks well.",
+        "Your passive does a ton of damage to monsters, so it's great for securing objectives with Smite."
+      ],
+      "weaknesses": [
+        "Your ganks need a flank, because your E is short and W is hard to land.",
+        "Weak before level 6 and easy to invade."
+      ],
+      "wants": [
+        "Go in, force out their spells, then get out with your speed.",
+        "Laners who can follow your W."
+      ],
+      "struggles": [
+        "Grouped teams with point-and-click CC.",
+        "Early invaders who catch you before 6."
+      ]
+    },
+    "60": {
+      "name": "Elise",
+      "strengths": [
+        "Super strong early, with big map impact through ganks and dives.",
+        "Your spider E gets you onto a target and back out of a dive."
+      ],
+      "weaknesses": [
+        "You fall off later, so close out the game before about 30 minutes.",
+        "Hard to kill unless you open a fight with your spider E."
+      ],
+      "wants": [
+        "Laners whose CC chains with your stun.",
+        "A game that ends early."
+      ],
+      "struggles": [
+        "Long games against scaling comps.",
+        "Durable bruisers who survive your burst."
+      ]
+    },
+    "28": {
+      "name": "Evelynn",
+      "strengths": [
+        "After level 6 you pick off squishy carries out of nowhere.",
+        "If a kill fails, get out and re-stealth to heal."
+      ],
+      "weaknesses": [
+        "Very weak before level 6, with no real gank threat.",
+        "Don't let a fight last more than a few seconds."
+      ],
+      "wants": [
+        "Lanes that don't need early help.",
+        "Squishy carries to pick off after 6."
+      ],
+      "struggles": [
+        "Control wards, Oracle Lens and teams that sweep for you.",
+        "Early invaders who punish your weak start."
+      ]
+    },
+    "9": {
+      "name": "Fiddlesticks",
+      "strengths": [
+        "Your R can delete a grouped team when it lands right.",
+        "Always be the one who starts the fight."
+      ],
+      "weaknesses": [
+        "If you don't kill someone straight away in your R, you're far less effective.",
+        "Vision and CC can shut your R down."
+      ],
+      "wants": [
+        "Teams with engage and follow-up.",
+        "Enemies who group up and have few dashes."
+      ],
+      "struggles": [
+        "Mobile, dash-heavy comps.",
+        "Teams that keep vision on you."
+      ]
+    },
+    "105": {
+      "name": "Fizz",
+      "strengths": [
+        "A sustained-damage build that plays differently from mid-lane Fizz.",
+        "Hard to pin down in a fight."
+      ],
+      "weaknesses": [
+        "Survivability matters more than burst in this build.",
+        "Your W only resets when the first auto kills a monster."
+      ],
+      "wants": [
+        "Fights where you can trade over time.",
+        "Lanes that give you early leads."
+      ],
+      "struggles": [
+        "Tanky junglers who outlast you.",
+        "Teams with lots of CC."
+      ]
+    },
+    "79": {
+      "name": "Gragas",
+      "strengths": [
+        "A heavy-ganking jungler: E into Flash guarantees your CC.",
+        "Your R can knock an enemy into your team."
+      ],
+      "weaknesses": [
+        "Don't E through a minion wave unless Flash is up; it stops on the first unit.",
+        "Play him as a burst champion in the jungle."
+      ],
+      "wants": [
+        "Teams with follow-up damage after your R.",
+        "Lanes you can gank repeatedly."
+      ],
+      "struggles": [
+        "Strong duellists who beat you after your burst.",
+        "Comps you can't burst down."
+      ]
+    },
+    "104": {
+      "name": "Graves",
+      "strengths": [
+        "Play greedy and fight constantly: you're at your best taking every skirmish you can win.",
+        "Strong at taking the enemy's camps and keeping their jungler behind."
+      ],
+      "weaknesses": [
+        "No CC, and you're very item hungry.",
+        "Your clear goes from decent to very slow depending on whether your shots hit the big monster."
+      ],
+      "wants": [
+        "Laners with CC, because you bring none.",
+        "Squishy targets who can't stay close to you."
+      ],
+      "struggles": [
+        "Peel-heavy teams with enchanters.",
+        "Tanky engage junglers who walk through your damage."
+      ]
+    },
+    "887": {
+      "name": "Gwen",
+      "strengths": [
+        "An AP scaling carry for teams that are heavy on AD.",
+        "Very strong once you have level 6 and your items."
+      ],
+      "weaknesses": [
+        "One of the most item-reliant champions: farm levels 1 to 6 and only gank over-extended laners.",
+        "Early invades cost you more than almost anyone."
+      ],
+      "wants": [
+        "Lanes that don't need early help.",
+        "Extended-fight builds into bruisers and tanks, burst builds into ranged or mobile comps."
+      ],
+      "struggles": [
+        "Junglers who invade you early.",
+        "Kiting comps that never let you get close."
+      ]
+    },
+    "120": {
+      "name": "Hecarim",
+      "strengths": [
+        "A fast clear and strong all-in ganks once you have your R.",
+        "Ability haste is your best stat, and your damage spikes at levels 9 and 13."
+      ],
+      "weaknesses": [
+        "Your ganks are inconsistent without R.",
+        "Drag each camp toward the next so your Q stacks carry over."
+      ],
+      "wants": [
+        "Follow-up after your E knock-back and R fear.",
+        "Teams that win fights when you run into the backline."
+      ],
+      "struggles": [
+        "Slow-heavy comps that take away your speed.",
+        "Champions who can steal or cancel your engage."
+      ]
+    },
+    "427": {
+      "name": "Ivern",
+      "strengths": [
+        "The fastest clear in the game, and you never need a leash.",
+        "Strong at helping carries with shields and utility."
+      ],
+      "weaknesses": [
+        "Low damage of your own.",
+        "Use Smite to free a grove instantly when you need the tempo."
+      ],
+      "wants": [
+        "Carries to support, especially an AP or ADC hypercarry.",
+        "Lanes that can use your help early."
+      ],
+      "struggles": [
+        "Early skirmishers who catch you in your jungle.",
+        "Teams that need you to deal damage."
+      ]
+    },
+    "59": {
+      "name": "Jarvan IV",
+      "strengths": [
+        "One of the best re-ganking junglers: pick one or two lanes at the start and keep coming back.",
+        "Against immobile targets your E into Q from fog is close to unavoidable."
+      ],
+      "weaknesses": [
+        "Flash and dashes are your worst enemy. Track enemy Flash timers after level 6 before you commit.",
+        "You fade if the lanes you camp never get ahead."
+      ],
+      "wants": [
+        "Laners with CC to chain after your knock-up.",
+        "Immobile enemy carries you can lock in R."
+      ],
+      "struggles": [
+        "Dash-heavy enemy comps that walk out of your R.",
+        "Junglers who bait your E into Q and fight you after it's down."
+      ]
+    },
+    "24": {
+      "name": "Jax",
+      "strengths": [
+        "An extreme counter to junglers who deal damage with auto attacks.",
+        "Fight right after finishing a camp, when your passive is fully stacked."
+      ],
+      "weaknesses": [
+        "A slow clear, and you spike late on your first two core items.",
+        "At Scuttle, hit the crab a few times to stack up before you jump the enemy."
+      ],
+      "wants": [
+        "Auto-attacking enemy junglers to pick into.",
+        "A game long enough for your items to come online."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "High-health tanks you can't burst through."
+      ]
+    },
+    "126": {
+      "name": "Jayce",
+      "strengths": [
+        "Poke laners as you pass with E into Q.",
+        "Strong early tempo if you get kills."
+      ],
+      "weaknesses": [
+        "Play selfishly: you don't solo objectives well and bring no utility to your team.",
+        "Without early kills you have little to offer later."
+      ],
+      "wants": [
+        "Early kills to snowball.",
+        "Lanes you can poke down for your laners."
+      ],
+      "struggles": [
+        "Strong early duellists.",
+        "Long games where your early lead fades."
+      ]
+    },
+    "30": {
+      "name": "Karthus",
+      "strengths": [
+        "One of the fastest clears; power-farm, then win fights with AoE damage.",
+        "Plays like a real carry now: stay alive in fights rather than dying for your R."
+      ],
+      "weaknesses": [
+        "Keep enough mana to leave E on in fights.",
+        "Divers and early invaders punish you."
+      ],
+      "wants": [
+        "Lanes that hold early so invaders can't reach you.",
+        "AoE-friendly fights later in the game."
+      ],
+      "struggles": [
+        "Dive comps.",
+        "Early invaders and strong duellists."
+      ]
+    },
+    "141": {
+      "name": "Kayn",
+      "strengths": [
+        "Two playstyles in one pick: Shadow Assassin into squishies, Rhaast into tanks.",
+        "Can go through walls to gank from angles nobody covers."
+      ],
+      "weaknesses": [
+        "Very weak without a transformation.",
+        "Decide your form in champion select from how many squishies the enemy has."
+      ],
+      "wants": [
+        "Shadow Assassin when the enemy has two or more squishy targets.",
+        "Rhaast when the enemy is tanky."
+      ],
+      "struggles": [
+        "Early invaders before you transform.",
+        "Strong early duellists who punish your weak start."
+      ]
+    },
+    "121": {
+      "name": "Kha'Zix",
+      "strengths": [
+        "You spike hard at level 6.",
+        "Dip in and out of vision during fights so your passive keeps coming back."
+      ],
+      "weaknesses": [
+        "Your burst falls off against grouped targets.",
+        "Weave an auto between R casts to keep the damage up."
+      ],
+      "wants": [
+        "Enemy carries who wander off on their own.",
+        "A messy, spread-out game."
+      ],
+      "struggles": [
+        "Peel-heavy comps that stay together.",
+        "Tanky junglers who survive your burst and hit back."
+      ]
+    },
+    "203": {
+      "name": "Kindred",
+      "strengths": [
+        "You scale with every mark you take, and invading for marks snowballs you.",
+        "Your R can deny a kill on a teammate at the decisive moment."
+      ],
+      "weaknesses": [
+        "Your marks are public, so enemies can bait you into fights over them.",
+        "Only invade for marks with lane priority."
+      ],
+      "wants": [
+        "A tanky top laner and an engage support.",
+        "Lanes that win and let you take enemy camps."
+      ],
+      "struggles": [
+        "Dive comps that ignore your R.",
+        "Early invaders and hard CC."
+      ]
+    },
+    "64": {
+      "name": "Lee Sin",
+      "strengths": [
+        "Your best window is levels 7 to 13, not the first clear. Play for skirmishes around your first item instead of forcing level 3 ganks.",
+        "Huge playmaking range: a kick that sends a carry into your team wins fights on its own."
+      ],
+      "weaknesses": [
+        "Your clear is on the slow side, so a failed early play costs you a lot of farm.",
+        "You fall off if the game drags and nobody follows your engages."
+      ],
+      "wants": [
+        "Laners with follow-up CC so a Q into kick turns into a kill.",
+        "A lethality build when the enemy has three or more squishies."
+      ],
+      "struggles": [
+        "Tanky, spread-out teams that make your R and burst build both worth less.",
+        "Junglers who out-duel you early and punish your slower clear."
+      ]
+    },
+    "876": {
+      "name": "Lillia",
+      "strengths": [
+        "Kites tanks and slow bruisers better than anyone; most of them lose to you.",
+        "A teamfight sleep that wins fights for a team that can follow it."
+      ],
+      "weaknesses": [
+        "Don't blow everything at once: hold E to slow, W to dodge a skillshot, or R to finish the fight.",
+        "Not a strong early ganker, so play for long fights rather than quick picks."
+      ],
+      "wants": [
+        "A wombo team that can follow a group-wide sleep.",
+        "Gank right after a camp so you arrive with full passive stacks."
+      ],
+      "struggles": [
+        "Assassins who burst you before you can kite.",
+        "Junglers who catch you early before your movement speed builds."
+      ]
+    },
+    "805": {
+      "name": "Locke",
+      "strengths": [
+        "A mid-lane assassin with jungle damage for picks on squishies.",
+        "Strong burst on isolated targets."
+      ],
+      "weaknesses": [
+        "Off-role in the jungle: most of his strength is built for mid lane.",
+        "No special clear tools, so your farm is slow and risky."
+      ],
+      "wants": [
+        "Squishy targets and lanes that give you early kills.",
+        "A team that brings the frontline and CC."
+      ],
+      "struggles": [
+        "Strong early duellists and assassins who punish your clear.",
+        "Tanky comps you can't burst."
+      ]
+    },
+    "54": {
+      "name": "Malphite",
+      "strengths": [
+        "A monster once your two core items are done, even in 1v1s.",
+        "Your R wins teamfights when it hits several enemies."
+      ],
+      "weaknesses": [
+        "Pre-6 ganks are where you struggle the most.",
+        "Weak early and to invades."
+      ],
+      "wants": [
+        "Teams with AoE follow-up for your R.",
+        "Enemy comps full of AD."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "Sylas, who can steal your R."
+      ]
+    },
+    "57": {
+      "name": "Maokai",
+      "strengths": [
+        "A point-and-click CC tank who punishes assassins.",
+        "Strong objective control and teamfight engage."
+      ],
+      "weaknesses": [
+        "Low damage on your own.",
+        "Sylas can steal your R."
+      ],
+      "wants": [
+        "Damage from your team to follow your CC.",
+        "Fights around objectives."
+      ],
+      "struggles": [
+        "Sylas.",
+        "Strong early duellists."
+      ]
+    },
+    "11": {
+      "name": "Master Yi",
+      "strengths": [
+        "Cleans up fights with resets once the first enemy goes down.",
+        "Thrives in scrappy 2v2s and 3v3s."
+      ],
+      "weaknesses": [
+        "Don't over-force early; hold R until a kill is certain.",
+        "Point-and-click CC stops you dead."
+      ],
+      "wants": [
+        "Allies who engage first and draw out the enemy's CC.",
+        "Lethal Tempo into beefy teams, Hail of Blades into ranged or squishy ones."
+      ],
+      "struggles": [
+        "Point-and-click CC and early invaders.",
+        "Duellists and tanks who punish you before your items."
+      ]
+    },
+    "82": {
+      "name": "Mordekaiser",
+      "strengths": [
+        "Your R isolates the enemy jungler, then your team takes the objective.",
+        "A strong duellist once your R is up."
+      ],
+      "weaknesses": [
+        "Your ganks before level 6 depend entirely on landing E.",
+        "Don't let them start dragon or Baron near you when your R is up."
+      ],
+      "wants": [
+        "Laners who hold priority while you farm.",
+        "Fights where one enemy matters most."
+      ],
+      "struggles": [
+        "Teams that peel and kite once your R is down.",
+        "Teams that kite and spread out."
+      ]
+    },
+    "25": {
+      "name": "Morgana",
+      "strengths": [
+        "A fast farmer who solos objectives easily and is a teamfight menace.",
+        "Save E for whoever the enemy wants to lock down, you or an ally."
+      ],
+      "weaknesses": [
+        "Mediocre ganks outside your R.",
+        "Finish camps with W rather than autos."
+      ],
+      "wants": [
+        "Engage comps.",
+        "Enemy teams that rely on CC."
+      ],
+      "struggles": [
+        "Strong early skirmishers.",
+        "Junglers who invade you before your farm pays off."
+      ]
+    },
+    "950": {
+      "name": "Naafiri",
+      "strengths": [
+        "Shines in short skirmishes against squishy AD junglers.",
+        "Use E to space and Q to poke before you all-in."
+      ],
+      "weaknesses": [
+        "Needs allied CC to gank mobile lanes.",
+        "Your Q cooldown only starts after Q2, so don't hold it too long."
+      ],
+      "wants": [
+        "Laners with CC.",
+        "Squishy enemy junglers you can out-skirmish."
+      ],
+      "struggles": [
+        "Tanky divers.",
+        "Long fights you can't end quickly."
+      ]
+    },
+    "76": {
+      "name": "Nidalee",
+      "strengths": [
+        "A brawling AP skirmisher now, not just a poke champion.",
+        "A fast clear and strong early invades."
+      ],
+      "weaknesses": [
+        "No hard CC, and you're weak when behind.",
+        "Short, reliable spears are better than long pokes."
+      ],
+      "wants": [
+        "Lanes that can follow your damage with CC.",
+        "Early leads to snowball."
+      ],
+      "struggles": [
+        "Tanky engage junglers who walk through your damage.",
+        "Hard CC on you before you can get out."
+      ]
+    },
+    "56": {
+      "name": "Nocturne",
+      "strengths": [
+        "One of the longest single-target CCs in the game, and strong map presence with R.",
+        "Ganks from level 3 and duels well."
+      ],
+      "weaknesses": [
+        "A well-coordinated enemy team shuts you down.",
+        "While clearing, stay inside your Q trail and keep attacking."
+      ],
+      "wants": [
+        "Split-push and pick comps.",
+        "Lethality when the enemy has three or more easy targets."
+      ],
+      "struggles": [
+        "Grouped teams with good vision.",
+        "Tanky bruisers who survive your burst."
+      ]
+    },
+    "20": {
+      "name": "Nunu & Willump",
+      "strengths": [
+        "Strong objective control: Q plus Smite makes smite fights hard to lose.",
+        "Fast roams and level 3 ganks with your snowball."
+      ],
+      "weaknesses": [
+        "Prefers short fights: if you have no lead after a few seconds, disengage.",
+        "Not a resource-hungry champion, so give farm to your carries."
+      ],
+      "wants": [
+        "Roaming and objective-focused comps.",
+        "Lanes you can gank early."
+      ],
+      "struggles": [
+        "Mercury's Treads and anti-shield items.",
+        "Duellists who out-sustain you in long fights."
+      ]
+    },
+    "2": {
+      "name": "Olaf",
+      "strengths": [
+        "An early invader and fight-forcer.",
+        "Your R makes you immune to CC as long as you keep attacking."
+      ],
+      "weaknesses": [
+        "Ranged kiters punish you hard.",
+        "You want the game decided early; you lose value as it drags."
+      ],
+      "wants": [
+        "Early fights and invades with your team close by.",
+        "Enemy comps that rely on CC to stop you."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "Duellists who beat you once your R is down."
+      ]
+    },
+    "80": {
+      "name": "Pantheon",
+      "strengths": [
+        "A reliable point-and-click stun for early ganks.",
+        "Strong early damage that sets up kills for your laners."
+      ],
+      "weaknesses": [
+        "Your clear is slow, so your value comes from early ganks, not farm.",
+        "A stalled game against tanky frontlines works against you."
+      ],
+      "wants": [
+        "Lanes with follow-up damage after your stun.",
+        "A fast game that ends before tanks have their items."
+      ],
+      "struggles": [
+        "Tanky frontlines and teams that stall to the late game.",
+        "Junglers who out-duel you once your early damage runs out."
+      ]
+    },
+    "78": {
+      "name": "Poppy",
+      "strengths": [
+        "Gets ahead early with burst, then becomes a frontliner.",
+        "Huge impact in objective fights with your R."
+      ],
+      "weaknesses": [
+        "Clear around your Q and hit two camps at once.",
+        "You fade late; your value is objective fights and stopping dashes."
+      ],
+      "wants": [
+        "Enemy comps full of dashes for your W to stop.",
+        "Fights near walls for your E."
+      ],
+      "struggles": [
+        "Tanky junglers who outlast you.",
+        "Kiting mages."
+      ]
+    },
+    "246": {
+      "name": "Qiyana",
+      "strengths": [
+        "Your level 6 combo takes a big chunk of a squishy's health.",
+        "Fight on your item spikes."
+      ],
+      "weaknesses": [
+        "After the combo you run out of damage, so don't take fair fights against bruisers on even items.",
+        "You need a lead to matter."
+      ],
+      "wants": [
+        "Squishy, immobile targets near terrain.",
+        "Early leads from lanes you help."
+      ],
+      "struggles": [
+        "Tank-heavy enemy comps.",
+        "Bruisers who outlast your burst."
+      ]
+    },
+    "133": {
+      "name": "Quinn",
+      "strengths": [
+        "One of the most snowbally junglers, with ganks across the map using R.",
+        "Your W reveals the whole quadrant, which makes you very hard to invade."
+      ],
+      "weaknesses": [
+        "Your early duels are only above average.",
+        "Full clear, don't set up a three-camp gank, and only gank lanes with CC before 6."
+      ],
+      "wants": [
+        "Lanes with CC.",
+        "Squishy targets you can snowball off."
+      ],
+      "struggles": [
+        "Tanky engage junglers.",
+        "Teams that collapse on you when you dive."
+      ]
+    },
+    "33": {
+      "name": "Rammus",
+      "strengths": [
+        "The hardest counter to AD-heavy comps.",
+        "Your damage scales with your resistances."
+      ],
+      "weaknesses": [
+        "A slow clear.",
+        "Weak into AP-heavy teams."
+      ],
+      "wants": [
+        "An enemy team full of auto-attackers.",
+        "Kite out once your W runs out."
+      ],
+      "struggles": [
+        "AP-heavy and magic-damage comps.",
+        "Kiting mages."
+      ]
+    },
+    "421": {
+      "name": "Rek'Sai",
+      "strengths": [
+        "A strong early invader against farming junglers.",
+        "Build tunnels early so you can show up anywhere on the map."
+      ],
+      "weaknesses": [
+        "Your clear is slow, so plan your route around the ganks you want.",
+        "Use every empowered auto on a camp before you leave it."
+      ],
+      "wants": [
+        "Enemy junglers who want to farm quietly.",
+        "Lanes you can gank from unexpected angles with your tunnels."
+      ],
+      "struggles": [
+        "Disengage and peel supports that shut down your knock-up dives.",
+        "Tanky teams that outlast your burst."
+      ]
+    },
+    "107": {
+      "name": "Rengar",
+      "strengths": [
+        "Duels other junglers well early, especially after leaping out of a brush.",
+        "Brush control is basically a free ultimate."
+      ],
+      "weaknesses": [
+        "Control wards and grouped teams shut you down.",
+        "You need brush to fight near; open ground hurts you."
+      ],
+      "wants": [
+        "Squishy ADCs to jump onto.",
+        "Fights near brush and river."
+      ],
+      "struggles": [
+        "Tanky, grouped teams.",
+        "Junglers who out-duel you head on, like strong bruisers."
+      ]
+    },
+    "113": {
+      "name": "Sejuani",
+      "strengths": [
+        "Really tanky at the start of every fight, and strong in the mid game.",
+        "Follow up on your stuns so the shatter damage lands."
+      ],
+      "weaknesses": [
+        "Weak while your R is down.",
+        "Your damage scales with your health, so build tanky."
+      ],
+      "wants": [
+        "Melee allies who stack Frost for you.",
+        "Dive comps."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "Ranged teams that keep you from reaching them."
+      ]
+    },
+    "35": {
+      "name": "Shaco",
+      "strengths": [
+        "Early tempo and pressure: fast clear with boxes and lots of early ganks.",
+        "Not just an early-game pick anymore; a good build keeps you relevant."
+      ],
+      "weaknesses": [
+        "Oracle Lens and point-and-click CC are the answers to you.",
+        "Once your escape is used, you have no way out."
+      ],
+      "wants": [
+        "Lanes with priority for early invades and ganks.",
+        "Enemy carries who don't buy defensive items."
+      ],
+      "struggles": [
+        "Tanks and heavy CC.",
+        "Teams that ward and sweep for you."
+      ]
+    },
+    "98": {
+      "name": "Shen",
+      "strengths": [
+        "A global R that saves carries and turns fights.",
+        "Your Q already does plenty of base damage."
+      ],
+      "weaknesses": [
+        "Pre-cast Q a few seconds before you reach a camp.",
+        "Your own damage stays low, so your value is in protecting others."
+      ],
+      "wants": [
+        "A fed carry to protect.",
+        "Volatile lanes where your R matters."
+      ],
+      "struggles": [
+        "Early invaders.",
+        "Assassins who kill your carry faster than your R."
+      ]
+    },
+    "102": {
+      "name": "Shyvana",
+      "strengths": [
+        "A fast clear and strong mid game; epic monsters make you tankier.",
+        "Play her as a bruiser. The AD build is simply better."
+      ],
+      "weaknesses": [
+        "Sticking to targets is your biggest problem.",
+        "Don't throw human-form E through minions; it stops on the first unit."
+      ],
+      "wants": [
+        "Dragon-focused comps.",
+        "Conqueror against tanky teams."
+      ],
+      "struggles": [
+        "Sylas, who can steal your R.",
+        "Kiting comps that keep you from sticking."
+      ]
+    },
+    "14": {
+      "name": "Sion",
+      "strengths": [
+        "The strongest anti-assassin tank in the jungle right now.",
+        "A big frontline that soaks damage and starts fights for your team."
+      ],
+      "weaknesses": [
+        "Kiting mages are your only consistent problem.",
+        "Ask for a hard leash; getting to level 3 matters."
+      ],
+      "wants": [
+        "Enemy assassins and skirmishers.",
+        "A team that follows your engage."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "Teams that never let you reach them."
+      ]
+    },
+    "72": {
+      "name": "Skarner",
+      "strengths": [
+        "A frontline engage with strong pick potential.",
+        "Spikes at around 12 minutes once your core items are done."
+      ],
+      "weaknesses": [
+        "Clunky and slow outside walls.",
+        "Before level 6, your E stuns only into terrain, so approach along walls."
+      ],
+      "wants": [
+        "Teams with damage to follow your engage.",
+        "Fights near walls."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "Open areas where you can't use terrain."
+      ]
+    },
+    "517": {
+      "name": "Sylas",
+      "strengths": [
+        "A draft counter: stealing a strong enemy ultimate can swing a whole fight.",
+        "Wins fights against champions whose power sits in their R."
+      ],
+      "weaknesses": [
+        "Your clear is slow and needs effort, so failed early ganks leave you badly behind.",
+        "Snowball-dependent: you want early kills more than almost any other jungler."
+      ],
+      "wants": [
+        "An enemy comp with big ultimates to steal.",
+        "Lanes you can gank early to get your lead going."
+      ],
+      "struggles": [
+        "AD duellists who beat you in long fights.",
+        "Enemy comps with weak ultimates that leave your R with little to steal."
+      ]
+    },
+    "163": {
+      "name": "Taliyah",
+      "strengths": [
+        "A fast clear that gets you ahead on farm.",
+        "Roams and side-lane pressure win games for you."
+      ],
+      "weaknesses": [
+        "A scaling champion who needs core items.",
+        "Your R is strong for map movement but less useful inside fights."
+      ],
+      "wants": [
+        "Side lanes that benefit from your roams.",
+        "A game where you can get your items."
+      ],
+      "struggles": [
+        "Assassin junglers who catch you alone.",
+        "Early invaders."
+      ]
+    },
+    "91": {
+      "name": "Talon",
+      "strengths": [
+        "A wall-hopping tempo assassin who punishes scaling junglers early.",
+        "Clears Raptors at level 1 without a leash."
+      ],
+      "weaknesses": [
+        "Point-and-click CC shuts you down.",
+        "Fight in melee range: your close-range Q hits harder."
+      ],
+      "wants": [
+        "Squishy targets and a fast game.",
+        "Early invades on scaling junglers."
+      ],
+      "struggles": [
+        "Tanky comps you can't burst.",
+        "Point-and-click CC."
+      ]
+    },
+    "17": {
+      "name": "Teemo",
+      "strengths": [
+        "One of the hardest scaling champions; mushrooms punish uncoordinated teams.",
+        "A frustrating duellist because of your blind."
+      ],
+      "weaknesses": [
+        "Your first clear is slow.",
+        "Weak early, so don't fight for early objectives."
+      ],
+      "wants": [
+        "Long, stalled games.",
+        "Lanes that don't need early help."
+      ],
+      "struggles": [
+        "Assassins and fast duellists.",
+        "Teams that end before you scale."
+      ]
+    },
+    "48": {
+      "name": "Trundle",
+      "strengths": [
+        "Strong at Scuttle fights and objective control: you take dragon and Baron fast.",
+        "Your R turns their biggest tank into a liability."
+      ],
+      "weaknesses": [
+        "No gap closer. Your pillar decides whether a gank works.",
+        "Late in the game play as a frontliner and catcher rather than trying to duel."
+      ],
+      "wants": [
+        "An enemy comp built around one big tank to use R on.",
+        "A team that wants fast, frequent objectives."
+      ],
+      "struggles": [
+        "Kiting mages who never let you reach them.",
+        "Mobile bruisers who duel you before your R comes up."
+      ]
+    },
+    "23": {
+      "name": "Tryndamere",
+      "strengths": [
+        "Can end games early with splitpushing and duels.",
+        "Hard to kill in a 1v1 once you have your R."
+      ],
+      "weaknesses": [
+        "You do little in teamfights late beyond splitpushing.",
+        "No CC for ganks; you need your laners to set up."
+      ],
+      "wants": [
+        "A game that ends early to mid.",
+        "Lanes with CC."
+      ],
+      "struggles": [
+        "Long games and grouped teams.",
+        "Teams with lots of CC and kiting."
+      ]
+    },
+    "77": {
+      "name": "Udyr",
+      "strengths": [
+        "A fast clear and strong all-round duelling.",
+        "Your E stun lands once per target, so every enemy in a fight gets stunned once."
+      ],
+      "weaknesses": [
+        "E is your only way to close the gap, so ranged and dash-heavy teams can kite you.",
+        "Early on, R is your best stance for clearing and fighting; Q takes over later."
+      ],
+      "wants": [
+        "Laners with CC that keep enemies in place for you.",
+        "Fights in tight spaces where nobody can run."
+      ],
+      "struggles": [
+        "Dash-heavy and ranged comps that kite you.",
+        "Kiting mages."
+      ]
+    },
+    "254": {
+      "name": "Vi",
+      "strengths": [
+        "A point-and-click engage on the carry: in solo queue you're often the one who has to start the fight.",
+        "Strong 2v2s once you can open with Q and stack your autos."
+      ],
+      "weaknesses": [
+        "Your engage is telegraphed, so in mid-game teamfights you're an easy target once you're in.",
+        "In early duels, hold your second E until your passive shield is back up."
+      ],
+      "wants": [
+        "Burst from your team that follows you onto a single target.",
+        "A revive item when your team has no other engage."
+      ],
+      "struggles": [
+        "Banshee's Veil and Zhonya's, which waste your R.",
+        "Junglers who out-trade you at close range before you get your items."
+      ]
+    },
+    "234": {
+      "name": "Viego",
+      "strengths": [
+        "Resets win fights: once one enemy dies, every possession gives you a free extra R and a fresh start.",
+        "Fast clear and a strong mid game that snowballs off the first kill."
+      ],
+      "weaknesses": [
+        "Before your first reset you're just a fighter, so don't take bad fights hoping for one.",
+        "Possessing a squishy support in the wrong place can get you killed. Pick the body that keeps you alive."
+      ],
+      "wants": [
+        "Ally CC that creates the first kill.",
+        "Enemy carries worth possessing."
+      ],
+      "struggles": [
+        "Targeted hard CC and early anti-heal.",
+        "Low-damage enemy comps where possessions give you little."
+      ]
+    },
+    "106": {
+      "name": "Volibear",
+      "strengths": [
+        "One of the strongest duellists in the game, with a strong level 3 gank.",
+        "Tower dives after level 6 are very punishing."
+      ],
+      "weaknesses": [
+        "Your ganks are a straight run at the target, so they're easy to see coming and easy to counter-gank.",
+        "Kite-heavy comps leave you running at nothing."
+      ],
+      "wants": [
+        "Lanes with priority that can follow you into a dive.",
+        "Keep your passive stacks up between camps by pulling the next camp with E."
+      ],
+      "struggles": [
+        "Laners who hold their position and wait for you to over-commit.",
+        "Kiting mages and ranged comps with slows."
+      ]
+    },
+    "19": {
+      "name": "Warwick",
+      "strengths": [
+        "Wins almost any 1v1 where you can keep attacking: the lower your health, the more you heal.",
+        "Strong early ganks and dives with a long-range R."
+      ],
+      "weaknesses": [
+        "A slow clear, so a lost invade hurts.",
+        "Falls off later in the game, so close it out while your duelling lead matters."
+      ],
+      "wants": [
+        "Lanes with priority and CC that chain into your R.",
+        "Bait enemies into committing, then use E at the last second."
+      ],
+      "struggles": [
+        "Grievous Wounds, which shuts off the healing you live on.",
+        "Teams that kite you and never let you stick."
+      ]
+    },
+    "62": {
+      "name": "Wukong",
+      "strengths": [
+        "One of the strongest duellists, especially against AD junglers.",
+        "A frontline initiator who wins fights with a well-placed R into your team's follow-up."
+      ],
+      "weaknesses": [
+        "You're weaker before level 6. In early Scuttle fights, save W to dodge their key skillshot.",
+        "If you can't reach the backline, you're a frontliner without much else to do."
+      ],
+      "wants": [
+        "AoE follow-up for your R: mages, Miss Fortune-style ults, anything that hits grouped targets.",
+        "Teams that need you to start the fight."
+      ],
+      "struggles": [
+        "Kiting mages who slow and outrange you.",
+        "Heavy-CC tanks who lock you down before your R does its job."
+      ]
+    },
+    "5": {
+      "name": "Xin Zhao",
+      "strengths": [
+        "Dominant early: long fights keep your cooldowns rolling, so you win most extended skirmishes in the first 15 minutes.",
+        "Your R lets you fight in a crowd without tanking their ADC for the whole fight."
+      ],
+      "weaknesses": [
+        "Your plan is obvious. Pre-stack Q on a frontliner or a minion, then E onto the carry so the knock-up lands before they can react.",
+        "You fall off late if you don't turn your early lead into objectives."
+      ],
+      "wants": [
+        "Lanes with early priority so you can turn skirmishes into dragons and Voidgrubs.",
+        "Laners with CC who can follow your engage."
+      ],
+      "struggles": [
+        "Comps that stall the early game and outscale you.",
+        "Kiting teams that peel you off the carry."
+      ]
+    },
+    "904": {
+      "name": "Zaahen",
+      "strengths": [
+        "Loves long fights: keep hitting whoever is easiest to hit while you stack.",
+        "Forgiving dives thanks to your revive, and a revive item gives you a second one."
+      ],
+      "weaknesses": [
+        "Being kited is your main problem.",
+        "Land Q2's knock-up, then E in place right after so the sweet spot hits."
+      ],
+      "wants": [
+        "Targets that can't kite you.",
+        "Teams that dive and fight for a long time."
+      ],
+      "struggles": [
+        "Kiting comps with slows and range.",
+        "Assassins who burst you before your long fights begin."
+      ]
+    },
+    "154": {
+      "name": "Zac",
+      "strengths": [
+        "Long-range engage from fog or over walls.",
+        "Devastating in 2v2s and 3v3s, and deceptively tanky at low health."
+      ],
+      "weaknesses": [
+        "A slow clear, and vulnerable to invades before your first item.",
+        "Bait over-commits while you look low."
+      ],
+      "wants": [
+        "AoE follow-up for your engage.",
+        "A team that can protect you early."
+      ],
+      "struggles": [
+        "Kiting mages.",
+        "Early invaders."
+      ]
+    },
+    "238": {
+      "name": "Zed",
+      "strengths": [
+        "Becomes a monster after about 15 minutes.",
+        "Blue buff matters more to you than to almost anyone."
+      ],
+      "weaknesses": [
+        "Don't take fair fights without an item lead.",
+        "Your clear depends on getting each camp low quickly."
+      ],
+      "wants": [
+        "A scattered, skirmish-heavy game.",
+        "Squishy carries who can't stick together."
+      ],
+      "struggles": [
+        "Front-to-back comps with peel and armor.",
+        "Tanky junglers and Zhonya's users."
+      ]
+    },
+    "143": {
+      "name": "Zyra",
+      "strengths": [
+        "One of the fastest clears, and strong poke before objectives.",
+        "Run straight to your starting camp so your plants spawn there, and wait for plants before using Q and E."
+      ],
+      "weaknesses": [
+        "Squishy with no escape.",
+        "Weak if caught at your second camp."
+      ],
+      "wants": [
+        "A frontline to protect you.",
+        "Objective fights at chokepoints."
+      ],
+      "struggles": [
+        "Divers and assassins who catch you.",
+        "Early invaders."
+      ]
+    }
+  }
+}
