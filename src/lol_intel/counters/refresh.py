@@ -51,6 +51,8 @@ MATERIALIZED_VIEWS: Sequence[str] = (
     "agg_bot_duo",
     # Jungler-vs-jungler counts for the jungle champion pages.
     "agg_jungle_matchup",
+    # Support-vs-support counts for the support champion pages.
+    "agg_support_matchup",
 )
 
 # Nothing is on a slower cadence any more: the item purchase view this list was

@@ -18,7 +18,14 @@ import {
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent, roleLabel } from "@/lib/format";
 import { JungleChampionPage } from "@/components/jungle/JungleChampionPage";
-import { getServerChampionBuilds, getServerCounters, getServerJungleGuide, getServerTierList } from "@/lib/server-api";
+import { SupportChampionPage } from "@/components/support/SupportChampionPage";
+import {
+  getServerChampionBuilds,
+  getServerCounters,
+  getServerJungleGuide,
+  getServerSupportGuide,
+  getServerTierList,
+} from "@/lib/server-api";
 import type { CountersResponse, TierListResponse } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -71,6 +78,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug, role: roleParam } = await params;
   if (roleParam === "jungle") return jungleMetadata(slug);
+  if (roleParam === "support") return supportMetadata(slug);
   const role = parseRole(roleParam);
   const names = await fetchChampionNames();
   const champion = findChampion(names, slug);
@@ -120,6 +128,29 @@ async function jungleMetadata(slug: string): Promise<Metadata> {
   };
 }
 
+async function supportMetadata(slug: string): Promise<Metadata> {
+  const names = await fetchChampionNames();
+  const champion = findChampion(names, slug);
+  if (!champion) return { title: "Champion not found" };
+  const [championIdText, info] = champion;
+  const guide = await getServerSupportGuide(Number(championIdText));
+  const title = `${info.name} Support Guide: Strengths, Weaknesses & Best ADCs`;
+  const description = guide?.tips
+    ? `${guide.tips.strengths[0]} Measured ${info.name} support win rate, lane matchups and ADC partners from ranked games.`
+    : `Measured ${info.name} support win rate, lane matchups and ADC partners from ranked games.`;
+  const canonical = `/champions/${slug}/support`;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
+// A support page without tips needs this many measured support games.
+const SUPPORT_PAGE_MIN_GAMES = 1000;
+
 export default async function ChampionPage({ params }: { params: PageParams }) {
   const { slug, role: roleParam } = await params;
   if (roleParam === "jungle") {
@@ -134,6 +165,16 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
     // A champion nobody plays in the jungle has no page there.
     if (!guide?.tips && !tierList?.champions.some((entry) => entry.champion_id === championId)) notFound();
     return <JungleChampionPage championId={championId} names={names} tierList={tierList} guide={guide} />;
+  }
+  if (roleParam === "support") {
+    const names = await fetchChampionNames();
+    const champion = findChampion(names, slug);
+    if (!champion) notFound();
+    const championId = Number(champion[0]);
+    const guide = await getServerSupportGuide(championId);
+    // A champion nobody plays as support has no page there.
+    if (guide && !guide.tips && guide.games < SUPPORT_PAGE_MIN_GAMES) notFound();
+    return <SupportChampionPage championId={championId} names={names} guide={guide} />;
   }
   const role = parseRole(roleParam);
   if (!role) notFound();

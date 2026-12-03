@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { SideRailAds } from "@/components/ads/SideRailAds";
 import { SiteNav } from "@/components/SiteNav";
-import { championName, fetchChampionNames } from "@/lib/champions";
+import { championName, championSlug, fetchChampionNames } from "@/lib/champions";
 import { formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
-import { getServerBotDuos, type BotDuosResponse } from "@/lib/server-api";
+import { getServerBotDuos, getServerSupportGuideIds, type BotDuosResponse } from "@/lib/server-api";
 
 // Read at request time; the API answer itself is cached for five minutes.
 export const dynamic = "force-dynamic";
@@ -34,7 +35,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BotLanePage() {
-  const [data, names] = await Promise.all([getServerBotDuos(), fetchChampionNames()]);
+  const [data, names, supportIds] = await Promise.all([
+    getServerBotDuos(),
+    fetchChampionNames(),
+    getServerSupportGuideIds(),
+  ]);
+  const guided = new Set(supportIds ?? []);
+  const guideList = [...guided].sort((a, b) => championName(names, a).localeCompare(championName(names, b)));
 
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
@@ -78,7 +85,16 @@ export default async function BotLanePage() {
                   >
                     <ChampionIcon championId={support.support_id} champions={names} size={28} />
                     <div className="min-w-0 leading-tight">
-                      <p className="truncate text-sm font-medium">{championName(names, support.support_id)}</p>
+                      {guided.has(support.support_id) ? (
+                        <Link
+                          href={`/champions/${championSlug(championName(names, support.support_id))}/support`}
+                          className="block truncate text-sm font-medium underline-offset-4 hover:underline"
+                        >
+                          {championName(names, support.support_id)}
+                        </Link>
+                      ) : (
+                        <p className="truncate text-sm font-medium">{championName(names, support.support_id)}</p>
+                      )}
                       <p className="text-xs tabular-nums text-muted-foreground">
                         {formatPercent(support.win_rate)}{" "}
                         <span className={support.delta >= 0 ? "text-blue-400" : "text-red-400"}>
@@ -93,6 +109,26 @@ export default async function BotLanePage() {
           ))}
         </ol>
       )}
+
+      {guideList.length > 0 ? (
+        <section aria-labelledby="support-guides-heading" className="space-y-2">
+          <h2 id="support-guides-heading" className="text-lg font-semibold">Support guides</h2>
+          <ul className="flex flex-wrap gap-1.5">
+            {guideList.map((id) => (
+              <li key={id}>
+                <Link
+                  href={`/champions/${championSlug(championName(names, id))}/support`}
+                  title={championName(names, id)}
+                  aria-label={`${championName(names, id)} support guide`}
+                  className="block rounded-sm ring-offset-background hover:ring-2 hover:ring-ring"
+                >
+                  <ChampionIcon championId={id} champions={names} size={36} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <p className="text-xs text-muted-foreground">
         Ranked by the low end of each duo&apos;s 95% interval, so a small lucky sample cannot top the list. The

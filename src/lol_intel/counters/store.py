@@ -209,6 +209,21 @@ WHERE patch = ANY(%s)
 GROUP BY champion_id, enemy_champion_id
 """
 
+# Support champion pages (migration 0035): newest patches, then every
+# (support, enemy support) pair summed over them.
+SQL_SUPPORT_MATCHUP_PATCHES = """
+SELECT patch FROM (SELECT DISTINCT patch FROM agg_support_matchup) p
+ORDER BY string_to_array(patch, '.')::int[] DESC
+LIMIT %s
+"""
+
+SQL_SUPPORT_MATCHUP_ROWS = """
+SELECT champion_id, enemy_champion_id, sum(n)::bigint AS n, sum(wins)::bigint AS wins
+FROM agg_support_matchup
+WHERE patch = ANY(%s)
+GROUP BY champion_id, enemy_champion_id
+"""
+
 SQL_CHAMPION_ALL_BANDS_ROWS = """
 SELECT champion_id, max(source) AS source, bool_and(poolable) AS poolable,
        sum(n)::bigint AS n, sum(wins)::bigint AS wins
@@ -667,6 +682,20 @@ class PgCounterStore:
             rows = []
             if patches:
                 cur.execute(SQL_JUNGLE_MATCHUP_ROWS, (patches,))
+                rows = [JungleMatchupRow(int(c), int(e), int(n), int(w)) for c, e, n, w in cur.fetchall()]
+        self._conn.commit()
+        return patches, rows
+
+    def support_matchup_rows(self, patch_count: int) -> tuple[list[str], list[Any]]:
+        """(patches, support-vs-support rows) for the newest `patch_count` patches."""
+        from lol_intel.counters.jungle_guides import JungleMatchupRow
+
+        with self._conn.cursor() as cur:
+            cur.execute(SQL_SUPPORT_MATCHUP_PATCHES, (patch_count,))
+            patches = [str(row[0]) for row in cur.fetchall()]
+            rows = []
+            if patches:
+                cur.execute(SQL_SUPPORT_MATCHUP_ROWS, (patches,))
                 rows = [JungleMatchupRow(int(c), int(e), int(n), int(w)) for c, e, n, w in cur.fetchall()]
         self._conn.commit()
         return patches, rows

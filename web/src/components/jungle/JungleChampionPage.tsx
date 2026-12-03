@@ -11,20 +11,30 @@ import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
 import type { JungleGuideResponse, JungleMatchup } from "@/lib/server-api";
 
-const TIP_SECTIONS = [
+export const TIP_SECTIONS = [
   ["strengths", "Strong at"],
   ["weaknesses", "Weak at"],
   ["wants", "Wants on the team"],
   ["struggles", "Struggles against"],
 ] as const;
 
-function patchRange(patches: string[]): string {
+export function patchRange(patches: string[]): string {
   const sorted = [...patches].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   if (sorted.length === 0) return "recent patches";
   return sorted.length === 1 ? `patch ${sorted[0]}` : `patches ${sorted[0]}–${sorted[sorted.length - 1]}`;
 }
 
-function MatchupList({ title, matchups, names }: { title: string; matchups: JungleMatchup[]; names: ChampionNameMap }) {
+export function MatchupList({
+  title,
+  matchups,
+  names,
+  role = "jungle",
+}: {
+  title: string;
+  matchups: JungleMatchup[];
+  names: ChampionNameMap;
+  role?: "jungle" | "support";
+}) {
   return (
     <div className="space-y-2">
       <h3 className="text-sm font-semibold">{title}</h3>
@@ -37,7 +47,7 @@ function MatchupList({ title, matchups, names }: { title: string; matchups: Jung
             return (
               <li key={matchup.enemy_champion_id} className="flex items-center gap-3">
                 <ChampionIcon championId={matchup.enemy_champion_id} champions={names} size={28} />
-                <Link href={`/champions/${championSlug(enemy)}/jungle`} className="font-medium underline-offset-4 hover:underline">
+                <Link href={`/champions/${championSlug(enemy)}/${role}`} className="font-medium underline-offset-4 hover:underline">
                   {enemy}
                 </Link>
                 <span className="ml-auto text-right text-xs tabular-nums text-muted-foreground">

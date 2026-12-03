@@ -108,6 +108,9 @@ class FakeCounterStore:
     def jungle_matchup_rows(self, patch_count):
         return (["16.23", "16.22", "16.21"][:patch_count], list(getattr(self, "jungle_rows", ())))
 
+    def support_matchup_rows(self, patch_count):
+        return (["16.23", "16.22", "16.21"][:patch_count], list(getattr(self, "support_rows", ())))
+
     def bot_duo_rows(self, patch_count):
         return (["16.23", "16.22", "16.21"][:patch_count], list(getattr(self, "duo_rows", ())))
 

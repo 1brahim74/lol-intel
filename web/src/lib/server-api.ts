@@ -236,3 +236,46 @@ export async function getServerJungleGuide(championId: number): Promise<JungleGu
     return null;
   }
 }
+
+export interface SupportPartner {
+  adc_id: number;
+  n: number;
+  win_rate: number;
+  ci95: number;
+  /** This duo's rate minus the support's own rate. */
+  delta: number;
+}
+
+export interface SupportGuideResponse extends JungleGuideResponse {
+  partners: SupportPartner[];
+}
+
+/** A support champion page's lanes, ADC partners and tips; null while the API is unavailable. */
+export async function getServerSupportGuide(championId: number): Promise<SupportGuideResponse | null> {
+  const query = new URLSearchParams({ champion_id: String(championId) });
+  try {
+    const response = await fetch(`${SERVER_API_BASE_URL}/api/v1/counters/support-guide?${query.toString()}`, {
+      next: { revalidate: 300 },
+      signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as SupportGuideResponse;
+  } catch {
+    return null;
+  }
+}
+
+/** Champion ids with hand-written support tips (sitemap use); null if unknown. */
+export async function getServerSupportGuideIds(): Promise<number[] | null> {
+  try {
+    const response = await fetch(`${SERVER_API_BASE_URL}/api/v1/counters/support-guides`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as { champion_ids?: number[] };
+    return Array.isArray(body.champion_ids) ? body.champion_ids : null;
+  } catch {
+    return null;
+  }
+}

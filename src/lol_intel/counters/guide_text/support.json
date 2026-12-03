@@ -1,0 +1,1052 @@
+{
+  "lane": "UTILITY",
+  "checked_against_patch": "26.23",
+  "note": "Hand-written per-champion support tips. Ability claims checked against Data Dragon 16.23.1; research in reports/Support strengths and team comps.md (not tracked).",
+  "champions": {
+    "12": {
+      "name": "Alistar",
+      "strengths": [
+        "A roaming tank who dives turrets and starts fights; R makes you hard to kill.",
+        "Build for what your team needs; R covers your own durability."
+      ],
+      "weaknesses": [
+        "Once Q and W are down you have a long punish window, so don't waste them on a poke.",
+        "At level 1, start Q against supports who go in early, not W."
+      ],
+      "wants": [
+        "Aggressive ADCs who jump in after you: Samira or Corki.",
+        "A team that can follow a W into Q."
+      ],
+      "struggles": [
+        "Senna, who out-ranges you.",
+        "Poppy and Janna, who stop or knock back your engage."
+      ]
+    },
+    "32": {
+      "name": "Amumu",
+      "strengths": [
+        "Two Q charges: keep the second to re-engage or follow a Flash.",
+        "Your R wins teamfights when several enemies are close together."
+      ],
+      "weaknesses": [
+        "Your R cooldown went up recently, so pick fights around it.",
+        "A missed Q leaves you with little lane pressure."
+      ],
+      "wants": [
+        "A team with magic damage to use your passive.",
+        "An ADC who follows a stun straight away."
+      ],
+      "struggles": [
+        "Rakan, Soraka and Milio, who disengage or out-sustain you.",
+        "Cleanses and peel that waste your R."
+      ]
+    },
+    "34": {
+      "name": "Anivia",
+      "strengths": [
+        "A level 2 lane bully: Q then E, or Q, auto, E, out-trades most supports.",
+        "Your range is longer than many ADCs and melee supports."
+      ],
+      "weaknesses": [
+        "Your first combo is everything: once Q is down your E loses its bonus.",
+        "Your Q was nerfed and is slower now; throw it from shorter range."
+      ],
+      "wants": [
+        "Use your egg and health bar to soak focus while your ADC cleans up.",
+        "A wall to trap enemies with W after you tag them with R."
+      ],
+      "struggles": [
+        "Nami and Milio, who heal through your burst.",
+        "Rakan and Nautilus, who engage on you."
+      ]
+    },
+    "1": {
+      "name": "Annie",
+      "strengths": [
+        "You start with your stun ready: threaten Flash plus a stun from brush.",
+        "At level 6, Flash plus R with the stun ready wins a fight on its own."
+      ],
+      "weaknesses": [
+        "Short range: you're an all-in champion, not a poker.",
+        "Squishy if they catch you before your stun is ready."
+      ],
+      "wants": [
+        "An ADC who follows your stun straight away.",
+        "Shield your ADC with E when they trade."
+      ],
+      "struggles": [
+        "Milio and Janna, who undo your all-in.",
+        "Leona and Thresh, who catch you first."
+      ]
+    },
+    "22": {
+      "name": "Ashe",
+      "strengths": [
+        "Poke and slow from long range so your ADC can follow up.",
+        "Spam R: it's a long-range engage from anywhere, and E shows you the enemy jungle."
+      ],
+      "weaknesses": [
+        "Don't pick her into an engage comp.",
+        "One of the weakest supports; mostly for players who know her well."
+      ],
+      "wants": [
+        "An ADC who follows a long-range R.",
+        "Fire E through the enemy jungle to see which camps are gone."
+      ],
+      "struggles": [
+        "Thresh, your worst lane by far.",
+        "Yuumi, Sona, Lulu and Soraka, who out-sustain your poke."
+      ]
+    },
+    "432": {
+      "name": "Bard",
+      "strengths": [
+        "Roam once your first item is done; chimes keep you ahead while you're away.",
+        "Lead with an auto to slow, then land Q off a wall or a second enemy."
+      ],
+      "weaknesses": [
+        "A badly timed R can lose your own team the fight.",
+        "A long E cooldown, so don't waste it in lane."
+      ],
+      "wants": [
+        "Allies who create walls you can stun off.",
+        "ADCs who can hold lane while you roam: Zeri, Tristana, Miss Fortune."
+      ],
+      "struggles": [
+        "Thresh and Blitzcrank, who catch you.",
+        "Senna and Sona, who out-sustain you in lane."
+      ]
+    },
+    "53": {
+      "name": "Blitzcrank",
+      "strengths": [
+        "One of the best brush controllers: stand in brush and force them to farm far back.",
+        "After a Q lands, cast R before E so the target can't escape the CC chain."
+      ],
+      "weaknesses": [
+        "After a missed Q, play safe until it's back; they'll walk at you.",
+        "If your odds of landing Q are low, use the threat to zone them off CS instead of throwing it."
+      ],
+      "wants": [
+        "ADCs who follow up a hook: Xayah, Sivir, Jinx, Draven.",
+        "Immobile enchanters and mages to hook: Karma, Yuumi, Lux, Milio."
+      ],
+      "struggles": [
+        "Rakan, Leona and Braum, who punish you for going in.",
+        "Pulling the wrong target into a team that wanted to fight."
+      ]
+    },
+    "63": {
+      "name": "Brand",
+      "strengths": [
+        "Burns every target at once; strongest when enemies are close together.",
+        "Land Q on a burning target for the stun: that's almost always your top priority."
+      ],
+      "weaknesses": [
+        "Mana is your biggest weakness, so don't spam spells into the wave early.",
+        "Completely immobile; spread-out enemies stop your R from bouncing."
+      ],
+      "wants": [
+        "Ashe, Kog'Maw or Sivir behind you.",
+        "Tanky enemy comps for your burn damage."
+      ],
+      "struggles": [
+        "Sona, your worst lane.",
+        "Blitzcrank and Senna, who catch or out-range you."
+      ]
+    },
+    "201": {
+      "name": "Braum",
+      "strengths": [
+        "Pick him to shut down engage supports: hold your CC for when they jump in.",
+        "Very strong at level 1; take brush control early and spam Q."
+      ],
+      "weaknesses": [
+        "Weak to poke, and you don't scale well with gold.",
+        "Don't throw Q while the enemy is dashing; let the dash finish first."
+      ],
+      "wants": [
+        "Fast-attacking ADCs who stack your passive: Sivir, Varus, Zeri, Kog'Maw.",
+        "Let your carry take a hit or two before you E, then block the rest."
+      ],
+      "struggles": [
+        "Rakan and Rell, who engage from angles your E can't cover.",
+        "Senna, who out-ranges you all lane."
+      ]
+    },
+    "164": {
+      "name": "Camille",
+      "strengths": [
+        "Wait for the enemy team to scatter, then E onto the weakest target.",
+        "Your E goes much further toward a champion; use it to engage from range."
+      ],
+      "weaknesses": [
+        "Missing your E target can get you killed.",
+        "No way out after E."
+      ],
+      "wants": [
+        "Squishy enemy bot lanes.",
+        "A jungler to dive with early."
+      ],
+      "struggles": [
+        "Lulu and Poppy, your worst lanes.",
+        "Braum, Sona, Rakan and Alistar: peel and disengage beat you."
+      ]
+    },
+    "60": {
+      "name": "Elise",
+      "strengths": [
+        "A roaming pick support: hold human E to answer the enemy's plays.",
+        "Punish anyone who steps too far forward: human E, then swap with R and jump on them."
+      ],
+      "weaknesses": [
+        "No level 6 spike, and your value fades as fights become 5v5.",
+        "Easy to run down once E is spent."
+      ],
+      "wants": [
+        "Aggressive ADCs who dive early with you: Draven, Xayah, Kalista.",
+        "A jungler who plays for early dives."
+      ],
+      "struggles": [
+        "Leona, Alistar, Rakan and Rell: tank engage is your worst matchup.",
+        "Braum and Thresh, who block or catch you."
+      ]
+    },
+    "81": {
+      "name": "Ezreal",
+      "strengths": [
+        "Poke from range; landing Q brings all your spells back faster.",
+        "Your R hits anywhere on the map, so use it to finish a fight elsewhere."
+      ],
+      "weaknesses": [
+        "No crowd control at all: your ADC faces enemy engage alone.",
+        "One of the lowest support win rates: a pick for players who know him well."
+      ],
+      "wants": [
+        "A self-sufficient ADC.",
+        "A team with its own frontline and CC."
+      ],
+      "struggles": [
+        "Soraka and Janna, who heal or disengage through your poke.",
+        "Maokai, who reaches you."
+      ]
+    },
+    "9": {
+      "name": "Fiddlesticks",
+      "strengths": [
+        "Ambush from brush and fog: hit them while they can't see you and your Q fears for free.",
+        "Your R from fog or Flash at level 6 can win a fight."
+      ],
+      "weaknesses": [
+        "A rare pick with no poke in a 2v2.",
+        "Standing in sight wastes your Q."
+      ],
+      "wants": [
+        "An ADC who can hold lane while you hide in brush.",
+        "Fog and brush to start fights from."
+      ],
+      "struggles": [
+        "Janna, who knocks you out of your R.",
+        "Elise and Brand, who out-trade you."
+      ]
+    },
+    "3": {
+      "name": "Galio",
+      "strengths": [
+        "Very strong right now; be aggressive into ranged supports.",
+        "Your R turns any ally's fight into a team fight, and shields everyone you land with."
+      ],
+      "weaknesses": [
+        "Against melee supports, wait for them to go in, then counter-engage instead of going first.",
+        "Step back in lane when your W shield is down; it only returns after a few seconds without taking damage."
+      ],
+      "wants": [
+        "A team with damage to follow your E and R.",
+        "Save R for the enemy's engage rather than starting with it."
+      ],
+      "struggles": [
+        "Senna and Rakan, who out-range or out-move your engage.",
+        "Hard CC that interrupts your R channel."
+      ]
+    },
+    "910": {
+      "name": "Hwei",
+      "strengths": [
+        "Huge spell variety: poke from range, then catch with your E spells.",
+        "Fight in narrow areas where your spells hit several enemies."
+      ],
+      "weaknesses": [
+        "Mostly a poke champion: stand back, but stay near your ADC.",
+        "Immobile and easy to catch once your E spells are down."
+      ],
+      "wants": [
+        "A team that fights in tight spaces.",
+        "A frontline to protect you."
+      ],
+      "struggles": [
+        "Pyke and Soraka, your worst lanes by far.",
+        "Morgana and Karma, who block or out-trade your poke."
+      ]
+    },
+    "40": {
+      "name": "Janna",
+      "strengths": [
+        "One of the safest supports, and a strong roamer with your speed.",
+        "Shield your ADC whenever they walk up to trade; it boosts their damage."
+      ],
+      "weaknesses": [
+        "Use R to knock the enemy away first; the heal comes second.",
+        "Weaker in fights once R is down."
+      ],
+      "wants": [
+        "ADCs who trade with autos: Kog'Maw, Tristana, Twitch.",
+        "A carry worth protecting: save R for the enemy's dive, not their poke."
+      ],
+      "struggles": [
+        "Blitzcrank and Thresh, who catch you through your disengage.",
+        "Nami and Sona, who out-sustain you."
+      ]
+    },
+    "59": {
+      "name": "Jarvan IV",
+      "strengths": [
+        "E then Q is your engage from level 2.",
+        "Your R traps enemies for your team's AoE damage."
+      ],
+      "weaknesses": [
+        "A rare support pick: building full damage leaves your ADC unprotected.",
+        "If E then Q is down, you have no engage left."
+      ],
+      "wants": [
+        "A team with AoE damage to punish enemies inside your R.",
+        "An ADC who follows your E then Q."
+      ],
+      "struggles": [
+        "Janna, whose knock-back stops your E then Q.",
+        "Sona and Senna, who out-sustain or out-range you."
+      ]
+    },
+    "43": {
+      "name": "Karma",
+      "strengths": [
+        "One of the strongest early supports, with R from level 1.",
+        "Use R just before the wave arrives so it's back sooner; the R+Q is wide, so take the angle that hits."
+      ],
+      "weaknesses": [
+        "Your Q damage falls off late, especially with enchanter items.",
+        "Apart from W you have little peel against all-ins."
+      ],
+      "wants": [
+        "A lane-bully ADC who uses your early pressure: Miss Fortune, Zeri, Sivir.",
+        "A team that wins fights with an R-empowered E shield."
+      ],
+      "struggles": [
+        "Blitzcrank, Rakan, Braum and Nautilus: you lose to engage.",
+        "Nami and Janna, who out-sustain your poke."
+      ]
+    },
+    "7": {
+      "name": "LeBlanc",
+      "strengths": [
+        "A roaming burst pick: catch supports warding alone from brush.",
+        "Strong from levels 3–4; buy boots early and roam with your jungler."
+      ],
+      "weaknesses": [
+        "Some lanes make trading nearly impossible; don't force it.",
+        "A recent nerf cut your Q damage."
+      ],
+      "wants": [
+        "Squishy enemy supports to burst.",
+        "A jungler who plays around your roams."
+      ],
+      "struggles": [
+        "Milio, Nautilus and Leona, your worst lanes.",
+        "Senna and Lulu, who out-range or peel your burst."
+      ]
+    },
+    "89": {
+      "name": "Leona",
+      "strengths": [
+        "One of the best all-in supports: once E lands, chain R and Q and your ADC gets a free kill.",
+        "Against melee supports, start Q and keep the fight going until your second stun is ready."
+      ],
+      "weaknesses": [
+        "No way out once you E in, so only go when your ADC is ready to follow.",
+        "Double-ranged lanes are hard to reach; play for Flash engages from brush instead of walking at them."
+      ],
+      "wants": [
+        "An ADC who commits the moment E lands: Xayah, Jinx or Varus.",
+        "Cast W before you drop low in a fight so it soaks the damage."
+      ],
+      "struggles": [
+        "Morgana, whose E makes your whole engage useless.",
+        "Braum, Janna and Rakan, who block or punish the dive."
+      ]
+    },
+    "117": {
+      "name": "Lulu",
+      "strengths": [
+        "Turns any carry into a hypercarry; shield them whenever they walk up to deal damage.",
+        "Play aggressively in lane and weave autos between spells."
+      ],
+      "weaknesses": [
+        "Your W either buffs a carry or stops a diver, never both: choose before the fight.",
+        "Trade from the side of the wave; minions block your poke."
+      ],
+      "wants": [
+        "Auto-attack ADCs: Kog'Maw, Sivir, Zeri, Jinx.",
+        "Divers to stop with W and R."
+      ],
+      "struggles": [
+        "Braum, Blitzcrank and Leona, who engage through you.",
+        "Senna and Seraphine, who out-poke you."
+      ]
+    },
+    "99": {
+      "name": "Lux",
+      "strengths": [
+        "A landed Q usually means a kill from mid game on.",
+        "Hold E as a zoning tool; enemies walk around it."
+      ],
+      "weaknesses": [
+        "Don't throw Q through the wave; it stops on the minions it hits first.",
+        "Immobile, and a missed Q leaves you defenceless."
+      ],
+      "wants": [
+        "Long-range ADCs: Jhin, Ashe.",
+        "Poke engage supports out of all-in range before they're in range."
+      ],
+      "struggles": [
+        "Soraka, Nami and Sona, who heal through your poke.",
+        "Blitzcrank and Pyke, who catch you."
+      ]
+    },
+    "54": {
+      "name": "Malphite",
+      "strengths": [
+        "A counter-pick into enemy teams full of AD auto-attackers.",
+        "Your R lands on several enemies from long range."
+      ],
+      "weaknesses": [
+        "Before level 6 you only have Q poke; play safe early.",
+        "One of the lowest support win rates, so only pick him into AD comps."
+      ],
+      "wants": [
+        "A team with AoE follow-up for your R.",
+        "Enemy comps with lots of auto-attackers."
+      ],
+      "struggles": [
+        "Leona and Swain, who out-trade you early.",
+        "Camille, who reaches you first."
+      ]
+    },
+    "57": {
+      "name": "Maokai",
+      "strengths": [
+        "W onto a key target sets up easy kills; drop E saplings in brush as free vision.",
+        "Start Q in most lanes; start W only against weak bot lanes you can all in at level 1."
+      ],
+      "weaknesses": [
+        "With a skillshot ADC, hold Q after W so they can land their follow-up first.",
+        "Immobile, and most enemies outrun your saplings."
+      ],
+      "wants": [
+        "ADCs who follow a root: Kalista, Sivir, Miss Fortune, Samira.",
+        "Squishy mage supports to catch: Lux, Karma, Bard."
+      ],
+      "struggles": [
+        "Braum, Rell and Alistar, who out-tank you.",
+        "Grievous Wounds on your sustain."
+      ]
+    },
+    "800": {
+      "name": "Mel",
+      "strengths": [
+        "Use E to land Comet: its slow makes the proc hit.",
+        "Your W destroys enemy projectiles; save it for the skillshot or poke that matters."
+      ],
+      "weaknesses": [
+        "One of the weakest supports right now; your power moved to late fights.",
+        "Start the wave push yourself so you don't steal your ADC's CS."
+      ],
+      "wants": [
+        "Long fights and objective setups where you scale.",
+        "An ADC who can play lane safely."
+      ],
+      "struggles": [
+        "Pyke and Milio, your worst lanes.",
+        "Senna, Alistar and Nautilus, who out-range or engage on you."
+      ]
+    },
+    "902": {
+      "name": "Milio",
+      "strengths": [
+        "Huge healing and shielding: you win long fights for your carry.",
+        "Save R for hard CC; it frees your allies."
+      ],
+      "weaknesses": [
+        "Keep one E charge for when they jump on your ADC, and save Q to knock back divers.",
+        "Enemies with more range poke you freely."
+      ],
+      "wants": [
+        "Auto-attack ADCs, not mages: Smolder, Tristana, Kog'Maw.",
+        "Never start a fight without W ready."
+      ],
+      "struggles": [
+        "Blitzcrank and Thresh, who hook through your peel.",
+        "Sona and Senna, who out-range you."
+      ]
+    },
+    "25": {
+      "name": "Morgana",
+      "strengths": [
+        "Keep Q as a threat; throw it when they commit to a fight, not to fish for a lucky hit.",
+        "Save E for whoever the enemy wants to lock down, you or your ADC."
+      ],
+      "weaknesses": [
+        "Very strong with Q up and very weak without it.",
+        "Once Q or E is down, you can't stop them collapsing on you."
+      ],
+      "wants": [
+        "Melee engage supports to shut down: Leona, Braum, Rakan, Nautilus.",
+        "Healing enemy teams to apply anti-heal to."
+      ],
+      "struggles": [
+        "Milio and Nami, who out-sustain your poke.",
+        "Senna and Seraphine, who out-range you."
+      ]
+    },
+    "267": {
+      "name": "Nami",
+      "strengths": [
+        "A strong laner: one well-placed Q or R can win a fight.",
+        "Cast W on your ADC as they go in, or auto an enemy and W yourself so it bounces."
+      ],
+      "weaknesses": [
+        "Don't W the enemy directly; they can walk out of bounce range and you lose the heal.",
+        "Immobile and easy to burst once engaged."
+      ],
+      "wants": [
+        "ADCs who trade with autos: Varus, Kog'Maw, Tristana, Smolder.",
+        "Mage supports to out-trade: Lux, Karma, Swain."
+      ],
+      "struggles": [
+        "Blitzcrank, Braum and Leona: hooks and engage are your problem.",
+        "Senna, who matches your range."
+      ]
+    },
+    "111": {
+      "name": "Nautilus",
+      "strengths": [
+        "R alone can force a fight, and your Q catches anyone who walks into it.",
+        "Aim Q so a wall is behind the target; a Q that hits terrain still pulls you and comes back faster."
+      ],
+      "weaknesses": [
+        "After Q lands, wait a moment before your auto so your CC lasts its full duration.",
+        "Hard to play from behind; once Q lands you're committed."
+      ],
+      "wants": [
+        "ADCs who follow a catch: Samira, Xayah, Jinx.",
+        "Squishy supports to dive: Yuumi, Karma, Lux."
+      ],
+      "struggles": [
+        "Rell, Leona, Braum, Rakan and Alistar: tankier engagers out-trade you.",
+        "Teams that peel and kite once your R is down."
+      ]
+    },
+    "518": {
+      "name": "Neeko",
+      "strengths": [
+        "One of the biggest lane bullies with constant poke.",
+        "Your main job is a big R: disguise yourself and walk in unseen."
+      ],
+      "weaknesses": [
+        "After R you'll be focused, so build to survive it.",
+        "Hard to get into fights without your disguise."
+      ],
+      "wants": [
+        "A team with AoE follow-up for your R.",
+        "Aim E through a minion or a frontliner first so it hits harder behind them."
+      ],
+      "struggles": [
+        "Janna and Milio, your worst lanes.",
+        "Alistar and Nami, who out-trade or knock you back."
+      ]
+    },
+    "80": {
+      "name": "Pantheon",
+      "strengths": [
+        "Two jobs: bully your lane and roam; your R reaches top lane too.",
+        "Start every combo with W and your autos, then Q; hold E to block a specific enemy spell."
+      ],
+      "weaknesses": [
+        "You don't offer much unless you're going in and dealing damage.",
+        "Back off once your E runs out; you have no way to hold a long fight."
+      ],
+      "wants": [
+        "A team with physical damage.",
+        "An ADC ready to trade the moment you jump in."
+      ],
+      "struggles": [
+        "Alistar, Braum and Leona, who out-tank your all-in.",
+        "Poppy, whose W stops your W."
+      ]
+    },
+    "78": {
+      "name": "Poppy",
+      "strengths": [
+        "Hold W for the enemy's dash; it stops engagers like Pantheon, Rakan and Alistar cold.",
+        "At level 1, level E only if a wall stun is open; otherwise take Q."
+      ],
+      "weaknesses": [
+        "Your E range is short, so you need a movement-speed edge to find angles.",
+        "A defensive R throws away your teamfight value."
+      ],
+      "wants": [
+        "Enemy comps full of dashes for W to stop.",
+        "Fights near walls, and R on the enemy jungler at objectives."
+      ],
+      "struggles": [
+        "Senna, Nami and Seraphine, who never need to dash at you.",
+        "Leona and Nautilus, who out-engage you from range."
+      ]
+    },
+    "555": {
+      "name": "Pyke",
+      "strengths": [
+        "Brutal early: hold the Q channel to bait a dodge, then pull from brush.",
+        "R kills give extra gold to an ally, so look to roam once it's up."
+      ],
+      "weaknesses": [
+        "You can't gain bonus health, so you die fast once caught.",
+        "No escape after E, and weak in fights where R doesn't reset."
+      ],
+      "wants": [
+        "ADCs with early damage: Miss Fortune, Jinx, Zeri.",
+        "Squishy mage supports to catch: Karma, Lux, Seraphine."
+      ],
+      "struggles": [
+        "Thresh, Rell and Rakan, who out-engage you.",
+        "Soraka and Milio, who heal through your burst."
+      ]
+    },
+    "497": {
+      "name": "Rakan",
+      "strengths": [
+        "Engages from range and gets back out with E; strong at all-ins.",
+        "Against poke, reset your passive shield by stepping out of combat."
+      ],
+      "weaknesses": [
+        "A long R cooldown: don't waste it running away if your team wants to fight.",
+        "Squishy before your first item; don't go in alone early."
+      ],
+      "wants": [
+        "Xayah above all, then Yasuo or Jhin.",
+        "Build to what you face: AoE shield into AoE teams, single-target shield on a fed carry."
+      ],
+      "struggles": [
+        "Senna, Seraphine and Nami, who poke you before you engage.",
+        "Janna, who knocks you back mid-dash."
+      ]
+    },
+    "526": {
+      "name": "Rell",
+      "strengths": [
+        "If you go in, go all in: W, E and R together win fights.",
+        "Use Q on shielded targets; it breaks their shield first."
+      ],
+      "weaknesses": [
+        "Easy to kite for mobile or longer-range champions, especially while dismounted.",
+        "A missed W can get you killed, so engage from fog or a brush."
+      ],
+      "wants": [
+        "AoE carries who follow a big R: Miss Fortune, Samira, Ziggs.",
+        "An ADC who knows you're going in; lone engages go unanswered."
+      ],
+      "struggles": [
+        "Janna, whose R undoes your engage.",
+        "Nami and Alistar, who out-trade or knock you back."
+      ]
+    },
+    "888": {
+      "name": "Renata Glasc",
+      "strengths": [
+        "Your R can turn a teamfight when it hits several enemies.",
+        "Use W to buff an ally as they go in, not only to save them."
+      ],
+      "weaknesses": [
+        "Only R when it hits two or three enemies; one target barely matters.",
+        "Immobile, and a mistimed W can get your ally killed."
+      ],
+      "wants": [
+        "A team that fights grouped at chokepoints like dragon and Baron.",
+        "Two or more auto-attackers to make your items worth it."
+      ],
+      "struggles": [
+        "Soraka, Janna and Sona, who disengage or out-sustain you.",
+        "Teams that spread out and never clump for R."
+      ]
+    },
+    "235": {
+      "name": "Senna",
+      "strengths": [
+        "No bad lane right now: your range beats Rakan, Lulu, Yuumi and Karma.",
+        "Your R swings fights anywhere on the map; fire it once an ally lands CC."
+      ],
+      "weaknesses": [
+        "Only use Q when it both damages an enemy and heals an ally, and auto minions between casts to bring it back sooner.",
+        "Immobile, and W is your only peel, so keep it for divers."
+      ],
+      "wants": [
+        "A team that wins long-range sieges and objective fights.",
+        "Let your ADC take the last hits; minions you don't kill drop souls more often."
+      ],
+      "struggles": [
+        "Blitzcrank, who hooks you off your range.",
+        "Fast all-ins once your burst is spent."
+      ]
+    },
+    "147": {
+      "name": "Seraphine",
+      "strengths": [
+        "Play her as a poke mage, not an enchanter: poke with Q and save your double-cast for E.",
+        "Cast R through or behind your teammates; every ally it passes makes it go further."
+      ],
+      "weaknesses": [
+        "Immobile, and all your big spells are slow and easy to see coming.",
+        "Your W only heals if you're already shielded, so time the second cast."
+      ],
+      "wants": [
+        "Auto-attack ADCs who scale: Vayne, Zeri, Ashe, Kai'Sa.",
+        "Allies with slows, so your E roots instead of slowing."
+      ],
+      "struggles": [
+        "Milio and Janna, who out-sustain your poke.",
+        "Leona and Braum, who engage through you."
+      ]
+    },
+    "35": {
+      "name": "Shaco",
+      "strengths": [
+        "Box the third brush near the enemy turret at 0:25 so it's ready when lane starts.",
+        "Strong for objectives: place five or six boxes before the fight starts."
+      ],
+      "weaknesses": [
+        "You'll lose early unless they walk into your boxes; play to neutralise the lane.",
+        "Hold E; don't waste it on poke."
+      ],
+      "wants": [
+        "A safe ADC who scales: Caitlyn, Smolder.",
+        "Slow objective setups where pre-placed boxes pay off."
+      ],
+      "struggles": [
+        "Sona, Janna, Soraka and Nami: every ranged enchanter beats you.",
+        "Lulu and Yuumi, who peel your burst."
+      ]
+    },
+    "98": {
+      "name": "Shen",
+      "strengths": [
+        "Use R on any ally across the map, as late as you can; the shield gets bigger the lower they are.",
+        "Drop W to block the enemy ADC's autos during a trade."
+      ],
+      "weaknesses": [
+        "A niche pick: your lane damage is low once E is down.",
+        "Tankier engagers out-trade you."
+      ],
+      "wants": [
+        "A squishy enemy bot lane and an ADC with early damage.",
+        "Side lanes that need your R."
+      ],
+      "struggles": [
+        "Braum, Alistar and Rell, your worst lanes.",
+        "Senna and Milio, who out-range or out-sustain you."
+      ]
+    },
+    "37": {
+      "name": "Sona",
+      "strengths": [
+        "One of the best scaling supports: survive lane and you win the late game.",
+        "Don't auto-attack mindlessly; hold your W-charged auto for whoever dives your backline."
+      ],
+      "weaknesses": [
+        "Very mana hungry, so only poke with Q when it's worth it.",
+        "Immobile and easy to gank; respect the enemy jungler."
+      ],
+      "wants": [
+        "ADCs who scale with you: Sivir, Smolder, Jinx.",
+        "Use your E-charged auto to slow a chaser or set up a pick."
+      ],
+      "struggles": [
+        "Soraka and Nami, who match your sustain.",
+        "Hooks and engage that catch you before your items come online."
+      ]
+    },
+    "16": {
+      "name": "Soraka",
+      "strengths": [
+        "One of the strongest supports at level 1: land Q and out-trade almost anyone.",
+        "Always land Q before you W, so the health W costs you comes back."
+      ],
+      "weaknesses": [
+        "Wait until an ally is below 40% before you R; it heals much more, but don't wait so long they die.",
+        "Immobile and weak to fast collapses."
+      ],
+      "wants": [
+        "Scaling auto-attack ADCs: Kog'Maw, Ashe, Vayne, Smolder.",
+        "Use E on a channel or a dash: it silences and roots."
+      ],
+      "struggles": [
+        "Alistar, Thresh and Blitzcrank, who reach you before your heals matter.",
+        "Grievous Wounds."
+      ]
+    },
+    "50": {
+      "name": "Swain",
+      "strengths": [
+        "One of the strongest carry supports: run in, stay alive and deal carry damage.",
+        "Once E lands, follow with W and a point-blank Q."
+      ],
+      "weaknesses": [
+        "Weaker early: play reserved and wait for your spikes.",
+        "Champions who out-range you never let you get close."
+      ],
+      "wants": [
+        "Engage supports who pull you into your drain: Nautilus, Alistar, Bard.",
+        "A traditional ADC beside you."
+      ],
+      "struggles": [
+        "Milio, Nami, Senna, Soraka: every ranged enchanter.",
+        "Brand, who out-damages you."
+      ]
+    },
+    "517": {
+      "name": "Sylas",
+      "strengths": [
+        "A skirmisher: re-engage with your second E.",
+        "Steal the ultimate that wins your team the fight."
+      ],
+      "weaknesses": [
+        "Easy to kite for mobile or longer-range champions.",
+        "No way out after your first E."
+      ],
+      "wants": [
+        "An enemy team with ultimates worth stealing.",
+        "A team that follows when you dive in."
+      ],
+      "struggles": [
+        "Alistar, Braum and Leona, your worst lanes.",
+        "Milio, Lulu and Nami, who peel and out-sustain you."
+      ]
+    },
+    "223": {
+      "name": "Tahm Kench",
+      "strengths": [
+        "One of the strongest supports in extended trades at level 1.",
+        "Use R to save a caught ally, then W to carry them away."
+      ],
+      "weaknesses": [
+        "Against ranged lanes you can't auto; just Q whenever it's up and play for sustain.",
+        "Easy to kite after a missed Q."
+      ],
+      "wants": [
+        "Auto-attack ADCs you can protect: Draven, Jhin, Xayah, Kog'Maw.",
+        "Melee-range lanes you can trade into."
+      ],
+      "struggles": [
+        "Soraka, Rakan and Braum, your worst lanes.",
+        "Teams that kite and out-range you."
+      ]
+    },
+    "44": {
+      "name": "Taric",
+      "strengths": [
+        "Very strong right now: auto-attack between spells and take long fights.",
+        "Link W to an ally and E so the stun comes from them, to peel or follow their engage."
+      ],
+      "weaknesses": [
+        "Immobile and easy to gank; E is hard to land and you lose pressure once it's spent.",
+        "Q eats your mana, so don't spam it for chip heals."
+      ],
+      "wants": [
+        "Auto-attack ADCs: Kog'Maw, Sivir, Ashe.",
+        "A dive comp that commits under your R."
+      ],
+      "struggles": [
+        "Senna, your worst lane by far.",
+        "Soraka and Janna, who out-sustain or disengage you."
+      ]
+    },
+    "17": {
+      "name": "Teemo",
+      "strengths": [
+        "Blind the enemy ADC with Q the moment they commit to a trade.",
+        "Cover brushes and objective entrances with mushrooms before fights."
+      ],
+      "weaknesses": [
+        "Weak until your items are finished.",
+        "Squishy and easy to engage on."
+      ],
+      "wants": [
+        "An ADC who can hold lane until you scale.",
+        "Slow games around objectives covered in mushrooms."
+      ],
+      "struggles": [
+        "Senna, your worst lane.",
+        "Alistar, Rakan, Braum and Seraphine, who engage or out-poke you."
+      ]
+    },
+    "412": {
+      "name": "Thresh",
+      "strengths": [
+        "Keeps your team safe while locking down whoever comes in; great into divers.",
+        "Use W to pull a caught ally out, or to bring your jungler in behind your Q."
+      ],
+      "weaknesses": [
+        "A max-range Q won't pull them into E range on its own; walk forward after it lands.",
+        "Completely immobile, and one bad Q gives the enemy a free trade."
+      ],
+      "wants": [
+        "ADCs who follow a catch: Sivir, Xayah, Jinx, Miss Fortune.",
+        "Start E against shorter-range lanes, Q against longer-range or stronger lanes."
+      ],
+      "struggles": [
+        "Alistar, Braum and Rakan, who out-engage you.",
+        "Sona, who out-sustains your early trades."
+      ]
+    },
+    "45": {
+      "name": "Veigar",
+      "strengths": [
+        "Zone with E: enemies who walk through its edge get stunned.",
+        "Save R for a low-health target after a trade."
+      ],
+      "weaknesses": [
+        "A rare support pick: you're more often played as the bot-lane carry.",
+        "Immobile and easy to catch once E is down."
+      ],
+      "wants": [
+        "A team that follows your E cage.",
+        "Long games where your stacked AP pays off."
+      ],
+      "struggles": [
+        "Camille and Shaco, who reach you.",
+        "Vel'Koz, who out-pokes you."
+      ]
+    },
+    "161": {
+      "name": "Vel'Koz",
+      "strengths": [
+        "Rewards good aim: land the Q split and every spell procs your Comet.",
+        "Ult a target with two passive stacks, not zero, so it finishes them."
+      ],
+      "weaknesses": [
+        "Completely immobile, and one interrupt wastes your whole R.",
+        "Don't poke with W on its own; save it to follow Q or E."
+      ],
+      "wants": [
+        "A long-range ADC who pokes beside you: Jhin, Smolder, Miss Fortune.",
+        "A frontline that keeps enemies inside your R."
+      ],
+      "struggles": [
+        "Blitzcrank, your worst lane.",
+        "Sona, Nami and Janna, who heal through your poke."
+      ]
+    },
+    "101": {
+      "name": "Xerath",
+      "strengths": [
+        "Barrage them with poke from a screen away; very few champions match your W range.",
+        "Lead every trade with W, then Q or E."
+      ],
+      "weaknesses": [
+        "Completely immobile; without E up, you're easy to collapse on.",
+        "Your early poke rarely snowballs, and you need more gold than most supports."
+      ],
+      "wants": [
+        "Jhin, by far your most common partner.",
+        "Lanes with no sustain to poke down."
+      ],
+      "struggles": [
+        "Leona, Blitzcrank and Alistar, who engage on you.",
+        "Nami and Bard, who out-trade you."
+      ]
+    },
+    "350": {
+      "name": "Yuumi",
+      "strengths": [
+        "Untargetable while attached, so you can't be caught like other supports.",
+        "Use E every time your carry walks up once your support item is upgraded."
+      ],
+      "weaknesses": [
+        "A weak lane: if your carry dies, you're probably dead too.",
+        "If Q misses, hop off, auto once and reattach to pass the heal."
+      ],
+      "wants": [
+        "A carry who walks up and auto-attacks, ideally with crit.",
+        "A team that can protect your carry."
+      ],
+      "struggles": [
+        "Every melee engage support: Leona, Nautilus, Braum, Rakan, Alistar, Thresh.",
+        "Grievous Wounds."
+      ]
+    },
+    "26": {
+      "name": "Zilean",
+      "strengths": [
+        "One of the best roaming supports: E yourself to move, then E enemies to slow them.",
+        "Throw Q, Q, then W: queue the second Q straight away for a fast double stun."
+      ],
+      "weaknesses": [
+        "Weak early, and Q pushes the wave when you trade, so pick your moments.",
+        "Don't R too early; they'll wait it out and kill the target after it revives."
+      ],
+      "wants": [
+        "ADCs who fight with you: Draven, Miss Fortune, Zeri.",
+        "Immobile enemies you can catch with a second Q."
+      ],
+      "struggles": [
+        "Sona, Janna and Nami, who out-sustain your poke.",
+        "Long lanes: your spells cost a lot of mana, so don't waste early Qs."
+      ]
+    },
+    "142": {
+      "name": "Zoe",
+      "strengths": [
+        "A pick support: everything starts with landing E; it travels further over walls.",
+        "Use walls and vision to land E, then hit the sleeping target hard."
+      ],
+      "weaknesses": [
+        "If E misses you have nothing to fight with until it's back.",
+        "Squishy and easy to catch."
+      ],
+      "wants": [
+        "A pick or poke team that follows a sleeping target.",
+        "Contest the lane brushes early."
+      ],
+      "struggles": [
+        "Sona, your worst lane by far.",
+        "Nautilus, Pyke and Rakan, who engage on you."
+      ]
+    },
+    "143": {
+      "name": "Zyra",
+      "strengths": [
+        "One of the most oppressive pokers: your threat range is plant spawn range plus plant range.",
+        "Plants guarantee your Comet or Scorch procs and block skillshots."
+      ],
+      "weaknesses": [
+        "Getting run down by all-in champions is your big weakness.",
+        "Very exposed when your E misses; play from range until it's back."
+      ],
+      "wants": [
+        "Jhin, who chains his root into yours.",
+        "Seed the area first, then R once enemies clump."
+      ],
+      "struggles": [
+        "Leona, Rakan and Alistar, who reach you.",
+        "Sona and Janna, who out-sustain your poke."
+      ]
+    }
+  }
+}

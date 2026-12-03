@@ -62,6 +62,7 @@ from lol_intel.counters.level_duels import build_level_duel_response
 from lol_intel.counters import precompute
 from lol_intel.counters.bot_duos import build_bot_duos_response
 from lol_intel.counters.jungle_guides import build_jungle_guide_response
+from lol_intel.counters.support_guides import build_support_guide_response, support_tip_champion_ids
 from lol_intel.feedback import CONTACT_MAX, CONTEXT_MAX, MESSAGE_MAX, Feedback, clean
 from lol_intel.metrics import WebVitalSample
 
@@ -981,6 +982,37 @@ def create_app(
         cache_key = ("jungle-guide", champion_id)
         if heavy_cache.get(cache_key) is None:
             stored = stored_answer(precompute.jungle_guide_key(champion_id))
+            if stored is not None:
+                heavy_cache.set(cache_key, stored)
+                return stored
+        return heavy_read(cache_key, request, build)
+
+    @app.get("/api/v1/counters/support-guides")
+    def list_support_guides() -> dict[str, Any]:
+        """Champion ids with hand-written support tips (the sitemap's list)."""
+        return {"champion_ids": support_tip_champion_ids()}
+
+    @app.get("/api/v1/counters/support-guide")
+    def get_support_guide(
+        request: Request,
+        champion_id: int = Query(..., ge=1),
+    ) -> dict[str, Any]:
+        """A support champion page: measured lane matchups, ADC partners and
+        the hand-written tips (counters/support_guides.py). Precomputed by the
+        refresh and cached like the jungle pages."""
+        _require_champion(champion_id)
+
+        def build() -> dict[str, Any]:
+            with deps.stores() as session:
+                if counters(session) is None:
+                    raise ApiError(500, "internal_error", _INTERNAL_ERROR)
+                body = build_support_guide_response(counters(session), champion_id)
+                body["refreshed_at"] = _utc_timestamp(counters(session).last_refresh_at())
+                return body
+
+        cache_key = ("support-guide", champion_id)
+        if heavy_cache.get(cache_key) is None:
+            stored = stored_answer(precompute.support_guide_key(champion_id))
             if stored is not None:
                 heavy_cache.set(cache_key, stored)
                 return stored

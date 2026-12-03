@@ -33,6 +33,10 @@ def jungle_guide_key(champion_id: int) -> str:
     return f"jungle-guide:{int(champion_id)}"
 
 
+def support_guide_key(champion_id: int) -> str:
+    return f"support-guide:{int(champion_id)}"
+
+
 def counters_key(role: str, band: str, enemy_champion_id: int) -> str:
     return f"counters:{role}:{band}:{int(enemy_champion_id)}"
 
@@ -124,6 +128,17 @@ def iter_answers(
     for champion_id in sorted({row.champion_id for row in jungle_rows[1]} & set(CHAMPION_IDS)):
         yield jungle_guide_key(champion_id), stamped(
             build_jungle_guide_response(store, champion_id, rows=jungle_rows)
+        )
+    from lol_intel.counters.support_guides import build_support_guide_response, support_tip_champion_ids
+
+    # One read of every support pair and every duo, then one answer per support
+    # that has tips or measured lanes.
+    support_rows = store.support_matchup_rows(MATCHUP_PATCHES)
+    duo_rows = store.bot_duo_rows(MATCHUP_PATCHES)
+    supports = {row.champion_id for row in support_rows[1]} | set(support_tip_champion_ids())
+    for champion_id in sorted(supports & set(CHAMPION_IDS)):
+        yield support_guide_key(champion_id), stamped(
+            build_support_guide_response(store, champion_id, rows=support_rows, duo_rows=duo_rows)
         )
     order = {role: _by_popularity(store, role) for role in ROLES}
     # Popular champions' counters and builds pages first, then the long tail,
