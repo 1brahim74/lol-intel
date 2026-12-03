@@ -14,7 +14,15 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Callable, Iterator
 
-from lol_intel.counters.models import BANDS, REGIONS, ROLES, TIER_LIST_BANDS, TIER_LIST_ROLES
+from lol_intel.counters.models import (
+    BANDS,
+    JUNGLE,
+    JUNGLE_MIN_SAMPLE,
+    REGIONS,
+    ROLES,
+    TIER_LIST_BANDS,
+    TIER_LIST_ROLES,
+)
 from lol_intel.counters.roster import CHAMPION_IDS
 
 # An entry older than this is ignored and the answer is built live, so a refresh
@@ -159,6 +167,20 @@ def iter_answers(
             yield champion_builds_key(role, champion_id), stamped(
                 build_champion_builds_response(store, role=role, champion_id=champion_id)
             )
+    # Jungle builds last (migration 0036), most-played junglers first; the
+    # budget cut leaves the rest to build live like any other long-tail page.
+    jungle_games: dict[int, int] = {}
+    for row in jungle_rows[1]:
+        jungle_games[row.champion_id] = jungle_games.get(row.champion_id, 0) + row.n
+    for champion_id in sorted(
+        (cid for cid in jungle_games if cid in set(CHAMPION_IDS)),
+        key=lambda cid: -jungle_games[cid],
+    ):
+        if jungle_games[champion_id] < JUNGLE_MIN_SAMPLE or clock() - started > TIME_BUDGET_SECONDS:
+            return
+        yield champion_builds_key(JUNGLE, champion_id), stamped(
+            build_champion_builds_response(store, role=JUNGLE, champion_id=champion_id)
+        )
 
 
 SQL_DELETE_ALL = "DELETE FROM precomputed_response"

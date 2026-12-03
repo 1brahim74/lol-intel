@@ -263,6 +263,7 @@ def test_tier_list_accepts_all_ranks_without_widening_other_endpoints():
 
 
 def test_tier_list_ranks_junglers_but_counters_stay_lane_only():
+    """Counters stay lane-only; jungle builds are served (migration 0036)."""
     store = FakeCounterStore(
         patch="16.19",
         band_rows_by_patch={"16.19": [band_row(64, 780, 1500)]},
@@ -276,7 +277,8 @@ def test_tier_list_ranks_junglers_but_counters_stay_lane_only():
     assert response.json()["role"] == "JUNGLE"
     assert response.json()["champions"][0]["champion_id"] == 64
     assert_error(counter_response)
-    assert_error(builds_response)
+    assert builds_response.status_code == 200
+    assert builds_response.json()["role"] == "JUNGLE"
 
 
 def test_tier_list_is_a_200_with_empty_champions_when_no_patch_is_served():
@@ -637,7 +639,7 @@ def test_the_champion_builds_endpoint_has_the_documented_shape():
 def test_the_champion_builds_endpoint_rejects_a_role_the_corpus_cannot_answer():
     with make_client(FakeCounterStore()) as http:
         response = http.get(
-            "/api/v1/counters/champion-builds?role=JUNGLE&champion_id=122"
+            "/api/v1/counters/champion-builds?role=BOTTOM&champion_id=122"
         )
     assert response.status_code == 400
     assert response.json()["error"] == "invalid_request"

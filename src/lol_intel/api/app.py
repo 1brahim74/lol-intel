@@ -46,6 +46,7 @@ from lol_intel.counters.roster import CHAMPION_IDS
 from lol_intel.counters.models import (
     BANDS,
     REGIONS,
+    JUNGLE,
     ROLES,
     TIER_LIST_ROLES,
     TIER_LIST_BANDS,
@@ -937,7 +938,8 @@ def create_app(
         played champions), so it is cached, single-flight and throttled like the
         other cold reads: the answer only changes when the counters refresh.
         """
-        if role not in ROLES:
+        # Jungle builds come from the jungler's own rows (migration 0036).
+        if role not in ROLES and role != JUNGLE:
             raise ApiError(400, "invalid_request", _INVALID_REQUEST)
         _require_champion(champion_id)
 

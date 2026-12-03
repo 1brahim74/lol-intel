@@ -109,7 +109,15 @@ def process_batch(
         # to name itself: crawl_queue/match/lane_matchup all key on this exact
         # string, and a mismatch orphans every row silently (see parse_timeline).
         try:
-            rows = parse_timeline(timeline, laners, match_id=queued.match_id)
+            # The junglers' purchases too (jungle builds); a store that cannot
+            # name them just keeps the laners'.
+            junglers = getattr(store, "junglers", None)
+            rows = parse_timeline(
+                timeline,
+                laners,
+                match_id=queued.match_id,
+                item_participants=junglers(queued.match_id) if junglers else (),
+            )
         except (TypeError, ValueError, KeyError, AttributeError, IndexError):
             # Null or oddly shaped frames: this timeline is unusable. Mark it so
             # it is not claimed again, rather than crash the crawler on it.

@@ -202,6 +202,13 @@ class JungleRow:
     game_duration_s: int
     summoner1_id: int | None = None
     summoner2_id: int | None = None
+    # For jungle builds (migration 0036): the timeline keeps this participant's
+    # purchases, and the rune page is stored like lane_matchup's.
+    participant_id: int | None = None
+    primary_style: int | None = None
+    sub_style: int | None = None
+    keystone_id: int | None = None
+    perk_ids: tuple[int, ...] = ()
 
 
 class MatchStore(Protocol):
@@ -581,6 +588,8 @@ def build_jungle(
                 game_duration_s=int(duration_s),
                 summoner1_id=mine.get("summoner1Id"),
                 summoner2_id=mine.get("summoner2Id"),
+                participant_id=int(mine.get("participantId", 0) or 0) or None,
+                **_perk_fields(mine),
             )
         )
     return rows

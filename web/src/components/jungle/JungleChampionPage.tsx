@@ -4,8 +4,9 @@ import { ChampionIcon } from "@/components/ChampionIcon";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { SideRailAds } from "@/components/ads/SideRailAds";
 import { SiteNav } from "@/components/SiteNav";
+import { ChampionBuildDetails } from "@/components/tierlist/ChampionBuildPanel";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import type { TierListResponse } from "@/lib/api";
+import type { ChampionBuildsResponse, TierListResponse } from "@/lib/api";
 import { championName, championSlug, type ChampionNameMap } from "@/lib/champions";
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
@@ -71,11 +72,13 @@ export function JungleChampionPage({
   names,
   tierList,
   guide,
+  builds = null,
 }: {
   championId: number;
   names: ChampionNameMap;
   tierList: TierListResponse | null;
   guide: JungleGuideResponse | null;
+  builds?: ChampionBuildsResponse | null;
 }) {
   const name = championName(names, championId);
   const ranked = tierList?.champions ?? [];
@@ -158,6 +161,21 @@ export function JungleChampionPage({
           </div>
         </section>
       ) : null}
+
+      <section aria-labelledby="jungle-builds-heading" className="space-y-3">
+        <h2 id="jungle-builds-heading" className="text-2xl font-semibold">Measured builds and rune pages</h2>
+        <Card>
+          <CardContent>
+            {builds && builds.builds.length > 0 ? (
+              <ChampionBuildDetails data={builds} className="" />
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Jungle builds are still being collected from Master+ games. They appear here once enough games are in.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </section>
 
       {guide ? (
         <section aria-labelledby="jungle-matchups-heading" className="space-y-3">

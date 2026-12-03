@@ -11,7 +11,7 @@ needed, belongs outside PostgreSQL instead of in the serving database.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, Sequence, Iterable
 
 ROLE_TO_LANE = {"TOP": "TOP_LANE", "MIDDLE": "MID_LANE"}
 LANING_CAP_S = 840
@@ -95,6 +95,7 @@ def parse_timeline(
     laners: Mapping[int, str] | Sequence[tuple[int, str]],
     *,
     match_id: str | None = None,
+    item_participants: Iterable[int] = (),
 ) -> TimelineRows:
     """Reduce a decoded timeline to purchases and derived lane-end values.
 
@@ -108,6 +109,9 @@ def parse_timeline(
     if not isinstance(laners, Mapping):
         laners = dict(laners)
     laner_ids = {int(pid) for pid in laners if int(pid) > 0}
+    # Purchases are kept for the laners plus any extra participants the caller
+    # names (the junglers, for jungle builds); lane-end values stay laner-only.
+    item_ids = laner_ids | {int(pid) for pid in item_participants if int(pid) > 0}
     info = timeline.get("info", {})
     # `metadata.matchId` is the canonical, platform-prefixed id ("EUW1_7963243107")
     # -- the same string crawl_queue, match and lane_matchup all key on.
@@ -140,7 +144,7 @@ def parse_timeline(
         for event in frame.get("events", ()):
             event_type = event.get("type")
             participant_id = _int(event.get("participantId"))
-            if event_type == "ITEM_PURCHASED" and participant_id in laner_ids:
+            if event_type == "ITEM_PURCHASED" and participant_id in item_ids:
                 row = ItemEventRow(match_id, participant_id, _int(event.get("timestamp")), _int(event.get("itemId")))
                 item_events.append(row)
                 purchases.setdefault(participant_id, []).append(row)
@@ -158,7 +162,7 @@ def parse_timeline(
                         levels.get(victim, 1),
                         not event.get("assistingParticipantIds"),
                     ))
-            elif event_type == "ITEM_UNDO" and participant_id in laner_ids:
+            elif event_type == "ITEM_UNDO" and participant_id in item_ids:
                 before_id = _int(event.get("beforeId"))
                 prior = purchases.get(participant_id, [])
                 for index in range(len(prior) - 1, -1, -1):

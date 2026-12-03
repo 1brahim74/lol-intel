@@ -158,13 +158,14 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
     const champion = findChampion(names, slug);
     if (!champion) notFound();
     const championId = Number(champion[0]);
-    const [tierList, guide] = await Promise.all([
+    const [tierList, guide, builds] = await Promise.all([
       getServerTierList("JUNGLE", "ALL", "ALL"),
       getServerJungleGuide(championId),
+      getServerChampionBuilds("JUNGLE", championId),
     ]);
     // A champion nobody plays in the jungle has no page there.
     if (!guide?.tips && !tierList?.champions.some((entry) => entry.champion_id === championId)) notFound();
-    return <JungleChampionPage championId={championId} names={names} tierList={tierList} guide={guide} />;
+    return <JungleChampionPage championId={championId} names={names} tierList={tierList} guide={guide} builds={builds} />;
   }
   if (roleParam === "support") {
     const names = await fetchChampionNames();

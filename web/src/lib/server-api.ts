@@ -118,7 +118,7 @@ export async function getServerPublishedCounterIds(
 
 /** Read one champion's measured high-elo build and rune snapshot. */
 export async function getServerChampionBuilds(
-  role: CounterRole,
+  role: TierListRole,
   championId: number
 ): Promise<ChampionBuildsResponse | null> {
   const query = new URLSearchParams({

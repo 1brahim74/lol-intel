@@ -849,6 +849,15 @@ class TestJungleCollection:
         assert blue.game_duration_s == 1800
         assert (blue.patch, blue.band, blue.platform) == ("26.17", "HIGH", "euw1")
 
+    def test_the_jungler_keeps_its_participant_id_and_rune_page_for_builds(self):
+        store = InMemoryMatchStore()
+
+        ingest_match(make_client(ok(summary())), EUW, QUEUED, store)
+
+        blue = store.jungle[("EUW1_1", 100)]
+        assert blue.participant_id == 2  # championId is 100 + participantId
+        assert blue.keystone_id is not None and blue.perk_ids
+
     def test_no_player_identifier_is_stored(self):
         from lol_intel.crawler.worker import JungleRow
 

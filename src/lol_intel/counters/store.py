@@ -464,6 +464,42 @@ WHERE w.band = 'HIGH' AND w.patch = %s
   AND lm.role = %s AND lm.champion_id = %s
 """
 
+# Jungle builds (migration 0036): the same High window as the lane builds, read
+# from the jungler's own rows. Only rows collected since 0036 carry the
+# participant id and rune page, so older games simply drop out.
+_JUNGLE_WINDOW = """
+FROM counter_patch_window w
+JOIN jungle_game jg
+  ON jg.patch = ANY(w.member_patches)
+ AND jg.platform = ANY(w.platforms)
+ AND jg.band = 'HIGH'
+ AND jg.participant_id IS NOT NULL
+JOIN match m ON m.match_id = jg.match_id AND m.is_corpus
+"""
+
+SQL_JUNGLE_PURCHASES = (
+    "SELECT jg.match_id, jg.win, ie.item_id, ie.ts_ms"
+    + _JUNGLE_WINDOW
+    + """JOIN item_event ie
+  ON ie.match_id = jg.match_id
+ AND ie.participant_id = jg.participant_id
+WHERE w.band = 'HIGH' AND w.patch = %s AND jg.champion_id = %s
+ORDER BY jg.match_id, ie.ts_ms, ie.item_id
+"""
+)
+
+SQL_JUNGLE_RUNES = (
+    "SELECT jg.match_id, jg.keystone_id, jg.primary_style, jg.sub_style, jg.perk_ids"
+    + _JUNGLE_WINDOW
+    + "WHERE w.band = 'HIGH' AND w.patch = %s AND jg.champion_id = %s\n"
+)
+
+SQL_JUNGLE_GAMES = (
+    "SELECT count(*)::bigint"
+    + _JUNGLE_WINDOW
+    + "WHERE w.band = 'HIGH' AND w.patch = %s AND jg.champion_id = %s\n"
+)
+
 # The champion builds' denominator: every High game of this champion, any
 # opponent, summed across the band's platforms -- the same windowed basis
 # SQL_PAIR_BAND_GAMES uses for a pair, so "games_with_items" and this total
@@ -917,7 +953,10 @@ class PgCounterStore:
         self, patch: str, role: str, champion_id: int
     ) -> Sequence[PurchaseRow]:
         with self._conn.cursor() as cur:
-            cur.execute(SQL_CHAMPION_PURCHASES, (patch, role, champion_id))
+            if role == JUNGLE:
+                cur.execute(SQL_JUNGLE_PURCHASES, (patch, champion_id))
+            else:
+                cur.execute(SQL_CHAMPION_PURCHASES, (patch, role, champion_id))
             rows = cur.fetchall()
         self._conn.commit()
         return [
@@ -934,7 +973,10 @@ class PgCounterStore:
         self, patch: str, role: str, champion_id: int
     ) -> Sequence[RuneRow]:
         with self._conn.cursor() as cur:
-            cur.execute(SQL_CHAMPION_RUNES, (patch, role, champion_id))
+            if role == JUNGLE:
+                cur.execute(SQL_JUNGLE_RUNES, (patch, champion_id))
+            else:
+                cur.execute(SQL_CHAMPION_RUNES, (patch, role, champion_id))
             rows = cur.fetchall()
         self._conn.commit()
         return [
@@ -952,7 +994,10 @@ class PgCounterStore:
         self, patch: str, role: str, champion_id: int, band: str
     ) -> int:
         with self._conn.cursor() as cur:
-            cur.execute(SQL_CHAMPION_BAND_GAMES, (patch, role, champion_id, band))
+            if role == JUNGLE:
+                cur.execute(SQL_JUNGLE_GAMES, (patch, champion_id))
+            else:
+                cur.execute(SQL_CHAMPION_BAND_GAMES, (patch, role, champion_id, band))
             row = cur.fetchone()
         self._conn.commit()
         return 0 if row is None else int(row[0] or 0)

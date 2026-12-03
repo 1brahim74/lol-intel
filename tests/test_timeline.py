@@ -168,3 +168,25 @@ class TestLaneKills:
         rows = parse_timeline(_timeline(_kill(1, 3, 100_000)), {1: "TOP", 3: "TOP"})
 
         assert rows.lane_kills == {1: (), 3: ()}
+
+
+def test_extra_item_participants_keep_their_purchases_but_get_no_lane_values():
+    timeline = json.loads(
+        (FIXTURES / "timeline_LOW_EUW1_7963243107.json").read_text()
+    )
+    laners = {1: "TOP", 2: "MIDDLE", 3: "TOP", 4: "MIDDLE"}
+    jungler = next(
+        pid for pid in range(5, 11)
+        if any(
+            event.get("type") == "ITEM_PURCHASED" and event.get("participantId") == pid
+            for frame in timeline["info"]["frames"]
+            for event in frame["events"]
+        )
+    )
+
+    plain = parse_timeline(timeline, laners)
+    with_jungler = parse_timeline(timeline, laners, item_participants=[jungler])
+
+    assert not any(row.participant_id == jungler for row in plain.item_events)
+    assert any(row.participant_id == jungler for row in with_jungler.item_events)
+    assert jungler not in with_jungler.laning_end_s

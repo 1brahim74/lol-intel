@@ -392,8 +392,10 @@ INSERT_JUNGLE = """
 INSERT INTO jungle_game (
     match_id, team_id, platform, patch, band, champion_id, enemy_champion_id,
     win, kills, deaths, assists, gold_earned, jungle_cs, dmg_to_champs,
-    vision_score, summoner1_id, summoner2_id, game_duration_s
-) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+    vision_score, summoner1_id, summoner2_id, game_duration_s,
+    participant_id, primary_style, sub_style, keystone_id, perk_ids
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+          %s, %s, %s, %s, %s)
 ON CONFLICT (match_id, team_id) DO NOTHING
 """
 
@@ -453,6 +455,8 @@ class PgMatchStore:
                                 j.deaths, j.assists, j.gold_earned, j.jungle_cs,
                                 j.dmg_to_champs, j.vision_score, j.summoner1_id,
                                 j.summoner2_id, j.game_duration_s,
+                                j.participant_id, j.primary_style, j.sub_style,
+                                j.keystone_id, list(j.perk_ids) or None,
                             )
                             for j in jungle
                         ],
@@ -499,6 +503,16 @@ class PgTimelineStore:
         with self._conn.cursor() as cur:
             cur.execute(SELECT_LANERS, (match_id,))
             return {int(row[0]): row[1] for row in cur.fetchall()}
+
+    def junglers(self, match_id: str) -> list[int]:
+        """The junglers' participant ids, where the match recorded them (0036)."""
+        with self._conn.cursor() as cur:
+            cur.execute(
+                "SELECT participant_id FROM jungle_game "
+                "WHERE match_id = %s AND participant_id IS NOT NULL",
+                (match_id,),
+            )
+            return [int(row[0]) for row in cur.fetchall()]
 
     def save_timeline(self, rows: Any) -> None:
         try:
