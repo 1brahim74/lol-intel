@@ -1,9 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { Fragment, useState } from "react";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
 import { InfoTooltip } from "@/components/InfoTooltip";
@@ -26,18 +23,6 @@ import {
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
 import { cn } from "cn";
-
-const ChampionBuildPanel = dynamic(
-  () =>
-    import("@/components/tierlist/ChampionBuildPanel").then(
-      (module) => module.ChampionBuildPanel
-    ),
-  {
-    loading: () => (
-      <p className="p-4 text-sm text-muted-foreground">Loading builds…</p>
-    ),
-  }
-);
 
 export type TierListSort = "win_rate" | "delta";
 
@@ -105,12 +90,6 @@ export function TierListTable({
   sortBy: TierListSort;
   previousPatch: string | null;
 }) {
-  // At most one champion open at a time -- a second click is a decision to
-  // look at a different champion, not to compare two builds side by side.
-  const [expandedChampionId, setExpandedChampionId] = useState<number | null>(
-    null
-  );
-
   const ordered = [...entries].sort((a, b) => {
     if (sortBy === "win_rate") {
       return b.win_rate - a.win_rate || a.champion_id - b.champion_id;
@@ -157,83 +136,49 @@ export function TierListTable({
       </TableHeader>
       <TableBody>
         {ordered.map((entry, index) => {
-          // Build panels exist for the lanes only; junglers link to their jungle page.
-          const laneRole = role === "JUNGLE" ? null : role;
-          const expanded = laneRole !== null && expandedChampionId === entry.champion_id;
+          // Every row opens the champion's own page for this role, where its
+          // builds, tips and matchups live.
+          const name = championName(names, entry.champion_id);
+          const href = `/champions/${championSlug(name)}/${role === "MIDDLE" ? "middle" : role.toLowerCase()}`;
           return (
-            <Fragment key={entry.champion_id}>
-              <TableRow>
-                <TableCell>
-                  <div className="flex items-center gap-2">
-                    {laneRole === null ? <span aria-hidden="true" className="size-3.5 shrink-0" /> : (
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      aria-label={`${expanded ? "Hide" : "Show"} ${championName(names, entry.champion_id)} builds`}
-                      onClick={() =>
-                        setExpandedChampionId(expanded ? null : entry.champion_id)
-                      }
-                      className="rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                    {expanded ? (
-                      <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-                    ) : (
-                      <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-                    )}
-                    </button>
-                    )}
-                    <span className="w-6 text-right text-xs text-muted-foreground tabular-nums">
-                      {index + 1}
-                    </span>
-                    <ChampionIcon
-                      championId={entry.champion_id}
-                      champions={names}
-                      size={28}
-                    />
-                    {laneRole === null ? (
-                      <Link
-                        href={`/champions/${championSlug(championName(names, entry.champion_id))}/jungle`}
-                        className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                      >
-                        {championName(names, entry.champion_id)}
-                      </Link>
-                    ) : (
-                      <Link
-                        href={`/champions/${championSlug(championName(names, entry.champion_id))}/${laneRole.toLowerCase()}`}
-                        className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                      >
-                        {championName(names, entry.champion_id)}
-                      </Link>
-                    )}
-                  </div>
-                  {entry.region_sensitive ? (
-                    <InfoTooltip label="Region-sensitive number" className="ml-1">
-                      EUW and KR did not agree closely enough to pool for this
-                      champion, so this rate is EUW only.
-                    </InfoTooltip>
-                  ) : null}
-                </TableCell>
-                <TableCell className="text-right font-medium tabular-nums">
-                  {formatPercent(entry.win_rate)}
-                </TableCell>
-                <TableCell className="text-right text-muted-foreground tabular-nums">
-                  {formatSample(entry.n)}
-                </TableCell>
-                <TableCell className="text-right text-muted-foreground tabular-nums">
-                  {formatCi95(entry.ci95)}
-                </TableCell>
-                <TableCell className="text-right">
-                  <DeltaCell entry={entry} />
-                </TableCell>
-              </TableRow>
-              {expanded && laneRole !== null ? (
-                <TableRow key={`${entry.champion_id}-builds`} className="hover:bg-transparent">
-                  <TableCell colSpan={5} className="whitespace-normal bg-muted/20 p-0">
-                    <ChampionBuildPanel role={laneRole} championId={entry.champion_id} />
-                  </TableCell>
-                </TableRow>
-              ) : null}
-            </Fragment>
+            <TableRow key={entry.champion_id}>
+              <TableCell>
+                <div className="flex items-center gap-2">
+                  <span className="w-6 text-right text-xs text-muted-foreground tabular-nums">
+                    {index + 1}
+                  </span>
+                  <ChampionIcon
+                    championId={entry.champion_id}
+                    champions={names}
+                    size={28}
+                  />
+                  <Link
+                    href={href}
+                    className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {name}
+                  </Link>
+                </div>
+                {entry.region_sensitive ? (
+                  <InfoTooltip label="Region-sensitive number" className="ml-1">
+                    EUW and KR did not agree closely enough to pool for this
+                    champion, so this rate is EUW only.
+                  </InfoTooltip>
+                ) : null}
+              </TableCell>
+              <TableCell className="text-right font-medium tabular-nums">
+                {formatPercent(entry.win_rate)}
+              </TableCell>
+              <TableCell className="text-right text-muted-foreground tabular-nums">
+                {formatSample(entry.n)}
+              </TableCell>
+              <TableCell className="text-right text-muted-foreground tabular-nums">
+                {formatCi95(entry.ci95)}
+              </TableCell>
+              <TableCell className="text-right">
+                <DeltaCell entry={entry} />
+              </TableCell>
+            </TableRow>
           );
         })}
       </TableBody>
