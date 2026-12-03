@@ -141,7 +141,8 @@ export function TierListTable({
           const name = championName(names, entry.champion_id);
           const href = `/champions/${championSlug(name)}/${role === "MIDDLE" ? "middle" : role.toLowerCase()}`;
           return (
-            <TableRow key={entry.champion_id}>
+            // The name link stretches over the whole row, so any click on the row opens the page.
+            <TableRow key={entry.champion_id} className="relative cursor-pointer">
               <TableCell>
                 <div className="flex items-center gap-2">
                   <span className="w-6 text-right text-xs text-muted-foreground tabular-nums">
@@ -154,13 +155,13 @@ export function TierListTable({
                   />
                   <Link
                     href={href}
-                    className="rounded-sm font-medium underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    className="rounded-sm font-medium underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
                   >
                     {name}
                   </Link>
                 </div>
                 {entry.region_sensitive ? (
-                  <InfoTooltip label="Region-sensitive number" className="ml-1">
+                  <InfoTooltip label="Region-sensitive number" className="relative z-10 ml-1">
                     EUW and KR did not agree closely enough to pool for this
                     champion, so this rate is EUW only.
                   </InfoTooltip>
