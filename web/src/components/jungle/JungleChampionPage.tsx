@@ -1,23 +1,18 @@
 import Link from "next/link";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
+import { ChampionTipsSection } from "@/components/ChampionTipsSection";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { SideRailAds } from "@/components/ads/SideRailAds";
 import { SiteNav } from "@/components/SiteNav";
 import { ChampionBuildDetails } from "@/components/tierlist/ChampionBuildPanel";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import type { ChampionBuildsResponse, TierListResponse } from "@/lib/api";
 import { championName, championSlug, type ChampionNameMap } from "@/lib/champions";
 import { formatCi95, formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
 import type { JungleGuideResponse, JungleMatchup } from "@/lib/server-api";
 
-export const TIP_SECTIONS = [
-  ["strengths", "Strong at"],
-  ["weaknesses", "Weak at"],
-  ["wants", "Wants on the team"],
-  ["struggles", "Struggles against"],
-] as const;
 
 export function patchRange(patches: string[]): string {
   const sorted = [...patches].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -140,27 +135,7 @@ export function JungleChampionPage({
         </CardContent>
       </Card>
 
-      {tips ? (
-        <section aria-labelledby="jungle-tips-heading" className="space-y-3">
-          <h2 id="jungle-tips-heading" className="text-2xl font-semibold">How {name} plays</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {TIP_SECTIONS.map(([key, label]) => (
-              <Card key={key}>
-                <CardHeader>
-                  <h3 className="text-base font-semibold">{label}</h3>
-                </CardHeader>
-                <CardContent>
-                  <ul className="list-disc space-y-2 pl-5 text-sm leading-6">
-                    {tips[key].map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {tips ? <ChampionTipsSection name={name} tips={tips} /> : null}
 
       <section aria-labelledby="jungle-builds-heading" className="space-y-3">
         <h2 id="jungle-builds-heading" className="text-2xl font-semibold">Measured builds and rune pages</h2>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
+import { ChampionTipsSection } from "@/components/ChampionTipsSection";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { SideRailAds } from "@/components/ads/SideRailAds";
 import { SiteNav } from "@/components/SiteNav";
@@ -21,6 +22,7 @@ import { JungleChampionPage } from "@/components/jungle/JungleChampionPage";
 import { SupportChampionPage } from "@/components/support/SupportChampionPage";
 import {
   getServerChampionBuilds,
+  getServerChampionTips,
   getServerCounters,
   getServerJungleGuide,
   getServerSupportGuide,
@@ -186,11 +188,13 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
   const championId = Number(champion[0]);
   const name = championName(names, championId);
 
-  const [tierList, builds, counters] = await Promise.all([
+  const [tierList, builds, counters, tipsResponse] = await Promise.all([
     getServerTierList(role, "HIGH", "ALL"),
     getServerChampionBuilds(role, championId),
     getServerCounters(championId, role, "HIGH"),
+    getServerChampionTips(role, championId),
   ]);
+  const tips = tipsResponse?.tips ?? null;
   const summary = championSummary(name, championId, `${roleLabel(role)} Lane`, tierList, counters, names);
   const stat = tierList?.champions.find(
     (entry) => entry.champion_id === championId
@@ -332,6 +336,8 @@ export default async function ChampionPage({ params }: { params: PageParams }) {
           )}
         </CardContent>
       </Card>
+
+      {tips ? <ChampionTipsSection name={name} tips={tips} /> : null}
 
       <section aria-labelledby="measured-builds-heading" className="space-y-3">
         <div>

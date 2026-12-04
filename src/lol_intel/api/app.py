@@ -62,6 +62,7 @@ from lol_intel.counters.guides import guide_items, matchup_guide
 from lol_intel.counters.level_duels import build_level_duel_response
 from lol_intel.counters import precompute
 from lol_intel.counters.bot_duos import build_bot_duos_response
+from lol_intel.counters.champion_tips import build_champion_tips_response
 from lol_intel.counters.jungle_guides import build_jungle_guide_response
 from lol_intel.counters.support_guides import build_support_guide_response, support_tip_champion_ids
 from lol_intel.feedback import CONTACT_MAX, CONTEXT_MAX, MESSAGE_MAX, Feedback, clean
@@ -988,6 +989,17 @@ def create_app(
                 heavy_cache.set(cache_key, stored)
                 return stored
         return heavy_read(cache_key, request, build)
+
+    @app.get("/api/v1/counters/champion-tips")
+    def get_champion_tips(
+        role: str = Query(...),
+        champion_id: int = Query(..., ge=1),
+    ) -> dict[str, Any]:
+        """Hand-written tips for a top or mid champion page (no database read)."""
+        if role not in ROLES:
+            raise ApiError(400, "invalid_request", _INVALID_REQUEST)
+        _require_champion(champion_id)
+        return build_champion_tips_response(role, champion_id)
 
     @app.get("/api/v1/counters/support-guides")
     def list_support_guides() -> dict[str, Any]:

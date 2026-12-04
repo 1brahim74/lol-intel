@@ -279,3 +279,25 @@ export async function getServerSupportGuideIds(): Promise<number[] | null> {
     return null;
   }
 }
+
+export interface ChampionTipsResponse {
+  role: CounterRole;
+  champion_id: number;
+  tips: { strengths: string[]; weaknesses: string[]; wants: string[]; struggles: string[] } | null;
+  tips_checked_against_patch: string | null;
+}
+
+/** Hand-written tips for a top or mid champion page; null when unavailable. */
+export async function getServerChampionTips(role: CounterRole, championId: number): Promise<ChampionTipsResponse | null> {
+  const query = new URLSearchParams({ role, champion_id: String(championId) });
+  try {
+    const response = await fetch(`${SERVER_API_BASE_URL}/api/v1/counters/champion-tips?${query.toString()}`, {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(SERVER_REQUEST_TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as ChampionTipsResponse;
+  } catch {
+    return null;
+  }
+}

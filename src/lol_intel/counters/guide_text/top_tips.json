@@ -1,0 +1,957 @@
+{
+  "lane": "TOP",
+  "checked_against_patch": "26.23",
+  "note": "Hand-written per-champion tips for the champion page. Ability claims checked against Data Dragon 16.23.1; research in reports/Top and mid laner strengths.md (not tracked).",
+  "champions": {
+    "266": {
+      "name": "Aatrox",
+      "strengths": [
+        "Strong at levels 2 and 3, and hard to push out thanks to your healing.",
+        "E during your Q to dodge and line up the sweet spot."
+      ],
+      "weaknesses": [
+        "Your Q is slow and easy to see coming.",
+        "Mobile champions dodge you, and anti-heal cuts your sustain."
+      ],
+      "wants": [
+        "Squishy enemy teams for lethality; a bruiser build into tanks.",
+        "A kill early to snowball your items."
+      ],
+      "struggles": [
+        "Irelia, Zaahen and Darius, your worst lanes.",
+        "Teams stacking Grievous Wounds."
+      ]
+    },
+    "84": {
+      "name": "Akali",
+      "strengths": [
+        "Q is your trade tool: hit Q, then step out of and back into your passive ring for the empowered auto.",
+        "Once your first item is done, you start winning most lanes."
+      ],
+      "weaknesses": [
+        "You don't win extended trades early; keep trades short.",
+        "Q is both your waveclear and trade tool, so pick one."
+      ],
+      "wants": [
+        "Squishy enemy teams.",
+        "Brushes to hide in against ranged poke."
+      ],
+      "struggles": [
+        "Sion, your worst lane.",
+        "Pantheon, Garen and Renekton, who punish you early."
+      ]
+    },
+    "799": {
+      "name": "Ambessa",
+      "strengths": [
+        "A scaling top laner: your goal is to reach your first item and level 9.",
+        "At level 1, auto the wave until Grasp is ready, then Q in, auto and Q out."
+      ],
+      "weaknesses": [
+        "Avoid extended trades before levels 7 and 9.",
+        "Long early cooldowns, and weak to burst and heavy CC."
+      ],
+      "wants": [
+        "Games that go long enough for your scaling.",
+        "A team that follows your R."
+      ],
+      "struggles": [
+        "Irelia and Camille, your hardest lanes.",
+        "Warwick and Shen, who out-sustain you."
+      ]
+    },
+    "164": {
+      "name": "Camille",
+      "strengths": [
+        "Trade with your second Q: Q a minion for speed, then auto, Q and walk away behind your passive shield.",
+        "After your first item you rarely lose duels; side-lane, then join fights mid."
+      ],
+      "weaknesses": [
+        "Don't force trades while your passive shield is on cooldown.",
+        "A missed E can get you killed, and you have no exit after it."
+      ],
+      "wants": [
+        "A team that turns your side-lane pressure into numbers fights mid.",
+        "Immobile carries to dive."
+      ],
+      "struggles": [
+        "Shen and Darius, your hardest lanes.",
+        "Malphite, Sett and Renekton, who out-tank or out-trade you."
+      ]
+    },
+    "31": {
+      "name": "Cho'Gath",
+      "strengths": [
+        "Start Q in hard lanes; it's long-range and keeps you safe while you scale.",
+        "Trade around the wave so your E and W splash hit the enemy too."
+      ],
+      "weaknesses": [
+        "Easy to kite, and your Q and W are slow and easy to dodge.",
+        "Don't waste R on minions or monsters when a fight is coming."
+      ],
+      "wants": [
+        "A tank build into bruisers and tanks, AP into squishy teams.",
+        "Teammates with CC so your Q lands."
+      ],
+      "struggles": [
+        "Ornn, your worst lane.",
+        "Dr. Mundo and Mordekaiser, who out-sustain you."
+      ]
+    },
+    "122": {
+      "name": "Darius",
+      "strengths": [
+        "One of the strongest level 1s: fight from brush with W and autos, and reach five bleed stacks.",
+        "A kill refreshes your R, so in teamfights finish the low target first and chain resets."
+      ],
+      "weaknesses": [
+        "No mobility, so ranged and mobile champions kite you and junglers gank you.",
+        "Against laners with CC who fight back, start Q and poke instead of all-ins."
+      ],
+      "wants": [
+        "Allies with slows or engage who hold targets in your range.",
+        "Build to the biggest threat: anti-crit into a fed ADC, tank if you're the only frontline."
+      ],
+      "struggles": [
+        "Dr. Mundo and Sett, who survive your all-in.",
+        "Teams that kite you before your stacks build."
+      ]
+    },
+    "36": {
+      "name": "Dr. Mundo",
+      "strengths": [
+        "A weak early game that scales into a monster; farm safely with Q.",
+        "In a side lane, if they can't kill you in one go, ignore them and hit the tower."
+      ],
+      "weaknesses": [
+        "Very weak early, so take farm over fights.",
+        "Anti-heal and tank-busting items hit you hard."
+      ],
+      "wants": [
+        "A team that can stall the game until your health spike.",
+        "A side lane that pulls two enemies to stop you."
+      ],
+      "struggles": [
+        "Gwen, your worst lane by far.",
+        "Aatrox and Garen, and teams stacking Grievous Wounds."
+      ]
+    },
+    "114": {
+      "name": "Fiora",
+      "strengths": [
+        "The ultimate 1v1 champion: you win side lanes and take towers fast.",
+        "Q can hit structures, so at a tower Q, auto, E to burn it down quickly."
+      ],
+      "weaknesses": [
+        "Hold W to parry their key CC; after it's used you have a long window where you can be punished.",
+        "Weak waveclear and mobility before your items."
+      ],
+      "wants": [
+        "A team that holds 4v4 while you split-push.",
+        "Allies who fight on top of your R's healing zone."
+      ],
+      "struggles": [
+        "Malphite and Sett, your hardest lanes.",
+        "Warwick and Poppy, who stop your dashes and out-sustain you."
+      ]
+    },
+    "41": {
+      "name": "Gangplank",
+      "strengths": [
+        "Spam Q early: you have kill pressure by levels 2 and 3.",
+        "Barrels can wipe whole teams; detonate them during your Q."
+      ],
+      "weaknesses": [
+        "Completely immobile and easy to gank.",
+        "Save W to cleanse CC."
+      ],
+      "wants": [
+        "Long games and fights in tight spaces for barrels.",
+        "A side lane while your global R helps elsewhere."
+      ],
+      "struggles": [
+        "Sion and Ornn, who out-sustain you.",
+        "Kayle, who out-scales you."
+      ]
+    },
+    "86": {
+      "name": "Garen",
+      "strengths": [
+        "Start E at level 1 and fight for priority; trade beside their minions, which draw their autos.",
+        "At 6, a full combo into R can kill from high health."
+      ],
+      "weaknesses": [
+        "Easily kited; repeated slows keep you out of fights.",
+        "Shove and heal back up before trading again at mid health."
+      ],
+      "wants": [
+        "Fights that come to you; let them engage into your E.",
+        "Allies who lock targets so you can close the gap."
+      ],
+      "struggles": [
+        "Kayle and Camille, your worst lanes.",
+        "Darius and Gangplank, who win the long trades."
+      ]
+    },
+    "150": {
+      "name": "Gnar",
+      "strengths": [
+        "Wait to throw Q until you know which way you'll move, so you catch it back.",
+        "Start fights when your Rage is high, so you transform at the right time."
+      ],
+      "weaknesses": [
+        "Mini form is very squishy, so build health early.",
+        "If you can't catch Q, back off until it's up again."
+      ],
+      "wants": [
+        "Teamfights at walls and chokes for your R.",
+        "A team that waits for your transform."
+      ],
+      "struggles": [
+        "Malphite, your worst lane.",
+        "Camille, Gangplank and Irelia, who out-fight you."
+      ]
+    },
+    "79": {
+      "name": "Gragas",
+      "strengths": [
+        "Against melee, start E: it cancels their autos and wins the trade.",
+        "R behind an enemy to knock them into your team."
+      ],
+      "weaknesses": [
+        "Easy to kite, and a missed E can get you killed.",
+        "A badly placed R loses the fight for your team."
+      ],
+      "wants": [
+        "Pick comps that use your R to isolate a carry.",
+        "Ranged lanes you can farm safely with Q."
+      ],
+      "struggles": [
+        "Garen and Camille, your worst lanes.",
+        "Mordekaiser and Gangplank, who out-sustain you."
+      ]
+    },
+    "887": {
+      "name": "Gwen",
+      "strengths": [
+        "You shred tanks: Dr. Mundo, Cho'Gath, Sion and Malphite all struggle into you.",
+        "Use W against ranged and targeted damage: enemies outside the mist can't hit you."
+      ],
+      "weaknesses": [
+        "Only throw Q at level 1 when it's a guaranteed hit.",
+        "E and R need you to fight, so escaping is hard."
+      ],
+      "wants": [
+        "Tank-heavy enemy teams.",
+        "Fights where they can't stand inside your W."
+      ],
+      "struggles": [
+        "Tryndamere and Warwick, your worst lanes.",
+        "Zaahen and Fiora, who out-duel you."
+      ]
+    },
+    "74": {
+      "name": "Heimerdinger",
+      "strengths": [
+        "Drop turrets forward one at a time to pin the enemy under their tower.",
+        "Land E and W to charge your turrets for a big burst trade."
+      ],
+      "weaknesses": [
+        "Never drop all your turrets in one place.",
+        "Immobile, and turrets shove the wave."
+      ],
+      "wants": [
+        "Objective fights where your turrets are already set up.",
+        "A jungler to gank with your E."
+      ],
+      "struggles": [
+        "Sion and Gangplank, your worst lanes.",
+        "Garen and Yasuo, who get through your turrets."
+      ]
+    },
+    "420": {
+      "name": "Illaoi",
+      "strengths": [
+        "Bully almost any melee champion once E lands; hit the spirit, not the champion.",
+        "Think a wave ahead: spawn tentacles where the next fight will be."
+      ],
+      "weaknesses": [
+        "Immobile and weak away from your tentacles.",
+        "Missing E leaves you with little pressure; hold it until they spend a dash."
+      ],
+      "wants": [
+        "Fights in jungle and river chokes near walls.",
+        "Enemy teams that dive into you."
+      ],
+      "struggles": [
+        "Kayle and Mordekaiser, your worst lanes.",
+        "Long-range champions like Teemo and Quinn who kite your tentacles."
+      ]
+    },
+    "39": {
+      "name": "Irelia",
+      "strengths": [
+        "Stack your passive on the first wave: wait for the melee minions to drop low, then Q all three.",
+        "A side-lane split-pusher who destroys most ranged champions."
+      ],
+      "weaknesses": [
+        "You lose many lanes before your first item; play safe until then.",
+        "If a Q reset misses, give up space until your stacks are back."
+      ],
+      "wants": [
+        "A map where you side-lane and the team avoids 5v5s.",
+        "Be very careful of three or more enemies collapsing on you."
+      ],
+      "struggles": [
+        "Malphite, Jax and Sett, your hardest lanes.",
+        "Poppy and Warwick, who stop your dashes."
+      ]
+    },
+    "24": {
+      "name": "Jax",
+      "strengths": [
+        "Stack your passive on minions before you commit to a fight.",
+        "You spike hard at two items and out-duel most side-laners while R is up."
+      ],
+      "weaknesses": [
+        "Don't open with Q; draw their aggro, then E and Q in.",
+        "Very reliant on gold and levels, and punishable once E is down."
+      ],
+      "wants": [
+        "A side lane and a team with magic damage, so you can build AD.",
+        "Fights at levels 4, 7 and 10, when your R gets stronger."
+      ],
+      "struggles": [
+        "Garen and Dr. Mundo, your worst lanes.",
+        "Malphite, Illaoi, Cho'Gath and Shen, who all beat you."
+      ]
+    },
+    "126": {
+      "name": "Jayce",
+      "strengths": [
+        "A lane bully: use ranged form to push melee champions off the wave.",
+        "Swap to melee form before you die; your burst can still trade."
+      ],
+      "weaknesses": [
+        "You need a lead, or you fall off.",
+        "No way out after your melee Q; use it on a minion near them, not on them."
+      ],
+      "wants": [
+        "Poke comps and early tempo before tanks finish items.",
+        "Side-lane pressure while your team groups."
+      ],
+      "struggles": [
+        "Malphite, your worst lane on every site.",
+        "Irelia, Dr. Mundo and Sion, who get through your poke."
+      ]
+    },
+    "897": {
+      "name": "K'Sante",
+      "strengths": [
+        "In fights, absorb enemy cooldowns first, then Q, W and R a carry through a wall.",
+        "Your R refreshes W, so you can chain Q, R and W for a long lockdown."
+      ],
+      "weaknesses": [
+        "Against ranged tops you can't do anything early; farm with Q and wait for your tank items.",
+        "The weakest top laner right now, and much weaker without R."
+      ],
+      "wants": [
+        "A coordinated team that follows your R.",
+        "Damage on your team, since you fall off late."
+      ],
+      "struggles": [
+        "Kayle, your worst lane by far.",
+        "Fiora, Garen and Darius, who out-fight you."
+      ]
+    },
+    "10": {
+      "name": "Kayle",
+      "strengths": [
+        "The strongest top laner right now, and surprisingly strong at level 1: kite into your own wave and keep swinging.",
+        "Your real spikes are levels 11 and 16, when you take over games."
+      ],
+      "weaknesses": [
+        "Weak early and immobile; don't push by accident and get ganked.",
+        "Much harder to play from behind."
+      ],
+      "wants": [
+        "A team that can stall to levels 11 and 16 and fight front-to-back.",
+        "Use R on an ally who's diving in."
+      ],
+      "struggles": [
+        "Malphite, Irelia and Nasus, who punish you early.",
+        "Early dives and snowballing lanes."
+      ]
+    },
+    "85": {
+      "name": "Kennen",
+      "strengths": [
+        "Against ranged tops, E to dodge their spell and win the trade.",
+        "A flank R into three or more enemies wins teamfights."
+      ],
+      "weaknesses": [
+        "Your E is both your escape and your waveclear, so pick one.",
+        "A long R cooldown: play around it."
+      ],
+      "wants": [
+        "Engage partners who follow your R stun.",
+        "Flank paths through fog."
+      ],
+      "struggles": [
+        "Malphite and Dr. Mundo, who ignore your poke.",
+        "Irelia, who dashes through you."
+      ]
+    },
+    "240": {
+      "name": "Kled",
+      "strengths": [
+        "Always start Q: after it lands, walk forward as they walk back.",
+        "R carries your immobile allies into the enemy team."
+      ],
+      "weaknesses": [
+        "Most vulnerable while dismounted; you can only remount every so often.",
+        "You fall off without a lead."
+      ],
+      "wants": [
+        "A team that follows your engages.",
+        "Waveclear first so you can R to other fights."
+      ],
+      "struggles": [
+        "Fiora, your worst lane.",
+        "Ornn and Mordekaiser, who out-tank you."
+      ]
+    },
+    "54": {
+      "name": "Malphite",
+      "strengths": [
+        "Shuts down AD champions: your lane gets easier with every armor item.",
+        "A good R can win a teamfight on its own, so hold it for the fight, not the lane."
+      ],
+      "weaknesses": [
+        "You're not trying to kill before your first base; farm and get to your two-item spike.",
+        "Spending R to escape throws away your teamfight value."
+      ],
+      "wants": [
+        "An AD-heavy enemy team.",
+        "Allies with AoE damage to follow your R."
+      ],
+      "struggles": [
+        "Dr. Mundo, Mordekaiser and Sion, who ignore your armor.",
+        "Sylas, who can steal your R, and magic-damage-heavy teams."
+      ]
+    },
+    "82": {
+      "name": "Mordekaiser",
+      "strengths": [
+        "Fight outside the wave: Q hits harder when it hits only one enemy.",
+        "R isolates their carry or jungler and wins most 1v1s."
+      ],
+      "weaknesses": [
+        "No dash and no hard CC, so mobile and ranged champions kite you.",
+        "Your E is hard to land; don't waste it in lane."
+      ],
+      "wants": [
+        "Fights decided by one carry you can take away with R.",
+        "Objective fights where R removes the enemy jungler."
+      ],
+      "struggles": [
+        "Fiora, your worst lane.",
+        "Darius, Olaf and Shen, who match you in long fights."
+      ]
+    },
+    "75": {
+      "name": "Nasus",
+      "strengths": [
+        "W slows their attacks and movement: you win almost every duel once stacked.",
+        "In fights, W the enemy ADC to take them out of the game."
+      ],
+      "weaknesses": [
+        "Weak early; your recent nerf makes the first levels harder.",
+        "Immobile and weak to CC."
+      ],
+      "wants": [
+        "A team that buys you time to stack.",
+        "Push and take towers once you're strong enough."
+      ],
+      "struggles": [
+        "Aatrox, Garen and Darius, who punish you early.",
+        "Zaahen, your worst lane on every site."
+      ]
+    },
+    "2": {
+      "name": "Olaf",
+      "strengths": [
+        "Throw Q just past the enemy, not at max range, so you pick it up fast.",
+        "Strong early in extended trades, and R lets you walk through CC to their carries."
+      ],
+      "weaknesses": [
+        "You have the damage but struggle to reach targets; move speed matters.",
+        "If you miss the first Q, you'll likely miss the rest; fight near walls where the axe stops."
+      ],
+      "wants": [
+        "Flanks onto carries with R.",
+        "A lead to split-push with."
+      ],
+      "struggles": [
+        "Camille, Sett and Darius, who out-fight you.",
+        "Teams that kite and slow you."
+      ]
+    },
+    "516": {
+      "name": "Ornn",
+      "strengths": [
+        "Trade like a bruiser early: Q then auto against melee champions.",
+        "You buy items in lane, so you rarely need to base, and your upgrades are free gold for your team."
+      ],
+      "weaknesses": [
+        "Your animations are slow and easy to see coming.",
+        "A long R cooldown: only fight big when it's up."
+      ],
+      "wants": [
+        "A team that fights around your R.",
+        "Carries who use your item upgrades."
+      ],
+      "struggles": [
+        "Shen and Fiora, your hardest lanes.",
+        "Teams with %-max-health damage that melt tanks."
+      ]
+    },
+    "80": {
+      "name": "Pantheon",
+      "strengths": [
+        "Always short-tap Q: it comes back much faster than the charged version.",
+        "Strong at level 2, and R gives you big map presence once unlocked."
+      ],
+      "weaknesses": [
+        "Don't over-push the wave just to build stacks.",
+        "Punishable once your passive stacks are spent, and exposed to ganks."
+      ],
+      "wants": [
+        "Early skirmishes and R roams to other lanes.",
+        "Squishy targets to dive."
+      ],
+      "struggles": [
+        "Malphite and Zaahen, your hardest lanes.",
+        "Gangplank and Sion, who out-scale you."
+      ]
+    },
+    "78": {
+      "name": "Poppy",
+      "strengths": [
+        "Hold W for the enemy's dash: you beat Irelia, Fiora, Jax and Ambessa.",
+        "Stand on the enemy when they walk up to last-hit; your Q costs them CS or health."
+      ],
+      "weaknesses": [
+        "Your E only stuns into a wall, so trade near terrain.",
+        "A defensive R costs you your playmaking."
+      ],
+      "wants": [
+        "Enemy teams full of dashes and divers.",
+        "Fights near walls and objectives; R the enemy jungler out of them."
+      ],
+      "struggles": [
+        "Garen and Olaf, who don't need to dash at you.",
+        "Darius and Mordekaiser, who out-fight you."
+      ]
+    },
+    "133": {
+      "name": "Quinn",
+      "strengths": [
+        "A lane bully against champions without level 1 engage; auto, E, auto to trade.",
+        "Slow-push two waves, then roam with R."
+      ],
+      "weaknesses": [
+        "Use E mostly to disengage and kite in lane.",
+        "Easy to gank, and you need a lead."
+      ],
+      "wants": [
+        "Lanes that follow up your roams.",
+        "Fast, skirmish-heavy games."
+      ],
+      "struggles": [
+        "Ornn and Malphite, your worst lanes.",
+        "Irelia, who dashes onto you."
+      ]
+    },
+    "58": {
+      "name": "Renekton",
+      "strengths": [
+        "A lane bully who stat-checks most champions early.",
+        "Spend Fury on Q into the wave for heals, on W for kills; almost never on E."
+      ],
+      "weaknesses": [
+        "You need a lead, or you fall off.",
+        "Your aggression exposes you to ganks."
+      ],
+      "wants": [
+        "Early skirmishes and dives with your jungler.",
+        "Melee lanes you can bully."
+      ],
+      "struggles": [
+        "Mordekaiser, Zaahen and Garen, your hardest lanes.",
+        "Teemo and Quinn, who kite you."
+      ]
+    },
+    "92": {
+      "name": "Riven",
+      "strengths": [
+        "Force fights when your R is up and theirs isn't.",
+        "End trades with Conqueror stacked, back off for cooldowns, and re-engage before the stacks fall off."
+      ],
+      "weaknesses": [
+        "Your damage is tied to cooldowns, so ability haste matters.",
+        "Easy to gank, and most CC shuts you down."
+      ],
+      "wants": [
+        "Squishy targets to snowball on.",
+        "An armor-shred build into tanks, or you get kited and out-sustained."
+      ],
+      "struggles": [
+        "Zaahen and Renekton, your worst lanes.",
+        "Malphite and Garen, who out-tank your burst."
+      ]
+    },
+    "68": {
+      "name": "Rumble",
+      "strengths": [
+        "Land both E harpoons: they set up all your damage.",
+        "R can win teamfights on its own; aim it through choke points."
+      ],
+      "weaknesses": [
+        "Weak at level 1; last-hit with E if you're zoned.",
+        "Q shoves the wave during trades, so pick when you trade."
+      ],
+      "wants": [
+        "Teamfights in chokes where your R covers the area.",
+        "A tank-light enemy team."
+      ],
+      "struggles": [
+        "Yone and Irelia, your worst lanes.",
+        "Mordekaiser and Darius, who all-in you."
+      ]
+    },
+    "875": {
+      "name": "Sett",
+      "strengths": [
+        "Use E to land the centre of your W; grabbing an enemy on each side of E stuns.",
+        "Use R on their tank and drop them into their own carries."
+      ],
+      "weaknesses": [
+        "Easily kited, and you have no way out after R.",
+        "After W you have a window where you can be punished."
+      ],
+      "wants": [
+        "Enemy teams with a tank to throw.",
+        "A side lane where your health build out-sustains the lane."
+      ],
+      "struggles": [
+        "Malphite, your worst lane.",
+        "Gnar and Ornn, who kite or out-tank you."
+      ]
+    },
+    "98": {
+      "name": "Shen",
+      "strengths": [
+        "Pull Q through the enemy before you trade; a full Q makes your next autos hit far harder.",
+        "Your R turns side-lane pressure into teamfight wins anywhere on the map."
+      ],
+      "weaknesses": [
+        "Little waveclear: every R costs you a wave unless you shove first.",
+        "If Q doesn't pass through them, take one auto and leave the trade."
+      ],
+      "wants": [
+        "A carry worth saving with R.",
+        "A team that can hold 4v5 while you push a side lane."
+      ],
+      "struggles": [
+        "Sett, Darius, Garen and Aatrox, who win long fights.",
+        "Kayle and Zaahen, who out-scale your lane."
+      ]
+    },
+    "27": {
+      "name": "Singed",
+      "strengths": [
+        "Deceptively strong early if they disrespect you.",
+        "E enemies into your turret's range to win trades."
+      ],
+      "weaknesses": [
+        "Immobile and easy to gank.",
+        "Weakest while R is down, and you lose extended trades."
+      ],
+      "wants": [
+        "Messy skirmishes and choke points where your flings and poison stick.",
+        "Enemy teams full of dashes and divers."
+      ],
+      "struggles": [
+        "Fiora and Kayle, your worst lanes.",
+        "Gangplank and Darius, who out-trade you."
+      ]
+    },
+    "14": {
+      "name": "Sion",
+      "strengths": [
+        "Going even is fine: your W passive gives health forever.",
+        "Use R to go in and start fights, not to run away."
+      ],
+      "weaknesses": [
+        "Immobile, and once R is used you can't get out.",
+        "After W, you have a window where you can be punished."
+      ],
+      "wants": [
+        "A team that wants a frontline and your R engage.",
+        "Champions to dive into with R from fog."
+      ],
+      "struggles": [
+        "Darius, Yone and Fiora, your worst lanes.",
+        "Gwen and Aatrox, who out-sustain you."
+      ]
+    },
+    "223": {
+      "name": "Tahm Kench",
+      "strengths": [
+        "Land Q, then walk up and auto: melee champions have to burn a spell to escape.",
+        "At three passive stacks your Q stuns, which sets up kills before level 6."
+      ],
+      "weaknesses": [
+        "Easy to kite after a missed Q.",
+        "Against ranged tops, don't walk up unless Q lands."
+      ],
+      "wants": [
+        "A carry to save with R, then carry away with W.",
+        "Melee lanes you can trade into."
+      ],
+      "struggles": [
+        "Shen, your worst lane.",
+        "Sett and Aatrox, who out-fight you."
+      ]
+    },
+    "17": {
+      "name": "Teemo",
+      "strengths": [
+        "Ambush at level 1: wait invisible near where the minions meet, then come out and trade.",
+        "Plant mushrooms about a minute before dragon or Baron spawns."
+      ],
+      "weaknesses": [
+        "Immobile and easy to gank.",
+        "Save W for your escape."
+      ],
+      "wants": [
+        "Planned objective fights with mushrooms placed in advance.",
+        "Auto-attackers to blind with Q."
+      ],
+      "struggles": [
+        "Sion, your worst lane.",
+        "Malphite and Olaf, who ignore your poke."
+      ]
+    },
+    "48": {
+      "name": "Trundle",
+      "strengths": [
+        "One of the strongest level 1 duellists; you win extended trades.",
+        "Q a minion first, then start the trade while the stolen damage is still active."
+      ],
+      "weaknesses": [
+        "Easily kited by mobile and long-range champions.",
+        "Weaker outside your W area, so fight inside it."
+      ],
+      "wants": [
+        "Tank-heavy enemy teams for your R.",
+        "A team that holds 4v4 while you split."
+      ],
+      "struggles": [
+        "Jax and Aatrox, your worst lanes.",
+        "Mordekaiser and Volibear, who out-sustain you."
+      ]
+    },
+    "23": {
+      "name": "Tryndamere",
+      "strengths": [
+        "E through a few low minions toward the enemy for an instant Fury bank and a surprise trade.",
+        "Late game, E onto a squishy and crit them down."
+      ],
+      "weaknesses": [
+        "If your R ends and the fight isn't over, you're probably dead.",
+        "Much harder to play from behind."
+      ],
+      "wants": [
+        "A split-push map; a team that holds while you pressure a side lane.",
+        "Squishy enemy teams."
+      ],
+      "struggles": [
+        "Malphite, your worst lane on every site.",
+        "Teemo and Quinn, who kite you."
+      ]
+    },
+    "6": {
+      "name": "Urgot",
+      "strengths": [
+        "Very strong at levels 1 to 3: catch a face-checker from brush with auto then E.",
+        "At 6, R the low target to execute them and fear their team."
+      ],
+      "weaknesses": [
+        "Everything hinges on E landing; if it can't, use E to escape for the shield.",
+        "No way out after E, and longer-range champions poke you down."
+      ],
+      "wants": [
+        "Allies with engage and peel so you can stay in W range.",
+        "Tanky enemy frontlines to grind down."
+      ],
+      "struggles": [
+        "Kayle, your worst lane.",
+        "Yorick, Dr. Mundo and Olaf, who out-sustain you."
+      ]
+    },
+    "67": {
+      "name": "Vayne",
+      "strengths": [
+        "Shreds tanks with W, and beats Sett, Mordekaiser and Garen.",
+        "Auto, then Q sideways to reset your attack; don't tumble forward into the wave."
+      ],
+      "weaknesses": [
+        "Against CC or dash champions, open with an auto and hold Q to disengage.",
+        "Weak waveclear, and you're easy to collapse on after E."
+      ],
+      "wants": [
+        "Melee, tank-heavy enemy teams.",
+        "A team that protects you while you scale."
+      ],
+      "struggles": [
+        "Teemo and Malphite, your worst lanes by far.",
+        "Kennen and Jayce, who out-range you."
+      ]
+    },
+    "8": {
+      "name": "Vladimir",
+      "strengths": [
+        "Q every time it's up, on the enemy if you can, otherwise on a minion.",
+        "You out-scale almost every top laner."
+      ],
+      "weaknesses": [
+        "Play slow through levels 1 to 5.",
+        "Immobile, and you can be all-inned if you fall behind."
+      ],
+      "wants": [
+        "A team that stalls to your scaling and fights grouped.",
+        "Respect ganks whenever your wave is pushed."
+      ],
+      "struggles": [
+        "Nasus, your worst lane by far.",
+        "Irelia and Camille, who all-in you."
+      ]
+    },
+    "106": {
+      "name": "Volibear",
+      "strengths": [
+        "Stack your passive on minions first; then your lightning wins most trades and side lanes.",
+        "Your R disables turrets, so dive with your jungler."
+      ],
+      "weaknesses": [
+        "Kited by mobile and long-range champions, and you need a lead.",
+        "Your R is easy to see coming."
+      ],
+      "wants": [
+        "Dive comps that follow your R under a turret.",
+        "Hold Q for after the enemy spends their dash."
+      ],
+      "struggles": [
+        "Jax, your worst lane by far.",
+        "Kennen and Kayle, who kite you."
+      ]
+    },
+    "19": {
+      "name": "Warwick",
+      "strengths": [
+        "You're meant to be low: keep fighting at low health, where your passive heals far more.",
+        "Beats dash champions: Fiora, Gwen, Irelia, Yone and Ambessa."
+      ],
+      "weaknesses": [
+        "Don't spend Q on minions; you need the mana for trades.",
+        "A missed R can get you killed, and you can't leave after it."
+      ],
+      "wants": [
+        "Skirmishes against dash-heavy duellists.",
+        "Tenacity boots into heavy CC."
+      ],
+      "struggles": [
+        "Gnar and Jax, your worst lanes.",
+        "Teams stacking Grievous Wounds."
+      ]
+    },
+    "157": {
+      "name": "Yasuo",
+      "strengths": [
+        "Hit and run: weave in and out of the wave landing Q, and only commit with a big lead.",
+        "Q through a minion so you hit the enemy without drawing minion aggro."
+      ],
+      "weaknesses": [
+        "A very high skill floor.",
+        "Your passive shield is easy for the enemy to pop in lane."
+      ],
+      "wants": [
+        "Allies with knock-ups for your R.",
+        "Ranged tops you can reach with E through the wave."
+      ],
+      "struggles": [
+        "Darius, your worst lane on every site.",
+        "Garen, Sett and Renekton, who out-trade you."
+      ]
+    },
+    "777": {
+      "name": "Yone",
+      "strengths": [
+        "Short trades until your first item; after it you start winning most lanes.",
+        "R after E can win a fight; hit several enemies with it."
+      ],
+      "weaknesses": [
+        "Missing Q or R can get you killed.",
+        "Enemies can wait where your E snaps you back, so don't over-commit."
+      ],
+      "wants": [
+        "Allies with knock-ups and engage who group enemies for your R.",
+        "A side lane to scale in."
+      ],
+      "struggles": [
+        "Fiora, Jax and Akali, your hardest lanes.",
+        "Warwick and Kled, who out-fight you early."
+      ]
+    },
+    "83": {
+      "name": "Yorick",
+      "strengths": [
+        "With your R summon and Demolish, you take towers fast.",
+        "Q the enemy only when Grasp is ready, then back off until Q returns."
+      ],
+      "weaknesses": [
+        "Without your R summon you're half a champion.",
+        "Kited, immobile, and weak to CC and AoE that clears your ghouls."
+      ],
+      "wants": [
+        "A team that holds mid while you split and avoids 5v5s until you've taken towers.",
+        "Side lanes away from AoE-heavy enemies."
+      ],
+      "struggles": [
+        "Yone, Fiora and Gwen, who kill your summons.",
+        "Volibear and Trundle, who out-fight you."
+      ]
+    },
+    "904": {
+      "name": "Zaahen",
+      "strengths": [
+        "Q1 a minion, then hold Q2 as a threat: if they walk up, Q2 knocks them up.",
+        "R reduces damage while you cast it, so use it to turn fights."
+      ],
+      "weaknesses": [
+        "Your CC is unreliable, and a missed W means you can't keep chasing.",
+        "W has a long cooldown, so pick your engage carefully."
+      ],
+      "wants": [
+        "Short-range enemy teams you can stick to.",
+        "A team that fights on your timing."
+      ],
+      "struggles": [
+        "Teemo, your worst lane by far.",
+        "Garen and Darius, who out-fight you up close."
+      ]
+    }
+  }
+}

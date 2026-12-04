@@ -1,0 +1,805 @@
+{
+  "lane": "MIDDLE",
+  "checked_against_patch": "26.23",
+  "note": "Hand-written per-champion tips for the champion page. Ability claims checked against Data Dragon 16.23.1; research in reports/Top and mid laner strengths.md (not tracked).",
+  "champions": {
+    "103": {
+      "name": "Ahri",
+      "strengths": [
+        "Use W defensively: dodge their spell with the speed and let it hit them.",
+        "Q waveclear lets you equalise most lanes, and W and R let you escape ganks."
+      ],
+      "weaknesses": [
+        "Mana-hungry and easy to zone off waves.",
+        "After you R in, it's locked for a second, and enemies use that to punish you."
+      ],
+      "wants": [
+        "Pick comps that follow your E.",
+        "Skirmishes where your R refreshes."
+      ],
+      "struggles": [
+        "Annie and Vladimir, your worst lanes.",
+        "Ekko and Katarina, who dive you."
+      ]
+    },
+    "84": {
+      "name": "Akali",
+      "strengths": [
+        "A strong laner for an assassin: walk up with W, then Q, auto, Q.",
+        "At level 9 with your first item, shove and roam or play aggressively in lane."
+      ],
+      "weaknesses": [
+        "Levels 1 and 2 are mediocre.",
+        "Long R and W cooldowns; don't waste them in lane."
+      ],
+      "wants": [
+        "Squishy carries to threaten, and a team that hits the frontline while you draw peel.",
+        "Second Wind into poke lanes."
+      ],
+      "struggles": [
+        "Twisted Fate, Lissandra and Galio, your worst lanes.",
+        "Vex and Veigar, who punish your dives."
+      ]
+    },
+    "166": {
+      "name": "Akshan",
+      "strengths": [
+        "Start E in most lanes; your trade pattern beats most mids when your E shots land.",
+        "W revives allies after you kill their killer, which can swing fights."
+      ],
+      "weaknesses": [
+        "Low teamfight damage until E is safe to use.",
+        "Any unit blocks your R, so clear the path first."
+      ],
+      "wants": [
+        "Side-lane picks on squishies.",
+        "Terrain-heavy fights where you can swing around."
+      ],
+      "struggles": [
+        "Diana and Yasuo, your worst lanes.",
+        "Annie, who stuns you out of E."
+      ]
+    },
+    "34": {
+      "name": "Anivia",
+      "strengths": [
+        "Let Q pass through the target and detonate just before it leaves them for double damage.",
+        "R waveclear stalls games; W cuts off escapes and interrupts channels."
+      ],
+      "weaknesses": [
+        "Most champions can push you into your turret.",
+        "Immobile and mana-hungry."
+      ],
+      "wants": [
+        "Allies who follow up when your W cuts someone off.",
+        "A stasis item; your R stays up while you're in it."
+      ],
+      "struggles": [
+        "Ahri and Twisted Fate, your worst lanes.",
+        "Hwei, who out-pokes you."
+      ]
+    },
+    "1": {
+      "name": "Annie",
+      "strengths": [
+        "One of the best mids right now, with one of the longest auto-attack ranges in the game.",
+        "Don't waste your stun on CS; save it for the enemy laner or a gank."
+      ],
+      "weaknesses": [
+        "One stun per rotation, so count your passive stacks.",
+        "Immobile, and you rely heavily on your passive."
+      ],
+      "wants": [
+        "Teamfights where Tibbers can sit on the enemy frontline.",
+        "Divers on your team to flank with."
+      ],
+      "struggles": [
+        "Galio, your only losing lane.",
+        "Long-range mages who out-range you."
+      ]
+    },
+    "136": {
+      "name": "Aurelion Sol",
+      "strengths": [
+        "Tap Q whenever your runes are up, then cancel it to avoid return fire.",
+        "R then E can win a teamfight instantly."
+      ],
+      "weaknesses": [
+        "Overflying with W gets you killed.",
+        "You rely on gold, levels and stacks to scale."
+      ],
+      "wants": [
+        "A stable lane and a team that stalls.",
+        "Engage that clumps enemies for your R."
+      ],
+      "struggles": [
+        "Yone and Fizz, your worst lanes by far.",
+        "Ahri and Ekko, who dive you."
+      ]
+    },
+    "893": {
+      "name": "Aurora",
+      "strengths": [
+        "One of the best lane bullies: Q, auto, Q2 procs Electrocute at level 1.",
+        "Hold Q2 to keep your mark up; if Q1 misses, don't press Q2 yet."
+      ],
+      "weaknesses": [
+        "Burst assassins who reach you before Q2 resolves.",
+        "Keep trades short until your two-item spike."
+      ],
+      "wants": [
+        "Mid-game skirmishes around level 11.",
+        "Melee mids to bully: Yone, Sylas, Locke."
+      ],
+      "struggles": [
+        "Katarina, your worst lane.",
+        "Fizz and Zed, who dive you."
+      ]
+    },
+    "268": {
+      "name": "Azir",
+      "strengths": [
+        "Think like an ADC: place a soldier between you and the enemy so they can't walk at you.",
+        "Your E onto a soldier sets up great ganks mid."
+      ],
+      "weaknesses": [
+        "Weak for the first three levels; keep one W charge to escape.",
+        "A defensive R throws away your playmaking."
+      ],
+      "wants": [
+        "A jungler who ganks mid and a frontline that lets you attack safely.",
+        "Attack speed items, not ability haste."
+      ],
+      "struggles": [
+        "Ekko and Xerath, your worst lanes.",
+        "Ahri and LeBlanc, who out-trade you."
+      ]
+    },
+    "69": {
+      "name": "Cassiopeia",
+      "strengths": [
+        "Your level 3 all-in is one of the best: save mana for it.",
+        "W behind the target to set up your R."
+      ],
+      "weaknesses": [
+        "Immobile and mana-hungry early.",
+        "Weak right now after two nerfs."
+      ],
+      "wants": [
+        "Long fights where you can keep casting E.",
+        "Tank items into dive."
+      ],
+      "struggles": [
+        "Syndra, your worst lane on every site.",
+        "Malzahar and Akali, who punish you."
+      ]
+    },
+    "131": {
+      "name": "Diana",
+      "strengths": [
+        "Stand on the left side of the wave (right on red side) so Q hits both minions and the enemy.",
+        "Strong level 2 and 3 all-ins, and a big teamfight R."
+      ],
+      "weaknesses": [
+        "E without a reset leaves you with no escape.",
+        "R does nothing if it pulls no one; dive into groups."
+      ],
+      "wants": [
+        "Burst into squishy teams, bruiser into tanky or burst-heavy teams.",
+        "Teamfights where enemies group up."
+      ],
+      "struggles": [
+        "Yasuo, your worst lane.",
+        "Ekko and Lissandra, who catch you."
+      ]
+    },
+    "245": {
+      "name": "Ekko",
+      "strengths": [
+        "The best mid laner right now: start E and win level 1 with quick autos, then leave.",
+        "W from fog, not from lane; it's far harder to dodge when they can't see it."
+      ],
+      "weaknesses": [
+        "Spending R defensively makes it hard to get back into fights.",
+        "Item-hungry: you need farm and gold to take over."
+      ],
+      "wants": [
+        "Side-lane time and flank angles onto immobile carries.",
+        "A team that holds mid while you split."
+      ],
+      "struggles": [
+        "Akali, your hardest lane.",
+        "Heavy CC that catches you before you can dash."
+      ]
+    },
+    "105": {
+      "name": "Fizz",
+      "strengths": [
+        "Take a few CS less early to stay healthy for your level 3 fight.",
+        "At 6, a landed R can kill from full health."
+      ],
+      "weaknesses": [
+        "Your E is your escape, waveclear and trade tool at once, so spend it carefully.",
+        "If R is dodged, don't fully commit."
+      ],
+      "wants": [
+        "Immobile artillery and control mages to dive.",
+        "A DPS build into tanky teams."
+      ],
+      "struggles": [
+        "Vladimir, Galio and Lissandra, who lock you down or out-sustain you.",
+        "Kassadin and Vex, who punish your dives."
+      ]
+    },
+    "3": {
+      "name": "Galio",
+      "strengths": [
+        "Strong into AP mids; rush magic resist against an AP mid and jungler.",
+        "Clear the wave and rotate: use R to join your team's fights."
+      ],
+      "weaknesses": [
+        "No escape after E.",
+        "Hard CC interrupts your R, and enemies can walk out of it."
+      ],
+      "wants": [
+        "A team that fights around your R; R their engage rather than starting with it.",
+        "Melee mids to punish: Akali, Katarina, Yasuo."
+      ],
+      "struggles": [
+        "Ahri, your worst lane.",
+        "Zed and Ekko, who out-trade you."
+      ]
+    },
+    "910": {
+      "name": "Hwei",
+      "strengths": [
+        "A lane bully: your QQ poke is easy to hit, so poke when your runes are up.",
+        "Stand beside the wave, not behind it, when you clear with QE."
+      ],
+      "weaknesses": [
+        "Mana-hungry and immobile.",
+        "You need an early lead to take over."
+      ],
+      "wants": [
+        "Front-to-back teamfights.",
+        "A tanky build against dive and melee-heavy teams."
+      ],
+      "struggles": [
+        "Ekko and Xerath, your worst lanes.",
+        "Fizz and Katarina, who dive you."
+      ]
+    },
+    "39": {
+      "name": "Irelia",
+      "strengths": [
+        "No mage wins a long fight with you; aim for extended all-ins.",
+        "Level 6 is one of the strongest all-ins of any mid."
+      ],
+      "weaknesses": [
+        "Much harder to play from behind.",
+        "Magic damage hurts you more, since your W blocks less of it."
+      ],
+      "wants": [
+        "Squishy ranged mids and an early-skirmish team.",
+        "Keep the wave toward your side so you have room to chase."
+      ],
+      "struggles": [
+        "Sylas, Ekko and Vladimir, your worst lanes.",
+        "Ahri and Twisted Fate, who lock you down."
+      ]
+    },
+    "38": {
+      "name": "Kassadin",
+      "strengths": [
+        "Your real spike is level 11, when your R gets much stronger.",
+        "Strong into AP champions: your Q shield blocks their magic."
+      ],
+      "weaknesses": [
+        "Weak until level 6; expect to be pushed and farm under tower.",
+        "R costs more mana each time you chain it."
+      ],
+      "wants": [
+        "A team that stalls to levels 11 and 16.",
+        "To be picked after you see the enemy mid."
+      ],
+      "struggles": [
+        "Zed and Yone, your worst lanes.",
+        "AD champions in general."
+      ]
+    },
+    "55": {
+      "name": "Katarina",
+      "strengths": [
+        "No mana, so you out-last most lanes; your R also applies anti-heal.",
+        "In fights, E onto the target, W yourself, then throw Q so the dagger cuts off their escape."
+      ],
+      "weaknesses": [
+        "Don't go in first: burst someone low, then leave and come back for the reset.",
+        "You don't get resets from assists, only from kills."
+      ],
+      "wants": [
+        "Messy fights where you clean up after others go in.",
+        "Immobile mages to dive: Syndra, Orianna, Viktor."
+      ],
+      "struggles": [
+        "Vladimir and Galio, your worst lanes.",
+        "Lissandra and Diana, who lock you down."
+      ]
+    },
+    "7": {
+      "name": "LeBlanc",
+      "strengths": [
+        "One of the most lane-dominant mids: Q, W, auto procs Electrocute fast, then recast W to dodge the return trade.",
+        "Strong picks and gank help; very hard to kill when ahead."
+      ],
+      "weaknesses": [
+        "CC you can't dodge with mobility is your counter.",
+        "If you need W just to push the wave, you've already lost the lane state."
+      ],
+      "wants": [
+        "Squishy enemy carries to pick off.",
+        "A jungler to gank with."
+      ],
+      "struggles": [
+        "Vex, your worst lane.",
+        "Malzahar and Twisted Fate, who lock you down."
+      ]
+    },
+    "127": {
+      "name": "Lissandra",
+      "strengths": [
+        "A hard counter to most melee mids: every spell also peels for you.",
+        "Throw Q through a minion; it extends past the first unit it hits."
+      ],
+      "weaknesses": [
+        "Your lane is average at best: play to go even, not to win.",
+        "Slow and short-ranged; your E has a long early cooldown."
+      ],
+      "wants": [
+        "A jungler who plays for mid 2v2s.",
+        "Grouped teamfights over side-laning."
+      ],
+      "struggles": [
+        "Viktor and Twisted Fate, who out-range you.",
+        "Ahri and Ekko, who dodge your CC."
+      ]
+    },
+    "805": {
+      "name": "Locke",
+      "strengths": [
+        "Burst the wave with Q and E from level 5 for fast roams.",
+        "A takedown resets your E, so chain kills in fights."
+      ],
+      "weaknesses": [
+        "Keep trades short against damage-heavy melee champions.",
+        "Recent nerfs cut your early damage; don't force fights."
+      ],
+      "wants": [
+        "Immobile mages to dive: Syndra, Orianna, Viktor.",
+        "Skirmishes where your resets matter."
+      ],
+      "struggles": [
+        "Galio, Ekko and Akali, your worst lanes.",
+        "Katarina and Yone, who out-fight you."
+      ]
+    },
+    "99": {
+      "name": "Lux",
+      "strengths": [
+        "E wins lane: always lead with it.",
+        "A safe pick with no really bad lane."
+      ],
+      "weaknesses": [
+        "Don't detonate E early on an immobile target; use the slow to land Q.",
+        "A missed Q leaves you with no answer to a collapse."
+      ],
+      "wants": [
+        "Long-range follow-up from outside the fight with R and your W shield.",
+        "Few divers on the enemy team."
+      ],
+      "struggles": [
+        "Vladimir and Xerath, your hardest lanes.",
+        "Ekko and Fizz, who dive you."
+      ]
+    },
+    "90": {
+      "name": "Malzahar",
+      "strengths": [
+        "Strong at three items; shove with E then W until then.",
+        "R stops divers cold; save it for whoever jumps on your team."
+      ],
+      "weaknesses": [
+        "Weak until your first core item: don't trade, just farm.",
+        "You can only R someone who fights you; long-range mages just poke you."
+      ],
+      "wants": [
+        "Enemy teams with several melee champions running at you.",
+        "Hold W until right after their AoE so your voidlings survive."
+      ],
+      "struggles": [
+        "Xerath, your worst lane.",
+        "Fizz and Ekko, who dodge your R."
+      ]
+    },
+    "800": {
+      "name": "Mel",
+      "strengths": [
+        "Your W destroys enemy projectiles; save it for their key skillshot.",
+        "Throw Q when they have to last-hit; it fires after a short delay."
+      ],
+      "weaknesses": [
+        "Super squishy and immobile.",
+        "Your W doesn't stop melee or channelled damage."
+      ],
+      "wants": [
+        "A front line and peel.",
+        "Projectile-based mids to play against."
+      ],
+      "struggles": [
+        "Xerath, your worst lane.",
+        "Yasuo, Fizz and Yone, who reach you."
+      ]
+    },
+    "950": {
+      "name": "Naafiri",
+      "strengths": [
+        "At 6, base first, then W and R: squishy mids die from full health.",
+        "Wait for the enemy to burn their defensive spells before you W."
+      ],
+      "weaknesses": [
+        "Lane depends on your level 6 window.",
+        "Point-and-click CC shuts your all-in down."
+      ],
+      "wants": [
+        "Pick and skirmish comps; your R refreshes on takedowns.",
+        "A bruiser build into tanky teams."
+      ],
+      "struggles": [
+        "Yone, your worst lane by far.",
+        "Lissandra and Katarina, who out-fight you."
+      ]
+    },
+    "61": {
+      "name": "Orianna",
+      "strengths": [
+        "Park the ball forward and throw it just past the enemy so the E return hits too.",
+        "Put E on an engaging teammate and R when they land."
+      ],
+      "weaknesses": [
+        "Weak right now, and assassins love to dive you.",
+        "Bad ball placement means no impact."
+      ],
+      "wants": [
+        "Engage teammates to carry your ball in.",
+        "A haste and DPS build into mobile or tanky teams."
+      ],
+      "struggles": [
+        "LeBlanc and Ekko, your worst lanes.",
+        "Katarina and Syndra, who out-trade you."
+      ]
+    },
+    "246": {
+      "name": "Qiyana",
+      "strengths": [
+        "Huge damage from level 3; punish anyone who overextends near your tower.",
+        "A well-placed R near walls or river can win a teamfight."
+      ],
+      "weaknesses": [
+        "Don't use Q until the end of a combo, unless you'll W to another element.",
+        "You need a lead, and most CC shuts you down."
+      ],
+      "wants": [
+        "Fights in jungle chokes and river, near terrain.",
+        "A jungler with CC to follow your ganks."
+      ],
+      "struggles": [
+        "Katarina and Lissandra, your worst lanes.",
+        "Yone and Fizz, who out-trade you."
+      ]
+    },
+    "13": {
+      "name": "Ryze",
+      "strengths": [
+        "Strong waveclear: clear the cannon wave fast for a good recall timer.",
+        "Very strong late; you scale with every R rank."
+      ],
+      "weaknesses": [
+        "The weakest mid right now; play safe until your items come.",
+        "Immobile and mana-hungry, and hard CC cancels your R."
+      ],
+      "wants": [
+        "A grouping team that rotates with your R.",
+        "Long games."
+      ],
+      "struggles": [
+        "Malzahar and Galio, your worst lanes.",
+        "Vladimir and Yone, who out-scale or all-in you."
+      ]
+    },
+    "517": {
+      "name": "Sylas",
+      "strengths": [
+        "Concede early and kill later: stay back at levels 1 and 2, then fight from level 3.",
+        "Steal the enemy's strongest ultimate."
+      ],
+      "weaknesses": [
+        "Easy to kite for mobile or long-range champions.",
+        "No escape after your first E."
+      ],
+      "wants": [
+        "Enemy teams with game-winning ultimates.",
+        "To be picked late, once you know what you can steal."
+      ],
+      "struggles": [
+        "Yasuo, your worst lane.",
+        "Vex and Hwei, who kite or lock you down."
+      ]
+    },
+    "134": {
+      "name": "Syndra",
+      "strengths": [
+        "Land Q then E as often as you can in lane, timed for when they last-hit.",
+        "A good E can win a teamfight on its own."
+      ],
+      "weaknesses": [
+        "Immobile and easy to gank.",
+        "After two nerfs, buy a mana item; don't skip it."
+      ],
+      "wants": [
+        "Pick comps that follow your E stun.",
+        "Immobile mages to bully: Orianna, Viktor."
+      ],
+      "struggles": [
+        "Katarina, your worst lane.",
+        "Fizz and Ekko, who dodge your combo."
+      ]
+    },
+    "163": {
+      "name": "Taliyah",
+      "strengths": [
+        "Push first with Q; minions block most of your damage otherwise.",
+        "Roam from about level 9 with R and play aggressively until mid game."
+      ],
+      "weaknesses": [
+        "Your strength is control, not damage; R deals none.",
+        "Hard CC knocks you off your R."
+      ],
+      "wants": [
+        "Teammates who follow up your CC.",
+        "Melee side-laners you can duel."
+      ],
+      "struggles": [
+        "Katarina, your worst lane.",
+        "Ekko and Hwei, who dive or out-poke you."
+      ]
+    },
+    "91": {
+      "name": "Talon",
+      "strengths": [
+        "Land your full W in lane: one or two good ones win you the lane.",
+        "Roam with E over walls; lane is over around level 9."
+      ],
+      "weaknesses": [
+        "Don't waste W: without it you have no threat in lane.",
+        "Trouble getting into teamfights, and you need a lead."
+      ],
+      "wants": [
+        "An early-skirmish team and a jungler who plays for picks.",
+        "Immobile mages to dive: Viktor, Malzahar, Syndra."
+      ],
+      "struggles": [
+        "Lissandra, your worst lane.",
+        "Galio and Ahri, who catch you."
+      ]
+    },
+    "4": {
+      "name": "Twisted Fate",
+      "strengths": [
+        "A safe blind pick: you lose almost no lane badly.",
+        "Going even is good thanks to your passive gold; your R reaches every lane."
+      ],
+      "weaknesses": [
+        "Don't lock your card instantly; let it cycle so they have to guess.",
+        "Long-range control mages bully your lane."
+      ],
+      "wants": [
+        "Side lanes and a jungler who follow your gold card.",
+        "Move speed: you need to get in range for your gold card."
+      ],
+      "struggles": [
+        "Fizz and Katarina, who dive you.",
+        "Yasuo, who blocks your cards with W."
+      ]
+    },
+    "45": {
+      "name": "Veigar",
+      "strengths": [
+        "Strong at level 1: land Q on the champion early so you can stack in peace later.",
+        "Around level 9, clear the wave with W then Q and roam."
+      ],
+      "weaknesses": [
+        "Immobile and weak once E is used.",
+        "Long-range mages bully you."
+      ],
+      "wants": [
+        "A team that follows up your E cage; one good E can win a fight.",
+        "Long games where your stacking pays off."
+      ],
+      "struggles": [
+        "Xerath, your worst lane.",
+        "Vladimir and Katarina, who out-trade or dive you."
+      ]
+    },
+    "161": {
+      "name": "Vel'Koz",
+      "strengths": [
+        "Use W to one-shot waves and get through any lane.",
+        "Ult a target with two passive stacks, not zero."
+      ],
+      "weaknesses": [
+        "If an assassin jumps on you, you usually die; buy a stasis item.",
+        "Immobile and skillshot-reliant."
+      ],
+      "wants": [
+        "A front line and peel against assassins.",
+        "Engage that holds enemies in your E and R."
+      ],
+      "struggles": [
+        "Katarina, Ekko and Fizz, your worst lanes.",
+        "LeBlanc and Zoe, who out-range or burst you."
+      ]
+    },
+    "711": {
+      "name": "Vex",
+      "strengths": [
+        "Start E: the first cast fears for a free trade.",
+        "Your fear stops dashes, so Yone, Akali, LeBlanc and Sylas all struggle into you."
+      ],
+      "weaknesses": [
+        "You only get one real trade per passive cycle, so make it count.",
+        "No way out after your second R."
+      ],
+      "wants": [
+        "Squishy, dash-heavy enemy teams.",
+        "One-shot the first R target so R chains."
+      ],
+      "struggles": [
+        "Ekko and Syndra, your hardest lanes.",
+        "Tanky teams where your burst barely matters."
+      ]
+    },
+    "112": {
+      "name": "Viktor",
+      "strengths": [
+        "A lane bully: E procs your runes from range and clears the wave.",
+        "Fight hard when your first item and Q upgrade come together."
+      ],
+      "weaknesses": [
+        "Immobile and easy to gank.",
+        "Delaying your first upgrade makes you much weaker."
+      ],
+      "wants": [
+        "Long games; you're one of the strongest late-game mids.",
+        "A front line that keeps divers off you."
+      ],
+      "struggles": [
+        "Xerath and Ekko, your worst lanes.",
+        "Akali and Talon, who dive you."
+      ]
+    },
+    "8": {
+      "name": "Vladimir",
+      "strengths": [
+        "A late-game teamfight monster: going even in lane is winning.",
+        "You bully melee mids; ward and Q your raptors for a big heal in hard lanes."
+      ],
+      "weaknesses": [
+        "Weak early and immobile.",
+        "Your R damage is delayed, and anti-heal cuts your sustain."
+      ],
+      "wants": [
+        "Grouped teamfights later in the game.",
+        "A team that stalls to your scaling."
+      ],
+      "struggles": [
+        "Malzahar, your worst lane on every site.",
+        "Ekko, who dodges your all-in."
+      ]
+    },
+    "101": {
+      "name": "Xerath",
+      "strengths": [
+        "Lead every trade with W: it's almost impossible to miss.",
+        "You scale very well, so don't force things early."
+      ],
+      "weaknesses": [
+        "Immobile; your E is both your engage and your protection.",
+        "Less effective against multiple tanks."
+      ],
+      "wants": [
+        "Poke before objectives.",
+        "A front line that buys you time."
+      ],
+      "struggles": [
+        "Fizz, Ekko and Katarina, who dive you.",
+        "Locke, who reaches you."
+      ]
+    },
+    "157": {
+      "name": "Yasuo",
+      "strengths": [
+        "You win long fights against most mid laners once your passive and attack speed kick in.",
+        "Keep the wave near your tower so you have minions to dash through."
+      ],
+      "weaknesses": [
+        "Save your health early; your shield is easy for them to pop.",
+        "A very high skill floor."
+      ],
+      "wants": [
+        "Allies with knock-ups for your R.",
+        "Bone Plating into combo mids, Second Wind into poke."
+      ],
+      "struggles": [
+        "Vladimir and Annie, your worst lanes.",
+        "Lissandra and Malzahar, who lock you down."
+      ]
+    },
+    "777": {
+      "name": "Yone",
+      "strengths": [
+        "You spike at your first item; until then, farm with Q from max range and save health.",
+        "Q3 knocks up, so Q3 into Flash catches people."
+      ],
+      "weaknesses": [
+        "You struggle against range; let them push early.",
+        "If you're CC'd you can be one-shot."
+      ],
+      "wants": [
+        "Engage allies to follow with R after E.",
+        "Melee mids you can out-trade."
+      ],
+      "struggles": [
+        "Vladimir and Ahri, your worst lanes.",
+        "Vex and Annie, who lock you down."
+      ]
+    },
+    "238": {
+      "name": "Zed",
+      "strengths": [
+        "Play for CS until your first item, then play very aggressively and roam.",
+        "R makes you untargetable, so use it to dodge their key spell."
+      ],
+      "weaknesses": [
+        "Standing inside the wave is the counter to you; don't throw Q through minions.",
+        "Stasis items shut you down, and you're much weaker when behind."
+      ],
+      "wants": [
+        "Squishy enemy teams.",
+        "Blue buff from your jungler if you play the Conqueror build."
+      ],
+      "struggles": [
+        "Ekko, your worst lane.",
+        "Katarina, Fizz and Diana, who out-fight you."
+      ]
+    },
+    "142": {
+      "name": "Zoe",
+      "strengths": [
+        "Trade Q, auto, Q, auto: every spell empowers your next attack.",
+        "A sleep plus an ally's damage-over-time is a free kill."
+      ],
+      "weaknesses": [
+        "Fight or get out-scaled: you're strongest in the mid game.",
+        "Immobile, and your R return point is easy to predict."
+      ],
+      "wants": [
+        "Allies with damage-over-time for your sleep.",
+        "Mid-game fights where you play from the front."
+      ],
+      "struggles": [
+        "Malzahar, Katarina and Kassadin, your worst lanes.",
+        "Ekko, who dodges your bubble."
+      ]
+    }
+  }
+}

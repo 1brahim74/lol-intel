@@ -1,11 +1,12 @@
 import Link from "next/link";
 
 import { ChampionIcon } from "@/components/ChampionIcon";
+import { ChampionTipsSection } from "@/components/ChampionTipsSection";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { SideRailAds } from "@/components/ads/SideRailAds";
 import { SiteNav } from "@/components/SiteNav";
-import { MatchupList, TIP_SECTIONS, patchRange } from "@/components/jungle/JungleChampionPage";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { MatchupList, patchRange } from "@/components/jungle/JungleChampionPage";
+import { Card, CardContent } from "@/components/ui/card";
 import { championName, type ChampionNameMap } from "@/lib/champions";
 import { formatSample, formatSignedPoints } from "@/lib/counters";
 import { formatPercent } from "@/lib/format";
@@ -86,27 +87,7 @@ export function SupportChampionPage({
         </CardContent>
       </Card>
 
-      {tips ? (
-        <section aria-labelledby="support-tips-heading" className="space-y-3">
-          <h2 id="support-tips-heading" className="text-2xl font-semibold">How {name} plays</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {TIP_SECTIONS.map(([key, label]) => (
-              <Card key={key}>
-                <CardHeader>
-                  <h3 className="text-base font-semibold">{label}</h3>
-                </CardHeader>
-                <CardContent>
-                  <ul className="list-disc space-y-2 pl-5 text-sm leading-6">
-                    {tips[key].map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {tips ? <ChampionTipsSection name={name} tips={tips} /> : null}
 
       {guide ? (
         <section aria-labelledby="support-matchups-heading" className="space-y-3">
