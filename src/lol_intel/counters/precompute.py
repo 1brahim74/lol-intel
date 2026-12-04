@@ -149,9 +149,25 @@ def iter_answers(
             build_support_guide_response(store, champion_id, rows=support_rows, duo_rows=duo_rows)
         )
     order = {role: _by_popularity(store, role) for role in ROLES}
+    # Jungle builds (migration 0036), most-played junglers first, interleaved
+    # with the lanes below: the budget runs out partway through the lane long
+    # tail, so queueing these after it left every jungle page building live.
+    jungle_games: dict[int, int] = {}
+    for row in jungle_rows[1]:
+        jungle_games[row.champion_id] = jungle_games.get(row.champion_id, 0) + row.n
+    junglers = sorted(
+        (cid for cid, games in jungle_games.items() if cid in CHAMPION_IDS and games >= JUNGLE_MIN_SAMPLE),
+        key=lambda cid: -jungle_games[cid],
+    )
     # Popular champions' counters and builds pages first, then the long tail,
     # so a budget cut only ever leaves rarely visited pages to build live.
     for rank in range(len(CHAMPION_IDS)):
+        if rank < len(junglers):
+            if clock() - started > TIME_BUDGET_SECONDS:
+                return
+            yield champion_builds_key(JUNGLE, junglers[rank]), stamped(
+                build_champion_builds_response(store, role=JUNGLE, champion_id=junglers[rank])
+            )
         for role in ROLES:
             if rank >= len(order[role]):
                 continue
@@ -167,20 +183,6 @@ def iter_answers(
             yield champion_builds_key(role, champion_id), stamped(
                 build_champion_builds_response(store, role=role, champion_id=champion_id)
             )
-    # Jungle builds last (migration 0036), most-played junglers first; the
-    # budget cut leaves the rest to build live like any other long-tail page.
-    jungle_games: dict[int, int] = {}
-    for row in jungle_rows[1]:
-        jungle_games[row.champion_id] = jungle_games.get(row.champion_id, 0) + row.n
-    for champion_id in sorted(
-        (cid for cid in jungle_games if cid in set(CHAMPION_IDS)),
-        key=lambda cid: -jungle_games[cid],
-    ):
-        if jungle_games[champion_id] < JUNGLE_MIN_SAMPLE or clock() - started > TIME_BUDGET_SECONDS:
-            return
-        yield champion_builds_key(JUNGLE, champion_id), stamped(
-            build_champion_builds_response(store, role=JUNGLE, champion_id=champion_id)
-        )
 
 
 SQL_DELETE_ALL = "DELETE FROM precomputed_response"

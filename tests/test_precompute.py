@@ -142,3 +142,17 @@ def test_popular_champions_are_built_first():
     first_counters = [key for key, _ in answers if key.startswith("counters:TOP:")][:3]
 
     assert first_counters == [precompute.counters_key("TOP", band, 58) for band in ("LOW", "MID", "HIGH")]
+
+
+def test_jungle_builds_are_stored_alongside_the_popular_lane_pages():
+    from lol_intel.counters.jungle_guides import JungleMatchupRow
+
+    store = StoredAnswers(patch="16.17")
+    # Lee Sin is played often enough to need a builds page; Ivern is not.
+    store.jungle_rows = [JungleMatchupRow(64, 121, 6_000, 3_000), JungleMatchupRow(427, 64, 50, 25)]
+    keys = [key for key, _ in precompute.iter_answers(store)]
+    lane_builds = [i for i, key in enumerate(keys) if key.startswith("champion-builds:TOP:")]
+
+    # Before the lane long tail, so a budget cut can no longer skip it.
+    assert keys.index(precompute.champion_builds_key("JUNGLE", 64)) < lane_builds[1]
+    assert precompute.champion_builds_key("JUNGLE", 427) not in keys
