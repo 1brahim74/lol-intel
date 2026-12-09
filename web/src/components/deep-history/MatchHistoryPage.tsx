@@ -95,7 +95,14 @@ function ResultsPlaceholder() {
  * with that Riot ID and looks it up straight away; every lookup puts its
  * player link in the address bar so it can be copied and shared.
  */
-export function MatchHistoryPage({ initialRiotId }: { initialRiotId?: string }) {
+export function MatchHistoryPage({
+  initialRiotId,
+  children,
+}: {
+  initialRiotId?: string;
+  /** Shown under the search box until a lookup starts (the home page's guide content). */
+  children?: React.ReactNode;
+}) {
   const [riotId, setRiotId] = useState(initialRiotId ?? "");
   const [validationMessage, setValidationMessage] = useState<string | null>(
     null
@@ -399,6 +406,8 @@ export function MatchHistoryPage({ initialRiotId }: { initialRiotId?: string }) 
           <ResultsPlaceholder />
         </div>
       ) : null}
+
+      {phase === "idle" ? children : null}
 
       {phase === "error" ? <ErrorNotice error={error} /> : null}
 
